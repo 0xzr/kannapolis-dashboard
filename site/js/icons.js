@@ -56,6 +56,7 @@ const PATHS = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4M21 5h-4"/>', // Lucide "moon-star" (ISC): the night sky
   bag: '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
   heart: '<path d="M12 20s-7.2-4.5-9.3-9.1A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.3 4.5C19.2 15.5 12 20 12 20z"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>', // Lucide "camera" (ISC): RomanDA Photography
   bread: '<path d="M6 11.2A3.6 3.6 0 0 1 7.5 4.5h9A3.6 3.6 0 0 1 18 11.2V19a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M10 9.5l1.5-1.5M13 11l1.5-1.5"/>',
   basket: '<path d="M3 10h18l-1.6 9.1a2 2 0 0 1-2 1.7H6.6a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/>',
   cup: '<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8z"/><path d="M5 8h14M13 8l2-6"/><circle cx="10" cy="16" r=".8"/><circle cx="13.5" cy="17" r=".8"/><circle cx="12" cy="13.5" r=".8"/>',

@@ -4379,3 +4379,31 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .dv-pz-line { margin: 8px 0 0; }
 .dv-right { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 100%; } /* the meeting line at the bottom right of the tile */
 .dv-right .dv-pz-line { margin: 0; text-align: right; }
+
+/* RomanDA Photography (sections/romanda.js): David's portrait in a round frame, a strip of the newest gallery on the
+   tile, and in the window a grid of picks, each linked to its page on his site, then his other galleries. */
+.rd-portrait { display: block; padding: 0 !important; border-radius: 50%; overflow: hidden; background: #000; flex: none; }
+.rd-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rd-chief { padding-right: 0; }
+.rd-chief img { width: 44px; height: 44px; object-position: center; }
+.rd-portrait.lg { width: 120px; height: 120px; }
+.rd-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.rd-strip { display: grid; gap: 4px; grid-template-columns: repeat(2, 1fr); flex: 1 1 auto; min-height: 0; border-radius: 8px; overflow: hidden; }
+.rd-strip.n1 { grid-template-columns: 1fr; }
+.rd-strip.n6 { grid-template-columns: repeat(3, 1fr); }
+.rd-strip img { width: 100%; height: 100%; min-height: 0; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.rd-caption { display: flex; flex-direction: column; gap: 2px; }
+.rd-caption b { font-size: 1.02rem; line-height: 1.25; }
+.rd-by { margin: 0; }
+.rd-name { margin: 0; font-size: 1.3rem; }
+.rd-sub { margin: 0 0 10px; color: var(--text-muted); }
+.rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.rd-grid a { display: block; border-radius: 6px; overflow: hidden; background: var(--muted-fill); }
+.rd-grid img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; transition: transform .25s ease; }
+.rd-grid a:hover img, .rd-grid a:focus-visible img { transform: scale(1.04); }
+.rd-more { margin: 10px 0 14px; }
+.rd-buy p { margin: 4px 0 0; }
+.rd-galleries { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.rd-gallery { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+.rd-cover { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
+.rd-cover img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }

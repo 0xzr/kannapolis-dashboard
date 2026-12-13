@@ -159,15 +159,17 @@ SHARE_SLUG = {"food": "food-resources", "news": "city-news"}
 # A standing page's picture while its widget is away: the widget's last good one, saved in site/share/w/ (Brad, Dec. 13,
 # 2026: posts about the parade kept showing it after parade night). Without one it shows the window it opens.
 STANDING_PICTURE = {"parade": "share/w/parade-2026-12-12.jpg", "parade-roads": "share/w/parade-roads-2026-12-12.jpg"}
-STANDING = {  # slug -> (window it opens while the widget is away, title, description)
+STANDING = {  # slug -> (window it opens while the widget is away: the first of these there is; title, description)
     "councilmeeting": ("council", "Upcoming City Council Meeting",
                        "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
     "videos": ("council", "City Council Meeting Videos",
                "Kannapolis City Council: watch the next meeting live or catch up on recordings, and reach every council member, on Kannapolis Talk."),
     "parade-roads": ("events", "Parade Road Closures",
                      "Which downtown Kannapolis streets close for the Christmas Parade, and when; after parade night, what's on the City's events calendar, on Kannapolis Talk."),
-    "parade": ("events", "Kannapolis Christmas Parade",
-               "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
+    # after parade night, the parade in pictures: RomanDA Photography's galleries (Brad, Dec. 13, 2026), else the events
+    "parade": (("romanda", "events"), "Kannapolis Christmas Parade",
+               "The Kannapolis Christmas Parade in pictures: hundreds of photos from parade night by RomanDA Photography, with prints and downloads; "
+               "the next parade's date, route and road closures appear once the City announces it, on Kannapolis Talk."),
 }
 RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "favicon.ico", "manifest.webmanifest", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
 
@@ -187,10 +189,11 @@ def share_pages() -> None:
             pages[slug] = p
     # Widgets that come and go keep their share page, so a Facebook post's link still works after they step aside:
     # between council meetings /councilmeeting/ opens the council videos (the recording, and the next meeting);
-    # after parade night /parade/ opens Upcoming Events until next year's parade is announced.
-    for slug, (to, title, desc) in STANDING.items():
+    # after parade night /parade/ opens RomanDA Photography's parade pictures (or Upcoming Events) until next year's parade is announced.
+    for slug, (ways, title, desc) in STANDING.items():
+        to = next((w for w in (ways if isinstance(ways, tuple) else (ways,)) if SHARE_SLUG.get(w, w) in pages), None)
         to_slug = SHARE_SLUG.get(to, to)
-        if slug not in pages and to_slug in pages:
+        if to and slug not in pages and to_slug in pages:
             pages[slug] = {**pages[to_slug], "title": title, "description": desc, "window": to}
             last = STANDING_PICTURE.get(slug)
             if last and (SITE / last).is_file():  # its own last picture, not the window it opens

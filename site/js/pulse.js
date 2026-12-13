@@ -13,6 +13,7 @@ import { earlyClose } from "./sections/editions.js";
 import { recordings } from "./sections/boards.js";
 import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
+import { freshGallery } from "./sections/romanda.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
 import { roadsStatus, roadsLine } from "./sections/parade.js";
 
@@ -70,6 +71,12 @@ const RULES = {
   cookcattle: (D, now) => shopPulse(D.cookcattle, now),
   spicetea: (D, now) => shopPulse(D.spicetea, now),
   putthaus: (D, now) => shopPulse(D.putthaus, now),
+  romanda(D, now) {
+    // A new gallery from David (the parade's photos the morning after): its first few days.
+    const g = freshGallery(D.romanda, now); if (!g) return null;
+    const days = (now - new Date(`${g.date}T12:00`)) / 864e5;
+    return days <= 4 ? { score: days <= 2 ? 34 : 26, reason: `New photos: ${g.title}` } : null;
+  },
   skateland(D, now) {
     // A notice from the rink first (a closing), then a public session still to come today.
     const s = D.skateland; if (!s) return null;
@@ -571,7 +578,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, romanda: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -583,6 +590,8 @@ export const BASE = {
  *  chapter if the story has one; anything unlisted goes at the end. */
 /** Home's holiday shopping days: Thanksgiving through Cyber Monday. */
 const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
+/** Home opens with RomanDA Photography's Christmas Parade gallery the days after the parade (Brad, Dec. 13, 2026). */
+const PARADE_PHOTOS = { from: "2026-12-13", to: "2026-12-16" };
 
 /** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
  *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
@@ -593,6 +602,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  romanda: "2026-12-13",
   "parade-roads": "2026-12-10",
   development: "2026-12-09", "job-statejobs": "2026-12-09", "job-federal": "2026-12-09", "job-va": "2026-12-09", "job-waynebrothers": "2026-12-09",
   "job-zipline": "2026-12-09", "job-crownbio": "2026-12-09", // hidden until they post a local opening
@@ -646,6 +656,10 @@ export const STORIES = {
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
+    // Kannapolis Lens (Brad, Dec. 13, 2026: "I want him to have his own chapter"): RomanDA Photography, full width
+    // the 2026 Christmas Parade's photos open Home for the days after it (Brad, Dec. 13, 2026: "for the next few days")
+    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], tab: "fun",
+      leads: PARADE_PHOTOS, during: { ...PARADE_PHOTOS, weekend: 0, name: "Kannapolis Lens: The Christmas Parade", blurb: "Saturday's Christmas Parade in pictures, by David of RomanDA Photography" } },
     // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
     // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
     { id: "parade", name: "Christmas Parade", blurb: "", ids: [], tab: "fun", claims: true, dated: (now) => {
@@ -716,6 +730,7 @@ export const STORIES = {
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee"], big: ["gem"] },
+    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating and indoor mini golf", ids: ["parks", "baseball", "foxfire", "skateland", "putthaus"], big: ["foxfire", "skateland"], noSmall: true },
     { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore and a local podcast", ids: ["library", "editions", "ktown"] },
   ],

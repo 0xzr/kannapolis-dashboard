@@ -1,0 +1,15 @@
+{
+  "_about": "RomanDA Photography, David Roman's photography (featured with his blessing: his Messenger message to Brad, Dec. 13, 2026). Bio from his About page (https://www.romandaphotography.com/about.html, read Dec. 13, 2026); downloads from his message; his portrait is the photo Brad sent the same day. Galleries are read daily by etl/build_romanda.py.",
+  "name": "RomanDA Photography",
+  "photographer": "David",
+  "full_name": "David Roman",
+  "color": "#b8860b",
+  "site": "https://www.romandaphotography.com/",
+  "about_page": "https://www.romandaphotography.com/about.html",
+  "portfolio": "https://www.romandaphotography.com/f323763299",
+  "portrait": "photos/local/romanda-david.jpg",
+  "facebook": "https://www.facebook.com/RomanDAPhotography",
+  "instagram": "https://instagram.com/romandaphoto/",
+  "bio": "Based in the Kannapolis area, David has more than a decade behind the lens. He photographs events, landscapes, nature and macro, and now and then portraits.",
+  "buy": "Every photo can be ordered as a print, canvas or metal print, or downloaded without the logo for a small fee: the more you download, the cheaper each one is."
+}
