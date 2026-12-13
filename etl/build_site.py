@@ -156,6 +156,9 @@ TAB_PAGES = {
 SHARE_SLUG = {"food": "food-resources", "news": "city-news"}
 
 
+# A standing page's picture while its widget is away: the widget's last good one, saved in site/share/w/ (Brad, Dec. 13,
+# 2026: posts about the parade kept showing it after parade night). Without one it shows the window it opens.
+STANDING_PICTURE = {"parade": "share/w/parade-2026-12-12.jpg", "parade-roads": "share/w/parade-roads-2026-12-12.jpg"}
 STANDING = {  # slug -> (window it opens while the widget is away, title, description)
     "councilmeeting": ("council", "Upcoming City Council Meeting",
                        "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
@@ -189,6 +192,9 @@ def share_pages() -> None:
         to_slug = SHARE_SLUG.get(to, to)
         if slug not in pages and to_slug in pages:
             pages[slug] = {**pages[to_slug], "title": title, "description": desc, "window": to}
+            last = STANDING_PICTURE.get(slug)
+            if last and (SITE / last).is_file():  # its own last picture, not the window it opens
+                pages[slug] = {**pages[slug], "image": last, "size": [1200, 630], "alt": f"The {title} widget on Kannapolis Talk"}
     # Gas Prices has its own card drawn from today's data (etl/share_cards.py): /gas/ opens the Gas Prices window.
     gas_file = OUT / "gas.json"
     if gas_file.exists():

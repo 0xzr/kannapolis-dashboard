@@ -103,7 +103,7 @@ try {
   for (let i = 0; i < 40 && !raw; i++) { raw = await first.ev(`document.getElementById("cards-meta")?.textContent || null`); if (!raw) await sleep(250); }
   const widgets = JSON.parse(raw || "[]");
   const only = new Set((process.env.CARD_ONLY || "").split(",").filter(Boolean)); // for testing: just these widgets
-  const queue = widgets.filter((w) => !skip.has(w.id) && (!only.size || only.has(w.id))), shots = {}, sizes = {};
+  const queue = widgets.filter((w) => !skip.has(w.id) && (!only.size || only.has(w.id))), shots = {}, sizes = {}, gone = [];
   const worker = async (c) => {
     for (let w; (w = queue.shift()); ) {
       try {
@@ -117,6 +117,9 @@ try {
         for (let i = 0; i < 40 && !(await c.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
         await sleep(500); // images and fonts settle
         await c.ev("window.__fitAll?.()"); await sleep(150); // fit lists to what's drawn now (fit.js)
+        // A widget that has stepped aside (the parade after parade night) draws no tile: no picture, so its share page
+        // falls back (build_site STANDING) and the day's earlier picture isn't overwritten (Dec 12, 2026: "No widget called parade.")
+        if (await c.ev(`!!document.querySelector(".card-grid .error")`)) { gone.push(w.id); continue; }
         const shot = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
         if (shot?.result?.data) {
           const name = `share/w/${w.id}-${date}.jpg`;
@@ -150,7 +153,7 @@ try {
   const pages = [first, ...(await Promise.all(Array.from({ length: Math.max(0, +workersArg - 1) }, () => open(port))))];
   await Promise.all(pages.map(worker));
   browser?.ws.close();
-  process.stdout.write(JSON.stringify({ widgets, shots, sizes })); // sizes: pictures that aren't 1200×630
+  process.stdout.write(JSON.stringify({ widgets, shots, sizes, gone })); // sizes: pictures that aren't 1200×630; gone: no tile today
   }
 } finally {
   chrome.kill();

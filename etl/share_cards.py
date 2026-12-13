@@ -201,9 +201,11 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
     except ValueError:
         log(f"share cards: the picture script failed ({(r.stderr or '').strip()[-300:]}); no widget share pages")
         return {}
-    pages, missing = {}, []
+    pages, missing, gone = {}, [], set(res.get("gone", []))
+    if gone:
+        log(f"share cards: {', '.join(sorted(gone))} drew no tile today (stepped aside); their pages fall back")
     for w in res["widgets"]:
-        if w["id"] in SKIP_WIDGETS:
+        if w["id"] in SKIP_WIDGETS or w["id"] in gone:
             continue
         img = res["shots"].get(w["id"])
         lead = f"{w['reason'].rstrip('.')}. " if w.get("reason") else ""
