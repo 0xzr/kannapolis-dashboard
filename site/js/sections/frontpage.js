@@ -14,7 +14,8 @@
 //   + service   +0.6 for City notices about closures, water, roads, trash or weather in the last three days
 //   superseded  a search for someone, once a later story reports the arrest or the find: not shown at all
 //   past event  a story announcing an event that has happened (its `event_date` gone by, or 8 PM that day): a tenth of
-//               its score, and never the lead, the stories under it or In Brief (Brad, Dec. 5, 2026)
+//               its score, and not shown at all: not in More News or the City Hall box either (Brad, Dec. 13, 2026)
+//   too old     news more than 14 days old, City releases more than 30 (Brad, Dec. 13, 2026)
 // The lead is the top story, unless a story with a picture scores at least 60% of it: a front page leads with a picture.
 // Columns (Friday Five) go in their own box; City-only announcements in the City Hall box. Kannapolis first (Brad, Dec. 5,
 // 2026): the lead, the stories under it, In Brief and More News are Kannapolis stories (named in the story, and not
@@ -32,7 +33,7 @@ const ageOf = (s, now) => Math.max(0, Math.round((now - at(s)) / DAY));
 const longDate = (d) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const shortDate = (s) => at(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
-const MAX_AGE = 21;
+const MAX_AGE = 14; // two weeks (Brad, Dec. 13, 2026: "make sure the news page stories aren't too old"; was 21)
 
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const eventPast = (s, clock = new Date()) => !!s.event_date && (s.event_date < isoDay(clock) || (s.event_date === isoDay(clock) && clock.getHours() >= 20));
@@ -45,7 +46,7 @@ export function rankStories(stories, now = today()) {
       + (s.service && age <= 3 ? 0.6 : 0);
     const past = eventPast(s, clock);
     return { ...s, age, past, score: past ? score * 0.1 : score, cityOnly: s.kinds.length === 1 && k("city") };
-  }).filter((s) => s.age <= MAX_AGE || (s.cityOnly && s.age <= 60)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
+  }).filter((s) => s.age <= MAX_AGE || (s.cityOnly && s.age <= 30)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
 }
 
 /** Who published it: "By Chris Miller · The Cabarrus Compass", or "WCNC · WSOC-TV · WBTV", each linked. */
@@ -103,9 +104,9 @@ export function frontPage(D, { open }) {
   const after = rest.filter((s) => !second.includes(s));
   // In Brief takes up to 12; fitRail() keeps as many as fit beside the lead and the stories under it, and More News shows
   // the rest (each story once), so the rail never ends in an empty block.
-  const briefs = after.slice(0, 12), more = [...after.slice(4), ...news.filter((s) => local(s) && s.past)].slice(0, 20); // past events last
+  const briefs = after.slice(0, 12), more = after.slice(4).slice(0, 20); // an event that has happened isn't news any more (Brad, Dec. 13, 2026)
   // From City Hall: the City's four newest releases (older ones too, so the box stays full), service notices first.
-  const city = all.filter((s) => s.cityOnly).sort((a, b) => (b.service && b.age <= 3) - (a.service && a.age <= 3) || a.age - b.age).slice(0, 4);
+  const city = all.filter((s) => s.cityOnly && !s.past).sort((a, b) => (b.service && b.age <= 3) - (a.service && a.age <= 3) || a.age - b.age).slice(0, 4);
   const columns = all.filter((s) => s.column).sort((a, b) => a.age - b.age).slice(0, 2);
   const outlets = new Set(all.flatMap((s) => s.links.map((l) => l.outlet)));
   const sectionLink = (label, id) => h("button", { type: "button", class: "fp-section-link", onclick: () => open(id) }, label, " ›");

@@ -18,6 +18,9 @@ from common import OUT, log, write_json
 TOPICS = [  # first match wins; the page shows it as the story's section label
     ("Public Safety", r"\b(police|deput\w*|sheriff|stabb\w*|shoot\w*|shot|fire marshal|firefight\w*|house fire|fire\b|crash\w*|wanted|suspect|arrest\w*|killed|dies|death)"),
     ("Schools", r"\b(school\w*|student\w*|principal|teacher\w*|elementary|high school|tutor\w*)"),  # before City Hall: a school bond or school board election is Schools (Brad, Dec. 10, 2026)
+    # before City Hall: county commissioners are the County, not City Hall (Brad, Dec. 13, 2026: "it's about County")
+    ("County", r"\b(commissioners|county commission\w*|board of commissioners|county manager|county government|"
+               r"(Cabarrus|Rowan) County\b[^.]{0,40}\b(board|director|manager|department|elections?))"),
     ("City Hall", r"\b(council|mayor|city manager|rezoning|zoning|bond|referendum|commission\w*|election|budget|attorney|ordinance|director|retire\w*|promot\w*)"),
     ("Business", r"\b(industrial|business\w*|restaurant\w*|opens|acquir\w*|pays \$|investment|company|bakery|burrito\w*|store)"),
     ("Holidays", r"\b(christmas|holiday\w*|parade|lights|tree lighting|thanksgiving)"),
