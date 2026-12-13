@@ -226,7 +226,7 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
 # again later; each deploy starts from an empty dist/, so without this yesterday's post goes blank. The site
 # lists its dated pictures in share/published.json; each deploy brings back the ones still within KEEP_DAYS from
 # the live site, then writes the list again with today's added.
-KEEP_DAYS = {"share/gas-": 30, "share/w/": 14}  # prices go stale quickly; widget pictures are ~7 MB a day
+KEEP_DAYS = {"share/gas-": 30, "share/w/": 14, "share/t/": 14}  # prices go stale quickly; widget pictures are ~7 MB a day
 _DATED = __import__("re").compile(r"(\d{4}-\d{2}-\d{2})")
 
 
@@ -264,3 +264,57 @@ def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> N
         log(f"share cards: brought back {got} of {len(missing)} earlier pictures")
     have = sorted(str(f.relative_to(dist)) for f in (dist / "share").rglob("*") if f.is_file() and _keep(str(f.relative_to(dist)), today))
     (dist / "share" / "published.json").write_text(json.dumps(have, indent=0))
+
+
+# ---- Each tab's own picture, redrawn daily ------------------------------------------------------------------
+# The front page and the tab pages (/news/, /city/ …) show the dashboard opened on that tab (Brad, Dec. 13, 2026:
+# "redraw daily"; they had been pictures saved by hand on Dec. 10). Named for the day (share/t/news-2026-12-13.jpg):
+# the first deploy after 6 AM Eastern draws them, and the deploys after it that day bring them back from the site
+# (keep_published) instead of drawing again, so a preview changes once a day and Facebook is asked to re-read it once.
+def picture_day() -> dt.date:
+    from zoneinfo import ZoneInfo
+    return (dt.datetime.now(ZoneInfo("America/New_York")) - dt.timedelta(hours=6)).date()
+
+
+def tab_shares(dist: Path, tabs: dict[str, str], day: dt.date | None = None) -> dict[str, str]:
+    """{slug: "share/t/<slug>-<day>.jpg"} for each tab page with today's picture; tabs maps slug to the dashboard's tab id.
+    Only on GitHub (the deploy) or with KDASH_CARDS=1; a slug left out keeps its picture saved in site/share/."""
+    if not (os.environ.get("GITHUB_ACTIONS") or os.environ.get("KDASH_CARDS")):
+        return {}
+    day = day or picture_day()
+    name = lambda slug: f"share/t/{slug}-{day.isoformat()}.jpg"  # noqa: E731
+    (dist / "share" / "t").mkdir(parents=True, exist_ok=True)
+    todo = {slug: tab for slug, tab in tabs.items() if not (dist / name(slug)).is_file()}  # today's, brought back: kept
+    if todo:
+        exe, node = chrome(), shutil.which("node")
+        if not exe or not node:
+            log(f"share cards: no {'Chrome' if not exe else 'Node'} found; tab pages keep their saved pictures")
+        else:
+            import functools
+            import http.server
+            import json
+            import threading
+
+            class Quiet(http.server.SimpleHTTPRequestHandler):
+                def log_message(self, *a):
+                    pass
+
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(dist)))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            env = {**os.environ, "KDASH_TABS": ",".join(f"{tab}={dist / name(slug)}" for slug, tab in todo.items())}
+            try:
+                r = subprocess.run([node, str(Path(__file__).with_name("share_shots.mjs")), exe, f"http://127.0.0.1:{srv.server_address[1]}/index.html",
+                                    str(dist / "share" / "t"), day.isoformat()], capture_output=True, text=True, timeout=600, env=env)
+            finally:
+                srv.shutdown()
+            try:
+                drawn = json.loads(r.stdout).get("tabs", {})
+            except ValueError:
+                drawn = {}
+                log(f"share cards: the tab pictures failed ({(r.stderr or '').strip()[-300:]}); tab pages keep their saved pictures")
+            log(f"share cards: drew {len(drawn)} of {len(todo)} tab pictures for {day}")
+    have = {slug: name(slug) for slug in tabs if (dist / name(slug)).is_file() and (dist / name(slug)).stat().st_size > 1000}
+    kept = [slug for slug in have if slug not in todo]
+    if kept:
+        log(f"share cards: {len(kept)} tab pictures from earlier today kept")
+    return have

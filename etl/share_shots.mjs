@@ -2,7 +2,7 @@
 // the DevTools protocol so each picture waits until the widget's maps have drawn (maps.js counts them in
 // window.__mapsPending), which Chrome's plain --screenshot can't do.
 //   node share_shots.mjs <chrome> <page url> <out dir> <file prefix date> <skip ids,comma> [workers]
-// Prints JSON: { widgets: [{ id, title, tile, reason }], shots: { id: "share/w/<id>-<date>.jpg" } }
+// Prints JSON: { widgets: [{ id, title, tile, reason }], shots: { id: "share/w/<id>-<date>.jpg" } }; with KDASH_TABS, { tabs }
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,6 +76,28 @@ try {
   }
   if (!port) throw new Error("Chrome didn't start (tried twice)");
   const first = await open(port);
+  // Tab mode (KDASH_TABS="news=/path/news.jpg,city=…"; share_cards.tab_shares): each tab as the dashboard opens on it,
+  // 1200×630, the header's buttons hidden, for the tab pages' Facebook pictures, redrawn daily (Brad, Dec. 13, 2026).
+  const tabs = (process.env.KDASH_TABS || "").split(",").filter(Boolean).map((x) => x.split("="));
+  if (tabs.length) {
+    const done = {};
+    for (const [tab, file] of tabs) {
+      try {
+        await load(first, `${page}?tab=${encodeURIComponent(tab)}`);
+        let calm = 0;
+        for (let i = 0; i < 120 && calm < 4; i++) { await sleep(250); calm = (await first.ev("window.__mapsPending || 0")) > 0 ? 0 : calm + 1; }
+        await first.ev(`document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; })`);
+        for (let i = 0; i < 40 && !(await first.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
+        await first.ev(`(() => { const s = document.createElement("style"); s.textContent = ".topbar-actions{visibility:hidden!important}"; document.head.append(s); scrollTo(0, 0); })()`);
+        await sleep(800); // fonts, the tab's entrance
+        await first.ev("window.__fitAll?.()"); await sleep(150);
+        const shot = await first.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
+        if (shot?.result?.data) { writeFileSync(file, Buffer.from(shot.result.data, "base64")); done[tab] = true; }
+      } catch (e) { process.stderr.write(`tab ${tab}: ${e.message}\n`); }
+    }
+    first.ws.close(); browser?.ws.close();
+    process.stdout.write(JSON.stringify({ tabs: done }));
+  } else {
   await load(first, `${page}?cards`);
   let raw = null;
   for (let i = 0; i < 40 && !raw; i++) { raw = await first.ev(`document.getElementById("cards-meta")?.textContent || null`); if (!raw) await sleep(250); }
@@ -129,6 +151,7 @@ try {
   await Promise.all(pages.map(worker));
   browser?.ws.close();
   process.stdout.write(JSON.stringify({ widgets, shots, sizes })); // sizes: pictures that aren't 1200×630
+  }
 } finally {
   chrome.kill();
   await sleep(300);

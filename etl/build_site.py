@@ -196,8 +196,16 @@ def share_pages() -> None:
         g = gas_share(json.loads(gas_file.read_text()), DIST)
         if g:
             pages["gas"] = {**g, "window": "gas"}
-    from share_cards import keep_published
+    from share_cards import keep_published, tab_shares
     keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
+    # The front page's and each tab page's picture, redrawn daily (share_cards.tab_shares; Brad, Dec. 13, 2026)
+    drawn = tab_shares(DIST, {"home": "home", **{slug: p["tab"] for slug, p in TAB_PAGES.items()}})
+    for slug, img in drawn.items():
+        f = DIST / "index.html" if slug == "home" else DIST / slug / "index.html"
+        if f.is_file():
+            f.write_text(re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m.group(1) + f"{BASE_URL}{img}", f.read_text(), count=1))
+    if drawn:
+        keep_published(DIST, BASE_URL)  # lists today's tab pictures, so the day's later deploys bring them back
     for slug, p in pages.items():
         url, img = f"{BASE_URL}{slug}/", f"{BASE_URL}{p['image']}"
         # Facebook keeps a picture by its address, even through "Scrape Again": a redrawn picture gets a new one.
