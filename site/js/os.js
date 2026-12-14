@@ -643,8 +643,8 @@ function togglePin(id, name) {
 }
 
 // ---------- folder tabs ----------
-/** A tab's own address (Brad, Dec. 8, 2026): /city/, /food/ …; the front page for the day's default tab (Home, or News
- *  on Sundays), so Home on a Sunday is /?tab=home. */
+/** A tab's own address (Brad, Dec. 8, 2026): /city/, /food/ …; the front page for the default tab, Home (an old
+ *  /?tab=home link still opens Home). */
 export function tabPath(id) {
   if (id === defaultTab()) return "/";
   if (id === "home") return "/?tab=home";
@@ -672,8 +672,9 @@ function renderTabs() {
   folder.setAttribute("aria-labelledby", `tab-${tab}`);
 }
 
-/** The tab a plain visit opens: Home, and on Sundays News, the Sunday Edition (Brad, Dec. 7, 2026). */
-export const defaultTab = (now = new Date()) => (now.getDay() === 0 ? "news" : "home");
+/** The tab a plain visit opens: Home, every day (Brad, Dec. 13, 2026: not News on Sundays any more; News still calls
+ *  itself the Sunday Edition that day). */
+export const defaultTab = () => "home";
 
 /** The address for a tab, keeping any other query (?nc=…) and the open window (#gas). */
 function tabUrl(id) {
