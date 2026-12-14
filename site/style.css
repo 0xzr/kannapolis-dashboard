@@ -4639,7 +4639,9 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 /* George Clinton's lava lamp (sections/clinton.js funk(); Brad picked it over lasers, Dec. 14, 2026): behind the tile and the window's top card */
 .gc-hero { position: relative; overflow: hidden; }
 .gc-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
-.gc-body > :not(.gc-fx), .gc-hero > :not(.gc-fx) { position: relative; z-index: 1; }
+.gc-body > :not(.gc-fx) { position: relative; } /* above the lava, below the tile's open button (z-index 1) */
+.gc-hero > :not(.gc-fx) { position: relative; z-index: 1; }
+.tile-w .km-play, .tile-w .km-vid { position: relative; z-index: 2; } /* the ▶ previews and the video play in the tile, above its open button */
 .gc-fx i { position: absolute; display: block; will-change: transform; }
 
 /* Lava lamp: soft blobs in P-Funk colors rising and sinking, slowly */
