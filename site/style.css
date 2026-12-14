@@ -4436,3 +4436,77 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .oa-days .oa-item + .oa-item { margin-top: 6px; }
 .oa-days .oa-item b, .oa-days .oa-item small { display: block; }
 .oa-days .oa-item.live b::before { content: "● "; color: var(--bad-text); }
+
+/* Schools Winter Break (sections/winterbreak.js): a column per district, its color along the top */
+.wb-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; flex: 1; }
+.wb-col { border-top: 4px solid var(--wb); padding-top: 6px; min-width: 0; }
+.wb-name { font-weight: 750; font-size: 15px; color: color-mix(in oklab, var(--wb) 75%, var(--text)); }
+.wb-status { margin: 1px 0 6px; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.wb-status.off { color: #2f7fb8; }
+.wb-status.early { color: #b07800; }
+.wb-dl { margin: 0; display: grid; gap: 7px; }
+.wb-dl > div { display: flex; flex-direction: column; }
+.wb-dl > div.past { opacity: .55; }
+.wb-dl dt { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.wb-dl dd { margin: 0; font-size: 15px; font-weight: 650; }
+.wb-dl small { font-size: 12px; color: var(--text-muted); }
+.wb-dl .wb-back { padding: 5px 8px; border-radius: 9px; background: color-mix(in oklab, var(--wb) 13%, transparent); }
+.wb-dl .wb-back dd { font-size: 17px; }
+.wb-l .wb-dl dd { font-size: 13.5px; }
+.wb-l .wb-dl .wb-back dd { font-size: 14.5px; }
+.wb-l .wb-name { font-size: 13.5px; }
+.wb-times { list-style: none; margin: 3px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 10px; font-size: 12px; }
+.wb-times li { display: flex; justify-content: space-between; gap: 6px; }
+.wb-times b { white-space: nowrap; font-weight: 650; }
+.wb-times span { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.wb-table th, .wb-table td { text-align: left; padding: 5px 4px; vertical-align: top; }
+.wb-table thead th { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.wb-table tbody th { border-left: 4px solid var(--wb); padding-left: 7px; font-weight: 700; }
+.wb-table tbody tr + tr > * { border-top: 1px solid var(--grid); }
+.wb-table .wb-back { font-weight: 750; }
+.wb-s p { margin: 6px 0 0; display: flex; flex-direction: column; font-size: 13px; }
+.wb-s span { color: var(--text-muted); font-size: 12px; }
+.wb-summary { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.wb-summary li { border-left: 4px solid var(--wb); padding-left: 10px; display: flex; flex-direction: column; }
+.wb-card { border-top: 4px solid var(--wb); }
+.wb-card h4 { margin: 14px 0 4px; }
+.wb-back-big { font-size: 20px; font-weight: 750; margin: 0 0 10px; }
+@media (max-width: 720px) {
+  .wb-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wb-dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .wb-dl dd, .wb-l .wb-dl dd, .wb-dl .wb-back dd, .wb-l .wb-dl .wb-back dd { font-size: 13px; }
+  .wb-dl .wb-back { padding: 3px 6px; }
+  .wb-times { display: none; }
+}
+@media (max-width: 720px) {
+  .wb-table { font-size: 12px; table-layout: fixed; }
+  .wb-table th, .wb-table td { padding: 5px 3px; white-space: normal; overflow-wrap: break-word; }
+  .wb-table thead th:first-child { width: 27%; }
+  .wb-table tbody th { padding-left: 5px; }
+}
+/* Each part lines up across the three districts (Brad, Dec. 14, 2026): the columns share one set of rows (subgrid), so
+   Back to school sits in line under the tallest column's dates, right after them rather than at the tile's bottom */
+.wb-cols { grid-template-rows: repeat(5, auto); row-gap: 7px; align-content: start; }
+.wb-col { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+.wb-col > *, .wb-col .wb-dl > div { margin: 0; }
+.wb-col .wb-dl { display: contents; }
+/* School hours: the early release time under the day's hours, where the district publishes it (all three districts alike) */
+.kcs-times li > span { min-width: 0; }
+.kcs-times b { text-align: right; white-space: nowrap; }
+.kcs-times b small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+/* The kids in the snow along the bottom of the Winter Break tile: it takes the space under the dates, out to the
+   tile's edges, cropped from the top (the ground and the kids stay) when there's less room */
+.wb-cols { flex: none; }
+.wb-scene { position: relative; flex: 1 1 auto; min-height: 56px; max-height: 110px; margin: 4px -16px -16px; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
+.wb-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wb-flake { fill: #fff; opacity: .85; animation: wb-fall 7s linear infinite; }
+@keyframes wb-fall { from { transform: translate(0, -82px); } to { transform: translate(10px, 10px); } }
+.wb-ball { transform-box: fill-box; animation: wb-throw 3s linear infinite; }
+@keyframes wb-throw { 0% { transform: translate(0, 0); opacity: 1; } 10% { transform: translate(31px, -10px); } 20% { transform: translate(62px, -10px); } 30% { transform: translate(94px, 2px); } 40% { transform: translate(125px, 22px); opacity: 1; } 41%, 100% { transform: translate(125px, 22px); opacity: 0; } }
+.wb-sled { animation: wb-sled 5.5s ease-in infinite; }
+@keyframes wb-sled { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 80% { transform: translate(-150px, 28px); opacity: 1; } 92%, 100% { transform: translate(-170px, 31px); opacity: 0; } }
+.wb-hop { animation: wb-hop 1.6s ease-in-out infinite; }
+@keyframes wb-hop { 0%, 60%, 100% { transform: translate(340px, 103px) scale(.8); } 30% { transform: translate(340px, 98px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .wb-scene * { animation: none !important; } }
+.card-mode .wb-scene * { animation: none !important; } /* the share picture: the snowball in hand, the sled at the top of the hill */

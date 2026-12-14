@@ -65,6 +65,7 @@ import { renderMeetings } from "./sections/meetings.js";
 import { renderNews } from "./sections/news.js";
 import { renderCompass } from "./sections/compass.js";
 import { renderSchool, DISTRICTS } from "./sections/schools.js";
+import { winterSeason, renderWinterBreak } from "./sections/winterbreak.js";
 import { renderRccc } from "./sections/rccc.js";
 import { renderBoard, BOARDS } from "./sections/boards.js";
 import { renderDistricts } from "./sections/districts.js";
@@ -138,6 +139,7 @@ function main() {
   for (const [k, b] of Object.entries(BOARDS)) if (D[k]?.members?.length) win(k, { title: D[k].name, icon: "school", color: b.color, render: () => renderBoard(k, D[k]) });
   if (D.districts?.districts?.length) win("districts", { title: "School District Map", icon: "land", color: "#5b6b7a", render: () => renderDistricts(D.districts, D.boundaries) });
   if (D.rccc?.calendars?.length) win("rccc", { title: "Rowan-Cabarrus Community College", icon: "cap", color: D.rccc.color, render: () => renderRccc(D.rccc) });
+  if (winterSeason(D)) win("winterbreak", { title: "Schools Winter Break", icon: "snowflake", color: "#2f7fb8", render: () => renderWinterBreak(D) });
   for (const k of DISTRICTS) if (D[k]?.events?.length) win(k, { title: D[k].name, icon: "school", color: D[k].color, render: () => renderSchool(D[k], D.superintendents?.[k]) });
   if (D.compass?.posts?.length) win("compass", { title: "The Cabarrus Compass", icon: "compass", color: "#1d6b8f", render: () => renderCompass(D.compass) });
   if (D.commissioners?.meetings?.length) win("commissioners", { title: "Cabarrus Commissioners", icon: "landmark", color: "#7a4b2a", render: () => renderCommissioners("commissioners", D.commissioners) });

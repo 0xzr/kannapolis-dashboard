@@ -7,6 +7,7 @@ import { weather } from "./weather.js";
 import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
 import { today as schoolToday } from "./sections/schools.js";
+import { winterBreaks, winterSeason } from "./sections/winterbreak.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
@@ -221,6 +222,23 @@ const RULES = {
   // County commissioners (Cabarrus, Rowan): live now, today or tomorrow; a new recording in the last two days.
   // School districts (Kannapolis City, Cabarrus County): no school or early dismissal today or tomorrow (a school
   // night), the first and last days, exams starting. Read from each district's calendar, so it's what the widget shows.
+  // Schools Winter Break (Brad, Dec. 14, 2026): high on Home the week school lets out (60: the Schools chapter rises
+  // under the lead), on the days before going back and the day back (60), lower over the break (36) and in the two weeks before it (32).
+  winterbreak(D, now) {
+    if (!winterSeason(D, now)) return null;
+    const all = winterBreaks(D), d = ymd(now), wd = (s) => new Date(`${s}T12:00`).toLocaleDateString("en-US", { weekday: "long" });
+    const names = (bs) => bs.map((b) => b.K.name.replace(/ Schools$/, "")).join(" & ");
+    const group = (key) => { const m = new Map(); for (const b of all) m.set(key(b), [...(m.get(key(b)) || []), b]); return [...m].sort((a, b) => a[0].localeCompare(b[0])); };
+    const soon = all.filter((b) => d <= b.last), away = all.filter((b) => d > b.last && d <= b.back);
+    if (soon.length) {
+      const week = soon.some((b) => Math.round((new Date(`${b.last}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 6);
+      const last = group((b) => b.last).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
+      return { score: week ? 60 : 32, reason: `Winter break: last day ${last}${soon.some((b) => b.early) ? " (early dismissal)" : ""}` };
+    }
+    const backSoon = away.filter((b) => Math.round((new Date(`${b.back}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 3);
+    const back = group((b) => b.back).filter(([s]) => s >= d).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
+    return back ? { score: backSoon.length || away.some((b) => b.back === d) ? 60 : 36, reason: `Back to school: ${back}` } : null;
+  },
   kcs(D, now) { return schoolDay("kcs", D, now); },
   ccs(D, now) { return schoolDay("ccs", D, now); },
   rss(D, now) { return schoolDay("rss", D, now); },
@@ -576,7 +594,7 @@ function board(c, county, now) {
 
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
   roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, romanda: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -602,6 +620,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  winterbreak: "2026-12-14",
   romanda: "2026-12-13",
   oldarmor: "2026-12-13",
   "parade-roads": "2026-12-10",
@@ -674,7 +693,8 @@ export const STORIES = {
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
-    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026)
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
+      xl: ["winterbreak"], xlFirst: true, rises: 60, speaksFor: { winterbreak: ["kcs", "ccs", "rss"] } }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026); Winter Break, full width at the top, speaks for the three calendars while it's on (Brad, Dec. 14, 2026)
     // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
     { id: "councilday", name: "City Council Meeting", blurb: "Tonight's agenda, public speaking and the live stream", ids: ["councilmeeting"], xl: ["councilmeeting"], phoneTall: ["councilmeeting"], when: 30, tab: "city" },
@@ -714,6 +734,8 @@ export const STORIES = {
   // Schools: Kannapolis City Schools' calendar first, then its students, then work in the area's three districts.
   schools: [
     // Leads the tab for now (Brad, 2026-12-01: "bring Which District? to top for now"); remove `leads` to let the calendars lead again.
+    // Winter Break (Brad, Dec. 14, 2026): opens the tab while it's on (two weeks before the break until everyone's back)
+    { id: "winterbreak", leads: true, name: "Winter Break", blurb: "When each district lets out, and the day students go back", ids: ["winterbreak"], xl: ["winterbreak"], phoneTall: ["winterbreak"] },
     { id: "districts", leads: { from: "2026-12-01", to: "9999-12-31" }, name: "Which District?", blurb: "Three school systems serve Kannapolis, and their lines don't follow the city limits", ids: ["districts"], xl: ["districts"], big: ["districts"], phoneTall: true, stays: true },
     { id: "calendar", name: "School Calendars", blurb: "Kannapolis City, Cabarrus County and Rowan-Salisbury Schools: school today, days off, exams and early release", ids: ["kcs", "ccs", "rss"], big: ["kcs", "ccs", "rss"], fixed: true, allLarge: true, phoneTall: true },
     { id: "boards", name: "School Boards", blurb: "The three elected Boards of Education: meetings, members, recordings and minutes", ids: ["kcsboard", "ccsboard", "rssboard"], big: ["kcsboard", "ccsboard", "rssboard"], fixed: true, allLarge: true, phoneTall: true },

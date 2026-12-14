@@ -399,6 +399,9 @@ function trim(c, items, day) {
     const joins = hot.length ? items.filter((r) => c.joins?.includes(r.t.id)) : [];
     out = items.filter((r) => hot.includes(r) || along.includes(r) || joins.includes(r)).map((r) => (joins.includes(r) ? { ...r, joined: true } : r));
   }
+  // `speaksFor` ({ id: [ids] }): while that widget shows, it stands in for those (Schools: Winter Break for the three calendars)
+  const spoken = Object.entries(c.speaksFor || {}).filter(([id]) => out.some((r) => r.t.id === id)).flatMap(([, ids]) => ids);
+  if (spoken.length) { items = items.filter((r) => !spoken.includes(r.t.id)); out = out.filter((r) => !spoken.includes(r.t.id)); }
   if (c.cap && out.length > c.cap) {
     // A fresh shuffle each day: FNV-1a over the widget and the date, then mixed, so the order really changes day to day
     // (summing the date first barely moved it: the same few won most days; Brad, Dec. 8, 2026).
@@ -519,6 +522,7 @@ function story(list, blanks = []) {
     // Some of the chapter's widgets are `xl` (City Services: City Roads): each takes the full width after the others.
     const wides = items.filter((r) => wide.has(r.t.id));
     items = items.filter((r) => !wide.has(r.t.id));
+    if (ch.c.xlFirst) { wides.forEach((r) => out.push({ ...r, size: "xl", chapter })); wides.length = 0; } // `xlFirst`: the full-width ones open the chapter (Schools: Winter Break)
     const hero = ci === 0 && items[0].timely >= 95 && !ch.c.noHero && !pinned1; // noHero: no full-width lead (Work Wednesday: more, smaller tiles)
     const bands = (k, lead) => (ch.c.noLarge ? bandsRows(k) : ch.c.noSmall ? bandsNoSmall(k) : bandsFor(k, lead)); // noLarge: medium and small only (Work Wednesday)
     const plan = () => {

@@ -1,5 +1,5 @@
 {
-  "_source": "Rowan-Salisbury Schools 2026-2027 Academic Calendar (PDF, one page), adopted by the RSS Board of Education on 6/25/2026. Every date below is transcribed from its list of dates and checked against its month grid; etl/build_schools.py checks each falls on a weekday (graduation, a Saturday, excepted). Teacher workdays before the first day (Aug 3-11) and after the last (May 27-28), and Memorial Day (May 31, 'school is already out'), are left out. The calendar's potential inclement weather make-up days and report card dates are marked only by symbols in its grid, so they aren't listed. The calendar gives no school start and end times and no count of student days. Hand-kept: replace with the 2027-2028 calendar when the district posts it.",
+  "_source": "Rowan-Salisbury Schools 2026-2027 Academic Calendar (PDF, one page), adopted by the RSS Board of Education on 6/25/2026. Every date below is transcribed from its list of dates and checked against its month grid; etl/build_schools.py checks each falls on a weekday (graduation, a Saturday, excepted). Teacher workdays before the first day (Aug 3-11) and after the last (May 27-28), and Memorial Day (May 31, 'school is already out'), are left out. The calendar's potential inclement weather make-up days and report card dates are marked only by symbols in its grid, so they aren't listed. The calendar gives no school start and end times and no count of student days. Hand-kept: replace with the 2027-2028 calendar when the district posts it. School start and end times are from the district's bell schedule pages (https://www.rssed.org/elementary-bell-schedules, https://www.rssed.org/ms-bell-schedules) and its Bell Times For Schools PDF (https://files.smartsites.parentsquare.com/7521/bell_times_-_bell_times_1.pdf, the only source for the high schools), read December 14, 2026.",
   "id": "rss",
   "name": "Rowan-Salisbury Schools",
   "color": "#d9622b",
@@ -53,5 +53,14 @@
     { "date": "2027-05-26", "title": "Last Day of School · End of Quarter 4", "kind": "last" },
     { "date": "2027-05-29", "title": "Graduation", "kind": "graduation", "weekend_ok": true }
   ],
-  "makeup_note": "The calendar marks potential inclement weather make-up days in its month grid; see the calendar PDF. It may be altered at the discretion of the Board of Education and/or administration."
+  "makeup_note": "The calendar marks potential inclement weather make-up days in its month grid; see the calendar PDF. It may be altered at the discretion of the Board of Education and/or administration.",
+  "times": [
+    { "school": "Elementary schools", "start": "07:30", "end": "14:30" },
+    { "school": "China Grove, Koontz, Millbridge, Morgan, Mt. Ulla and Shive Elementary", "start": "08:30", "end": "15:30" },
+    { "school": "Middle schools", "start": "07:30", "end": "14:30" },
+    { "school": "High schools", "start": "08:30", "end": "15:30" },
+    { "school": "Rowan County Early College", "start": "09:30", "end": "16:30" }
+  ],
+  "times_note": "Overton Elementary: 7:30 AM – 2:30 PM on the district's elementary bell schedule page, 8:30 AM – 3:30 PM on its Bell Times PDF. Henderson Independent High School: 9:30 AM – 4:30 PM in the PDF's high school table, 7:30 AM – 2:30 PM in its middle school table. Summit Virtual Academy: 8:00 AM – 3:00 PM on the district's pages, 8:00 AM – 3:30 PM on its PDF. The Rowan Achievement Center: 8:00 AM – 3:00 PM. Salisbury High has a different schedule on Wednesdays. The district doesn't publish its early release dismissal times.",
+  "times_source": { "label": "Rowan-Salisbury Schools: Bell Schedules (elementary and middle school pages, and the Bell Times For Schools PDF)", "url": "https://www.rssed.org/bell-schedules" }
 }

@@ -27,6 +27,7 @@ import { nextTrains, trainRow, nextCard as trNext, stationStatus as trStatus, ti
 import { countText as jobCount, staleNote as jobStale, careersButton as jobCareers, jobList, sectorColor as jobColor, fmtDay as jobDay, brandVars, brandHead } from "./sections/jobs.js";
 import { compassTile } from "./sections/compass.js";
 import { schoolTile } from "./sections/schools.js";
+import { winterSeason, winterTile } from "./sections/winterbreak.js";
 import { boardTile, BOARDS } from "./sections/boards.js";
 import { districtTile } from "./sections/districts.js";
 import { commissionersTile } from "./sections/commissioners.js";
@@ -982,6 +983,7 @@ export function tileDefs(data, COLORS) {
     data.rowan?.meetings?.length && { id: "rowan", opens: "rowan", size: "l", label: "Rowan Commissioners", build: (size) => commissionersTile("rowan", data.rowan, size, head) },
     data.districts?.districts?.length && { id: "districts", opens: "districts", size: "xl", label: "School District Map", build: (size) => districtTile(data.districts, data.boundaries, size, head) },
     data.rccc?.calendars?.length && { id: "rccc", opens: "rccc", size: "l", label: "Rowan-Cabarrus Community College", build: (size) => rcccTile(data.rccc, size, head) },
+    winterSeason(data) && { id: "winterbreak", opens: "winterbreak", size: "xl", label: "Schools Winter Break", build: (size) => winterTile(data, size, head) },
     data.kcs?.events?.length && { id: "kcs", opens: "kcs", size: "l", label: "Kannapolis City Schools", build: (size) => schoolTile(data.kcs, size, supHead(data.superintendents?.kcs, size)) },
     data.ccs?.events?.length && { id: "ccs", opens: "ccs", size: "l", label: "Cabarrus County Schools", build: (size) => schoolTile(data.ccs, size, supHead(data.superintendents?.ccs, size)) },
     ...Object.entries(BOARDS).map(([k, b]) => data[k]?.members?.length && { id: k, opens: k, size: "l", label: b.title, build: (size) => boardTile(k, data[k], size, head) }),

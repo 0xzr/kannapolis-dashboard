@@ -1,5 +1,5 @@
 {
-  "_source": "Cabarrus County Schools 2026-2027 Academic Calendar (PDF, one page; the posted file is named as approved 10/13/2025). Every date below is transcribed from its list of dates and checked against its color-coded month grids; etl/build_schools.py checks each falls on a weekday and that the student days add up to the calendar's semester totals (84 + 90). Staff-only workdays before the first day (Aug 5-11) and after the last (May 27, 28, June 1), and Memorial Day (May 31, after the last day), are left out: there is no school for students on them either way. 'Capped' and 'uncapped' workdays (the calendar's terms for staff workdays) are both shown as workdays. The calendar gives no school start and end times. Hand-kept: replace with the 2027-2028 calendar when the district posts it.",
+  "_source": "Cabarrus County Schools 2026-2027 Academic Calendar (PDF, one page; the posted file is named as approved 10/13/2025). Every date below is transcribed from its list of dates and checked against its color-coded month grids; etl/build_schools.py checks each falls on a weekday and that the student days add up to the calendar's semester totals (84 + 90). Staff-only workdays before the first day (Aug 5-11) and after the last (May 27, 28, June 1), and Memorial Day (May 31, after the last day), are left out: there is no school for students on them either way. 'Capped' and 'uncapped' workdays (the calendar's terms for staff workdays) are both shown as workdays. The calendar gives no school start and end times. Hand-kept: replace with the 2027-2028 calendar when the district posts it. School start, end and early dismissal times are from the district's Bell Schedules page (https://www.cabarrus.k12.nc.us/29984_2), by bus tier, read December 14, 2026.",
   "id": "ccs",
   "name": "Cabarrus County Schools",
   "color": "#0f5e8c",
@@ -46,5 +46,13 @@
   "terms": [
     { "name": "Semester 1", "days": 84 },
     { "name": "Semester 2", "days": 90 }
-  ]
+  ],
+  "times": [
+    { "school": "Elementary schools", "start": "08:15", "end": "15:00", "early": "12:00" },
+    { "school": "Middle schools", "start": "09:00", "end": "16:00", "early": "13:00" },
+    { "school": "High schools", "start": "07:15", "end": "14:15", "early": "11:00" },
+    { "school": "Early colleges", "start": "09:00", "end": "16:00", "early": null }
+  ],
+  "times_note": "W.R. Odell Elementary starts at 7:30 AM and lets out at 2:15 PM (11:00 AM on early dismissal days). The Performance Learning Center keeps the high school hours, and Opportunity School the middle school hours. The three early colleges (Cabarrus-Kannapolis Early College, Cabarrus Health Sciences Institute, Early College of Technology) don't let out early on early dismissal days.",
+  "times_source": { "label": "Cabarrus County Schools: Bell Schedules (2026-27)", "url": "https://www.cabarrus.k12.nc.us/29984_2" }
 }

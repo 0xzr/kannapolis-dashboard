@@ -72,7 +72,25 @@ export function upcoming(K, now = new Date(), { n = 99, quarters = false } = {})
 const dot = (state) => h("span", { class: `kcs-dot ${state}`, "aria-hidden": "true" });
 const row = (e, now) => h("li", { class: `kcs-row k-${e.kind}` }, h("b", {}, when(e, now)), h("span", {}, plain(e), e.makeup ? h("small", {}, " · possible make-up day") : null));
 
-const times = (K, cls) => h("ul", { class: `kcs-times${cls ? ` ${cls}` : ""}`, role: "list" }, K.times.map((s) => h("li", {}, h("span", {}, s.school), h("b", {}, `${clock(s.start)} – ${clock(s.end)}`))));
+/** A school level's early release dismissal: the bell schedule's own time ("12:00"; null: not dismissed early), or worked
+ *  out from the calendar's rule (Kannapolis City: "School is dismissed 3 hours early"); undefined when not published. */
+export function earlyAt(K, s) {
+  if (s.early !== undefined) return s.early;
+  const hrs = +(K.early_release || "").match(/(\d+) hours? early/)?.[1];
+  if (!hrs) return undefined;
+  const [hh, mm] = s.end.split(":").map(Number), m = hh * 60 + mm - hrs * 60;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+/** The school hours, the same for all three districts (Brad, Dec. 14, 2026): each level's start and end, and, where the
+ *  district publishes it, its early release time. */
+const times = (K, cls) => {
+  const early = K.times.some((s) => earlyAt(K, s) !== undefined);
+  return h("ul", { class: `kcs-times${cls ? ` ${cls}` : ""}`, role: "list" }, K.times.map((s) => { const e = earlyAt(K, s);
+    return h("li", {}, h("span", {}, s.school), h("b", {}, `${clock(s.start)} – ${clock(s.end)}`,
+      early ? h("small", {}, e === null ? "No early release" : e ? `Early release ${clock(e)}` : "") : null)); }));
+};
+const timesFoot = (K) => [K.times_note ? h("p", { class: "tile-meta" }, K.times_note) : null,
+  K.times_source ? h("p", { class: "tile-meta" }, "Times from ", ext(K.times_source.url, K.times_source.label), ".") : null];
 
 /** Ways to give to the district (kcs.json `give`; Brad, Dec. 8, 2026): each organization's purpose, where the money
  *  goes and how to give (its own Donate button: there are several ways to give, so the tile links here, not to one). */
@@ -174,7 +192,7 @@ export function renderSchool(K, sup) {
     h("section", { class: "card" }, h("h3", {}, "Coming up"),
       h("ul", { class: "kcs-list big", role: "list" }, upcoming(K, now, { n: 8, quarters: true }).map((e) => row(e, now)))),
     K.times ? h("section", { class: "card" }, h("h3", {}, "School start and end times"), times(K),
-      K.early_release ? h("p", { class: "tile-meta" }, `Early release days: ${K.early_release.charAt(0).toLowerCase()}${K.early_release.slice(1)}.`) : null) : null,
+      K.early_release ? h("p", { class: "tile-meta" }, `Early release days: ${K.early_release.charAt(0).toLowerCase()}${K.early_release.slice(1)}.`) : null, timesFoot(K)) : null,
     h("section", { class: "card" }, h("h3", {}, makeups.length ? "Inclement weather make-up days" : "Inclement weather"),
       makeups.length ? h("ul", { class: "kcs-makeup", role: "list" }, makeups.flatMap((e) => (e.end ? [e.date, e.end] : [e.date])).map((s) => h("li", {}, md(s, { weekday: "short", month: "long", day: "numeric", year: "numeric" })))) : null,
       h("p", { class: "tile-meta" }, K.makeup_note)),
