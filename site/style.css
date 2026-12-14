@@ -4510,3 +4510,9 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 @keyframes wb-hop { 0%, 60%, 100% { transform: translate(340px, 103px) scale(.8); } 30% { transform: translate(340px, 98px) scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .wb-scene * { animation: none !important; } }
 .card-mode .wb-scene * { animation: none !important; } /* the share picture: the snowball in hand, the sled at the top of the hill */
+.wb-call a { font-weight: 650; white-space: nowrap; color: var(--accent, #5aa0e6); text-decoration: none; }
+.wb-call-note span { font-style: italic; }
+.card-mode .wb-call { font-size: 11px; column-gap: 6px; }
+.card-mode .wb-call li { gap: 3px; }
+.wb-call a::before { content: "☎ "; }
+.card-mode .wb-call a::before { content: ""; }

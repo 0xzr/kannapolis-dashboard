@@ -62,5 +62,12 @@
     { "school": "Rowan County Early College", "start": "09:30", "end": "16:30" }
   ],
   "times_note": "Overton Elementary: 7:30 AM – 2:30 PM on the district's elementary bell schedule page, 8:30 AM – 3:30 PM on its Bell Times PDF. Henderson Independent High School: 9:30 AM – 4:30 PM in the PDF's high school table, 7:30 AM – 2:30 PM in its middle school table. Summit Virtual Academy: 8:00 AM – 3:00 PM on the district's pages, 8:00 AM – 3:30 PM on its PDF. The Rowan Achievement Center: 8:00 AM – 3:00 PM. Salisbury High has a different schedule on Wednesdays. The district doesn't publish its early release dismissal times.",
-  "times_source": { "label": "Rowan-Salisbury Schools: Bell Schedules (elementary and middle school pages, and the Bell Times For Schools PDF)", "url": "https://www.rssed.org/bell-schedules" }
+  "times_source": { "label": "Rowan-Salisbury Schools: Bell Schedules (elementary and middle school pages, and the Bell Times For Schools PDF)", "url": "https://www.rssed.org/bell-schedules" },
+  "kannapolis_schools_note": "The Rowan-Salisbury schools for a Kannapolis address in the district: the district's school locator (Edulog WebQuery, https://timswq.rss.k12.nc.us/livewq/webquery) gives Landis Elementary, Corriher-Lipe Middle and South Rowan High for 104 Rice St, Kannapolis, checked December 14, 2026. Hours from each school's School Schedule page, phone numbers from each school's website. The district doesn't publish early release dismissal times: its Early Release Days page (https://www.rssed.org/145283_3) says to contact your child's school.",
+  "kannapolis_schools": [
+    { "name": "Landis Elementary", "start": "07:30", "end": "14:30", "phone": "704-857-3111", "site": "https://les.rssed.org/school-schedule" },
+    { "name": "Corriher-Lipe Middle", "start": "07:30", "end": "14:30", "phone": "704-857-7946", "site": "https://clms.rssed.org/schedule-and-calendars" },
+    { "name": "South Rowan High", "start": "08:30", "end": "15:30", "phone": "704-857-1161", "site": "https://srhs.rssed.org/school-schedule" }
+  ],
+  "early_release_page": "https://www.rssed.org/145283_3"
 }

@@ -86,7 +86,13 @@ function column(b, size, now) {
     h("p", { class: `wb-status ${st.state}` }, st.text),
     h("dl", { class: "wb-dl" },
       h("div", { class: past(b.last) ? "past" : null }, h("dt", {}, "Early dismissal"), h("dd", {}, b.early ? day(b.early.date, { weekday: "long", month: "short", day: "numeric" }) : "None"),
-        b.early && !times ? h("small", {}, earlyTimes(b.K) ? "Dismissal times in the window" : "Dismissal times not published") : null,
+        // Rowan-Salisbury publishes no early release times (each school sets its own): in the same two rows as the other
+        // districts' times, the schools Kannapolis addresses go to, each with a number to call (Brad, Dec. 14, 2026)
+        b.early && !times && b.K.kannapolis_schools && size === "xl" ? h("ul", { class: "wb-times wb-call", role: "list" },
+          b.K.kannapolis_schools.map((x) => h("li", {}, h("span", {}, x.name.replace(/ (Elementary|Middle|High)$/, (m, l) => (l === "Elementary" ? " Elem." : ""))),
+            h("a", { href: `tel:${x.phone.replace(/\D/g, "")}`, title: `Call ${x.name}: ${x.phone}`, onclick: (ev) => ev.stopPropagation() }, x.phone.slice(4)))),
+          h("li", { class: "wb-call-note" }, h("span", {}, "Each school sets its time"))) : null,
+        b.early && !times && !(b.K.kannapolis_schools && size === "xl") ? h("small", {}, earlyTimes(b.K) ? "Dismissal times in the window" : "Each school sets its time") : null,
         times ? h("ul", { class: "wb-times", role: "list" }, times.map((t) => h("li", {}, h("span", {}, t.school.replace(/ schools?$/i, "")), h("b", {}, t.at)))) : null),
       h("div", { class: past(b.until) ? "past" : null }, h("dt", {}, "Out of school"), h("dd", {}, outSpan(b)), h("small", {}, `${daysOut(b)} days with the weekends`)),
       h("div", { class: "wb-back" }, h("dt", {}, "Back to school"), h("dd", {}, day(b.back, { weekday: "long", month: "short", day: "numeric" })))));
@@ -180,6 +186,11 @@ export function renderWinterBreak(D) {
         h("ul", { class: "kcs-list big", role: "list" },
           [...(b.early ? [b.early] : []), ...b.week].sort((x, y) => x.date.localeCompare(y.date)).map((e) => h("li", { class: `kcs-row k-${e.kind}${(e.end || e.date) < d ? " past" : ""}` }, h("b", {}, e.end ? span(e) : day(e.date)), h("span", {}, e.title)))),
         b.early && b.K.early_release ? h("p", { class: "tile-meta" }, `${earlyText(b)}.`) : null,
+        !times && b.early && b.K.kannapolis_schools ? [h("h4", {}, `Dismissal on ${day(b.early.date, { weekday: "long", month: "long", day: "numeric" })}`),
+          h("p", { class: "tile-meta" }, "The district doesn't publish early release times: each school sets its own (", ext(b.K.early_release_page, "Early Release Days"), "). Call the school. The Rowan-Salisbury schools the district's school locator gives for a Kannapolis address (104 Rice St); check yours with its Find My School:"),
+          h("ul", { class: "kcs-times", role: "list" }, b.K.kannapolis_schools.map((x) => h("li", {}, h("span", {}, ext(x.site, x.name)),
+            h("b", {}, `${clock(+x.start.slice(0, 2) * 60 + +x.start.slice(3))} – ${clock(+x.end.slice(0, 2) * 60 + +x.end.slice(3))}`, h("small", {}, h("a", { href: `tel:${x.phone.replace(/\D/g, "")}` }, `☎ ${x.phone}`)))))),
+          h("p", { class: "tile-meta" }, b.K.kannapolis_schools_note.replace(/ \(Edulog WebQuery, https:[^)]+\)| \(https:[^)]+\)/g, ""))] : null,
         times ? [h("h4", {}, `Dismissal on ${day(b.early.date, { weekday: "long", month: "long", day: "numeric" })}`),
           h("ul", { class: "kcs-times", role: "list" }, times.map((t) => h("li", {}, h("span", {}, t.school), h("b", {}, t.at)))),
           h("p", { class: "tile-meta" }, b.K.early_release ? `Each school's usual dismissal time, ${b.K.early_release.match(/\d+ hours?/)[0]} early, as the calendar says.` : ["From the district's ", ext(b.K.times_source.url, b.K.times_source.label), "."])] : null,
