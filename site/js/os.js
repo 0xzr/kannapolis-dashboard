@@ -853,6 +853,7 @@ function stopMedia(id) {
 export function closeWindow({ animate = true, pop = true } = {}) {
   if (!openId) return;
   const id = openId;
+  dialog.dispatchEvent(new Event("closing")); // before the zoom-out: a player lifted above the window (councilmeeting.js) goes home now
   stopMedia(id);
   const finish = () => {
     if (openId !== id) return; // reopened meanwhile

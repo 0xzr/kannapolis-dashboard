@@ -123,8 +123,58 @@ const livePlayer = (n) => {
   const cmd = (func, args = []) => frame.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
   const cover = h("button", { type: "button", class: "cm-sound", "aria-label": "Turn on the sound",
     onclick: (e) => { e.stopPropagation(); cmd("unMute"); cmd("setVolume", [100]); cmd("playVideo"); cover.remove(); } }, h("span", {}, "🔊 Tap for sound"));
+  watchWindow(n);
   return h("div", { class: "cm-live-player", "data-end": n.end.getTime() }, frame, cover);
 };
+
+// Opening the window while the tile's stream plays (Brad, Dec. 14, 2026: "can the player magically move to the window
+// while still playing?"): the player moves to a stage just under the window's title bar, outside the part that scrolls
+// (following the scroll lagged: "it feels buggy"), and back to the tile the moment the window starts closing (os.js
+// "closing"). Moving an iframe the usual way reloads it; moveBefore() moves it live: the same stream, still playing,
+// its sound as it was, YouTube's controls working (lifting it above the window instead left it behind the modal
+// window's inertness: no controls on hover). A browser without moveBefore (Safari, for now) gets the stream in the
+// window as a second player while the tile's pauses, and the tile's plays on when the window closes. Opened with no
+// tile player (a link, the City tab), the window's own slot plays the stream.
+let watching = false;
+function watchWindow(n) {
+  if (watching) return;
+  watching = true;
+  const dlg = document.getElementById("window");
+  if (!dlg) return;
+  let stage = null, moved = null, mark = null, paused = null;
+  const say = (player, func) => player.querySelector("iframe")?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+  const undock = () => {
+    if (moved && mark?.isConnected) mark.parentNode.moveBefore(moved, mark);
+    mark?.remove(); mark = null; moved = null;
+    if (paused) { say(paused, "playVideo"); paused = null; }
+    stage?.remove(); stage = null;
+  };
+  const opened = () => {
+    const sec = dlg.querySelector(".win-body #councilmeeting");
+    if (!sec || stage) return;
+    const tilePlayer = [...document.querySelectorAll(".tile-w .cm-live-player")].find((p) => p.querySelector("iframe"));
+    if (!tilePlayer) { // no stream to carry over: the window plays its own (removed on close, os.js stopMedia)
+      const slot = sec.querySelector(".cm-live-slot");
+      if (slot && !slot.firstChild) slot.append(livePlayer(n));
+      return;
+    }
+    sec.querySelector(".cm-live-slot")?.setAttribute("hidden", "");
+    stage = h("div", { class: "cm-live-stage" }, h("div", {}));
+    dlg.querySelector(".win-body").before(stage);
+    if (stage.moveBefore) {
+      mark = document.createComment("council stream");
+      tilePlayer.before(mark);
+      stage.firstChild.moveBefore(tilePlayer, null);
+      moved = tilePlayer;
+    } else {
+      say(tilePlayer, "pauseVideo"); paused = tilePlayer;
+      stage.firstChild.append(livePlayer(n));
+    }
+  };
+  new MutationObserver(() => (dlg.open ? opened() : undock())).observe(dlg, { attributes: true, attributeFilter: ["open"] });
+  dlg.addEventListener("closing", undock);
+  dlg.addEventListener("close", undock);
+}
 
 // The agenda item the Facebook picture features, by meeting day, picked by hand (Brad, Dec. 13, 2026: "the eastside
 // park issue"); a meeting without one gets the picture without it.
@@ -187,6 +237,7 @@ export function renderCouncilMeeting(n) {
     h("section", { class: "card cm-hero" },
       h("h3", {}, "Kannapolis City Council Meeting"),
       n.live ? h("p", { class: "cm-live-line" }, "● Live now") : null,
+      n.live && !CARD ? h("div", { class: "cm-live-slot" }) : null, // the tile's player is pinned here while the window is open (watchWindow)
       h("p", { class: "cm-date big" }, "🗓 ", whenLine(n.start)),
       h("p", { class: "cm-where big" }, "📍 ", placeText(n), " · ", ext(mapUrl(n), "Map ↗")),
       speaking(n),

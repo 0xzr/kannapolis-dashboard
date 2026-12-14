@@ -4426,7 +4426,13 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-live-head { margin: 2px 0 8px; font-size: 13px; letter-spacing: .02em; }
 .cm-live-player { position: relative; z-index: 2; /* above .tile-open, so a tap reaches the player (sound), not the window */ aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
 .cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.cm-sound { position: absolute; inset: 0; border: 0; margin: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 14px; }
+.cm-live-stage { flex: none; padding: 14px 20px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: center; }
+.cm-live-stage > div { width: min(100%, calc(40vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 12px; background: #000; overflow: hidden; }
+.cm-live-stage .cm-live-player { margin: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+@media (max-width: 720px) { .cm-live-stage { padding: 10px 14px 0; } }
+.cm-live-slot { aspect-ratio: 16 / 9; border-radius: 12px; background: #000; margin: 8px 0 12px; position: relative; overflow: hidden; }
+.cm-live-slot .cm-live-player { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
+.cm-sound { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); border: 0; margin: 0; padding: 0; background: none; cursor: pointer; z-index: 1; } /* just the pill: the rest of the video is YouTube's, its controls on hover (Brad, Dec. 14, 2026) */
 .cm-sound span { background: rgba(0,0,0,.72); color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .cm-sound:hover span, .cm-sound:focus-visible span { background: var(--bad-text, #d22); }
 .cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
