@@ -12,6 +12,14 @@ const clock = (s) => at(s).toLocaleTimeString("en-US", { hour: "numeric", minute
 /** The calendar writes some names in lower case ("open mic"): "Open Mic". */
 export const eventName = (e) => (e.name === e.name.toLowerCase() ? e.name.replace(/\b\w/g, (c) => c.toUpperCase()) : e.name);
 
+// Each kind of night its own emoji (Brad, Dec. 13, 2026), from the event's name, then the band's genre on the calendar
+const EMOJI = [[/line danc/i, "🤠"], [/karaoke/i, "🎤"], [/open mic/i, "🎙️"], [/bingo/i, "🎵"], [/trivia/i, "🧠"], [/ugly sweater/i, "🧶"],
+  [/piano/i, "🎹"], [/\bdj\b/i, "🎧"], [/bowl|football|playoff|\bbills\b|panthers/i, "🏈"], [/party/i, "🎉"], [/christmas|jingle/i, "🎄"],
+  [/80s|2000s|y2k/i, "📼"]];
+const GENRE = { rock: "🎸", country: "🤠", tribute: "🎸", pop: "🎶", dj: "🎧" };
+export const eventEmoji = (e) => EMOJI.find(([re]) => re.test(e.name))?.[1] || GENRE[(e.genre || "").toLowerCase()] || "🎶";
+const named = (e) => h("span", { class: "oa-name" }, h("span", { class: "oa-emoji", "aria-hidden": "true" }, eventEmoji(e)), " ", eventName(e));
+
 /** Old Armor in Made in Kannapolis, or null. */
 export const oldArmor = (made) => made?.makers?.find((m) => m.id === "old-armor") || null;
 
@@ -21,10 +29,10 @@ export function oldArmorTile(m, size, head, color) {
   const now = new Date(), live = next && at(next.start) <= now;
   const nextBlock = next ? h("div", { class: "gem-tile-now oa-next" }, h("img", { class: "oa-logo", src: "photos/local/old-armor-logo.png", alt: "", loading: "lazy" }),
     h("div", {}, h("div", { class: `bb-next-label${live ? " cm-live" : ""}` }, live ? "● On now" : showDay(next, now)),
-      h("div", { class: "gem-tile-title" }, eventName(next)),
+      h("div", { class: "gem-tile-title" }, named(next)),
       h("div", { class: "tile-meta" }, `${showTime(next)}${next.free ? " · Free" : ""}`)))
     : h("p", { class: "tile-meta" }, "Nothing on the calendar right now.");
-  const list = (n) => h("ul", { class: "ub-mini mk-shows" }, rest.slice(0, n).map((e) => h("li", {}, h("b", {}, `${showDay(e, now)} ${clock(e.start)}`), h("span", {}, eventName(e)))));
+  const list = (n) => h("ul", { class: "ub-mini mk-shows" }, rest.slice(0, n).map((e) => h("li", {}, h("b", {}, `${showDay(e, now)} ${clock(e.start)}`), h("span", {}, named(e)))));
   const where = h("p", { class: "tile-meta oa-where" }, statusLine(m, "", { compact: true }), " · 211 West Ave");
   if (size === "s") return h("div", { class: "tile-body" }, top, nextBlock);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top" }, nextBlock, h("div", {}, h("div", { class: "mini-head bb-mh" }, "Coming up"), list(3))));
@@ -53,7 +61,7 @@ export function renderOldArmor(m) {
       const d = at(`${key}T12:00`);
       return h("li", {},
         h("span", { class: "mk-show-date" }, h("small", {}, d.toLocaleDateString("en-US", { weekday: "short" })), h("b", {}, String(d.getDate())), h("small", {}, d.toLocaleDateString("en-US", { month: "short" }))),
-        h("span", {}, items.map((e) => h("span", { class: `oa-item${at(e.start) <= now ? " live" : ""}` }, h("b", {}, eventName(e)),
+        h("span", {}, items.map((e) => h("span", { class: `oa-item${at(e.start) <= now ? " live" : ""}` }, h("b", {}, named(e)),
           h("small", {}, [showTime(e), e.genre, e.free === false ? "Tickets" : e.free ? "Free" : null].filter(Boolean).join(" · "))))));
     }))),
 
