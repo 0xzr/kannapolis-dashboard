@@ -658,7 +658,7 @@ export const STORIES = {
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
     // Kannapolis Lens (Brad, Dec. 13, 2026: "I want him to have his own chapter"): RomanDA Photography, full width
     // the 2026 Christmas Parade's photos open Home for the days after it (Brad, Dec. 13, 2026: "for the next few days")
-    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], tab: "fun",
+    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"], tab: "fun",
       leads: PARADE_PHOTOS, during: { ...PARADE_PHOTOS, weekend: 0, name: "Kannapolis Lens: The Christmas Parade", blurb: "Saturday's Christmas Parade in pictures, by David of RomanDA Photography" } },
     // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
     // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
@@ -730,7 +730,7 @@ export const STORIES = {
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee"], big: ["gem"] },
-    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"] },
+    { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating and indoor mini golf", ids: ["parks", "baseball", "foxfire", "skateland", "putthaus"], big: ["foxfire", "skateland"], noSmall: true },
     { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore and a local podcast", ids: ["library", "editions", "ktown"] },
   ],

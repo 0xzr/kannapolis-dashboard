@@ -112,6 +112,13 @@ export function ceremony(n) {
 const agendaList = (items, total = items.length) => h("ul", { class: "cm-items", role: "list", "data-fit-total": total },
   items.map(kindItem), h("li", { class: "fit-more", "data-fit-more": "more on the agenda", style: "display: none" }));
 
+// While the meeting is live, the tile plays the City's stream itself (Brad, Dec. 13, 2026: "live stream in the council
+// tile when the meeting starts"): YouTube's no-cookie player, muted (browsers start only silent video by themselves;
+// tap the player for sound). data-end tells os.js refreshNow not to redraw Home under it until the meeting ends.
+const livePlayer = (n) => h("div", { class: "cm-live-player", "data-end": n.end.getTime() },
+  h("iframe", { src: `https://www.youtube-nocookie.com/embed/${n.video.id}?autoplay=1&mute=1&playsinline=1&rel=0`, title: `${n.video.title}: live`,
+    allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" }));
+
 // The agenda item the Facebook picture features, by meeting day, picked by hand (Brad, Dec. 13, 2026: "the eastside
 // park issue"); a meeting without one gets the picture without it.
 const FEATURED = { "2026-12-14": /Eastside Park/i };
@@ -132,6 +139,15 @@ export function councilTile(n, size, head) {
   // the small tile: a short date on one line ("MON, DEC 14 · 6 PM"), as the full one wraps to two on a phone
   const shortDate = h("div", { class: "cm-when" }, h("div", { class: "cm-date" },
     `${n.start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${clockText(n.start)}`.toUpperCase()));
+  if (n.live && !CARD && size !== "s") { // the stream, with the agenda beside it when there's room
+    const head = h("div", { class: "cm-live-head" }, h("span", { class: "cm-live" }, "● Live now"), h("span", { class: "tile-meta" }, " · tap the player for sound · "),
+      ext(n.video.url, "Open in YouTube ↗", "cm-live-yt"));
+    if (size === "m") return h("div", { class: "tile-body" }, top, head, livePlayer(n));
+    const all = tileAgenda(n);
+    return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size} cm-live-split` },
+      h("div", {}, head, livePlayer(n)),
+      h("div", { class: "cm-agenda-block" }, h("div", { class: "mini-head bb-mh" }, "On the agenda"), agendaList(all.slice(0, size === "xl" ? 9 : 7), all.length))));
+  }
   if (size === "s") return h("div", { class: "tile-body" }, top, shortDate, placeLine(true), speaking(n, true));
   if (size === "m") return h("div", { class: "tile-body" }, top, date, placeLine(false, speakInline), buttons(n, { compact: true }));
   // The Facebook picture (?card=, not the &portrait/&wide downloads): just when, where, and how to watch; no agenda

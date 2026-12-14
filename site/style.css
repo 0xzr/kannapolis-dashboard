@@ -4392,6 +4392,8 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .rd-strip.n1 { grid-template-columns: 1fr; }
 .rd-strip.n6 { grid-template-columns: repeat(3, 1fr); }
 .rd-strip img { width: 100%; height: 100%; min-height: 0; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+/* phones: tiles grow to their content, so the photos keep their own 3:2 shape (they had shrunk to a 5-pixel line) */
+@media (max-width: 720px) { .rd-strip { flex: none; } .rd-strip img { height: auto; } }
 .rd-caption { display: flex; flex-direction: column; gap: 2px; }
 .rd-caption b { font-size: 1.02rem; line-height: 1.25; }
 .rd-by { margin: 0; }
@@ -4418,3 +4420,10 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-feature .cm-items li { font-size: 1.2em; line-height: 1.4; margin-bottom: 8px; }
 .cm-feature-one .cm-items li { font-size: 1.35em; line-height: 1.45; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; white-space: normal; max-height: none; }
 .cm-feature .cm-kind { font-size: .7em; vertical-align: .15em; }
+
+/* The council meeting live in its tile (councilmeeting.js livePlayer, Brad, Dec. 13, 2026) */
+.cm-live-head { margin: 2px 0 8px; font-size: 13px; letter-spacing: .02em; }
+.cm-live-player { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
+.cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
+@media (max-width: 720px) { .cm-live-split { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr); align-content: start; } .cm-live-split > * { min-height: 0; } } /* a phone: the stream, the agenda under it */

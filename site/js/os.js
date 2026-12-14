@@ -560,6 +560,8 @@ const keyOf = (ranked) => (smart() ? "S" : "M") + ranked.map((r) => `${r.t.id}:$
 /** Re-render Home when the moment has moved on (a new reason, or a new order in Smart). */
 export function refreshNow() {
   if (!storied() || document.body.classList.contains("is-dragging") || document.body.classList.contains("editing")) return;
+  // not while a council meeting plays live on Home: a redraw would restart the stream (councilmeeting.js livePlayer)
+  if ([...document.querySelectorAll(".cm-live-player")].some((p) => p.isConnected && p.closest("#home") && +p.dataset.end > Date.now())) return;
   if (keyOf(rank(ordered(currentDefs))) !== homeKey) renderHome();
 }
 

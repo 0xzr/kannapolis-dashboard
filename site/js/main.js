@@ -256,6 +256,8 @@ function main() {
   });
   definePulse(() => pulses(D), (tab) => quiet(D, tab), () => countdowns(D)); // Smart tabs: what's timely right now, and what to say when nothing is
   setInterval(refreshNow, 10 * 60e3); // the picks follow the clock (morning weather, tonight's event)
+  // The council meeting goes live on the minute it starts, and leaves when it ends, not up to 10 minutes later
+  if (cm) for (const at of [cm.start, cm.end]) { const ms = at - Date.now() + 1500; if (ms > 0 && ms < 864e5) setTimeout(refreshNow, ms); }
   initOS({ defaultLayout: load("home_layout.json", { optional: true }) });
   if (cardMode()) return; // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
