@@ -422,7 +422,7 @@ function trim(c, items, day) {
 
 /** A tab's chapters as they are today: a chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or
  *  widget list for those dates; its `weekday` ({ 3: { ...changes } }) does the same on that day of the week (Home's
- *  Marketing Monday, Work Wednesday, and the weekend's Out & About, Eat & Drink, Shop Local). */
+ *  Marketing Monday, Work Wednesday, and the weekend's Sights & Sounds, Eat & Drink, Shop Local). */
 function storyToday(tab, now = new Date()) {
   const day = now.toLocaleDateString("en-CA");
   return STORIES[tab].map((c) => {
@@ -438,7 +438,7 @@ function story(list, blanks = []) {
   // A chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or widget list for those dates.
   const day = new Date().toLocaleDateString("en-CA");
   const chapters = storyToday(tab);
-  // `claims`: that chapter takes its widgets from the chapters they usually sit in (Parade Tomorrow takes the parade from Out & About)
+  // `claims`: that chapter takes its widgets from the chapters they usually sit in (Parade Tomorrow takes the parade from Sights & Sounds)
   const chOf = new Map([...chapters.filter((c) => !c.claims), ...chapters.filter((c) => c.claims)].flatMap((c) => c.ids.map((id) => [id, c])));
   const more = { id: "more", name: "More", blurb: "Everything else", ids: [], ...(tab === "home" ? { name: "Also Today", blurb: "", when: 30 } : {}) }, work = chapters.find((c) => c.id === "work") || more;
   const groups = new Map();
@@ -502,7 +502,7 @@ function story(list, blanks = []) {
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
     if (phone()) {
-      // `phoneTall` as a list (Home's Out & About): just those get two rows, for their animations; the rest are sized as if alone
+      // `phoneTall` as a list (Home's Sights & Sounds): just those get two rows, for their animations; the rest are sized as if alone
       const tall = Array.isArray(ch.c.phoneTall) ? ch.c.phoneTall : null;
       if (tall) { items.filter((r) => tall.includes(r.t.id)).forEach((r) => out.push({ ...r, size: "l", chapter })); items = items.filter((r) => !tall.includes(r.t.id)); }
       const n = items.filter((r) => !r.t.spacer).length, big = n <= 2 ? n : n % 2 ? 1 : 2;

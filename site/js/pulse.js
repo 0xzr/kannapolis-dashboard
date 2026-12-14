@@ -167,7 +167,7 @@ const RULES = {
     if (w?.alerts?.length) {
       const a = w.alerts.find((x) => /warning/i.test(x.event)) || w.alerts.find((x) => /watch|emergency/i.test(x.event)) || w.alerts[0], until = a.ends ? ` until ${a.ends.toLocaleString("en-US", { weekday: "short", hour: "numeric", ...(a.ends.getMinutes() ? { minute: "2-digit" } : {}) })}` : "";
       // A watch or warning (tornado, severe thunderstorm, winter storm…) puts the weather at the top of Home, above a
-      // chapter that usually leads (the weekend's Out & About); advisories and statements rank high but don't.
+      // chapter that usually leads (the weekend's Sights & Sounds); advisories and statements rank high but don't.
       const severe = /watch|warning|emergency/i.test(a.event || "");
       return { score: severe ? 98 : 80, urgent: severe, reason: `${a.event || a.headline}${until}` };
     }
@@ -208,7 +208,7 @@ const RULES = {
     if (days === 0 && mins < start + 150) return { score: 88, reason: mins >= start ? "Christmas Parade on now" : `Christmas Parade tonight at ${t}: West Ave closed` };
     if (days === 1) return { score: 62, reason: `Christmas Parade tomorrow at ${t}` };
     if (days > 1 && days < 7) return { score: 40, reason: `Christmas Parade ${new Date(`${p.date}T12:00`).toLocaleDateString("en-US", { weekday: "long" })} at ${t}` };
-    // Parade month (Brad, 2026-12-01: "it's December, let's put Parade tile on Home"): timely enough for Home's Out & About.
+    // Parade month (Brad, 2026-12-01: "it's December, let's put Parade tile on Home"): timely enough for Home's Sights & Sounds.
     if (ymd(now).slice(0, 7) === p.date.slice(0, 7)) return { score: 30, reason: `Christmas Parade ${new Date(`${p.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })} at ${t}` };
     return null;
   },
@@ -695,7 +695,7 @@ export const STORIES = {
     // At Home: Weather always, anything timely (a trash holiday, rain on the way), and the rest taking turns, four in all (Brad, Dec. 8, 2026)
     { id: "home", name: "At Home", blurb: "Weather, trash, water and bills", ids: ["weather", "waste", "utility", "drought", "water", "stormwater"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
-    // join Out & About until it's over (`during`, below).
+    // join Sights & Sounds until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 },
       weekday: { ...WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "surcee", "falls", "ktownmerch", "oldarmormerch"], big: ["surcee"], always: ["surcee"], weekend: 3 }),
@@ -704,7 +704,7 @@ export const STORIES = {
         1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
           ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch",
             "bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
-    // Weekends only: the Food & Drink tab's places, after Out & About (the rest of the week they share Shop & Eat Local).
+    // Weekends only: the Food & Drink tab's places, after Sights & Sounds (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
       weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["parade-roads", "incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Brad, Dec. 8, 2026)
@@ -714,7 +714,7 @@ export const STORIES = {
         // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width: above Friday Night Out
         // in the morning, under it from noon
         5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true, morning: true } } },
-    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "oldarmor", "marlowe", "clinton", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
+    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "marlowe", "clinton", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
