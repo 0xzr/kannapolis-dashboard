@@ -4776,3 +4776,9 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .nh-txt small { white-space: nowrap !important; }
 .nh-near li.nh-pl:has(.nh-txt) { align-items: flex-start; }
 .nh-near li.nh-pl:has(.nh-txt) .km-play, .nh-near li.nh-pl:has(.nh-txt) .nh-noplay { margin-top: 1px; }
+/* NC Music Hall of Fame, Large tile: lead + list on top, the state map filling the rest */
+.nh-l { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 6px; }
+.nh-l .tile-split { flex: none; gap: 18px; }
+.nh-l .nh-mapwrap { justify-content: center; }
+.nh-l .nh-mapwrap .nh-dots { width: auto; max-width: 100%; height: 100%; }
+.nh-l .nh-mapwrap { min-height: 150px; }

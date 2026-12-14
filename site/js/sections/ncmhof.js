@@ -105,16 +105,20 @@ export function ncmhofTile(N, size, head) {
     h("ul", { class: "nh-near", role: "list" }, near.slice(0, n).map((r) => h("li", { class: "nh-pl" }, play(r.p), h("span", { class: "nh-txt" }, h("b", {}, r.p.name), " ", h("small", {}, `${r.x.town}${r.p.year ? ` · ${r.p.year}` : ""}`)))))];
   if (size === "s") return h("div", { class: "tile-body" }, top, lead);
   if (size === "m") return h("div", { class: "tile-body" }, top, lead, dotMap(N));
-  if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top" }, h("div", {}, lead, dotMap(N)), h("div", {}, ...nearList(6))));
+  const eddie = () => N.spotlight ? h("div", { class: "nh-spot-mini" }, h("div", { class: "nh-spot-row" }, spotPerson(N)?.photo ? h("img", { src: spotPerson(N).photo, alt: "" }) : null,
+    h("div", {}, h("small", { class: "nh-kick" }, "In memory"), h("b", {}, N.spotlight.name), h("span", { class: "nh-yrs" }, "1926–2026"))),
+    h("small", {}, "Franklin-born record man, the Hall's first director; the lifetime award in his name goes to George Clinton")) : null;
+  // Large: the lead and Eddie Ray beside the nearby inductees (fit.js trims the list to the room), the state map across the bottom
+  if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "nh-l" },
+    h("div", { class: "tile-split top" }, h("div", {}, lead, eddie()), h("div", {}, ...nearList(10))),
+    h("div", { class: "nh-mapwrap" }, dotMap(N))));
   return h("div", { class: "tile-body" }, top, h("div", { class: "km-xl nh-xl" },
     h("div", { class: "km-col nh-mapcol-t" }, h("div", { class: "nh-lead-row" }, h("div", { class: "bb-next-label" }, "Right here in Kannapolis · free admission"), statusLine(st)), h("div", { class: "nh-mapwrap" }, dotMap(N)),
       h("p", { class: "tile-meta nh-legend" }, `${count} inductees · every dot a hometown · ★ the Hall`)),
     h("div", { class: "km-col" }, ...nearList(10)),
     h("div", { class: "km-col" }, h("div", { class: "mini-head" }, `The ${nw.year} class`),
       h("ul", { class: "nh-near", role: "list" }, nw.people.map((p) => h("li", { class: "nh-pl" }, play(p), h("span", { class: "nh-txt" }, h("b", {}, p.name), " ", h("small", {}, p.places[0]?.town || ""))))),
-      N.spotlight ? h("div", { class: "nh-spot-mini" }, h("div", { class: "nh-spot-row" }, spotPerson(N)?.photo ? h("img", { src: spotPerson(N).photo, alt: "" }) : null,
-        h("div", {}, h("small", { class: "nh-kick" }, "In memory"), h("b", {}, N.spotlight.name), h("span", { class: "nh-yrs" }, "1926–2026"))),
-        h("small", {}, "Franklin-born record man, the Hall's first director; the lifetime award in his name goes to George Clinton")) : null)));
+      eddie())));
 }
 
 export function renderNcmhof(N) {
