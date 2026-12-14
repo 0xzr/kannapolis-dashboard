@@ -146,10 +146,16 @@ STEPS = [
 ]
 
 
+# Steps with workflows of their own, left out of "everything" (no steps named): gas needs py-gasbuddy (Refresh gas),
+# incidents needs DRIVENC_API_KEY (Deploy, every build). Run in Refresh data's Monday "everything" run, they could only
+# fail and post a false alarm to the Harvester problems issue (Dec. 14, 2026). Named, they still run.
+OWN_WORKFLOW = {"gas", "incidents"}
+
+
 def main(only: list[str]) -> int:
     failed = []
     for name, fn in STEPS:
-        if only and name not in only:
+        if (only and name not in only) or (not only and name in OWN_WORKFLOW):
             continue
         t0 = time.time()
         log(f"=== {name}")
