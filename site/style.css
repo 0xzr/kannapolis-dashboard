@@ -703,6 +703,7 @@ button.chapter-lede.linked:focus-visible { outline: 2px solid var(--accent); out
 }
 body.editing .tile-remove { display: grid; }
 body.editing .tile-open { pointer-events: none; }
+body.editing .cm-live-player { pointer-events: none; } /* rearranging Home: drag the tile, don't play it */
 /* Edit mode: a widget's own links and buttons go quiet, so nothing inside it (a Reserve or Tickets button,
    a logo) can sit over or catch a tap meant for the size, pin, move or remove controls. */
 body.editing .tile-w > :not(.tile-top):not(.tile-grip):not(.tile-pin):not(.tile-remove):not(.size-picker) { pointer-events: none; }
@@ -4423,7 +4424,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 
 /* The council meeting live in its tile (councilmeeting.js livePlayer, Brad, Dec. 13, 2026) */
 .cm-live-head { margin: 2px 0 8px; font-size: 13px; letter-spacing: .02em; }
-.cm-live-player { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
+.cm-live-player { position: relative; z-index: 2; /* above .tile-open, so a tap reaches the player (sound), not the window */ aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
 .cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
 @media (max-width: 720px) { .cm-live-split { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr); align-content: start; } .cm-live-split > * { min-height: 0; } } /* a phone: the stream, the agenda under it */
