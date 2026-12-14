@@ -4670,3 +4670,109 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .gc-photo { position: relative; display: block; flex: none; line-height: 0; }
 .gc-photo small { position: absolute; right: 5px; bottom: 5px; line-height: 1.2; font-size: 9.5px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .55); padding: 1px 5px; border-radius: 4px; }
 .gc-hero .gc-photo small { font-size: 11px; right: 7px; bottom: 7px; }
+
+/* NC Music Hall of Fame (sections/ncmhof.js): the dot map, the near-Kannapolis list, the explorer (map + names) */
+.nh-dots { width: 100%; height: auto; margin-top: 8px; overflow: visible; }
+.nh-dots circle { fill: #2a6fb0; fill-opacity: .7; stroke: #9cc7ff; stroke-opacity: .6; stroke-width: 1; }
+.nh-star { fill: #ffcc33; font-size: 22px; text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.5); stroke-width: 2px; }
+.nh-legend { margin-top: 2px; }
+.nh-near { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+.nh-near li { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.nh-near li b, .nh-near li .nh-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh-near small { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh-near.big { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px 18px; font-size: 14.5px; }
+.nh-explore { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.nh-mapcol { position: sticky; top: 8px; }
+.nh-map { height: 470px; }
+.nh-list { max-height: 520px; overflow-y: auto; padding-right: 6px; }
+.nh-year + .nh-year { margin-top: 12px; }
+.nh-names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.nh-name { all: unset; cursor: pointer; display: inline-flex; flex-direction: column; padding: 5px 10px; border-radius: 9px; background: var(--surface-2, rgba(127,127,127,.12)); font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.nh-name small { font-weight: 400; color: var(--text-muted); font-size: 11.5px; }
+.nh-name:hover, .nh-name:focus-visible { background: color-mix(in oklab, #2a6fb0 30%, transparent); outline: none; }
+.nh-name.off { cursor: default; opacity: .75; }
+.nh-near.big .nh-name { display: inline; padding: 0; background: none; color: var(--accent, #6ea8fe); }
+.nh-pops { display: grid; gap: 8px; max-height: 250px; overflow-y: auto; }
+.nh-town { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 700; }
+.nh-pop { display: flex; gap: 9px; align-items: flex-start; }
+.nh-pop img { width: 54px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; }
+.nh-pop div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nh-pop small { color: var(--text-muted); }
+.nh-pop span { font-size: 12.5px; }
+.nh-pop.focus b { color: #2a6fb0; }
+.nh-pop-links { font-size: 12px !important; }
+.nh-hall { color: #ffcc33; font-size: 26px; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,.6); cursor: default; }
+.nh-news { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; }
+.nh-news b { font-variant-numeric: tabular-nums; color: var(--text-muted); font-weight: 600; margin-right: 4px; }
+.nh-hero .tr-status { font-size: 14px; }
+@media (max-width: 720px) { .nh-explore { grid-template-columns: 1fr; } .nh-mapcol { position: static; } .nh-map { height: 340px; } .nh-list { max-height: none; } }
+/* Eddie Ray spotlight (NC Music Hall of Fame window and tile) */
+.nh-spot { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; border-top: 3px solid #c9a227; }
+.nh-spot-pic { margin: 0; }
+.nh-spot-pic img { width: 100%; border-radius: 10px; display: block; filter: grayscale(.15); }
+.nh-spot-pic figcaption { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.nh-spot h3 { margin: 2px 0 6px; font-size: 22px; }
+.nh-spot h3 small { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+.nh-spot-lead { font-size: 15px; line-height: 1.5; margin: 0 0 8px; }
+.nh-spot-award { margin: 10px 0 4px; font-weight: 600; }
+.nh-spot-mini { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(201,162,39,.45); }
+.nh-spot-mini img { width: 46px; height: 58px; object-fit: cover; border-radius: 6px; flex: none; }
+.nh-spot-mini div { display: flex; flex-direction: column; min-width: 0; }
+.nh-spot-mini small { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
+.nh-spot-mini small:first-child { text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: #c9a227; }
+@media (max-width: 720px) { .nh-spot { grid-template-columns: 1fr; } .nh-spot-pic img { max-width: 220px; } }
+/* NC Hall tile: the state outline under the dots, and a wider map column */
+.nh-xl { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+.nh-state { fill: rgba(42, 111, 176, .13); stroke: rgba(156, 199, 255, .55); stroke-width: 1.4; stroke-linejoin: round; }
+.nh-city { fill: var(--text-muted, #999); font: 600 11px system-ui, sans-serif; letter-spacing: .02em; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; }
+.nh-home { fill: #ffcc33; }
+.nh-mapwrap { flex: 1; min-height: 0; display: flex; align-items: center; }
+.nh-mapwrap .nh-dots { margin-top: 4px; max-height: 100%; }
+.nh-xl .nh-near { gap: 5px; }
+.nh-xl { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; }
+.nh-lead-row .tr-status { margin-top: 2px; }
+.nh-yrs { font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.nh-spot-mini b { font-size: 16px; }
+.nh-xl { grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+.nh-spot-mini { flex-direction: column; align-items: stretch; gap: 7px; }
+.nh-spot-mini .nh-spot-row { display: flex; flex-direction: row; gap: 10px; align-items: center; }
+.nh-spot-row > div { display: flex; flex-direction: column; }
+.nh-spot-mini .nh-kick { text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: #c9a227; }
+.nh-spot-mini img { width: 42px; height: 52px; }
+.nh-yrs { font-size: 12.5px; }
+/* NC Hall: Apple previews beside names */
+.nh-near li.nh-pl { align-items: center; }
+.nh-pl .km-play { width: 20px; height: 20px; }
+.nh-pl .km-play::before { left: 7.5px; top: 5.5px; border-left-width: 7px; border-top-width: 4.5px; border-bottom-width: 4.5px; }
+.nh-pl .km-play.on::before { left: 6px; top: 6px; width: 2.5px; height: 8px; box-shadow: 5px 0 0 #fff; }
+.nh-noplay { width: 20px; flex: none; }
+.nh-song { display: flex !important; flex-direction: row !important; align-items: center; gap: 7px; font-size: 13px; margin-top: 3px; }
+.nh-song small { color: var(--text-muted); }
+.nh-pop .nh-song .km-play { width: 22px; height: 22px; }
+.nh-pop .nh-song .km-play::before { left: 8.5px; top: 6.5px; border-left-width: 7.5px; border-top-width: 4.5px; border-bottom-width: 4.5px; }
+.nh-spot-song { margin: 2px 0 8px; font-size: 14px; }
+/* Quieter ▶ in the Hall's lists: a red ring, filled only while playing (or on hover) */
+.nh-pl .km-play, .nh-song .km-play { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(250, 45, 72, .75); }
+.nh-pl .km-play::before, .nh-song .km-play::before { border-left-color: #fa2d48; }
+.nh-pl .km-play:hover, .nh-song .km-play:hover, .nh-pl .km-play.on, .nh-song .km-play.on { background: #fa2d48; box-shadow: none; }
+.nh-pl .km-play:hover::before, .nh-song .km-play:hover::before { border-left-color: #fff; }
+.nh-pl .km-play { width: 18px; height: 18px; }
+.nh-pl .km-play::before { left: 6.5px; top: 4.5px; border-left-width: 6.5px; border-top-width: 4.5px; border-bottom-width: 4.5px; }
+.nh-noplay { width: 18px; }
+.tile-w .nh-near li.nh-pl { gap: 7px; }
+/* The window's lists show whole names and places (no "…"): the line wraps instead (Brad, Dec. 14, 2026) */
+.nh-near.big li { flex-wrap: wrap; align-items: baseline; row-gap: 0; }
+.nh-near.big li.nh-pl { align-items: center; }
+.nh-near.big li b, .nh-near.big li .nh-name, .nh-near.big small { white-space: normal; overflow: visible; text-overflow: clip; }
+.nh-near.big li.nh-pl { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 9px; row-gap: 1px; align-items: center; }
+.nh-near.big li.nh-pl > :nth-child(2) { grid-column: 2; justify-self: start; }
+.nh-near.big li.nh-pl > small { grid-column: 2; }
+.nh-near.big { row-gap: 12px; }
+.nh-near.big + .tile-meta { margin-top: 14px; }
+/* Tile lists: whole names, wrapping under themselves (past the ▶) instead of "…" (Brad, Dec. 14, 2026) */
+.nh-txt { min-width: 0; line-height: 1.3; }
+.nh-txt b, .nh-txt small { overflow: visible !important; text-overflow: clip !important; }
+.nh-txt b { white-space: normal !important; }
+.nh-txt small { white-space: nowrap !important; }
+.nh-near li.nh-pl:has(.nh-txt) { align-items: flex-start; }
+.nh-near li.nh-pl:has(.nh-txt) .km-play, .nh-near li.nh-pl:has(.nh-txt) .nh-noplay { margin-top: 1px; }

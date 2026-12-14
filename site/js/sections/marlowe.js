@@ -28,16 +28,19 @@ export const upcomingShows = (M, now = new Date()) => (M.shows || []).filter((s)
 export const nearShow = (M, now) => upcomingShows(M, now).find((s) => NEAR.test(s.city)) || null;
 
 // One preview plays at a time; the button that started it shows ❚❚ until it ends or another starts.
+// (The old button is reset right away when another starts: the audio's "pause" event arrives only after the new song
+// has begun, so it's ignored unless the audio really is stopped. Brad, Dec. 14, 2026: buttons stuck on ❚❚.)
 let audio = null, playing = null;
+const off = (b) => { if (b) { b.classList.remove("on"); b.setAttribute("aria-label", b.dataset.label); } };
 function play(btn, url) {
   if (playing === btn) { audio.pause(); return; }
   if (!audio) {
     audio = new Audio();
-    const reset = () => { if (playing) { playing.classList.remove("on"); playing.setAttribute("aria-label", playing.dataset.label); } playing = null; };
-    audio.addEventListener("pause", reset); audio.addEventListener("ended", reset);
+    const stopped = () => { if (audio.paused || audio.ended) { off(playing); playing = null; } };
+    audio.addEventListener("pause", stopped); audio.addEventListener("ended", stopped);
   }
-  audio.pause();
-  audio.src = url; audio.play().catch(() => {});
+  off(playing);
+  audio.src = url; audio.play().catch(() => { off(btn); if (playing === btn) playing = null; });
   playing = btn; btn.classList.add("on"); btn.setAttribute("aria-label", `Pause ${btn.dataset.label.replace(/^Play /, "")}`);
 }
 export function playBtn(s) {

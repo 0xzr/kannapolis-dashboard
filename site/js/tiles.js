@@ -67,6 +67,7 @@ import { skatelandTile } from "./sections/skateland.js";
 import { romandaTile } from "./sections/romanda.js";
 import { marloweTile } from "./sections/marlowe.js";
 import { clintonTile } from "./sections/clinton.js";
+import { ncmhofTile } from "./sections/ncmhof.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { rcccTile } from "./sections/rccc.js";
@@ -628,6 +629,7 @@ export function tileDefs(data, COLORS) {
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.marlowe?.album?.songs?.length && { id: "marlowe", opens: "marlowe", size: "xl", label: "Kameron Marlowe", build: (size) => marloweTile(data.marlowe, size, head) },
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
+    data.ncmhof?.inductees?.length && { id: "ncmhof", opens: "ncmhof", size: "xl", label: "NC Music Hall of Fame", build: (size) => ncmhofTile(data.ncmhof, size, head) },
     data.romanda?.galleries?.length && { id: "romanda", opens: "romanda", size: "l", label: "RomanDA Photography", build: (size) => romandaTile(data.romanda, size, head) },
     data.skateland && { id: "skateland", opens: "skateland", size: "l", label: "Skateland", build: (size) => skatelandTile(data.skateland, size, head) },
     data.foxfire && { id: "foxfire", opens: "foxfire", size: "l", label: "Foxfire Lanes", build: (size) => foxfireTile(data.foxfire, data.kcs, size, head) },

@@ -1,0 +1,2196 @@
+{
+ "_source": "NC Music Hall of Fame (Brad, Dec. 14, 2026). Hand-kept here: each inductee's North Carolina place, read from the Hall's own biography (or, for the 2024-2026 classes not yet on its site, the Hall's announcement, which lists each with a hometown), with how the bio ties them to it: born, grew (grew up), formed (a group), from, home (lived or worked there), college, museum (Mike Curb), died (Kate Smith, whose bio gives only that). Four bios name no North Carolina town (The Embers, The Fantastic Shakers, The Sensational Nightingales, Billy Scott): listed, no dot. Coordinates: the Census Bureau's 2024 Gazetteer (NC places; a county's center, marked approx, for unincorporated communities not in it: Deep Gap, Flint Hill, Ingalls, and the county-only birthplaces). The visiting hours and details: the Hall's Visitor Information page (read Dec. 14, 2026). The inductee list, photos, years, events and news are read daily by etl/build_ncmhof.py from the Hall's site (its public WordPress API and inductee-year pages).",
+ "id": "ncmhof",
+ "name": "North Carolina Music Hall of Fame",
+ "color": "#2a6fb0",
+ "site": "https://northcarolinamusichalloffame.org",
+ "visit_url": "https://northcarolinamusichalloffame.org/visitor-information/",
+ "address": "600 Dale Earnhardt Boulevard, Kannapolis, NC 28081",
+ "phone": "704-934-2320",
+ "at": [
+  35.4948,
+  -80.6307
+ ],
+ "map": "https://www.google.com/maps/search/?api=1&query=North+Carolina+Music+Hall+of+Fame+600+Dale+Earnhardt+Blvd+Kannapolis+NC",
+ "hours": {
+  "open": [
+   [
+    "10:00",
+    "12:00"
+   ],
+   [
+    "13:00",
+    "16:00"
+   ]
+  ],
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "closed": "Closed Saturday & Sunday and all federal holidays, including Thanksgiving, Christmas and New Year's Day; sometimes closed for private events (the Hall's site says so when it is)."
+ },
+ "visit": [
+  "Free admission; donations are welcome (a 501(c)(3) nonprofit).",
+  "Inside the Curb Music & Motorsports Museum: more than 65 exhibits of inductee memorabilia, including Charlie Daniels' fiddle and Arthur Smith's banjo.",
+  "Group and school tours by appointment, also after hours and on weekends: call 704-934-2320.",
+  "Wheelchair accessible; free parking next to the entrance.",
+  "No bags (book bags, totes, large handbags), no drinks on the display floor, and no touching anything on display."
+ ],
+ "visit_sources": [
+  {
+   "label": "Visitor Information",
+   "url": "https://northcarolinamusichalloffame.org/visitor-information/"
+  },
+  {
+   "label": "2026 Inductees Announced (June 18, 2026)",
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  }
+ ],
+ "home": {
+  "mary-cardwell-dawson": [
+   {
+    "town": "Madison",
+    "at": [
+     36.394,
+     -79.976
+    ],
+    "how": "born"
+   }
+  ],
+  "loudon-wainwright-iii": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "bill-fatback-curtis": [
+   {
+    "town": "Fayetteville",
+    "at": [
+     35.0828,
+     -78.9735
+    ],
+    "how": "born"
+   }
+  ],
+  "george-beverly-shea": [
+   {
+    "town": "Montreat",
+    "at": [
+     35.648,
+     -82.2992
+    ],
+    "how": "home"
+   }
+  ],
+  "scotty-mccreery": [
+   {
+    "town": "Garner",
+    "at": [
+     35.6895,
+     -78.6146
+    ],
+    "how": "born"
+   }
+  ],
+  "fetchin-bones": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "formed"
+   }
+  ],
+  "betty-mabry-davis": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "bernard-edwards": [
+   {
+    "town": "Greenville",
+    "at": [
+     35.5964,
+     -77.3753
+    ],
+    "how": "born"
+   }
+  ],
+  "charlie-poole": [
+   {
+    "town": "Statesville",
+    "at": [
+     35.7855,
+     -80.873
+    ],
+    "how": "born"
+   }
+  ],
+  "nnenna-freelon": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "home"
+   }
+  ],
+  "janetpaschal": [
+   {
+    "town": "Reidsville",
+    "at": [
+     36.3413,
+     -79.6738
+    ],
+    "how": "born"
+   }
+  ],
+  "stephaniemills": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "home"
+   }
+  ],
+  "tony-rice": [
+   {
+    "town": "Reidsville",
+    "at": [
+     36.3413,
+     -79.6738
+    ],
+    "how": "home"
+   }
+  ],
+  "robert-bob-moog": [
+   {
+    "town": "Asheville",
+    "at": [
+     35.571,
+     -82.5527
+    ],
+    "how": "home"
+   }
+  ],
+  "squirrel-nut-zippers": [
+   {
+    "town": "Chapel Hill",
+    "at": [
+     35.9283,
+     -79.0414
+    ],
+    "how": "formed"
+   }
+  ],
+  "briarhoppers": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "home"
+   }
+  ],
+  "jermaine-dupri": [
+   {
+    "town": "Asheville",
+    "at": [
+     35.571,
+     -82.5527
+    ],
+    "how": "born"
+   }
+  ],
+  "michaeltmauldin": [
+   {
+    "town": "Murphy",
+    "at": [
+     35.0943,
+     -84.0249
+    ],
+    "how": "born"
+   }
+  ],
+  "donald-lawrence": [
+   {
+    "town": "Gastonia",
+    "at": [
+     35.2488,
+     -81.1864
+    ],
+    "how": "born"
+   }
+  ],
+  "charles-whitfield": [
+   {
+    "town": "Greensboro",
+    "at": [
+     36.0949,
+     -79.8236
+    ],
+    "how": "grew"
+   }
+  ],
+  "bigdaddykane": [
+   {
+    "town": "Wake Forest",
+    "at": [
+     35.9644,
+     -78.5133
+    ],
+    "how": "home"
+   }
+  ],
+  "elizabethcotton": [
+   {
+    "town": "Chapel Hill",
+    "at": [
+     35.9283,
+     -79.0414
+    ],
+    "how": "born"
+   }
+  ],
+  "mitch-easter-2": [
+   {
+    "town": "Winston-Salem",
+    "at": [
+     36.1029,
+     -80.2608
+    ],
+    "how": "born"
+   }
+  ],
+  "merlewatson": [
+   {
+    "town": "Deep Gap (Watauga County)",
+    "at": [
+     36.2354,
+     -81.7099
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "9th-wonder-2": [
+   {
+    "town": "Midway",
+    "at": [
+     35.9751,
+     -80.2204
+    ],
+    "how": "from"
+   }
+  ],
+  "chris-daughtry": [
+   {
+    "town": "Roanoke Rapids",
+    "at": [
+     36.446,
+     -77.6486
+    ],
+    "how": "born"
+   }
+  ],
+  "john-tesh": [
+   {
+    "town": "Raleigh",
+    "at": [
+     35.8319,
+     -78.641
+    ],
+    "how": "home"
+   }
+  ],
+  "calvin-richardson": [
+   {
+    "town": "Monroe",
+    "at": [
+     35.0016,
+     -80.5613
+    ],
+    "how": "born"
+   }
+  ],
+  "the-hoppers": [
+   {
+    "town": "Madison",
+    "at": [
+     36.394,
+     -79.976
+    ],
+    "how": "formed"
+   }
+  ],
+  "dolphus-ramseur": [
+   {
+    "town": "Concord",
+    "at": [
+     35.3921,
+     -80.6355
+    ],
+    "how": "born"
+   }
+  ],
+  "luther-barnes": [
+   {
+    "town": "Rocky Mount",
+    "at": [
+     35.9685,
+     -77.8083
+    ],
+    "how": "born"
+   }
+  ],
+  "ron-tyson": [
+   {
+    "town": "Monroe",
+    "at": [
+     35.0016,
+     -80.5613
+    ],
+    "how": "grew"
+   }
+  ],
+  "chuck-brown": [
+   {
+    "town": "Gaston",
+    "at": [
+     36.4952,
+     -77.6464
+    ],
+    "how": "born"
+   }
+  ],
+  "bucky-covington": [
+   {
+    "town": "Rockingham",
+    "at": [
+     34.9386,
+     -79.7603
+    ],
+    "how": "born"
+   }
+  ],
+  "etta-baker": [
+   {
+    "town": "Caldwell County",
+    "at": [
+     35.9664,
+     -81.5125
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "jim-lauderdale": [
+   {
+    "town": "Troutman",
+    "at": [
+     35.697,
+     -80.885
+    ],
+    "how": "born"
+   }
+  ],
+  "anthony-hamilton": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "born"
+   }
+  ],
+  "steep-canyon-rangers": [
+   {
+    "town": "Chapel Hill",
+    "at": [
+     35.9283,
+     -79.0414
+    ],
+    "how": "formed"
+   }
+  ],
+  "richard-lewis-spencer": [
+   {
+    "town": "Wadesboro",
+    "at": [
+     34.9638,
+     -80.0747
+    ],
+    "how": "born"
+   }
+  ],
+  "the-avett-brothers": [
+   {
+    "town": "Mount Pleasant",
+    "at": [
+     35.3943,
+     -80.4318
+    ],
+    "how": "born"
+   }
+  ],
+  "david-holt": [
+   {
+    "town": "Swannanoa",
+    "at": [
+     35.6008,
+     -82.3872
+    ],
+    "how": "home"
+   }
+  ],
+  "percy-heath": [
+   {
+    "town": "Wilmington",
+    "at": [
+     34.2092,
+     -77.8858
+    ],
+    "how": "born"
+   }
+  ],
+  "kellie-pickler": [
+   {
+    "town": "Albemarle",
+    "at": [
+     35.3581,
+     -80.1912
+    ],
+    "how": "born"
+   }
+  ],
+  "carolina-chocolate-drops": [
+   {
+    "town": "Boone",
+    "at": [
+     36.2138,
+     -81.6652
+    ],
+    "how": "formed"
+   }
+  ],
+  "blind-boy-fuller": [
+   {
+    "town": "Wadesboro",
+    "at": [
+     34.9638,
+     -80.0747
+    ],
+    "how": "born"
+   }
+  ],
+  "band-of-oz-3": [
+   {
+    "town": "Greenville",
+    "at": [
+     35.5964,
+     -77.3753
+    ],
+    "how": "formed"
+   }
+  ],
+  "eric-church": [
+   {
+    "town": "Granite Falls",
+    "at": [
+     35.7972,
+     -81.4244
+    ],
+    "how": "born"
+   }
+  ],
+  "jay-spell": [
+   {
+    "town": "Spivey's Corner",
+    "at": [
+     35.1982,
+     -78.4826
+    ],
+    "how": "born"
+   }
+  ],
+  "reverend-faircloth-barnes-bishop-f-c-barnes": [
+   {
+    "town": "Nash County",
+    "at": [
+     35.9659,
+     -77.9876
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "gerald-alston": [
+   {
+    "town": "Henderson",
+    "at": [
+     36.326,
+     -78.4149
+    ],
+    "how": "born"
+   }
+  ],
+  "nappy-brown": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "born"
+   }
+  ],
+  "warren-haynes": [
+   {
+    "town": "Asheville",
+    "at": [
+     35.571,
+     -82.5527
+    ],
+    "how": "born"
+   }
+  ],
+  "chuck-jackson": [
+   {
+    "town": "Winston-Salem",
+    "at": [
+     36.1029,
+     -80.2608
+    ],
+    "how": "born"
+   }
+  ],
+  "shirley-reeves-doris-jackson": [
+   {
+    "town": "Henderson",
+    "at": [
+     36.326,
+     -78.4149
+    ],
+    "how": "born"
+   },
+   {
+    "town": "Goldsboro",
+    "at": [
+     35.3782,
+     -77.9719
+    ],
+    "how": "born"
+   }
+  ],
+  "link-wray": [
+   {
+    "town": "Dunn",
+    "at": [
+     35.3116,
+     -78.613
+    ],
+    "how": "born"
+   }
+  ],
+  "little-eva": [
+   {
+    "town": "Belhaven",
+    "at": [
+     35.543,
+     -76.6231
+    ],
+    "how": "born"
+   }
+  ],
+  "loonis-mcglohon": [
+   {
+    "town": "Ayden",
+    "at": [
+     35.4694,
+     -77.4166
+    ],
+    "how": "born"
+   }
+  ],
+  "lou-donaldson": [
+   {
+    "town": "Badin",
+    "at": [
+     35.4072,
+     -80.1183
+    ],
+    "how": "born"
+   }
+  ],
+  "lulu-belle-scotty": [
+   {
+    "town": "Boone",
+    "at": [
+     36.2138,
+     -81.6652
+    ],
+    "how": "born"
+   },
+   {
+    "town": "Ingalls (Avery County)",
+    "at": [
+     36.0721,
+     -81.9203
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "maurice-williams": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "home"
+   }
+  ],
+  "mike-curb": [
+   {
+    "town": "Kannapolis",
+    "at": [
+     35.4793,
+     -80.638
+    ],
+    "how": "museum"
+   }
+  ],
+  "nantucket": [
+   {
+    "town": "Jacksonville",
+    "at": [
+     34.7297,
+     -77.3937
+    ],
+    "how": "formed"
+   }
+  ],
+  "nina-simone": [
+   {
+    "town": "Tryon",
+    "at": [
+     35.2088,
+     -82.2379
+    ],
+    "how": "born"
+   }
+  ],
+  "randy-travis": [
+   {
+    "town": "Marshville",
+    "at": [
+     34.9862,
+     -80.369
+    ],
+    "how": "born"
+   }
+  ],
+  "rick-dees": [
+   {
+    "town": "Greensboro",
+    "at": [
+     36.0949,
+     -79.8236
+    ],
+    "how": "grew"
+   }
+  ],
+  "roberta-flack": [
+   {
+    "town": "Black Mountain",
+    "at": [
+     35.6147,
+     -82.3255
+    ],
+    "how": "born"
+   }
+  ],
+  "ronnie-milsap": [
+   {
+    "town": "Robbinsville",
+    "at": [
+     35.3215,
+     -83.8095
+    ],
+    "how": "born"
+   }
+  ],
+  "shirley-caesar": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "stonewall-jackson": [
+   {
+    "town": "Tabor City",
+    "at": [
+     34.1545,
+     -78.8732
+    ],
+    "how": "born"
+   }
+  ],
+  "tab-smith": [
+   {
+    "town": "Kinston",
+    "at": [
+     35.2751,
+     -77.5934
+    ],
+    "how": "born"
+   }
+  ],
+  "the-catalinas": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "formed"
+   }
+  ],
+  "the-five-royales": [
+   {
+    "town": "Winston-Salem",
+    "at": [
+     36.1029,
+     -80.2608
+    ],
+    "how": "from"
+   }
+  ],
+  "thelonious-monk": [
+   {
+    "town": "Rocky Mount",
+    "at": [
+     35.9685,
+     -77.8083
+    ],
+    "how": "born"
+   }
+  ],
+  "tori-amos": [
+   {
+    "town": "Newton",
+    "at": [
+     35.6622,
+     -81.2323
+    ],
+    "how": "born"
+   }
+  ],
+  "victoria-livengood": [
+   {
+    "town": "Thomasville",
+    "at": [
+     35.8813,
+     -80.0815
+    ],
+    "how": "born"
+   }
+  ],
+  "wilbert-harrison": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "born"
+   }
+  ],
+  "william-oliver-swofford": [
+   {
+    "town": "North Wilkesboro",
+    "at": [
+     36.1728,
+     -81.1389
+    ],
+    "how": "born"
+   }
+  ],
+  "willie-weeks": [
+   {
+    "town": "Salemburg",
+    "at": [
+     35.0138,
+     -78.5027
+    ],
+    "how": "born"
+   }
+  ],
+  "les-brown": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "college"
+   }
+  ],
+  "kate-smith": [
+   {
+    "town": "Raleigh",
+    "at": [
+     35.8319,
+     -78.641
+    ],
+    "how": "died"
+   }
+  ],
+  "johnny-bristol": [
+   {
+    "town": "Morganton",
+    "at": [
+     35.7408,
+     -81.7003
+    ],
+    "how": "born"
+   }
+  ],
+  "johnny-grant": [
+   {
+    "town": "Goldsboro",
+    "at": [
+     35.3782,
+     -77.9719
+    ],
+    "how": "born"
+   }
+  ],
+  "john-p-kee": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "john-coltrane": [
+   {
+    "town": "Hamlet",
+    "at": [
+     34.8892,
+     -79.7106
+    ],
+    "how": "born"
+   }
+  ],
+  "jimmy-capps": [
+   {
+    "town": "Fayetteville",
+    "at": [
+     35.0828,
+     -78.9735
+    ],
+    "how": "born"
+   }
+  ],
+  "james-taylor": [
+   {
+    "town": "Carrboro",
+    "at": [
+     35.9262,
+     -79.087
+    ],
+    "how": "grew"
+   }
+  ],
+  "j-e-mainer": [
+   {
+    "town": "Concord",
+    "at": [
+     35.3921,
+     -80.6355
+    ],
+    "how": "home"
+   }
+  ],
+  "grady-tate": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "john-d-loudermilk": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "fred-foster": [
+   {
+    "town": "Rutherford County",
+    "at": [
+     35.4027,
+     -81.9196
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "fantasia": [
+   {
+    "town": "High Point",
+    "at": [
+     35.9908,
+     -79.9927
+    ],
+    "how": "born"
+   }
+  ],
+  "don-schlitz": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "don-gibson": [
+   {
+    "town": "Shelby",
+    "at": [
+     35.2904,
+     -81.5456
+    ],
+    "how": "born"
+   }
+  ],
+  "del-reeves": [
+   {
+    "town": "Sparta",
+    "at": [
+     36.503,
+     -81.1226
+    ],
+    "how": "born"
+   }
+  ],
+  "curly-seckler": [
+   {
+    "town": "China Grove",
+    "at": [
+     35.5725,
+     -80.5748
+    ],
+    "how": "born"
+   }
+  ],
+  "clay-aiken": [
+   {
+    "town": "Raleigh",
+    "at": [
+     35.8319,
+     -78.641
+    ],
+    "how": "born"
+   }
+  ],
+  "chairmen-of-the-board": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "home"
+   }
+  ],
+  "billy-taylor": [
+   {
+    "town": "Greenville",
+    "at": [
+     35.5964,
+     -77.3753
+    ],
+    "how": "born"
+   }
+  ],
+  "billy-edd-wheeler": [
+   {
+    "town": "Swannanoa",
+    "at": [
+     35.6008,
+     -82.3872
+    ],
+    "how": "college"
+   }
+  ],
+  "billy-crash-craddock": [
+   {
+    "town": "Greensboro",
+    "at": [
+     36.0949,
+     -79.8236
+    ],
+    "how": "born"
+   }
+  ],
+  "tony-brown": [
+   {
+    "town": "Greensboro",
+    "at": [
+     36.0949,
+     -79.8236
+    ],
+    "how": "born"
+   }
+  ],
+  "clyde-moody": [
+   {
+    "town": "Cherokee",
+    "at": [
+     35.4859,
+     -83.3011
+    ],
+    "how": "born"
+   }
+  ],
+  "earl-scruggs": [
+   {
+    "town": "Flint Hill (Cleveland County)",
+    "at": [
+     35.3346,
+     -81.5571
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "arthur-smith": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "home"
+   }
+  ],
+  "anthony-dean-griffey": [
+   {
+    "town": "High Point",
+    "at": [
+     35.9908,
+     -79.9927
+    ],
+    "how": "born"
+   }
+  ],
+  "alicia-bridges": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "born"
+   }
+  ],
+  "clyde-mcphatter": [
+   {
+    "town": "Durham",
+    "at": [
+     35.9779,
+     -78.8981
+    ],
+    "how": "born"
+   }
+  ],
+  "kay-kyser": [
+   {
+    "town": "Rocky Mount",
+    "at": [
+     35.9685,
+     -77.8083
+    ],
+    "how": "born"
+   }
+  ],
+  "bill-griffin": [
+   {
+    "town": "Greensboro",
+    "at": [
+     36.0949,
+     -79.8236
+    ],
+    "how": "home"
+   }
+  ],
+  "ben-e-king": [
+   {
+    "town": "Henderson",
+    "at": [
+     36.326,
+     -78.4149
+    ],
+    "how": "born"
+   }
+  ],
+  "jodeci": [
+   {
+    "town": "Charlotte",
+    "at": [
+     35.209,
+     -80.831
+    ],
+    "how": "formed"
+   }
+  ],
+  "doc-watson": [
+   {
+    "town": "Deep Gap (Watauga County)",
+    "at": [
+     36.2354,
+     -81.7099
+    ],
+    "approx": true,
+    "how": "born"
+   }
+  ],
+  "charlie-daniels": [
+   {
+    "town": "Wilmington",
+    "at": [
+     34.2092,
+     -77.8858
+    ],
+    "how": "born"
+   }
+  ],
+  "ben-folds": [
+   {
+    "town": "Winston-Salem",
+    "at": [
+     36.1029,
+     -80.2608
+    ],
+    "how": "born"
+   }
+  ],
+  "michael-english": [
+   {
+    "town": "Kenansville",
+    "at": [
+     34.9598,
+     -77.966
+    ],
+    "how": "born"
+   }
+  ],
+  "maceo-parker": [
+   {
+    "town": "Kinston",
+    "at": [
+     35.2751,
+     -77.5934
+    ],
+    "how": "born"
+   }
+  ],
+  "andy-griffith": [
+   {
+    "town": "Mount Airy",
+    "at": [
+     36.5085,
+     -80.6145
+    ],
+    "how": "born"
+   }
+  ],
+  "donna-fargo": [
+   {
+    "town": "Mount Airy",
+    "at": [
+     36.5085,
+     -80.6145
+    ],
+    "how": "born"
+   }
+  ],
+  "george-hamilton-iv": [
+   {
+    "town": "Winston-Salem",
+    "at": [
+     36.1029,
+     -80.2608
+    ],
+    "how": "born"
+   }
+  ],
+  "george-clinton": [
+   {
+    "town": "Kannapolis",
+    "at": [
+     35.4793,
+     -80.638
+    ],
+    "how": "born"
+   }
+  ],
+  "max-roach": [
+   {
+    "town": "Newland",
+    "at": [
+     36.088,
+     -81.9274
+    ],
+    "how": "born"
+   }
+  ],
+  "eddie-ray": [
+   {
+    "town": "Franklin",
+    "at": [
+     35.1794,
+     -83.3807
+    ],
+    "how": "born"
+   }
+  ]
+ },
+ "announced": [
+  {
+   "name": "Petey Pablo",
+   "year": 2024,
+   "places": [
+    {
+     "town": "Greenville",
+     "at": [
+      35.5964,
+      -77.3753
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2024-hall-of-fame-inductees/"
+  },
+  {
+   "name": "Clarence Avant",
+   "year": 2024,
+   "places": [
+    {
+     "town": "Greensboro",
+     "at": [
+      36.0949,
+      -79.8236
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2024-hall-of-fame-inductees/"
+  },
+  {
+   "name": "Merge Records",
+   "year": 2024,
+   "places": [
+    {
+     "town": "Durham",
+     "at": [
+      35.9779,
+      -78.8981
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2024-hall-of-fame-inductees/"
+  },
+  {
+   "name": "Tommy Faile",
+   "year": 2024,
+   "places": [
+    {
+     "town": "Charlotte",
+     "at": [
+      35.209,
+      -80.831
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2024-hall-of-fame-inductees/"
+  },
+  {
+   "name": "Bobby Hicks",
+   "year": 2024,
+   "places": [
+    {
+     "town": "Newton",
+     "at": [
+      35.6622,
+      -81.2323
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2024-hall-of-fame-inductees/"
+  },
+  {
+   "name": "Luke Combs",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Huntersville",
+     "at": [
+      35.4068,
+      -80.8687
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "Robert Deaton",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Fayetteville",
+     "at": [
+      35.0828,
+      -78.9735
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "Clyde Mattocks",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Kinston",
+     "at": [
+      35.2751,
+      -77.5934
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "David Childers",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Mount Holly",
+     "at": [
+      35.3144,
+      -81.0066
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "Hattie “Chatty Hatty” Leeper",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Charlotte",
+     "at": [
+      35.209,
+      -80.831
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "Dexter Romweber",
+   "year": 2025,
+   "places": [
+    {
+     "town": "Chapel Hill",
+     "at": [
+      35.9283,
+      -79.0414
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/announcing-the-2025-hall-of-fame-inductees-2/"
+  },
+  {
+   "name": "MC Sha-Rock",
+   "year": 2026,
+   "places": [
+    {
+     "town": "Wilmington",
+     "at": [
+      34.2092,
+      -77.8858
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  },
+  {
+   "name": "Sugar Bear",
+   "year": 2026,
+   "places": [
+    {
+     "town": "Red Springs",
+     "at": [
+      34.8061,
+      -79.1811
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  },
+  {
+   "name": "Arrogance",
+   "year": 2026,
+   "places": [
+    {
+     "town": "Chapel Hill",
+     "at": [
+      35.9283,
+      -79.0414
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  },
+  {
+   "name": "Barry Poss",
+   "year": 2026,
+   "places": [
+    {
+     "town": "Durham",
+     "at": [
+      35.9779,
+      -78.8981
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  },
+  {
+   "name": "Billy Strayhorn",
+   "year": 2026,
+   "places": [
+    {
+     "town": "Hillsborough",
+     "at": [
+      36.0779,
+      -79.098
+     ],
+     "how": "listed"
+    }
+   ],
+   "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+  }
+ ],
+ "award_2026": {
+  "name": "George Clinton",
+  "award": "Eddie Ray Lifetime Achievement Award",
+  "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+ },
+ "at_source": "Census Bureau geocoder: 600 S Dale Earnhardt Blvd, Kannapolis (Dec. 14, 2026)",
+ "spotlight": {
+  "name": "Eddie Ray",
+  "slug": "eddie-ray",
+  "dates": "Dec. 21, 1926 – June 21, 2026",
+  "from": "Franklin",
+  "kicker": "In memory · the Hall's first executive director",
+  "lead": "Born in Franklin, in the Smoky Mountains, Eddie Ray rose from stock boy to one of the first African American senior executives at a major record label, then came home: inducted in 2009, he became the Hall's first executive director and built it from the ground up. He died on June 21, 2026, at 99.",
+  "facts": [
+   "Steered MGM, Imperial, Capitol (its Tower division) and Cream/Hi Records in Memphis, working with Fats Domino, Rick Nelson, Lou Rawls, Al Green, the Osmonds, Mike Curb and many more.",
+   "At Capitol, the executive who brought Pink Floyd to American audiences.",
+   "Co-wrote “Hearts of Stone,” a hit on the pop, R&B and country charts at once; more than thirty artists recorded it, Elvis Presley and John Fogerty among them, and it's in the movie Goodfellas.",
+   "Appointed by President Reagan and confirmed by the Senate to the U.S. Copyright Royalty Tribunal: eight years, four as chairman.",
+   "Founded the Tennessee College of Recording Arts & Sciences, wrote a memoir, Against All Odds, and five books of poetry."
+  ],
+  "award": "The Hall's Eddie Ray Lifetime Achievement Award is named for him; in 2026 it goes to George Clinton.",
+  "photo_credit": "Photo: NC Music Hall of Fame",
+  "sources": [
+   {
+    "label": "Passing of Eddie Ray (the Hall, June 25, 2026)",
+    "url": "https://northcarolinamusichalloffame.org/passing-of-eddie-ray/"
+   },
+   {
+    "label": "His inductee page",
+    "url": "https://northcarolinamusichalloffame.org/inductee-item/eddie-ray/"
+   },
+   {
+    "label": "2026 Inductees Announced",
+    "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/"
+   }
+  ],
+  "song_track": 446472705,
+  "song_note": "“Hearts of Stone,” the Charms' 1954 hit he co-wrote"
+ },
+ "outline": [
+  [
+   -77.9,
+   36.545
+  ],
+  [
+   -80.294,
+   36.544
+  ],
+  [
+   -81.677,
+   36.588
+  ],
+  [
+   -81.708,
+   36.536
+  ],
+  [
+   -81.695,
+   36.467
+  ],
+  [
+   -81.742,
+   36.411
+  ],
+  [
+   -81.707,
+   36.335
+  ],
+  [
+   -81.765,
+   36.339
+  ],
+  [
+   -81.793,
+   36.362
+  ],
+  [
+   -81.855,
+   36.337
+  ],
+  [
+   -81.908,
+   36.302
+  ],
+  [
+   -82.034,
+   36.12
+  ],
+  [
+   -82.129,
+   36.104
+  ],
+  [
+   -82.149,
+   36.15
+  ],
+  [
+   -82.177,
+   36.142
+  ],
+  [
+   -82.213,
+   36.159
+  ],
+  [
+   -82.245,
+   36.131
+  ],
+  [
+   -82.29,
+   36.136
+  ],
+  [
+   -82.353,
+   36.116
+  ],
+  [
+   -82.41,
+   36.083
+  ],
+  [
+   -82.461,
+   36.008
+  ],
+  [
+   -82.558,
+   35.954
+  ],
+  [
+   -82.611,
+   35.967
+  ],
+  [
+   -82.615,
+   36.002
+  ],
+  [
+   -82.591,
+   36.034
+  ],
+  [
+   -82.637,
+   36.066
+  ],
+  [
+   -82.776,
+   36.001
+  ],
+  [
+   -82.786,
+   35.978
+  ],
+  [
+   -82.775,
+   35.972
+  ],
+  [
+   -82.805,
+   35.927
+  ],
+  [
+   -82.822,
+   35.922
+  ],
+  [
+   -82.874,
+   35.953
+  ],
+  [
+   -82.898,
+   35.945
+  ],
+  [
+   -82.902,
+   35.927
+  ],
+  [
+   -82.92,
+   35.929
+  ],
+  [
+   -82.896,
+   35.879
+  ],
+  [
+   -82.921,
+   35.868
+  ],
+  [
+   -82.916,
+   35.842
+  ],
+  [
+   -82.946,
+   35.824
+  ],
+  [
+   -82.962,
+   35.791
+  ],
+  [
+   -82.992,
+   35.774
+  ],
+  [
+   -83.074,
+   35.79
+  ],
+  [
+   -83.16,
+   35.765
+  ],
+  [
+   -83.186,
+   35.73
+  ],
+  [
+   -83.252,
+   35.72
+  ],
+  [
+   -83.254,
+   35.695
+  ],
+  [
+   -83.298,
+   35.657
+  ],
+  [
+   -83.351,
+   35.661
+  ],
+  [
+   -83.396,
+   35.623
+  ],
+  [
+   -83.446,
+   35.612
+  ],
+  [
+   -83.499,
+   35.563
+  ],
+  [
+   -83.584,
+   35.563
+  ],
+  [
+   -83.608,
+   35.58
+  ],
+  [
+   -83.64,
+   35.566
+  ],
+  [
+   -83.755,
+   35.565
+  ],
+  [
+   -83.82,
+   35.526
+  ],
+  [
+   -83.88,
+   35.519
+  ],
+  [
+   -83.912,
+   35.476
+  ],
+  [
+   -83.961,
+   35.464
+  ],
+  [
+   -84.023,
+   35.412
+  ],
+  [
+   -84.007,
+   35.372
+  ],
+  [
+   -84.039,
+   35.348
+  ],
+  [
+   -84.021,
+   35.301
+  ],
+  [
+   -84.053,
+   35.27
+  ],
+  [
+   -84.127,
+   35.241
+  ],
+  [
+   -84.184,
+   35.24
+  ],
+  [
+   -84.224,
+   35.269
+  ],
+  [
+   -84.29,
+   35.225
+  ],
+  [
+   -84.322,
+   34.988
+  ],
+  [
+   -83.109,
+   35.001
+  ],
+  [
+   -82.783,
+   35.086
+  ],
+  [
+   -82.782,
+   35.065
+  ],
+  [
+   -82.757,
+   35.067
+  ],
+  [
+   -82.727,
+   35.095
+  ],
+  [
+   -82.698,
+   35.096
+  ],
+  [
+   -82.682,
+   35.128
+  ],
+  [
+   -82.674,
+   35.117
+  ],
+  [
+   -82.643,
+   35.134
+  ],
+  [
+   -82.629,
+   35.126
+  ],
+  [
+   -82.546,
+   35.164
+  ],
+  [
+   -82.527,
+   35.156
+  ],
+  [
+   -82.478,
+   35.176
+  ],
+  [
+   -82.44,
+   35.166
+  ],
+  [
+   -82.392,
+   35.215
+  ],
+  [
+   -82.371,
+   35.181
+  ],
+  [
+   -82.291,
+   35.2
+  ],
+  [
+   -81.034,
+   35.149
+  ],
+  [
+   -81.052,
+   35.133
+  ],
+  [
+   -81.033,
+   35.107
+  ],
+  [
+   -81.057,
+   35.086
+  ],
+  [
+   -81.041,
+   35.045
+  ],
+  [
+   -80.935,
+   35.107
+  ],
+  [
+   -80.782,
+   34.936
+  ],
+  [
+   -80.797,
+   34.82
+  ],
+  [
+   -79.676,
+   34.805
+  ],
+  [
+   -78.499,
+   33.813
+  ],
+  [
+   -78.341,
+   33.855
+  ],
+  [
+   -78.145,
+   33.863
+  ],
+  [
+   -78.067,
+   33.848
+  ],
+  [
+   -78.013,
+   33.804
+  ],
+  [
+   -78.0,
+   33.767
+  ],
+  [
+   -77.954,
+   33.753
+  ],
+  [
+   -77.897,
+   33.788
+  ],
+  [
+   -77.894,
+   33.879
+  ],
+  [
+   -77.786,
+   34.125
+  ],
+  [
+   -77.691,
+   34.246
+  ],
+  [
+   -77.516,
+   34.382
+  ],
+  [
+   -77.161,
+   34.569
+  ],
+  [
+   -76.905,
+   34.632
+  ],
+  [
+   -76.693,
+   34.643
+  ],
+  [
+   -76.615,
+   34.618
+  ],
+  [
+   -76.572,
+   34.543
+  ],
+  [
+   -76.515,
+   34.535
+  ],
+  [
+   -76.483,
+   34.556
+  ],
+  [
+   -76.439,
+   34.64
+  ],
+  [
+   -76.316,
+   34.776
+  ],
+  [
+   -76.033,
+   35.0
+  ],
+  [
+   -75.808,
+   35.116
+  ],
+  [
+   -75.595,
+   35.183
+  ],
+  [
+   -75.519,
+   35.169
+  ],
+  [
+   -75.471,
+   35.209
+  ],
+  [
+   -75.402,
+   35.544
+  ],
+  [
+   -75.411,
+   35.66
+  ],
+  [
+   -75.438,
+   35.747
+  ],
+  [
+   -75.709,
+   36.245
+  ],
+  [
+   -75.797,
+   36.551
+  ],
+  [
+   -77.9,
+   36.545
+  ]
+ ],
+ "outline_source": "Census Bureau TIGERweb, State_County layer 0, North Carolina (STATE 37), simplified (maxAllowableOffset 0.01°), read Dec. 14, 2026; for the tile's small map",
+ "apple": {
+  "_note": "Apple previews, high-confidence matches only (Brad, Dec. 14, 2026): inductee name -> one Apple track id, each confirmed as the inductee's own recording (group and stage names included: the Shirelles, Oliver, Fatback Band, Daughtry, Funky 4+1, the Winstons, Mike Curb Congregation, Les Brown & His Band of Renown). Left out as same-name artists: David Holt, Tony Brown, Johnny Grant, Willie Weeks, Bill Griffin, Clyde Mattocks, Don Schlitz, Billy Scott, Jimmy Capps, Eddie Ray (his spotlight plays \"Hearts of Stone\"). Left out as not certain enough: Tommy Faile, Ron Tyson, Percy Heath, Bernard Edwards, Billy Taylor, Gerald Alston, The Catalinas, Nantucket, Tab Smith, Grady Tate, Sugar Bear. To add one, confirm it's them on Apple and add its track id.",
+  "Billy Strayhorn": 1461275056,
+  "MC Sha-Rock": 1638247529,
+  "David Childers": 1214556178,
+  "Dexter Romweber": 5877573,
+  "Luke Combs": 1666738581,
+  "Bobby Hicks": 1478937520,
+  "Petey Pablo": 1308758259,
+  "Betty Davis": 1790499351,
+  "Bill Fatback Curtis": 1621392986,
+  "Fetchin Bones": 716568371,
+  "George Beverly Shea": 1165915838,
+  "Loudon Wainwright III": 1440936146,
+  "Scotty McCreery": 1509818678,
+  "Charlie Poole": 1467438733,
+  "Janet Paschal": 1165986509,
+  "Nnenna Freelon": 1443849078,
+  "Stephanie Mills": 1440653607,
+  "Tony Rice": 1766154293,
+  "Donald Lawrence": 304729820,
+  "Jermaine Dupri": 190416781,
+  "Squirrel Nut Zippers": 1443757613,
+  "9th Wonder": 1491235367,
+  "Big Daddy Kane": 442164866,
+  "Elizabeth Cotten": 85122616,
+  "Mitch Easter": 954912392,
+  "Blind Boy Fuller": 306905775,
+  "Calvin Richardson": 1443307686,
+  "Chris Daughtry": 214412824,
+  "John Tesh": 1817648857,
+  "Luther Barnes": 691518636,
+  "The Hoppers": 1852682355,
+  "Anthony Hamilton": 298424131,
+  "Bucky Covington": 1476300385,
+  "Etta Baker": 5353114,
+  "Jim Lauderdale": 1741019109,
+  "Richard Lewis Spencer": 427200400,
+  "Steep Canyon Rangers": 1766138730,
+  "The Sensational Nightingales": 1443408309,
+  "Band of Oz": 1276631558,
+  "Carolina Chocolate Drops": 353602915,
+  "Chuck Brown": 1389319971,
+  "Kellie Pickler": 291537472,
+  "The Avett Brothers": 1440843607,
+  "Chuck Jackson": 537401001,
+  "Eric Church": 721280659,
+  "Nappy Brown": 1436507188,
+  "Reverend Faircloth Barnes (Bishop F.C. Barnes)": 307258577,
+  "The Fantastic Shakers": 6778578505,
+  "Warren Haynes": 203850899,
+  "Clay Aiken": 252509099,
+  "Fantasia": 207246319,
+  "Link Wray": 545183430,
+  "Little Eva": 1088697737,
+  "Lulu Belle & Scotty": 1035061800,
+  "The Embers": 1713255311,
+  "Alicia Bridges": 1444071075,
+  "Del Reeves": 1444067802,
+  "John P. Kee": 1473837186,
+  "Rick Dees": 1553456305,
+  "J.E. Mainer": 602573917,
+  "Jodeci": 1440637558,
+  "Lou Donaldson": 725829652,
+  "Shirley Reeves & Doris Jackson": 1442838977,
+  "Stonewall Jackson": 1435766571,
+  "Tori Amos": 962152981,
+  "Ben Folds": 190085186,
+  "Billy Edd Wheeler": 1519975136,
+  "Billy “Crash” Craddock": 1443754882,
+  "Clyde Moody": 6840041492,
+  "John D. Loudermilk": 299027484,
+  "Maceo Parker": 1347970529,
+  "Michael English": 74001078,
+  "Andy Griffith": 1448217970,
+  "Arthur Smith": 1016585579,
+  "Curly Seckler": 6788127558,
+  "Doc Watson": 711749578,
+  "Don Gibson": 254838374,
+  "Donna Fargo": 1444178270,
+  "Les Brown": 545194219,
+  "Maurice Williams": 1577000691,
+  "Shirley Caesar": 1167827933,
+  "William “Oliver” Swofford": 1444012070,
+  "Ben E King": 738196409,
+  "Clyde McPhatter": 63607906,
+  "Earl Scruggs": 1303951058,
+  "George Clinton": 713729310,
+  "James Taylor": 1480026462,
+  "John Coltrane": 962193194,
+  "Johnny Bristol": 1443998603,
+  "Kate Smith": 254980746,
+  "Max Roach": 310537747,
+  "Mike Curb": 1826831175,
+  "Nina Simone": 1445668114,
+  "Randy Travis": 307031224,
+  "Roberta Flack": 355038523,
+  "The Five Royales": 1644434622,
+  "Thelonious Monk": 1467953588,
+  "Wilbert Harrison": 193549230,
+  "Ronnie Milsap": 1450321004,
+  "Chairmen of the Board": 1704970853,
+  "Charlie Daniels": 188999991,
+  "Kay Kyser": 1779722437,
+  "Loonis McGlohon": 1171950294,
+  "George Hamilton IV": 778942799
+ }
+}

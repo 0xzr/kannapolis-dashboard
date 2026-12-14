@@ -70,7 +70,7 @@ export function renderClinton(C) {
 
     h("h3", { class: "about-h" }, "From Kannapolis"),
     h("div", { class: "card" }, h("ul", { class: "km-home", role: "list" }, C.hometown.map((x) => h("li", {}, x.text, " ", h("small", {}, "(", ext(x.url, x.source), ")")))),
-      h("div", { class: "gc-hall" }, h("b", {}, `🏛 See him in Kannapolis: ${H.name}`), h("span", {}, `${H.address} · ${H.note} `, ext(H.map, "Map ↗"), " · ", ext(H.url, "Visiting ↗")))),
+      h("div", { class: "gc-hall" }, h("b", {}, `🏛 See him in Kannapolis: ${H.name}`), h("span", {}, `${H.address} · ${H.note} `, ext(H.map, "Map ↗"), " · ", h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); openWindow("ncmhof"); } }, "The Hall of Fame ›")))),
 
     C.visit ? [h("h3", { class: "about-h" }, "He came home"), h("div", { class: "card gc-visit" },
       h("div", { class: "gc-visit-pics" }, h("img", { src: C.visit.photo, alt: "George Clinton, arms wide, in front of student art at G.W. Carver Elementary", loading: "lazy" }),
