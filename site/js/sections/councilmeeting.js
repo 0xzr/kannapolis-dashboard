@@ -114,10 +114,17 @@ const agendaList = (items, total = items.length) => h("ul", { class: "cm-items",
 
 // While the meeting is live, the tile plays the City's stream itself (Brad, Dec. 13, 2026: "live stream in the council
 // tile when the meeting starts"): YouTube's no-cookie player, muted (browsers start only silent video by themselves;
-// tap the player for sound). data-end tells os.js refreshNow not to redraw Home under it until the meeting ends.
-const livePlayer = (n) => h("div", { class: "cm-live-player", "data-end": n.end.getTime() },
-  h("iframe", { src: `https://www.youtube-nocookie.com/embed/${n.video.id}?autoplay=1&mute=1&playsinline=1&rel=0`, title: `${n.video.title}: live`,
-    allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" }));
+// tap for sound). data-end tells os.js refreshNow not to redraw Home under it until the meeting ends.
+// A tap on YouTube's player only pauses it; sound needs its small speaker icon (Brad, Dec. 14, 2026). So a cover over the
+// muted stream, "🔊 Tap for sound", unmutes it through the player's own commands (enablejsapi, postMessage) and goes away.
+const livePlayer = (n) => {
+  const frame = h("iframe", { src: `https://www.youtube-nocookie.com/embed/${n.video.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`, title: `${n.video.title}: live`,
+    allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" });
+  const cmd = (func, args = []) => frame.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  const cover = h("button", { type: "button", class: "cm-sound", "aria-label": "Turn on the sound",
+    onclick: (e) => { e.stopPropagation(); cmd("unMute"); cmd("setVolume", [100]); cmd("playVideo"); cover.remove(); } }, h("span", {}, "🔊 Tap for sound"));
+  return h("div", { class: "cm-live-player", "data-end": n.end.getTime() }, frame, cover);
+};
 
 // The agenda item the Facebook picture features, by meeting day, picked by hand (Brad, Dec. 13, 2026: "the eastside
 // park issue"); a meeting without one gets the picture without it.
@@ -140,7 +147,7 @@ export function councilTile(n, size, head) {
   const shortDate = h("div", { class: "cm-when" }, h("div", { class: "cm-date" },
     `${n.start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${clockText(n.start)}`.toUpperCase()));
   if (n.live && !CARD && size !== "s") { // the stream, with the agenda beside it when there's room
-    const head = h("div", { class: "cm-live-head" }, h("span", { class: "cm-live" }, "● Live now"), h("span", { class: "tile-meta" }, " · tap the player for sound · "),
+    const head = h("div", { class: "cm-live-head" }, h("span", { class: "cm-live" }, "● Live now"), h("span", { class: "tile-meta" }, " · "),
       ext(n.video.url, "Open in YouTube ↗", "cm-live-yt"));
     if (size === "m") return h("div", { class: "tile-body" }, top, head, livePlayer(n));
     const all = tileAgenda(n);

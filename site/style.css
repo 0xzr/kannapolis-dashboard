@@ -4426,6 +4426,9 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-live-head { margin: 2px 0 8px; font-size: 13px; letter-spacing: .02em; }
 .cm-live-player { position: relative; z-index: 2; /* above .tile-open, so a tap reaches the player (sound), not the window */ aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
 .cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cm-sound { position: absolute; inset: 0; border: 0; margin: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 14px; }
+.cm-sound span { background: rgba(0,0,0,.72); color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.cm-sound:hover span, .cm-sound:focus-visible span { background: var(--bad-text, #d22); }
 .cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
 @media (max-width: 720px) { .cm-live-split { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr); align-content: start; } .cm-live-split > * { min-height: 0; } } /* a phone: the stream, the agenda under it */
 
