@@ -64,6 +64,7 @@ import { putthausTile } from "./sections/putthaus.js";
 import { foxfireTile } from "./sections/foxfire.js";
 import { skatelandTile } from "./sections/skateland.js";
 import { romandaTile } from "./sections/romanda.js";
+import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
@@ -658,6 +659,8 @@ export function tileDefs(data, COLORS) {
             h("div", {}, h("div", { class: "mini-head bb-mh" }, "Live music"), mkShows(m, 7))));
       },
     },
+    // Old Armor Events: the brewery's own calendar (oldarmor.js; read for Made in Kannapolis)
+    oldArmor(made)?.events?.length && { id: "oldarmor", opens: "oldarmor", size: "m", label: "Old Armor Events", build: (size) => oldArmorTile(oldArmor(made), size, head, "#3f6e3c") },
     swanee && {
       id: "swanee", opens: "swanee", size: "m", label: "The Swanee Theatre",
       build: (size) => {
@@ -884,7 +887,9 @@ export function tileDefs(data, COLORS) {
     },
     // City Council Meeting: only while the next meeting's agenda and live stream are both posted (councilmeeting.js).
     (() => { const n = nextCouncil({ meetings, videos }); return n && { id: "councilmeeting", opens: "councilmeeting", size: "m", label: "Upcoming City Council Meeting", build: (size) => councilTile(n, size, head) }; })(),
-    parade && {
+    // only while it has something to show: a tile that draws nothing still took a slot, leaving a hole in its chapter
+    // (Brad, Dec. 13, 2026: Entertainment's Shows & Events)
+    parade && paradeStatus(parade) && {
       // Shown from the City's announcement through parade night, then it steps aside until next year's data.
       id: "parade", opens: "parade", size: "m", label: "Christmas Parade",
       build: (size) => {

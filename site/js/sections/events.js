@@ -38,7 +38,7 @@ export function whenLabel(e) {
 }
 
 /** A venue with its own widget here: the event's place opens it (the Swanee's show, the Gem's matinee, Old Armor's open mic). */
-export const VENUE_WIDGET = { "the swanee theatre": "swanee", "swanee theatre": "swanee", "gem theatre": "gem", "the gem theatre": "gem", "old armor beer company": "made",
+export const VENUE_WIDGET = { "the swanee theatre": "swanee", "swanee theatre": "swanee", "gem theatre": "gem", "the gem theatre": "gem", "old armor beer company": "oldarmor",
   "atrium health ballpark": "baseball", "village park": "parks", "kannapolis train station": "train", "editions": "editions", "gaelic alley": "gaelicalley",
   "provisions on main": "provisions", "foxfire lanes": "foxfire", "skateland": "skateland", "putthaus": "putthaus" };
 const place = (loc) => { const id = loc && VENUE_WIDGET[loc.toLowerCase()]; return id && document.getElementById(id) ? h("a", { href: `#${id}` }, loc) : loc; };

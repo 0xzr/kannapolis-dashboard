@@ -27,6 +27,7 @@ import { renderPutthaus } from "./sections/putthaus.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
 import { renderRomanda } from "./sections/romanda.js";
+import { oldArmor, renderOldArmor } from "./sections/oldarmor.js";
 import { renderGirlGrind } from "./sections/girlgrind.js";
 import { renderVv } from "./sections/venividivici.js";
 import { renderDouglas } from "./sections/douglas.js";
@@ -198,6 +199,7 @@ function main() {
   if (D.girlgrind) win("girlgrind", { title: "Girl Grind Beverage Co.", icon: "cup", color: D.girlgrind.color, render: () => renderGirlGrind(D.girlgrind) });
   if (D.douglas) win("douglas", { title: "Douglas Vineyards", icon: "wine", color: D.douglas.color, render: () => renderDouglas(D.douglas) });
   if (D.venividivici) win("venividivici", { title: "Veni Vidi Vici Cafe", icon: "cup", color: D.venividivici.color, render: () => renderVv(D.venividivici) });
+  if (oldArmor(D.made)?.events?.length) win("oldarmor", { title: "Old Armor Events", icon: "beer", color: "#3f6e3c", render: () => renderOldArmor(oldArmor(D.made)) });
   if (D.romanda?.galleries?.length) win("romanda", { title: "RomanDA Photography", icon: "camera", color: D.romanda.color, render: () => renderRomanda(D.romanda) });
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });

@@ -4427,3 +4427,12 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
 @media (max-width: 720px) { .cm-live-split { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr); align-content: start; } .cm-live-split > * { min-height: 0; } } /* a phone: the stream, the agenda under it */
+
+/* Old Armor Events (oldarmor.js, Dec. 13, 2026) */
+.oa-logo { width: 64px; height: 64px; object-fit: contain; flex: none; border-radius: 12px; background: rgb(255 255 255 / .06); padding: 4px; box-sizing: border-box; }
+.oa-logo.lg { width: 112px; height: 112px; padding: 8px; }
+.oa-where { margin-top: 8px; }
+.oa-days .oa-item { display: block; }
+.oa-days .oa-item + .oa-item { margin-top: 6px; }
+.oa-days .oa-item b, .oa-days .oa-item small { display: block; }
+.oa-days .oa-item.live b::before { content: "● "; color: var(--bad-text); }
