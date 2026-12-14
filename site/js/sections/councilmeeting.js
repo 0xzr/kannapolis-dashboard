@@ -112,6 +112,10 @@ export function ceremony(n) {
 const agendaList = (items, total = items.length) => h("ul", { class: "cm-items", role: "list", "data-fit-total": total },
   items.map(kindItem), h("li", { class: "fit-more", "data-fit-more": "more on the agenda", style: "display: none" }));
 
+// The agenda item the Facebook picture features, by meeting day, picked by hand (Brad, Dec. 13, 2026: "the eastside
+// park issue"); a meeting without one gets the picture without it.
+const FEATURED = { "2026-12-14": /Eastside Park/i };
+
 export function councilTile(n, size, head) {
   const top = head("gavel", "var(--icon-1)", "Upcoming City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
@@ -130,6 +134,21 @@ export function councilTile(n, size, head) {
     `${n.start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${clockText(n.start)}`.toUpperCase()));
   if (size === "s") return h("div", { class: "tile-body" }, top, shortDate, placeLine(true), speaking(n, true));
   if (size === "m") return h("div", { class: "tile-body" }, top, date, placeLine(false, speakInline), buttons(n, { compact: true }));
+  // The Facebook picture (?card=, not the &portrait/&wide downloads): just when, where, and how to watch; no agenda
+  // (Brad, Dec. 13, 2026: "too much information").
+  const q = new URLSearchParams(location.search);
+  if (q.has("card") && !q.has("portrait") && !q.has("wide")) {
+    // beside it, the agenda item picked by hand for that meeting (FEATURED); without one, the public hearings, the
+    // residents' say (Brad, Dec. 13, 2026: "highlight Public Hearings as a priority"), as many as fit
+    const all = tileAgenda(n), pick = FEATURED[n.m.start?.slice(0, 10)], hit = pick && all.find((x) => pick.test(x.title));
+    const hearings = all.filter((x) => /^public hearing$/i.test(x.kind || ""));
+    const shown = hit ? [hit] : hearings;
+    return h("div", { class: "tile-body cm-card" }, top, h("div", { class: `cm-card-main${shown.length ? " cm-card-split" : ""}` },
+      h("div", {}, when, where(n), speaking(n, true), buttons(n)),
+      shown.length ? h("div", { class: `cm-feature${hit ? " cm-feature-one" : ""}` },
+        h("div", { class: "mini-head bb-mh" }, hit ? "On the agenda" : shown.length > 1 ? "Public hearings" : "Public hearing"),
+        hit ? h("ul", { class: "cm-items", role: "list" }, kindItem(hit)) : (() => { const l = agendaList(shown.map((x) => ({ ...x, kind: null }))); l.lastChild.dataset.fitMore = "more public hearing"; return l; })()) : null));
+  }
   const all = tileAgenda(n), items = all.slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
   return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size}` },
     h("div", {}, when, where(n), speaking(n, true), buttons(n, { compact: true }),

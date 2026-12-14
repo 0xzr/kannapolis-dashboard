@@ -35,7 +35,7 @@ function sayMore(list) {
   const more = list.querySelector(":scope > li.fit-more");
   if (!more) return;
   const left = Math.max(+list.dataset.fitTotal || 0, [...list.children].filter((li) => li.tagName === "LI" && !li.classList.contains("fit-more")).length) - rowsOf(list).length;
-  more.textContent = left > 0 ? `+ ${left} ${more.dataset.fitMore}` : "";
+  more.textContent = left > 0 ? `+ ${left} ${more.dataset.fitMore}${left > 1 && /hearing$/.test(more.dataset.fitMore) ? "s" : ""}` : ""; // "+ 2 more public hearings"
   more.style.display = left > 0 ? "" : "none";
   more.style.visibility = "";
 }

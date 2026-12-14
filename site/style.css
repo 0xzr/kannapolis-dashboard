@@ -4407,3 +4407,14 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .rd-gallery { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
 .rd-cover { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
 .rd-cover img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
+
+/* The council meeting's Facebook picture (councilmeeting.js, ?card=): just when, where and how to watch, drawn large
+   to fill the card (Brad, Dec. 13, 2026: "too much information") */
+.cm-card { display: flex; flex-direction: column; height: 100%; }
+.cm-card-main { flex: 1; display: flex; flex-direction: column; justify-content: center; zoom: 1.6; padding-bottom: 6px; }
+.cm-card-split { display: grid; grid-template-columns: auto 1fr; gap: 0 44px; align-items: center; zoom: 1.3; }
+.cm-feature { border-left: 1px solid var(--border); padding-left: 36px; max-height: 330px; display: flex; flex-direction: column; }
+.cm-feature .cm-items { min-height: 0; flex: 1; }
+.cm-feature .cm-items li { font-size: 1.2em; line-height: 1.4; margin-bottom: 8px; }
+.cm-feature-one .cm-items li { font-size: 1.35em; line-height: 1.45; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; white-space: normal; max-height: none; }
+.cm-feature .cm-kind { font-size: .7em; vertical-align: .15em; }

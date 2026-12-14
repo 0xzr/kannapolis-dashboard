@@ -12,9 +12,6 @@ const [exe, page, outDir, date, skipArg = "", workersArg = "5"] = process.argv.s
 // Widgets whose window offers a "Download image" (site/js/share.js DOWNLOADS, the wide one): the same card at 1080×1350
 // (4:5, Facebook and Instagram's portrait) drawn at twice the pixels, 2160×2700, as share/w/<id>-portrait.jpg.
 const PORTRAIT = new Set(["councilmeeting"]);
-// Widgets whose Facebook picture is the wide (16:9) one itself, in place of the 1200×630 card (Brad, Dec. 11, 2026:
-// "I want this exact image to be the facebook share preview image, no changes"): it's written under the day's name too.
-const SHARE_WIDE = new Set(["councilmeeting"]);
 const skip = new Set(skipArg.split(",").filter(Boolean));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let prof = mkdtempSync(join(tmpdir(), "kdash-cards-"));
@@ -140,10 +137,6 @@ try {
           await c.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
           if (tall?.result?.data) {
             writeFileSync(join(outDir, `${w.id}-${shape}.jpg`), Buffer.from(tall.result.data, "base64"));
-            if (shape === "wide" && SHARE_WIDE.has(w.id)) {
-              writeFileSync(join(outDir, `${w.id}-${date}.jpg`), Buffer.from(tall.result.data, "base64"));
-              shots[w.id] = `share/w/${w.id}-${date}.jpg`; sizes[w.id] = [width * 2, height * 2];
-            }
           }
         }
       } catch (e) { process.stderr.write(`card ${w.id}: ${e.message}\n`); }
