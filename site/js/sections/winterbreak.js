@@ -177,7 +177,9 @@ export function renderWinterBreak(D) {
     h("section", { class: "card wb-hero" },
       h("div", { class: "bb-next-label" }, `Winter break ${yr}–${+yr + 1}`),
       h("ul", { class: "wb-summary", role: "list" }, all.map((b) => h("li", { style: `--wb: ${b.K.color}` },
-        h("b", {}, short(b.K)), h("span", {}, `Last day ${day(b.last)}${b.early ? " (early dismissal)" : ""} · out ${outSpan(b, { month: "short", day: "numeric" })} · back ${day(b.back, { weekday: "long", month: "short", day: "numeric" })}`))))),
+        h("b", {}, short(b.K)), h("span", {}, `Last day ${day(b.last)}${b.early ? " (early dismissal)" : ""} · out ${outSpan(b, { month: "short", day: "numeric" })} · back ${day(b.back, { weekday: "long", month: "short", day: "numeric" })}`)))),
+      // the kids out in the snow here too, along the bottom of the summary (Brad, Dec. 14, 2026)
+      Object.assign(snowScene(), { className: "wb-scene wb-scene-win" })),
     all.map((b) => {
       const st = status(b, now), times = earlyTimes(b.K);
       return h("section", { class: "card wb-card", style: `--wb: ${b.K.color}` },

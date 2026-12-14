@@ -4516,3 +4516,6 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .card-mode .wb-call li { gap: 3px; }
 .wb-call a::before { content: "☎ "; }
 .card-mode .wb-call a::before { content: ""; }
+/* in the window: along the bottom of the summary card, out to its edges, taller (there is room) */
+.wb-scene-win { flex: none; aspect-ratio: 15 / 1; min-height: 72px; max-height: none; margin: 16px -20px -20px; } /* the whole scene where it's wide enough; the middle of it on a phone */
+@media (max-width: 720px) { .wb-scene-win { aspect-ratio: auto; height: 84px; width: auto; } }
