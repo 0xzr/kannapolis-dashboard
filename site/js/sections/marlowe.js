@@ -7,10 +7,10 @@ import { h, fill } from "../ui.js";
 import { openWindow } from "../os.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA");
-const noon = (s) => new Date(`${s}T12:00`);
-const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls, onclick: (ev) => ev.stopPropagation() }, label);
-const day = (s, o = { weekday: "short", month: "short", day: "numeric" }) => noon(s).toLocaleDateString("en-US", o);
-const daysTo = (s, now = new Date()) => Math.round((noon(s) - noon(ymd(now))) / 864e5);
+export const noon = (s) => new Date(`${s}T12:00`);
+export const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls, onclick: (ev) => ev.stopPropagation() }, label);
+export const day = (s, o = { weekday: "short", month: "short", day: "numeric" }) => noon(s).toLocaleDateString("en-US", o);
+export const daysTo = (s, now = new Date()) => Math.round((noon(s) - noon(ymd(now))) / 864e5);
 const NEAR = /, (NC|SC)$/; // the shows closest to Kannapolis: North and South Carolina
 
 /** The album's state: { out, days, text } — "New album Fri, Jan 22 · 39 days", "Out today", "Out now". */
@@ -40,7 +40,7 @@ function play(btn, url) {
   audio.src = url; audio.play().catch(() => {});
   playing = btn; btn.classList.add("on"); btn.setAttribute("aria-label", `Pause ${btn.dataset.label.replace(/^Play /, "")}`);
 }
-function playBtn(s) {
+export function playBtn(s) {
   const label = `Play a 30-second preview of ${s.title}`;
   return h("button", { type: "button", class: "km-play", "data-label": label, "aria-label": label, title: "30-second preview (Apple Music)",
     onclick: (ev) => { ev.stopPropagation(); play(ev.currentTarget, s.preview); } });
@@ -85,7 +85,7 @@ function legs(M, shows) {
 }
 
 /** A video: its thumbnail until tapped, then YouTube's no-cookie player in its place. */
-function video(v) {
+export function video(v) {
   const box = h("div", { class: "km-video" });
   const start = () => fill(box, h("iframe", { src: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`, title: v.title,
     allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" }));

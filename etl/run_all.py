@@ -15,6 +15,7 @@ import build_editions
 import build_ccm
 import build_romanda
 import build_marlowe
+import build_clinton
 import build_events
 import build_explore
 import build_fire
@@ -99,7 +100,8 @@ STEPS = [
     ("swanee", build_swanee.main),
     ("made", build_made.main),
     ("editions", build_editions.main),
-    ("marlowe", build_marlowe.main),  # Kameron Marlowe: Apple's public catalog and his YouTube feed
+    ("marlowe", build_marlowe.main),
+    ("clinton", build_clinton.main),  # George Clinton: Apple's public catalog and his YouTube feed  # Kameron Marlowe: Apple's public catalog and his YouTube feed
     ("romanda", build_romanda.main),  # RomanDA Photography: David's portfolio galleries (Zenfolio's public API)
     ("ccm", build_ccm.main),  # Cooperative Christian Ministry: pantry closings, pantry needs, Christmas
     ("whataburger", build_whataburger.main),

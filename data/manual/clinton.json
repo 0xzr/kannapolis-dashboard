@@ -1,0 +1,77 @@
+{
+  "_source": "George Clinton, born in Kannapolis (Brad, Dec. 14, 2026: Entertainment's Hometown Music, after Kameron Marlowe). Hand-kept, each with its source: the hometown facts (North Carolina Music Hall of Fame; UNC Libraries' North Carolina Collection, quoting Mark Kemp in The Charlotte Observer), the Oxford American's Kannapolis reporting (Dave Tompkins, \"Can We Get to That\", Winter 2018), his honors (Rock & Roll Hall of Fame, NC Music Hall of Fame, Wikipedia for the rest), the Mothership (the Smithsonian's open-access record, read Dec. 14, 2026), and his shows (Jam Cruise's own lineup page; the Las Vegas date from ticket listings, not yet on the Westgate's pages: his site's tour list comes from Bandsintown, whose feed needs a key this dashboard doesn't have). Read daily by etl/build_clinton.py: the classics' 30-second previews and his newest releases (Apple's public catalog: George Clinton, Parliament and Funkadelic), and his YouTube channel's newest videos.",
+  "id": "clinton",
+  "name": "George Clinton",
+  "color": "#8e3fb4",
+  "apple_artists": [
+    { "id": 291329, "name": "George Clinton" },
+    { "id": 79943, "name": "Parliament" },
+    { "id": 32181103, "name": "Funkadelic" }
+  ],
+  "youtube_channel": "UCEcVmk43YMmc_6CrwrufEnA",
+  "links": {
+    "site": "https://georgeclinton.com",
+    "tour": "https://georgeclinton.com/tour-dates/",
+    "youtube": "https://www.youtube.com/GeorgeClinton",
+    "apple": "https://music.apple.com/us/artist/george-clinton/291329"
+  },
+  "born": "1941-07-22",
+  "tagline": "The Godfather of Funk, born in Kannapolis",
+  "tagline_source": { "label": "UNC Libraries, NC Miscellany: \"Happy 70th to Kannapolis's founding father of funk\" (July 22, 2011), quoting Mark Kemp in The Charlotte Observer (Aug. 15, 2003)", "url": "https://blogs.lib.unc.edu/ncm/2011/07/22/" },
+  "classics": [
+    { "title": "Give Up the Funk (Tear the Roof Off the Sucker)", "artist": 79943, "album": "Mothership Connection" },
+    { "title": "Flash Light", "artist": 79943, "album": "Funkentelechy" },
+    { "title": "One Nation Under a Groove", "artist": 32181103, "album": "One Nation Under a Groove", "track": 986942166, "_track": "The 1978 album isn't on Apple Music; the song is, on the Young Soul Rebels soundtrack" },
+    { "title": "Atomic Dog", "artist": 291329, "album": "Computer Games" },
+    { "title": "(Not Just) Knee Deep", "artist": 32181103, "album": "Uncle Jam Wants You", "track": 1440836021, "_track": "The 1979 album isn't on Apple Music; the song is, on the Straight Outta Compton soundtrack" },
+    { "title": "Mothership Connection (Star Child)", "artist": 79943, "album": "Mothership Connection" },
+    { "title": "Maggot Brain", "artist": 32181103, "album": "Maggot Brain" }
+  ],
+  "hometown": [
+    {"text": "Born July 22, 1941 on Lowe Avenue, in the New Town pocket of South Kannapolis, to Julious Clinton and George Clinton Sr. By family legend, in the outhouse behind the rooming house: \"She was going to the bathroom and had me.\"", "source": "Oxford American: \"Can We Get to That\" (Dave Tompkins, Winter 2018)", "url": "https://oxfordamerican.org/magazine/issue-103-winter-2018/can-we-get-to-that"},
+    {"text": "His father had come up from Lancaster, South Carolina in the mid-1930s; in 1939 he worked in Cannon Mills' \"opening room,\" the only job open to Black workers, pulling cotton from 500-pound bales. And he sang gospel.", "source": "Oxford American: \"Can We Get to That\" (Dave Tompkins, Winter 2018)", "url": "https://oxfordamerican.org/magazine/issue-103-winter-2018/can-we-get-to-that"},
+    {"text": "The family had left by 1945, for Washington, D.C., Chase City, Virginia, then Plainfield, New Jersey. Gone before he turned four, his North Carolina memories are his mother's: picking blueberries, her Cherryville hometown, dancing to Louis Jordan.", "source": "Oxford American: \"Can We Get to That\" (Dave Tompkins, Winter 2018)", "url": "https://oxfordamerican.org/magazine/issue-103-winter-2018/can-we-get-to-that"},
+    {"text": "In Plainfield he ran a barber salon and, inspired by Frankie Lymon and the Teenagers, formed a doo-wop group, The Parliaments; then Motown, Parliament and Funkadelic, Mothership Connection (1975, platinum), \"Flash Light\", and \"Atomic Dog\" on his own.", "source": "North Carolina Music Hall of Fame", "url": "https://northcarolinamusichalloffame.org/inductee-item/george-clinton/"},
+    {"text": "In 1977 the Mothership stalled out at the Charlotte Coliseum: it gave off sparks, a mechanic went up a ladder, and it finally made it to the stage (a Concord High student's eyewitness account).", "source": "Oxford American: \"Can We Get to That\" (Dave Tompkins, Winter 2018)", "url": "https://oxfordamerican.org/magazine/issue-103-winter-2018/can-we-get-to-that"},
+    {"text": "\"Clinton's childhood in this gospel-rich area of North Carolina surely had an effect on the music that was playing in his impressive brain.\" (Mark Kemp, The Charlotte Observer, 2003)", "source": "UNC Libraries, North Carolina Collection", "url": "https://blogs.lib.unc.edu/ncm/2011/07/22/"}
+  ],
+  "honors": [
+    { "year": 1997, "text": "Rock & Roll Hall of Fame, with Parliament-Funkadelic (inducted by Prince)", "url": "https://rockhall.com/inductees/parliament-funkadelic/" },
+    { "year": 2009, "text": "North Carolina Music Hall of Fame, right here in Kannapolis, in the class with John Coltrane, Nina Simone, Thelonious Monk and James Taylor", "url": "https://northcarolinamusichalloffame.org/2009-inductees/", "home": true },
+    { "year": 2019, "text": "Grammy Lifetime Achievement Award, with Parliament-Funkadelic", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" },
+    { "year": 2024, "text": "A star on the Hollywood Walk of Fame", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" },
+    { "year": 2025, "text": "Songwriters Hall of Fame", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" }
+  ],
+  "visit": {
+    "_source": "Kannapolis City Schools' Facebook post (Aug. 11, 2023, the date from Brad), photos by KCS, saved by Brad Dec. 14, 2026. The post gives his NC Music Hall of Fame year as 2022; the Hall's own 2009 Inductees page lists him, so 2009 is used.",
+    "date": "2023-08-11",
+    "text": "He came home: on August 11, 2023 he stopped by G.W. Carver Elementary, met the students and posed with them in the music room.",
+    "photo": "photos/local/clinton-carver.jpg",
+    "photo_sq": "photos/local/clinton-carver-sq.jpg",
+    "photo2": "photos/local/clinton-carver-smile.jpg",
+    "credit": "Photos: Kannapolis City Schools",
+    "url": "https://www.facebook.com/kcs.nc/posts/kannapolis-born-funk-musician-george-clinton-stopped-by-gw-carver-elementary-sch/1015025369839126/",
+    "source": "Kannapolis City Schools on Facebook"
+  },
+  "hall": {
+    "name": "North Carolina Music Hall of Fame",
+    "address": "600 Dale Earnhardt Boulevard, Kannapolis",
+    "note": "Free admission. He was inducted in 2009.",
+    "url": "https://northcarolinamusichalloffame.org/visitor-information/",
+    "map": "https://www.google.com/maps/search/?api=1&query=North+Carolina+Music+Hall+of+Fame+600+Dale+Earnhardt+Blvd+Kannapolis+NC"
+  },
+  "mothership": {
+    "_source": "Smithsonian Open Access record edanmdm:nmaahc_2011.83.1.1-.9 (api.si.edu), read Dec. 14, 2026; metadata CC0",
+    "title": "The Mothership",
+    "text": "\"The centerpiece stage prop used by Clinton and his multiple bands during their live concert performances\": a near-exact replica, built in the mid-1990s of metal, plastic and glass for the Mothership Reconnection Tour, of the slightly larger Mothership that landed at the close of their concerts from 1976 to 1981.",
+    "designed": "Designed by George Clinton with Peter Larkin and Jules Fisher",
+    "size": "10 feet tall, nearly 21 feet across, 1,500 pounds",
+    "on_view": "On view at the National Museum of African American History and Culture, Washington, D.C.: Musical Crossroads, Culture galleries, fourth floor",
+    "url": "https://www.si.edu/object/mothership%3Anmaahc_2011.83.1.1-.9",
+    "source": "Smithsonian, National Museum of African American History and Culture"
+  },
+  "shows": [
+    { "date": "2027-02-04", "end": "2027-02-10", "city": "Miami, FL", "venue": "Jam Cruise 23, aboard the MSC Poesia", "note": "Headlining a six-night music cruise (Ocho Rios, Grand Cayman, Cozumel)", "url": "https://jamcruise.com/lineup/", "source": "Jam Cruise: lineup and itinerary", "source2": "https://jamcruise.com/info-and-faqs/" },
+    { "date": "2027-04-22", "city": "Las Vegas, NV", "venue": "International Theater, Westgate Las Vegas", "note": "Listed by ticket sellers; not yet on the Westgate's own pages", "url": "https://www.stubhub.com/parliament-funkadelic-las-vegas-tickets-4-22-2027/event/162666182/", "source": "StubHub listing" }
+  ]
+}
