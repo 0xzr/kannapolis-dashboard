@@ -225,6 +225,7 @@ function fitRail(main, rail, moreEl) {
     const inRail = new Set(items.slice(0, shown).map((li) => li.dataset.id));
     let n = 0;
     moreItems.forEach((li) => { li.hidden = inRail.has(li.dataset.id) || ++n > 12; });
+    if (moreEl) moreEl.hidden = !n; // every story already in In Brief: no empty More News heading (Brad, Dec. 13, 2026)
   };
   if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => requestAnimationFrame(fit)); [...main.children].forEach((el) => ro.observe(el)); }
   requestAnimationFrame(fit);

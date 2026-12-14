@@ -81,7 +81,12 @@ def ensure_fresh() -> None:
     out = DIST / "index.html"
     if not out.exists() or newest_source_mtime() > out.stat().st_mtime:
         log("serve: sources changed — rebuilding")
-        importlib.reload(build_site)  # pick up edits to the build code itself without restarting the server
+        # pick up edits to the build code itself without restarting the server: the modules it imports first (share_cards
+        # gained tab_shares on Dec. 12, 2026 and a stale copy broke every rebuild), then build_site
+        for name in ("common", "share_cards"):
+            if name in sys.modules:
+                importlib.reload(sys.modules[name])
+        importlib.reload(build_site)
         build_site.main()
 
 
