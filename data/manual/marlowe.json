@@ -1,0 +1,28 @@
+{
+  "_source": "Kameron Marlowe, country singer from Kannapolis (Brad, Dec. 14, 2026: the first widget in Entertainment's Hometown Music). His shows are read daily from the tour list on his official site (kameronmarlowe.com/#tour), which comes from Seated's public feed; read with the dashboard's honest User-Agent (Brad, Dec. 14, 2026). Hand-kept: which three are the album release shows (That Eric Alper, Nov. 11, 2026) and the Take You Down With Me Tour's dates as announced (The Music Universe, Oct. 12, 2026); the hometown facts from Wikipedia (https://en.wikipedia.org/wiki/Kameron_Marlowe), the album announcement press release (The Country Note, Oct. 1, 2026) and the Kannapolis Cannon Ballers (MiLB.com). The albums, songs, previews and videos are read daily by etl/build_marlowe.py from Apple's public catalog (the iTunes Search API) and his YouTube channel's feed.",
+  "id": "marlowe",
+  "name": "Kameron Marlowe",
+  "color": "#9a5b2e",
+  "apple_artist": 1467288596,
+  "apple_album": 6815011552,
+  "youtube_channel": "UCWSqMNoaslymTKNYC4I8Fqg",
+  "links": {
+    "apple": "https://music.apple.com/us/artist/kameron-marlowe/1467288596",
+    "youtube": "https://www.youtube.com/kameronmarlowe",
+    "site": "https://www.kameronmarlowe.com",
+    "tour": "https://www.kameronmarlowe.com/#tour"
+  },
+  "album_note": "His third studio album, self-titled, co-produced with Austin Goodloe: \"a statement of redemption and rebirth\", drawing on The War on Drugs, Kings of Leon, Gary Clark Jr., Lynyrd Skynyrd, The Allman Brothers and John Mayer.",
+  "album_note_source": { "label": "The Country Note: album announcement press release (Oct. 1, 2026)", "url": "https://thecountrynote.com/in-the-news/kameron-marlowe-makes-his-name-known-with-self-titled-album-arriving-january-22-2027/" },
+  "seated_artist": "04e93a45-d9c7-49a8-b230-ffc1b227c34f",
+  "release_shows": { "_source": "That Eric Alper, Nov. 11, 2026: the three album release shows, where he stays after to sign records", "url": "https://www.thatericalper.com/2026/11/11/kameron-marlowe-celebrates-new-self-titled-album-kameron-marlowe-with-three-special-shows/", "dates": ["2027-01-23", "2027-01-24", "2027-01-26"] },
+  "tour_name": "Take You Down With Me Tour",
+  "tour_source": { "label": "The Music Universe: 2027 Take You Down With Me Tour (Oct. 12, 2026)", "url": "https://themusicuniverse.com/kameron-marlowe-announces-2027-take-you-down-with-me-tour/", "from": "2027-02-04", "to": "2027-03-06" },
+  "hometown": [
+    { "text": "Born and raised in Kannapolis; fell in love with country music on his grandfather's radio, hunting and fishing together, and started singing in church at 10.", "source": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kameron_Marlowe" },
+    { "text": "Graduated from A.L. Brown High School in 2015, where he joined a band and played around town.", "source": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kameron_Marlowe", "opens": "kcs" },
+    { "text": "Was selling auto parts in Kannapolis when The Voice called: season 15 (2018), Team Blake, then stolen by Adam Levine.", "source": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kameron_Marlowe" },
+    { "text": "\"Giving You Up\" (2019) started it all; three albums, Gold and Platinum certifications and more than 1.9 billion streams since.", "source": "The Country Note", "url": "https://thecountrynote.com/in-the-news/kameron-marlowe-makes-his-name-known-with-self-titled-album-arriving-january-22-2027/" },
+    { "text": "Came home July 18, 2026 to Atrium Health Ballpark: the Cannon Ballers' Local Legends hat collection with him, the National Anthem and the first pitch.", "source": "Kannapolis Cannon Ballers (MiLB.com)", "url": "https://www.mlb.com/milb/kannapolis/news/country-music-star-kameron-marlowe-coming-home-to-kannapolis", "opens": "baseball" }
+  ]
+}

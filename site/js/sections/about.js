@@ -31,6 +31,7 @@ export function datasets(D) {
     ["Veni Vidi Vici Cafe hours", "venividivici", D.venividivici, DAILY, 2],
     ["Douglas Vineyards hours", "douglas", D.douglas, DAILY, 2],
     ["RomanDA Photography galleries", "romanda", D.romanda, DAILY, 2],
+    ["Kameron Marlowe music & videos", "marlowe", D.marlowe, DAILY, 2],
     ["Old Armor events calendar", "oldarmor", D.made, DAILY, 2],
     ["Skateland sessions & prices", "skateland", D.skateland, DAILY, 2],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],
