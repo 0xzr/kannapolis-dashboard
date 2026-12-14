@@ -4661,3 +4661,12 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 
 @media (prefers-reduced-motion: reduce) { .gc-fx i { animation: none; } }
 .card-mode .gc-fx i { animation: none !important; } /* the share picture: the lights caught mid-show */
+.gc-feature { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+.gc-feature .km-vid figcaption { font-size: 14px; }
+.gc-feature p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.gc-feature p b { display: block; color: #e0b3ff; margin-bottom: 4px; }
+@media (max-width: 720px) { .gc-feature { grid-template-columns: 1fr; } }
+/* The KCS photo's credit, on the picture itself wherever it's shown (tile, window top, share picture) */
+.gc-photo { position: relative; display: block; flex: none; line-height: 0; }
+.gc-photo small { position: absolute; right: 5px; bottom: 5px; line-height: 1.2; font-size: 9.5px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .55); padding: 1px 5px; border-radius: 4px; }
+.gc-hero .gc-photo small { font-size: 11px; right: 7px; bottom: 7px; }

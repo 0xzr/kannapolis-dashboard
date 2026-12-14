@@ -31,7 +31,8 @@ const classicRow = (c) => h("li", { class: "km-song gc-classic" }, playBtn(c),
 export function clintonTile(C, size, head) {
   const now = new Date(), b = birthday(C, now), next = clintonShows(C, now)[0], cover = C.visit?.photo_sq || C.classics[0]?.art;
   const top = head("ufo", C.color, "George Clinton");
-  const lead = h("div", { class: "km-lead" }, cover ? h("img", { class: "km-art", src: cover, alt: "George Clinton at G.W. Carver Elementary in Kannapolis, 2023", loading: "lazy" }) : null,
+  const lead = h("div", { class: "km-lead" }, cover ? (C.visit ? h("span", { class: "gc-photo" }, h("img", { class: "km-art", src: cover, alt: "George Clinton at G.W. Carver Elementary in Kannapolis, 2023", loading: "lazy" }),
+      h("small", {}, "Photo: KCS")) : h("img", { class: "km-art", src: cover, alt: "Mothership Connection album cover", loading: "lazy" })) : null,
     h("div", {}, h("div", { class: `bb-next-label${b.days === 0 ? " cm-live" : ""}` }, b.days === 0 ? `Happy ${b.age}th birthday!` : "Born in Kannapolis"),
       h("div", { class: "km-title" }, "George Clinton"),
       h("div", { class: "km-when gc-when" }, b.days === 0 ? `Born here ${long(C.born)}` : `${C.tagline.replace(/, born in Kannapolis$/, "")} · ${long(C.born)}`)));
@@ -44,7 +45,7 @@ export function clintonTile(C, size, head) {
   return h("div", { class: "tile-body gc-body" }, funk(), top, h("div", { class: "km-xl" },
     h("div", { class: "km-col" }, lead,
       h("div", { class: "mini-head km-gap" }, "Honors"),
-      h("ul", { class: "gc-honors", role: "list" }, C.honors.map((x) => h("li", { class: x.home ? "home" : null }, h("b", {}, String(x.year)), h("span", {}, x.text.replace(/, with Parliament-Funkadelic.*$/, "").replace("North Carolina", "NC").replace(/, right here in Kannapolis.*$/, ", here in Kannapolis"))))),
+      h("ul", { class: "gc-honors", role: "list" }, C.honors.map((x) => h("li", { class: x.home ? "home" : null }, h("b", {}, String(x.year)), h("span", {}, x.text.replace(/, with Parliament-Funkadelic.*$/, "").replace("North Carolina", "NC").replace(/, right here in Kannapolis.*$/, ", here in Kannapolis").replace(/^The NC Music Hall of Fame's (Eddie Ray Lifetime Achievement Award).*$/, "$1"))))),
       h("p", { class: "tile-meta km-gap" }, "🛸 His Mothership is on view at the Smithsonian")),
     h("div", { class: "km-col" }, ...classics(7)),
     h("div", { class: "km-col" },
@@ -58,7 +59,8 @@ export function clintonTile(C, size, head) {
 export function renderClinton(C) {
   const now = new Date(), b = birthday(C, now), shows = clintonShows(C, now), M = C.mothership, H = C.hall;
   fill(document.getElementById("clinton-body"),
-    h("section", { class: "card el-hero km-hero gc-hero" }, funk(), C.visit ? h("img", { class: "km-art lg", src: C.visit.photo_sq, alt: "George Clinton at G.W. Carver Elementary in Kannapolis, 2023" }) : null,
+    h("section", { class: "card el-hero km-hero gc-hero" }, funk(), C.visit ? h("span", { class: "gc-photo" }, h("img", { class: "km-art lg", src: C.visit.photo_sq, alt: "George Clinton at G.W. Carver Elementary in Kannapolis, 2023" }),
+      h("small", {}, "Photo: Kannapolis City Schools")) : null,
       h("div", { class: "el-hero-text" }, h("div", { class: `bb-next-label${b.days === 0 ? " cm-live" : ""}` }, `Born in Kannapolis · ${long(C.born)}`),
         h("h3", {}, "George Clinton"), h("p", { class: "km-when big" }, b.days === 0 ? `Happy ${b.age}th birthday!` : "The Godfather of Funk"),
         h("p", {}, "Parliament, Funkadelic, the Mothership: born here, grew up in New Jersey, and changed funk, rock and hip-hop. ",
@@ -91,7 +93,10 @@ export function renderClinton(C) {
     h("h3", { class: "about-h" }, "Honors"),
     h("div", { class: "card" }, h("ul", { class: "gc-honors big", role: "list" }, C.honors.map((x) => h("li", { class: x.home ? "home" : null }, h("b", {}, String(x.year)), h("span", {}, x.text, " ", h("small", {}, ext(x.url, "source"))))))),
 
-    C.videos?.length ? [h("h3", { class: "about-h" }, "Watch: Parliament Funkadelic live"), h("div", { class: "card" }, h("div", { class: "km-videos" }, C.videos.slice(0, 6).map(video)))] : null,
+    C.featured_video || C.videos?.length ? [h("h3", { class: "about-h" }, "Watch"), h("div", { class: "card" },
+      C.featured_video ? h("div", { class: "gc-feature" }, video(C.featured_video),
+        h("p", {}, h("b", {}, `${C.featured_video.by} · ${C.featured_video.minutes} minutes`), " ", C.featured_video.note)) : null,
+      C.videos?.length ? [h("div", { class: "mini-head km-gap" }, "Parliament Funkadelic live, from his channel"), h("div", { class: "km-videos" }, C.videos.slice(0, 6).map(video))] : null)] : null,
 
     shows.length ? [h("h3", { class: "about-h" }, "On the road"), h("div", { class: "card" },
       h("ul", { class: "gc-shows", role: "list" }, shows.map((s) => h("li", {},

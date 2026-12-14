@@ -40,7 +40,8 @@
     { "year": 2009, "text": "North Carolina Music Hall of Fame, right here in Kannapolis, in the class with John Coltrane, Nina Simone, Thelonious Monk and James Taylor", "url": "https://northcarolinamusichalloffame.org/2009-inductees/", "home": true },
     { "year": 2019, "text": "Grammy Lifetime Achievement Award, with Parliament-Funkadelic", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" },
     { "year": 2024, "text": "A star on the Hollywood Walk of Fame", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" },
-    { "year": 2025, "text": "Songwriters Hall of Fame", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" }
+    { "year": 2025, "text": "Songwriters Hall of Fame", "url": "https://en.wikipedia.org/wiki/George_Clinton_(funk_musician)" },
+    { "year": 2026, "text": "The NC Music Hall of Fame's Eddie Ray Lifetime Achievement Award, \"for his decades of influence on American music\" (presented Oct. 15, 2026)", "url": "https://northcarolinamusichalloffame.org/2026-inductees-announced/", "home": true }
   ],
   "visit": {
     "_source": "Kannapolis City Schools' Facebook post (Aug. 11, 2023, the date from Brad), photos by KCS, saved by Brad Dec. 14, 2026. The post gives his NC Music Hall of Fame year as 2022; the Hall's own 2009 Inductees page lists him, so 2009 is used.",
@@ -53,10 +54,19 @@
     "url": "https://www.facebook.com/kcs.nc/posts/kannapolis-born-funk-musician-george-clinton-stopped-by-gw-carver-elementary-sch/1015025369839126/",
     "source": "Kannapolis City Schools on Facebook"
   },
+  "featured_video": {
+    "_source": "Brad, Dec. 14, 2026; title, date and description from the video's YouTube page (NPR Music)",
+    "id": "IxAcW7zgAD4",
+    "title": "George Clinton & The P-Funk All Stars: NPR Music Tiny Desk Concert",
+    "by": "NPR Music",
+    "date": "2018-01-31",
+    "minutes": 13,
+    "note": "Funk at a desk: his grandchildren singing backup, and Garrett Shider on rhythm guitar, filling in for his late father, Garry Shider, the Starchild."
+  },
   "hall": {
     "name": "North Carolina Music Hall of Fame",
     "address": "600 Dale Earnhardt Boulevard, Kannapolis",
-    "note": "Free admission. He was inducted in 2009.",
+    "note": "Free admission, inside the Curb Music & Motorsports Museum. He was inducted in 2009, and given its Eddie Ray Lifetime Achievement Award in 2026.",
     "url": "https://northcarolinamusichalloffame.org/visitor-information/",
     "map": "https://www.google.com/maps/search/?api=1&query=North+Carolina+Music+Hall+of+Fame+600+Dale+Earnhardt+Blvd+Kannapolis+NC"
   },
