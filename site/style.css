@@ -4905,3 +4905,4 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sl-goal { display: flex; gap: 14px; align-items: center; margin-top: auto; }
 .sl-goal img { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; flex: none; }
 .sl-goal .tile-meta { font-size: 15px; margin: 0; max-width: 260px; }
+.fp-rail > .fp-puzzle { margin-bottom: 28px; }

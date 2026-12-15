@@ -128,7 +128,9 @@ export function frontPage(D, { open }) {
     lead.dek ? h("p", { class: "fp-dek" }, lead.dek) : null,
     credit(lead), h("p", { class: "fp-more" }, when(lead), " · ", ext(lead.links[0].url, "Read the story ›"))) : null;
 
-  const rail = h("aside", { class: "fp-rail" },
+  // the Crossword at the top of the right column (Brad, Dec. 15, 2026), In Brief under it
+  const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
+  const rail = h("aside", { class: "fp-rail" }, puzzleEl,
     h("h3", { class: "fp-section" }, "In Brief"),
     h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id }, kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true })))),
     sectionLink("Local TV & papers", "alerts"));
@@ -156,8 +158,7 @@ export function frontPage(D, { open }) {
   const noticesEl = noticeItems.length ? h("section", { class: "fp-box" }, h("h3", { class: "fp-section" }, "Public Notices"),
     h("ul", { class: "fp-list", role: "list" }, noticeItems.map((i) => i.el)), sectionLink("All City notices", "notices")) : null;
   // The Crossword (Brad, Dec. 15, 2026: the Kannapolis Crossword on the News tab): the newest puzzle's grid as it stands, how far along
-  const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
-  // the Slide Puzzle (Brad, Dec. 15, 2026: "want it on News"), under the Crossword
+  // the Slide Puzzle (Brad, Dec. 15, 2026: "want it on News"), under Public Notices
   const slideEl = D.slide?.puzzles?.length ? slideBox(D.slide, () => open("slide")) : null;
   // Restaurant Grades: the five newest inspections (grade card, name, date), from the Restaurant Grades widget
   const insp = (D.inspections?.places || []).slice(0, 5);
@@ -202,7 +203,7 @@ export function frontPage(D, { open }) {
   const page = h("div", { class: "fp" },
     masthead,
     h("div", { class: "fp-top" }, mainEl, rail),
-    h("div", { class: "fp-boxes" }, cityEl, noticesEl || puzzleEl || slideEl ? h("div", { class: "fp-stack" }, noticesEl, puzzleEl, slideEl) : null, colEl, gradesEl),
+    h("div", { class: "fp-boxes" }, cityEl, noticesEl || slideEl ? h("div", { class: "fp-stack" }, noticesEl, slideEl) : null, colEl, gradesEl),
     obitEl,
     moreEl,
     skyEl,
