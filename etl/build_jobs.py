@@ -144,11 +144,20 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
                 out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error") if k in prev[slug]}})
             continue
         t0 = time.time()
-        try:
+        had = len(prev.get(slug, {}).get("jobs", []))
+
+        def read():
             jobs = harvest(emp["scraper"])
-            had = len(prev.get(slug, {}).get("jobs", []))
             if not jobs and had >= 3:  # a sudden zero is a scraper that read the page wrong (Dec 2, 2026: KCS on GitHub's servers), not every job filled
                 raise RuntimeError(f"0 openings found, {had} last time: keeping the last list")
+            return jobs
+        try:
+            try:
+                jobs = read()
+            except Exception as e:  # noqa: BLE001 — a slow moment at the site (Dec. 15, 2026: City and County timed out): once more after a pause
+                log(f"jobs: {emp['name']}: {type(e).__name__}: {str(e)[:120]}; trying once more in 30 s")
+                time.sleep(30)
+                jobs = read()
             # An employer harvested for the first time since tracking began is its own baseline too.
             stamp(jobs, prev.get(slug, {}).get("jobs", []), today, baseline=tracking_since == today or slug not in prev)
             out.append({**emp, "jobs": jobs, "fetched": today})

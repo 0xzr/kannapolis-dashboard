@@ -791,6 +791,8 @@ listing what failed and why (GitHub emails it), and a table of each workflow's l
 clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 
+Some sources stumble now and then on GitHub's servers, so a few harvesters try again before reporting (Dec. 15, 2026): the Swanee Theatre's events feed four times over about 2½ minutes, longer pauses each time, and its report says what came back instead of the feed; every Jobs employer once more after 30 seconds. The City's and County's job boards (governmentjobs.com) are read once the page itself has loaded and the listings appear, not once the page's background traffic stops, which on that site can take past the time limit.
+
 ## License
 
 [GNU General Public License v3.0](LICENSE). You may use, change and share this code; if you distribute a modified version, it must also be GPL-3.0.

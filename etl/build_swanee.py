@@ -16,17 +16,25 @@ from common import MANUAL, USER_AGENT, log, write_json
 API = "https://swaneetheatre.com/wp-json/tribe/events/v1/events"
 
 
-def get(url: str, retries: int = 3) -> dict:
-    last: Exception | None = None
-    for attempt in range(retries):
-        if attempt:
-            time.sleep(4 * attempt)
+# Pauses before each try. GitHub's servers now and then get a page that isn't the feed (4 of 6 days to Dec. 15, 2026;
+# the site's host, SiteGround, screens some visitors), so the later tries wait longer: about 2½ minutes in all.
+WAITS = (0, 10, 40, 90)
+
+
+def get(url: str) -> dict:
+    last: Exception | str | None = None
+    for wait in WAITS:
+        time.sleep(wait)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}), timeout=30) as r:
-                return json.loads(r.read())
+                body = r.read()
+                try:
+                    return json.loads(body)
+                except ValueError:  # what came back instead, for the problems report
+                    last = f"HTTP {r.status}, {r.headers.get('Content-Type')}, not the feed: {body[:120]!r}"
         except Exception as e:
             last = e
-    raise RuntimeError(f"Swanee events feed failed: {last}")
+    raise RuntimeError(f"Swanee events feed failed after {len(WAITS)} tries: {last}")
 
 
 def text(s: str) -> str:
