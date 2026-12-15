@@ -1,6 +1,6 @@
 {
   "title": "City of Kannapolis organizational chart (2026)",
-  "checked": "2026-12-09",
+  "checked": "2026-12-14",
   "_checked": "The day this chart was last brought up to date; City releases about position changes after it are flagged (etl/build_org.py).",
   "source": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Administration/Documents/Kannapolis%202026%20Organizational%20Restructuring_pdf%20(Real%20Estate%20Flyer)%20(3).png?ver=KPxbJgZQ_avWU5oc4CTq3Q%3d%3d",
   "notes": [
@@ -44,14 +44,18 @@
       "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory"
     },
     {
-      "id": "fire_vacant",
+      "id": "beard",
       "title": "Fire Chief",
-      "name": null,
-      "vacant": true,
+      "name": "Kirk Beard",
+      "phone": "704-920-4260",
       "reports_to": "melton",
       "group": "Public safety",
-      "source": "https://www.kannapolisnc.gov/news/ID/474/Tracy-Winecoff-Named-Assistant-City-Manager",
-      "_note": "Tracy Winecoff, Fire Chief since 2020, became Assistant City Manager Dec. 9, 2026; the release names no successor."
+      "email": "kbeard@kannapolisnc.gov",
+      "email_source": "https://kannapolisnc.gov/Government-Departments/Fire/Staff-Directory",
+      "since": "2026-12-14",
+      "source": "https://www.kannapolisnc.gov/news/ID/476/Kirk-Beard-Appointed-Kannapolis-Fire-Chief",
+      "photo_source": "https://www.facebook.com/share/p/1E7koHXZqx/",
+      "_note": "Appointed Dec. 14, 2026 (sworn in at that night's Council meeting, agenda item 'Oath of Office - Fire Chief'); was Deputy Chief since 2020, 26+ years with the City, 35 in the fire service. Post was vacant Dec. 9-14 after Tracy Winecoff became Assistant City Manager. Phone and email from the Fire staff directory (still listing him as Deputy Fire Chief that day); 704-920-4260 is the Fire Chief's line there."
     },
     {
       "id": "hill",

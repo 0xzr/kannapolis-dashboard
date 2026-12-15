@@ -35,7 +35,7 @@ export const scannerLink = (fire) => (fire.scanner ? h("a", { class: "ws-finder"
 export function renderFire(fire, org, boundaries) {
   const root = document.getElementById("fire-body");
   const marshal = fire.phones.find((p) => p.kind === "marshal");
-  const chief = org?.people?.find((p) => /fire chief/i.test(p.title) && !p.vacant && p.name); // vacant since Dec. 9, 2026: no card
+  const chief = org?.people?.find((p) => /fire chief/i.test(p.title) && !p.vacant && p.name); // a vacant post shows no card (Dec. 9–14, 2026, until Kirk Beard)
   const f = fire.facts;
 
   const nearestOut = h("p", { class: "kfd-nearest-out", role: "status", "aria-live": "polite" });
