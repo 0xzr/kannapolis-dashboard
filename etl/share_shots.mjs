@@ -104,7 +104,7 @@ try {
   const worker = async (c) => {
     for (let w; (w = queue.shift()); ) {
       try {
-        await load(c, `${page}?card=${encodeURIComponent(w.id)}`);
+        await load(c, `${page}?card=${encodeURIComponent(w.card || w.id)}${w.query ? `&${w.query}` : ""}`); // w.card/query: a window's own extra page (a crossword puzzle)
         // Maps start a moment after the page (some wait for their box to be laid out): wait until none has been
         // drawing for a full second, up to 30 s.
         let calm = 0;
@@ -119,8 +119,8 @@ try {
         if (await c.ev(`!!document.querySelector(".card-grid .error")`)) { gone.push(w.id); continue; }
         const shot = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
         if (shot?.result?.data) {
-          const name = `share/w/${w.id}-${date}.jpg`;
-          writeFileSync(join(outDir, `${w.id}-${date}.jpg`), Buffer.from(shot.result.data, "base64"));
+          const file = `${w.id.replace(/\//g, "-")}-${date}.jpg`, name = `share/w/${file}`; // crossword/car-town -> crossword-car-town-<date>.jpg
+          writeFileSync(join(outDir, file), Buffer.from(shot.result.data, "base64"));
           shots[w.id] = name;
         }
         for (const [shape, width, height] of PORTRAIT.has(w.id) ? [["portrait", 1080, 1350], ["wide", 1920, 1080]] : []) {

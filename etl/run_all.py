@@ -17,6 +17,7 @@ import build_romanda
 import build_marlowe
 import build_clinton
 import build_ncmhof
+import build_crossword
 import build_events
 import build_explore
 import build_fire
@@ -103,6 +104,7 @@ STEPS = [
     ("editions", build_editions.main),
     ("marlowe", build_marlowe.main),  # Kameron Marlowe: Apple's public catalog and his YouTube feed
     ("clinton", build_clinton.main),  # George Clinton: Apple's public catalog and his YouTube feed
+    ("crossword", build_crossword.main),  # Kannapolis Crossword: hand-kept puzzles (data/manual/crossword.json), the grids laid out here
     ("ncmhof", build_ncmhof.main),  # NC Music Hall of Fame: the Hall's own site (its WordPress API and year pages)
     ("romanda", build_romanda.main),  # RomanDA Photography: David's portfolio galleries (Zenfolio's public API)
     ("ccm", build_ccm.main),  # Cooperative Christian Ministry: pantry closings, pantry needs, Christmas

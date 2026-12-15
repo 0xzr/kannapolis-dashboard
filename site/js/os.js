@@ -952,8 +952,10 @@ export function initOS({ defaultLayout = null } = {}) {
     const show = sharePane.hidden;
     sharePane.hidden = !show;
     shareBtn.setAttribute("aria-expanded", String(show));
-    if (show) sharePane.replaceChildren(h("span", { class: "share-label" }, `Share ${windows.get(openId)?.title || "this widget"}`),
-      shareBar(openId, { title: `${windows.get(openId)?.title} | Kannapolis Talk`, text: windows.get(openId)?.title }));
+    // a window showing one part with its own page (a crossword puzzle) shares that page: def.sharing() -> { id, title }
+    const w = windows.get(openId), s = w?.sharing?.() || { id: openId, title: w?.title };
+    if (show) sharePane.replaceChildren(h("span", { class: "share-label" }, `Share ${s.title || "this widget"}`),
+      shareBar(s.id, { title: `${s.title} | Kannapolis Talk`, text: s.title }));
   });
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeWindow(); });
   // Click on the backdrop (outside the panel) closes.
@@ -991,9 +993,10 @@ export function initOS({ defaultLayout = null } = {}) {
 
 /** Open the window named in the URL (#budget etc.), e.g. from a shared link. */
 export function openFromHash() {
-  const id = location.hash.slice(1);
+  const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
+    if (part) windows.get(id).part?.(decodeURIComponent(part));
     openWindow(id, null, { via: "url" });
   }
 }
@@ -1034,6 +1037,8 @@ export function cardMode() {
       const t = tileFor(id), p = t && timely[t.id];
       return { id, title: w.title, tile: t?.id || null, reason: p?.score >= 30 ? fixedDates(p.reason) : null }; // the share page's description
     }).filter((x) => x.tile);
+    // a window's own extra share pages (each crossword puzzle): { id "crossword/car-town", title, query for its picture, description }
+    for (const [id, w] of windows) for (const s of w.shares || []) if (list.some((x) => x.id === id)) list.push({ ...s, card: id, hash: s.id, tile: id, reason: null });
     document.body.append(h("script", { type: "application/json", id: "cards-meta" }, JSON.stringify(list)));
     return true;
   }

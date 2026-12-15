@@ -220,7 +220,7 @@ def share_pages() -> None:
         # Facebook keeps a picture by its address, even through "Scrape Again": a redrawn picture gets a new one.
         if (DIST / p["image"]).is_file():
             img += f"?v={hashlib.sha1((DIST / p['image']).read_bytes()).hexdigest()[:8]}"
-        target = f"../#{p['window']}"
+        target = f"{'../' * (slug.count('/') + 1)}#{p['window']}"  # /crossword/car-town/ is two folders down
         e = lambda v: H.escape(v, quote=True)  # noqa: E731
         page = f"""<!doctype html>
 <html lang="en">
