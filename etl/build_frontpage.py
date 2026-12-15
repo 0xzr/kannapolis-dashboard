@@ -129,9 +129,35 @@ def alike(a: str | None, b: str) -> bool:
             im = Image.open(OUT / p).convert("L").resize((9, 8))
             px = list(im.tobytes())
             return [px[r * 9 + c] > px[r * 9 + c + 1] for r in range(8) for c in range(8)]
-        return sum(x != y for x, y in zip(dhash(a), dhash(b))) <= 12  # of 64 bits
+        if sum(x != y for x, y in zip(dhash(a), dhash(b))) <= 12:  # of 64 bits
+            return True
+        return inset(a, b) or inset(b, a)
     except Exception:  # noqa: BLE001
         return True
+
+
+def inset(small: str, big: str) -> bool:
+    """One photo framed inside another (Queen City News sets the City's portrait of Kirk Beard on its own branded
+    background): the small picture, at 40-100% of the big one's height, slid across it; a normalized correlation of
+    0.8 or more anywhere counts as the same photo (that portrait scores 0.93; two different photos of one event, 0.61)."""
+    import numpy as np
+    from PIL import Image
+    def gray(p, h):
+        im = Image.open(OUT / p).convert("L")
+        return np.asarray(im.resize((max(1, round(im.width * h / im.height)), h)), dtype=float)
+    def norm(m):
+        return (m - m.mean()) / (m.std() + 1e-6)
+    B = gray(big, 64)
+    for h in range(26, 65, 3):
+        S = gray(small, h)
+        if S.shape[1] > B.shape[1]:
+            continue
+        s, (sh, sw) = norm(S), S.shape
+        for y in range(0, B.shape[0] - sh + 1, 2):
+            for x in range(0, B.shape[1] - sw + 1, 2):
+                if (s * norm(B[y:y + sh, x:x + sw])).mean() >= 0.8:
+                    return True
+    return False
 
 
 def topic(text: str) -> str | None:
