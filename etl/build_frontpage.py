@@ -13,7 +13,7 @@ import json
 import re
 
 from build_alerts import same_story
-from common import OUT, log, write_json
+from common import OUT, log, write_json, MANUAL
 
 TOPICS = [  # first match wins; the page shows it as the story's section label
     ("Public Safety", r"\b(police|deput\w*|sheriff|stabb\w*|shoot\w*|shot|fire marshal|firefight\w*|house fire|fire\b|crash\w*|wanted|suspect|arrest\w*|killed|dies|death)"),
@@ -193,6 +193,17 @@ def main() -> None:
         # manager" is City Hall, though its summary mentions the fire chief; Brad, Dec. 9, 2026)
         s["topic"] = topic(s["title"]) or topic(f"{s['title']} {s['dek'][:160]}")
     superseded(stories)
+    # Pinned stories (data/manual/frontpage_pins.json; Brad, Dec. 15, 2026): marked, and brought back from the pin's own
+    # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
+    pf = MANUAL / "frontpage_pins.json"
+    for pin in (json.loads(pf.read_text()).get("pins", []) if pf.exists() else []):
+        s = next((s for s in stories if any(x["url"] == pin["url"] for x in s["links"])), None)
+        if not s:
+            s = {"title": pin["title"], "date": pin["date"], "dek": "", "image": None, "byline": None, "kinds": ["press"], "kannapolis": True,
+                 "column": False, "service": False, "links": [{"outlet": pin["outlet"], "url": pin["url"], "title": pin["title"], "widget": "alerts"}],
+                 "updated": pin["date"], "id": f"pin{len(stories)}", "here": 2, "elsewhere": False, "civic": 0, "topic": None}
+            stories.append(s)
+        s["pinned"] = pin.get("pinned") or True
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)
     log(f"frontpage: {len(stories)} stories ({merged} told by more than one newsroom)")

@@ -188,6 +188,12 @@ export function renderAbout(D) {
       stat(newest ? ago(newest.age) : "—", "Last data refresh", newest ? fmtDate(newest.date) : ""),
       stat("GPL-3.0", "Open source", h("a", { href: REPO, target: "_blank", rel: "noopener" }, "View the code ↗"))),
 
+    // In the news: coverage of this site (Brad, Dec. 15, 2026; the same story is pinned on the News front page)
+    h("h3", { class: "about-h" }, "In the news"),
+    h("div", { class: "card about-press" }, h("div", { class: "bb-next-label" }, "Salisbury Post · Dec. 3, 2026"),
+      h("a", { class: "about-press-head", href: "https://www.salisburypost.com/2026/12/03/citizen-run-kannapolis-site-makes-city-data-accessible/", target: "_blank", rel: "noopener" },
+        "Citizen-run Kannapolis site makes city data accessible ↗")),
+
     h("h3", { class: "about-h" }, "Official sources"),
     h("p", { class: "about-sub" }, "Every number on this dashboard comes from these public documents and data services."),
     chips, groupsWrap,

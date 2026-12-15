@@ -1,0 +1,12 @@
+{
+ "_note": "Stories pinned to the News front page (Brad, Dec. 15, 2026): each stays first in In Brief, with a pushpin, until Brad says to unpin it (remove its entry). Matched by the story's link; title, outlet and date are kept here too, so a pinned story stays even after its source stops listing it.",
+ "pins": [
+  {
+   "url": "https://www.salisburypost.com/2026/12/03/citizen-run-kannapolis-site-makes-city-data-accessible/",
+   "title": "Citizen-run Kannapolis site makes city data accessible",
+   "outlet": "Salisbury Post",
+   "date": "2026-12-03",
+   "pinned": "2026-12-15"
+  }
+ ]
+}

@@ -48,7 +48,7 @@ export function rankStories(stories, now = today()) {
       + (s.service && age <= 3 ? 0.6 : 0);
     const past = eventPast(s, clock);
     return { ...s, age, past, score: past ? score * 0.1 : score, cityOnly: s.kinds.length === 1 && k("city") };
-  }).filter((s) => s.age <= MAX_AGE || (s.cityOnly && s.age <= 30)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
+  }).filter((s) => s.pinned || s.age <= MAX_AGE || (s.cityOnly && s.age <= 30)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
 }
 
 /** Who published it: "By Chris Miller · The Cabarrus Compass", or "WCNC · WSOC-TV · WBTV", each linked. */
@@ -90,7 +90,9 @@ export function frontPage(D, { open }) {
   const now = today();
   const all = rankStories(D.frontpage?.stories || [], now);
   // (a search that has ended, superseded by the story of the arrest or the find, isn't shown: build_frontpage.py)
-  const news = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE && !s.superseded_by);
+  const news = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE && !s.superseded_by && !s.pinned);
+  // Pinned stories (Brad, Dec. 15, 2026): first in In Brief with a pushpin, whatever their age, until he unpins them
+  const pinned = all.filter((s) => s.pinned);
   // Local: about Kannapolis, or about a government that serves it (the county, the school boards; Brad, Dec. 9, 2026)
   const local = (s) => s.here == null ? true : (s.here >= 1 && !s.elsewhere) || s.civic >= 1; // data from before `here`: as before
   const main = news.filter((s) => local(s) && !s.past), around = news.filter((s) => !local(s)).sort((a, b) => a.age - b.age).slice(0, 6);
@@ -109,7 +111,7 @@ export function frontPage(D, { open }) {
   const after = rest.filter((s) => !second.includes(s));
   // In Brief takes up to 12; fitRail() keeps as many as fit beside the lead and the stories under it, and More News shows
   // the rest (each story once), so the rail never ends in an empty block.
-  const briefs = after.slice(0, 12), more = after.slice(4).slice(0, 20); // an event that has happened isn't news any more (Brad, Dec. 13, 2026)
+  const briefs = [...pinned, ...after.slice(0, 12 - pinned.length)], more = after.slice(4 - pinned.length).slice(0, 20); // the rail always shows four, pins among them; // an event that has happened isn't news any more (Brad, Dec. 13, 2026)
   // From City Hall: the City's four newest releases (older ones too, so the box stays full), service notices first.
   const city = all.filter((s) => s.cityOnly && !s.past).sort((a, b) => (b.service && b.age <= 3) - (a.service && a.age <= 3) || a.age - b.age).slice(0, 4);
   const columns = all.filter((s) => s.column).sort((a, b) => a.age - b.age).slice(0, 2);
@@ -132,7 +134,9 @@ export function frontPage(D, { open }) {
   const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
   const rail = h("aside", { class: "fp-rail" }, puzzleEl,
     h("h3", { class: "fp-section" }, "In Brief"),
-    h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id }, kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true })))),
+    h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id, class: s.pinned ? "fp-pinned" : null },
+      s.pinned ? h("span", { class: "fp-pin", role: "img", "aria-label": "Pinned", title: "Pinned: this story stays on the front page" }, "📌") : null,
+      kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true })))),
     sectionLink("Local TV & papers", "alerts"));
 
   const secondEl = h("div", { class: "fp-second" }, second.map((s) => h("article", { class: "fp-story" },
