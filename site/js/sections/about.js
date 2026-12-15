@@ -35,6 +35,7 @@ export function datasets(D) {
     ["George Clinton music & videos", "clinton", D.clinton, DAILY, 2],
     ["NC Music Hall of Fame inductees & events", "ncmhof", D.ncmhof, DAILY, 2],
     ["Kannapolis Crossword (hand-kept puzzles)", "crossword", D.crossword, WEEKLY, 9],
+    ["Kannapolis Slide Puzzle (hand-kept photos)", "slide", D.slide, WEEKLY, 9],
     ["Old Armor events calendar", "oldarmor", D.made, DAILY, 2],
     ["Skateland sessions & prices", "skateland", D.skateland, DAILY, 2],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],

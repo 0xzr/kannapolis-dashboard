@@ -1,0 +1,25 @@
+{
+ "_note": "The Kannapolis Slide Puzzle (Brad, Dec. 15, 2026): a series of sliding-tile puzzles made from photographs of Kannapolis, newest first on the tile, the News front page and the share picture. To add one: a new entry in puzzles (slug, title, published, tagline, photo under site/photos/puzzles/, square, at least 400 px; photographer, studio, buy (where to buy the print), about, sources, share), then python etl/run_all.py slide. Credit every photo and link where to buy it. Update share_descriptions.json's slide line (/slide/, always the newest).",
+ "id": "slide",
+ "name": "Kannapolis Slide Puzzle",
+ "color": "#b8860b",
+ "puzzles": [
+  {
+   "_source": "Photo: David Roman, RomanDA Photography (featured with his blessing, his Messenger message to Brad, Dec. 13, 2026; data/manual/romanda.json), sent by Brad Dec. 15, 2026 with its buy link. The statue: NC Department of Natural and Cultural Resources, Moonshine and Motorsports Trail: Dale Earnhardt Tribute Plaza, read Dec. 15, 2026.",
+   "slug": "earnhardt-snow",
+   "title": "Snow Dale",
+   "published": "2026-12-15",
+   "tagline": "Snowy Earnhardt Tribute Statue",
+   "photo": "photos/puzzles/earnhardt-snow.jpg",
+   "alt": "The bronze statue of Dale Earnhardt, arms crossed, dusted with snow, bare trees behind it",
+   "photographer": "David Roman",
+   "studio": "RomanDA Photography",
+   "buy": "https://www.romandaphotography.com/shop/home?token=Z9LAM6zi3kGBcoHaEdKNwg~~",
+   "about": "Dale Earnhardt's statue at the heart of the Dale Earnhardt Tribute Plaza in downtown Kannapolis, his hometown: nine feet of bronze by Arizona sculptor Clyde Ross Morgan, on a granite pedestal in seven sections for his seven Winston Cup championships. David Roman caught it in the snow.",
+   "sources": [
+    {"label": "NC Department of Natural and Cultural Resources: Dale Earnhardt Tribute Plaza", "url": "https://www.dncr.nc.gov/things-do/north-carolina-trails-guide/moonshine-and-motorsports-trail/moonshine-motorsports-trail-locations/dale-earnhardt-tribute-plaza"}
+   ],
+   "share": "Dale Earnhardt's statue in downtown Kannapolis, in the snow, by David Roman of RomanDA Photography, as a sliding-tile puzzle. Can you put it back together?"
+  }
+ ]
+}

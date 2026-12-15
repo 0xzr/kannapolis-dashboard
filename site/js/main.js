@@ -31,6 +31,7 @@ import { renderMarlowe } from "./sections/marlowe.js";
 import { renderClinton } from "./sections/clinton.js";
 import { renderNcmhof } from "./sections/ncmhof.js";
 import { renderCrossword, shownPuzzle } from "./sections/crossword.js";
+import { renderSlide, shownSlide } from "./sections/slide.js";
 import { oldArmor, renderOldArmor } from "./sections/oldarmor.js";
 import { renderGirlGrind } from "./sections/girlgrind.js";
 import { renderVv } from "./sections/venividivici.js";
@@ -127,7 +128,7 @@ function main() {
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
     swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), made: load("made.json", { optional: true }),
-    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
+    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
@@ -215,6 +216,12 @@ function main() {
     part: (slug) => { cwPick = slug; refreshWindow("crossword"); },
     sharing: () => { const p = shownPuzzle(); return p && { id: `crossword/${p.slug}`, title: `${p.title} · ${D.crossword.name}` }; },
     shares: D.crossword.puzzles.map((p) => ({ id: `crossword/${p.slug}`, title: `${p.title} · ${D.crossword.name}`, query: `puzzle=${p.slug}`, description: p.share || p.intro, alt: `${p.title}, a Kannapolis Crossword puzzle, on Kannapolis Talk` })) });
+  // Kannapolis Slide Puzzle: the same as the Crossword, #slide the newest, #slide/<slug> that one, each with its share page
+  let slPick = null;
+  if (D.slide?.puzzles?.length) win("slide", { title: D.slide.name, icon: "puzzle", color: D.slide.color, render: () => renderSlide(D.slide, slPick),
+    part: (slug) => { slPick = slug; refreshWindow("slide"); },
+    sharing: () => { const p = shownSlide(); return p && { id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}` }; },
+    shares: D.slide.puzzles.map((p) => ({ id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}`, query: `puzzle=${p.slug}`, description: p.share || p.about, alt: `${p.title}, a Kannapolis Slide Puzzle (photo: ${p.photographer}), on Kannapolis Talk` })) });
   if (D.ncmhof?.inductees?.length) win("ncmhof", { title: "NC Music Hall of Fame", icon: "trophy", color: D.ncmhof.color, render: () => renderNcmhof(D.ncmhof) });
   if (D.romanda?.galleries?.length) win("romanda", { title: "RomanDA Photography", icon: "camera", color: D.romanda.color, render: () => renderRomanda(D.romanda) });
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });

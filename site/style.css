@@ -4861,3 +4861,47 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .fp-pic-pair a { display: block; min-width: 0; }
 .fp-pic-pair img { aspect-ratio: 3 / 4; }
 .fp-pic-pair.big img { aspect-ratio: 4 / 3; }
+
+/* Kannapolis Slide Puzzle (slide.js): tiles placed by transform, so a slide is compositor-only */
+.sl-board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.18); touch-action: manipulation; }
+.sl-board:focus-visible { outline: 3px solid #b8860b; outline-offset: 3px; }
+.sl-tile { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); padding: 0; border: 0; margin: 0;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.12); background-repeat: no-repeat; cursor: pointer; transition: transform .14s ease-out; }
+.sl-board.still .sl-tile { cursor: default; transition: none; }
+.sl-board.done .sl-tile { box-shadow: none; cursor: default; }
+.sl-board.done { transition: box-shadow .4s; box-shadow: 0 0 0 3px #b8860b; }
+.sl-num { display: none; position: absolute; left: 4px; top: 3px; font: 700 12px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.sl-board.nums .sl-num { display: block; }
+.sl-board.done .sl-num { display: none; }
+.sl-whole { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; }
+.sl-play { display: grid; grid-template-columns: minmax(0, 440px) minmax(220px, 1fr); gap: 24px; align-items: start; }
+.sl-left { display: flex; flex-direction: column; gap: 10px; }
+.sl-side { display: flex; flex-direction: column; gap: 14px; }
+.sl-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-sizes .chip[aria-pressed="true"] { background: #b8860b; color: #fff; border-color: #b8860b; }
+.sl-stats { font-size: 15px; font-variant-numeric: tabular-nums; }
+.sl-best { color: var(--text-muted); font-size: 13px; }
+.sl-credit { display: flex; gap: 12px; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); }
+.sl-credit-pic { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; }
+.sl-credit-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sl-buy { text-decoration: none; }
+.sl-more-pic { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; }
+.sl-tile-board { display: flex; justify-content: center; align-items: center; min-height: 0; }
+.sl-tile-board .sl-board { max-width: 260px; }
+.tile-split.top.sl-tile-xl { align-items: stretch; }
+.sl-tile-xl .sl-tile-board { height: 100%; min-height: 0; align-items: flex-start; }
+.sl-tile-xl .sl-tile-board .sl-board { height: 100%; width: auto; max-width: none; max-height: 420px; }
+.sl-tile-l .sl-tile-board, .cw-tile-row .sl-tile-board { min-height: 0; }
+.sl-tile-left { display: flex; flex-direction: column; gap: 12px; }
+.sl-tile-about { font-size: 17px; line-height: 1.45; margin: 0; }
+.sl-tile-credit { margin: 0; color: var(--text-muted); }
+.fp-sl { max-width: 220px; margin: 8px 0 2px; }
+@media (max-width: 700px) { .sl-play { grid-template-columns: 1fr; } }
+.sl-tile-xl { grid-template-columns: minmax(0, 1fr) auto; }
+.sl-tile-xl .sl-tile-about { font-size: 26px; line-height: 1.25; font-weight: 600; }
+.sl-tile-xl .sl-tile-credit { font-size: 18px; }
+.sl-board.still.nums .sl-num { font-size: 22px; left: 8px; top: 5px; }
+.sl-tile-xl .sl-tile-board .sl-board { max-height: 470px; }
+.sl-goal { display: flex; gap: 14px; align-items: center; margin-top: auto; }
+.sl-goal img { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; flex: none; }
+.sl-goal .tile-meta { font-size: 15px; margin: 0; max-width: 260px; }

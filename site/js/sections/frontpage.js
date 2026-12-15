@@ -26,6 +26,7 @@ import { current as currentNotices } from "./notices.js";
 import { gradeCard } from "./inspections.js";
 import { moonSvg } from "./sky.js";
 import { crosswordBox } from "./crossword.js";
+import { slideBox } from "./slide.js";
 
 const DAY = 864e5;
 const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
@@ -156,6 +157,8 @@ export function frontPage(D, { open }) {
     h("ul", { class: "fp-list", role: "list" }, noticeItems.map((i) => i.el)), sectionLink("All City notices", "notices")) : null;
   // The Crossword (Brad, Dec. 15, 2026: the Kannapolis Crossword on the News tab): the newest puzzle's grid as it stands, how far along
   const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
+  // the Slide Puzzle (Brad, Dec. 15, 2026: "want it on News"), under the Crossword
+  const slideEl = D.slide?.puzzles?.length ? slideBox(D.slide, () => open("slide")) : null;
   // Restaurant Grades: the five newest inspections (grade card, name, date), from the Restaurant Grades widget
   const insp = (D.inspections?.places || []).slice(0, 5);
   const gradesEl = insp.length ? h("section", { class: "fp-box" }, h("h3", { class: "fp-section" }, "Restaurant Grades"),
@@ -199,7 +202,7 @@ export function frontPage(D, { open }) {
   const page = h("div", { class: "fp" },
     masthead,
     h("div", { class: "fp-top" }, mainEl, rail),
-    h("div", { class: "fp-boxes" }, cityEl, noticesEl || puzzleEl ? h("div", { class: "fp-stack" }, noticesEl, puzzleEl) : null, colEl, gradesEl),
+    h("div", { class: "fp-boxes" }, cityEl, noticesEl || puzzleEl || slideEl ? h("div", { class: "fp-stack" }, noticesEl, puzzleEl, slideEl) : null, colEl, gradesEl),
     obitEl,
     moreEl,
     skyEl,
