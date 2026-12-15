@@ -4857,3 +4857,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cw-xl-name { display: inline-flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .cw-xl-name b { font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
 .cw-xl-name span { font-size: 15px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+.fp-pic-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.fp-pic-pair a { display: block; min-width: 0; }
+.fp-pic-pair img { aspect-ratio: 3 / 4; }
+.fp-pic-pair.big img { aspect-ratio: 4 / 3; }

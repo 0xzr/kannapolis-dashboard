@@ -80,7 +80,10 @@ export function facePic(src, focus = null) {
   img.addEventListener("load", () => { frame(img); if (frameIO && !placed.has(img)) { placed.add(img); frameIO.observe(img); } }, { once: true });
   return img;
 }
-const pic = (s, cls) => (s.image ? ext(s.links[0].url, facePic(s.image, s.focus), `fp-pic ${cls || ""}`) : null);
+// two newsrooms' pictures of one story (two people named, as in a story of two appointments): side by side, each linked to its own story
+const pic = (s, cls) => (!s.image ? null : s.image2
+  ? h("div", { class: `fp-pic fp-pic-pair ${cls || ""}` }, ext(s.links[0].url, facePic(s.image, s.focus)), ext(s.image2_url || s.links[0].url, facePic(s.image2, s.focus2)))
+  : ext(s.links[0].url, facePic(s.image, s.focus), `fp-pic ${cls || ""}`));
 
 export function frontPage(D, { open }) {
   const now = today();

@@ -118,6 +118,22 @@ def superseded(stories: list[dict]) -> None:
                 break
 
 
+def alike(a: str | None, b: str) -> bool:
+    """The same photo from two newsrooms (Kenneth Geathers Sr.'s portrait, in two crops and sizes): a difference hash of
+    each, compared. Either missing or unreadable counts as alike, so no second picture is shown."""
+    if not a or a == b:
+        return True
+    try:
+        from PIL import Image
+        def dhash(p):
+            im = Image.open(OUT / p).convert("L").resize((9, 8))
+            px = list(im.tobytes())
+            return [px[r * 9 + c] > px[r * 9 + c + 1] for r in range(8) for c in range(8)]
+        return sum(x != y for x, y in zip(dhash(a), dhash(b))) <= 12  # of 64 bits
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def topic(text: str) -> str | None:
     return next((name for name, pat in TOPICS if re.search(pat, text, re.I)), None)
 
@@ -141,6 +157,10 @@ def main() -> None:
             match["dek"] = match["dek"] or item["dek"]
             if not match.get("image") and item.get("image"):
                 match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from"))
+            elif item.get("image") and not match.get("image2") and not alike(match.get("image"), item["image"]):
+                # another newsroom's picture of the same story: shown beside the first, linked to its own story (Brad, Dec. 15,
+                # 2026: the Compass's story of two appointments pictured Tracy Winecoff, the Salisbury Post's Betsy Barnette)
+                match.update(image2=item["image"], focus2=item.get("focus"), image2_url=sources[0]["url"])
             return
         stories.append({**item, "links": sources, "updated": item["date"]})
 
