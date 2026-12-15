@@ -26,7 +26,7 @@ import urllib.request
 API = "https://api.github.com/repos/bradspry/kannapolis-dashboard/actions/workflows"
 # (workflow, start it when the last run is at least this many minutes old, its inputs)
 JOBS = [
-    ("refresh-news.yml", 115, {}),                          # every 2 hours; finishing it also rebuilds the site
+    ("refresh-news.yml", 25, {}),                           # every 30 minutes (Brad, Dec. 15, 2026; was 2 hours); finishing it also rebuilds the site
     ("refresh-jobs.yml", 25 * 60, {"employers": "--daily"}),  # daily, if GitHub's own run didn't; never the weekly-only employers
     ("deploy.yml", 25, {}),                                 # every 30 minutes: traffic incidents, eBay listings
 ]
