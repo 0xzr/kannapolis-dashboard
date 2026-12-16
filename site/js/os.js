@@ -561,6 +561,8 @@ function story(list, blanks = []) {
 }
 
 let homeKey = "";
+let nowItems = [];            // what Right now lists, kept for the "More in Kannapolis" footer (moreFooter)
+let fromLink = false;         // this visit began at a shared link or bookmark (#widget)
 const keyOf = (ranked) => (smart() ? "S" : "M") + ranked.map((r) => `${r.t.id}:${r.size}:${r.reason || ""}`).join("|");
 /** Re-render Home when the moment has moved on (a new reason, or a new order in Smart). */
 export function refreshNow() {
@@ -592,6 +594,7 @@ function renderBrief(ranked) {
   const cap = phone() ? 3 : 5, helps = items.filter((r) => r.help).slice(0, phone() ? 1 : 2);
   const rest = items.filter((r) => !helps.includes(r)).slice(0, cap - helps.length);
   items = items.filter((r) => rest.includes(r) || helps.includes(r));
+  nowItems = items;
   const hr = new Date().getHours(), part = hr < 5 ? "tonight" : hr < 12 ? "this morning" : hr < 17 ? "this afternoon" : "this evening";
   const seg = (mode, label) => h("button", { type: "button", class: "now-seg", "aria-pressed": String((mode === "mine") === mineMode()),
     onclick: () => setMode(mode) }, label);
@@ -804,7 +807,9 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   const ic = chip(w.icon, w.color);
   if (w.ink) ic.style.color = w.ink; // icon color on a light chip (e.g. a yellow brand color)
   winIcon.replaceChildren(ic);
-  winBody.replaceChildren(section);
+  if (via === "url") fromLink = true;
+  const more = moreFooter(id);
+  winBody.replaceChildren(...[section, more].filter(Boolean));
   winBody.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
   dialog.append(document.getElementById("tooltip")); // the modal's top layer would cover a page-level tooltip
@@ -816,6 +821,28 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
     history.pushState({ win: id }, "", `${location.pathname}${location.search}#${id}`); // a full address: the page's base is the site root
     pushed = true;
   }
+}
+
+/** Under a window, for a visit that began at a shared link or bookmark (Brad, Dec. 16, 2026): what else is timely,
+ *  from Right now, and a way to the whole site. In the site's first three weeks 63% of widget opens came from shared
+ *  links and only 12% of visitors came back: someone who opened the Parade from Facebook saw the Parade and left.
+ *  Opens from here are sent with via "more", so the reports can tell whether it works. */
+function moreFooter(id) {
+  if (!fromLink || !storied()) return null;
+  const items = nowItems.filter((r) => r.t.opens !== id && (r.goTab || windows.has(r.t.opens))).slice(0, 3);
+  // out of the windows altogether (the close button steps back, which can reopen the window before this one)
+  const leave = () => { closeWindow({ pop: false }); pushed = false; history.replaceState(null, "", location.pathname + location.search); };
+  const go = (r) => {
+    if (r.goTab) { leave(); setTab(r.goTab); return; }
+    openWindow(r.t.opens, null, { via: "more" });
+  };
+  return h("aside", { class: "win-more", "aria-label": "More in Kannapolis" },
+    h("h2", { class: "win-more-title" }, items.length ? "More in Kannapolis right now" : "There's more on Kannapolis Talk"),
+    items.length ? h("ul", { class: "now-items", role: "list" }, items.map((r) => h("li", {},
+      h("button", { type: "button", class: "now-item", onclick: () => go(r) },
+        h("span", { class: `now-dot ear-${categoryOf(r.t.id)}`, "aria-hidden": "true" }), r.reason)))) : null,
+    h("button", { type: "button", class: "win-more-all", onclick: () => { leave(); if (tab !== "home") setTab("home"); } },
+      "See everything on Kannapolis Talk →"));
 }
 
 /** A window always opens at its top. Phones (Safari especially) can land lower: focus jumping to a link inside,

@@ -145,7 +145,7 @@ def main() -> None:
                    [f"- **{title(w)}**: {r * 100:.0f} taps per 100 showings ({n} showings)" for w, r, n in worst]
     else:
         out += ["", "_Tile taps per showing: no showings in this period yet (the site sends them from Dec. 16, 2026)._"]
-    names = {"url": "shared links or bookmarks", "tile": "tiles", "link": "links inside the site", "history": "back button"}
+    names = {"url": "shared links or bookmarks", "tile": "tiles", "link": "links inside the site", "history": "back button", "more": "the More in Kannapolis footer"}
     via = {}
     for d in how.values():
         for k, n in d.items():
