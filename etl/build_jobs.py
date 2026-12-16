@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import ast
 import datetime as dt
+import html
 import importlib
 import json
 import os
@@ -61,15 +62,16 @@ def harvest(scraper_path: str) -> list[dict]:
     scraper = getattr(importlib.import_module(f"scrapers.{module}"), cls)()
     seen, jobs = set(), []
     for j in scraper.fetch(""):
-        url = (j.url or "").strip()
-        title = re.sub(r"\s+", " ", j.title or "").strip()
+        url = (j.url or "").strip()  # left as the scraper gives it: first_seen is matched by URL
+        # Some scrapers hand back raw HTML text (Corning: "Health &amp; Safety"); decoded here so the tab and jobs.rss show "&".
+        title = re.sub(r"\s+", " ", html.unescape(j.title or "")).strip()
         if not title or url in seen:
             continue
         seen.add(url)
         sched = getattr(j, "schedule", "") or ""  # when the source says (Target); otherwise the title tells
-        jobs.append({"title": title, "location": re.sub(r"\s+", " ", j.location or "").strip(), "url": url,
+        jobs.append({"title": title, "location": re.sub(r"\s+", " ", html.unescape(j.location or "")).strip(), "url": url,
                      "part_time": bool(PART_TIME_RE.search(title)) or bool(re.match(r"part[\s-]*time", sched, re.I)), "evening": bool(EVENING_RE.search(title)),
-                     **({"department": dept} if (dept := re.sub(r"\s+", " ", getattr(j, "department", "") or "").strip()) else {}),
+                     **({"department": dept} if (dept := re.sub(r"\s+", " ", html.unescape(getattr(j, "department", "") or "")).strip()) else {}),
                      **({"schedule": sched} if sched else {})})
     jobs.sort(key=lambda x: x["title"].lower())
     return jobs
