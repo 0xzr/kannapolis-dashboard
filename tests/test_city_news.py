@@ -44,6 +44,26 @@ class EventDatesTest(unittest.TestCase):
         self.assertEqual(frontpage.event_date("Moved from Saturday, May 16, 2026 to Friday. Will reopen then.",
                                               "2026-10-08"), "2026-10-09")
 
+    def test_bare_date_fragments_are_not_independent_upcoming_weekdays(self):
+        for phrase in ("Saturday. May 16, 2026", "Saturday. May 16, 2026.", "Saturday; May 16, 2026"):
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(frontpage.event_date("Will close " + phrase, "2026-12-16"))
+        self.assertIsNone(frontpage.event_date("Will close Saturday at 10 a.m., May 16, 2026", "2026-12-16"))
+        self.assertEqual(frontpage.event_date("Will close Friday night, Dec. 18", "2026-12-16"), "2026-12-18")
+
+    def test_a_separate_retrospective_sentence_is_not_next_years_event(self):
+        pub = "2026-12-16"
+        # The weekday rule still requires a forward cue.
+        self.assertIsNone(frontpage.event_date("The parade is Saturday. On May 16 the city voted.", pub))
+        for note in ("On May 16 the city voted.", "May 16, 2026 was the original opening.",
+                     "On May 16, the council met.", "The board voted on May 16."):
+            with self.subTest(note=note):
+                self.assertEqual(frontpage.event_date("The parade will return Saturday. " + note, pub), "2026-12-19")
+        self.assertEqual(frontpage.event_date("On May 16 the city will vote.", pub), "2027-05-16")
+        self.assertEqual(frontpage.event_date("The council voted to meet on May 16.", pub), "2027-05-16")
+        self.assertEqual(frontpage.event_date("The city voted on May 16, 2026. It will reopen Saturday.", pub),
+                         "2026-12-19")
+
 
 class CityNewsTest(unittest.TestCase):
     def test_extra_classes_and_attributes_and_a_cut_short_teaser(self):
