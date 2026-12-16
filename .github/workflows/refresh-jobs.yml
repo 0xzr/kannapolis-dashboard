@@ -60,8 +60,8 @@ jobs:
             echo "No job changes."
           else
             git commit -m "Refresh jobs ($(date -u +%Y-%m-%d))"
-            git pull --rebase
-            git push
+            # the maintainer may push in the second between pull and push: retry, as Refresh data does
+            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
       - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()
