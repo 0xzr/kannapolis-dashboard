@@ -69,6 +69,34 @@ class EventTest(unittest.TestCase):
         self.assertEqual(party["end"], "2027-01-01T01:00")
         self.assertNotIn("recurrence", party)
 
+    def test_a_single_date_with_an_earlier_closing_clock_ends_next_morning(self):
+        # The county parser repeats the start date if only one date is listed.
+        for first, last in [("2026-12-31", "2027-01-01"), ("2028-02-28", "2028-02-29")]:
+            with self.subTest(first=first):
+                row = county(first, first, earlier="23:45", later="00:15")
+                party = build([entry("2026-12-20")], [row])["events"][-1]
+                self.assertEqual((party["dates"], party["count"]), ([first], 1))
+                self.assertEqual(party["duration_min"], 30)
+                self.assertEqual(party["end"], last + "T00:15")
+                self.assertNotIn("recurrence", party)
+
+    def test_a_same_day_time_range_is_not_automatically_an_overnight(self):
+        for end, expected in [("21:00", 120), ("19:00", None), (None, None)]:
+            row = county("2026-12-31", "2026-12-31", later=end)
+            party = build([entry("2026-12-20")], [row])["events"][-1]
+            self.assertEqual((party["count"], party["duration_min"]), (1, expected))
+            self.assertEqual(party["end"], "2026-12-31T19:00")  # last start for ordinary events
+
+    def test_optional_venue_text_cannot_break_consumer_lookups(self):
+        row = county("2026-12-31", "2027-01-01")
+        other = {**row, "title": "Choir", "url": "https://example.org/choir", "admission": "Free"}
+        data = build([entry("2026-12-20")], [{**row, "venue": {"name": "Hall"}, "admission": ["Free"]}, other])
+        kept = {e["title"]: e for e in data["events"]}
+        self.assertEqual((data["explore_count"], len(kept)), (2, 3))
+        self.assertIsNone(kept[row["title"]]["location"])
+        self.assertIsNone(kept[row["title"]]["admission"])
+        self.assertEqual((kept["Choir"]["location"], kept["Choir"]["admission"]), ("Studio", "Free"))
+
     def test_a_true_daytime_series_survives_the_year_boundary(self):
         result = build([entry("2026-12-20")], [county("2026-12-31", "2027-01-01", "Crafts", "10:00", "15:00")])
         self.assertEqual(result["events"][-1]["dates"], ["2026-12-31", "2027-01-01"])
@@ -126,6 +154,35 @@ class EventTest(unittest.TestCase):
     def test_simultaneous_events_have_a_stable_order(self):
         rows = [entry("2026-12-17", "Concert"), entry("2026-12-17", "Book club")]
         self.assertEqual(build(rows), build(rows[::-1]))
+
+    def test_a_canceled_category_neither_splits_nor_labels_an_active_series(self):
+        for kind in ("Meetings", "Former category"):
+            with self.subTest(kind=kind):
+                items = [entry("2026-12-16", "Open studio", canceled=True, kind=kind)]
+                items += [entry(f"2026-12-{d}", "Open studio") for d in (17, 18, 19)]
+                result = build(items)["events"]
+                self.assertEqual(len(result), 1)
+                self.assertEqual((result[0]["category"], result[0]["count"]), ("Events", 3))
+                self.assertTrue(result[0]["url"].endswith("12-17"))
+
+    def test_a_live_meeting_still_prevents_the_merge_even_if_other_categories_differ(self):
+        items = [entry("2026-12-16", "Open studio", kind="Meetings")]
+        items += [entry(f"2026-12-{d}", "Open studio") for d in (17, 18, 19)]
+        self.assertEqual([e["count"] for e in build(items)["events"]], [1] * 4)
+
+    def test_simultaneous_listings_with_one_city_link_have_a_total_order(self):
+        city = [entry("2026-12-17", "Talk", kind="Meetings", duration=d) for d in ("30", "45")]
+        self.assertEqual(build(city)["events"], build(city[::-1])["events"])
+
+    def test_tied_county_entries_keep_their_order_when_city_calendar_is_unchanged(self):
+        city = [entry("2026-12-17")]
+        local = [dict(county("2026-12-30", "2026-12-30"), venue=v) for v in ("East", "West")]
+        self.assertEqual(build(city, local)["events"], build(city, local[::-1])["events"])
+
+    def test_preferred_metadata_survives_equal_start_time_reordering(self):
+        first = [entry("2026-12-17", "Concert", duration=d) for d in ("80", "60")]
+        other = [entry(f"2026-12-{d}", "Concert") for d in (18, 19)]
+        self.assertEqual(build(first + other)["events"], build(first[::-1] + other)["events"])
 
     def test_quarterly_occurrences_are_not_split_at_a_month_or_year_boundary(self):
         dates = ["2026-10-01", "2027-01-01", "2027-04-01"]
