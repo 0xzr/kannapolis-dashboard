@@ -13,3 +13,6 @@ dist/
 
 # eBay listings (etl/build_pickers.py): fetched at build time, never stored (eBay API License: no more than 6 hours old)
 data/generated/pickers.json
+
+# Google Analytics read-only service-account key (never commit)
+.secrets/

@@ -311,7 +311,7 @@ const RULES = {
     const fresh = (D.compass?.posts || []).filter((x) => daysAgo(x.date, now) < 2.5 && !/^Friday Five\b/i.test(x.title)); // a column isn't news
     if (!fresh.length) return null;
     const p = fresh.find((x) => x.kannapolis) || fresh[0], today = daysAgo(p.date, now) < 0.5;
-    return { score: (p.kannapolis ? 44 : 34) + (today ? 6 : 0), reason: `New from the Compass: ${clip(p.title, 42)}` };
+    return { score: (p.kannapolis ? 44 : 34) + (today ? 6 : 0), reason: `Compass: ${clip(p.title, 50)}` };
   },
   // Local Headlines: a Kannapolis story several newsrooms are covering today or yesterday ranks highest; any story today
   // makes the list.
