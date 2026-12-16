@@ -45,7 +45,11 @@ jobs:
         env:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }} # who's calling, in every scraper's User-Agent (kannapolis-jobs/1.0 (...))
           USAJOBS_KEY: ${{ secrets.USAJOBS_KEY }} # the Salisbury VA's openings (USAJOBS Search API; its email is the one in KDASH_CONTACT)
-        run: python etl/build_jobs.py ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
+          # through the environment, not pasted into the script: a dispatched input can't run commands (the server's token can only start workflows)
+          EMPLOYERS: ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
+        run: |
+          set -f; case "$EMPLOYERS" in *[!a-z0-9\ -]*) echo "Employers are slugs separated by spaces, or --daily: $EMPLOYERS"; exit 1;; esac
+          python etl/build_jobs.py $EMPLOYERS
       - name: Commit changed data
         if: always()
         run: |

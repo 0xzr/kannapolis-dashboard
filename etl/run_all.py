@@ -159,7 +159,9 @@ OWN_WORKFLOW = {"gas", "incidents"}
 
 
 def main(only: list[str]) -> int:
-    failed = []
+    failed = [name for name in only if name not in dict(STEPS)]  # a misspelled step would otherwise run nothing and pass
+    for name in failed:
+        log(f"=== {name} FAILED: no such step")
     for name, fn in STEPS:
         if (only and name not in only) or (not only and name in OWN_WORKFLOW):
             continue
