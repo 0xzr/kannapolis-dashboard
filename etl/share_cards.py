@@ -44,7 +44,11 @@ def render(doc: str, out: Path, w: int = 1200, h: int = 630) -> bool:
                 f"--window-size={w},{h}", f"--screenshot={out}", src.as_uri()]
         if os.environ.get("GITHUB_ACTIONS"):
             args.insert(1, "--no-sandbox")
-        subprocess.run(args, capture_output=True, timeout=90)
+        try:
+            subprocess.run(args, capture_output=True, timeout=90)
+        except subprocess.TimeoutExpired:  # a hung Chrome costs the picture, not the deploy
+            log("share cards: Chrome failed (timed out after 90 s); the share page uses the generic preview")
+            return False
     return out.exists() and out.stat().st_size > 1000
 
 
@@ -194,6 +198,9 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
     try:
         r = subprocess.run([node, str(Path(__file__).with_name("share_shots.mjs")), exe, f"http://127.0.0.1:{srv.server_address[1]}/index.html",
                             str(out_dir), today.isoformat(), ",".join(sorted(SKIP_WIDGETS))], capture_output=True, text=True, timeout=1200)
+    except subprocess.TimeoutExpired:  # a hung Chrome costs the pictures, not the deploy
+        log("share cards: the picture script failed (timed out after 20 min); no widget share pages")
+        return {}
     finally:
         srv.shutdown()
     try:
@@ -309,6 +316,8 @@ def tab_shares(dist: Path, tabs: dict[str, str], day: dt.date | None = None) -> 
             try:
                 r = subprocess.run([node, str(Path(__file__).with_name("share_shots.mjs")), exe, f"http://127.0.0.1:{srv.server_address[1]}/index.html",
                                     str(dist / "share" / "t"), day.isoformat()], capture_output=True, text=True, timeout=600, env=env)
+            except subprocess.TimeoutExpired as e:  # a hung Chrome costs today's pictures, not the deploy
+                r = subprocess.CompletedProcess(e.cmd, None, "", "timed out after 10 min")
             finally:
                 srv.shutdown()
             try:
