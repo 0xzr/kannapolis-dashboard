@@ -93,5 +93,32 @@ class SameDayCommentTest(unittest.TestCase):
         self.assertEqual(sum(f"kdash:Refresh news:{today()}" in c["body"] for c in fake.comments), 1)
 
 
+class OnlyTheBotsOwnTest(unittest.TestCase):
+    def test_an_outsiders_issue_with_the_same_title_is_left_alone(self):
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True)}, author="someone", number=99),
+                           standing_issue({"Refresh news": row(True)})])
+        out = run(fake, ["news: Independent Tribune couldn't read (HTTP 503)"])
+        self.assertIn("issue #2", out)
+        self.assertEqual(fake.issue(99)["body"], standing_issue({"Refresh news": row(True)})["body"])
+        self.assertFalse(any(a[2:3] == ("99",) for a in fake.calls))
+
+    def test_a_damaged_status_table_still_reports(self):
+        for body in ('<!-- kdash-state {"Deploy site": 1} -->', "<!-- kdash-state {oops} -->", '<!-- kdash-state {"x": []} -->'):
+            with self.subTest(body=body):
+                fake = FakeGitHub([{**standing_issue({}), "body": body}])
+                run(fake, ["news: Independent Tribune couldn't read (HTTP 503)"])
+                self.assertEqual(len(fake.posted()), 1)
+                self.assertIn('"Refresh news": {"ok": false', fake.issue(2)["body"])
+                self.assertNotIn("Deploy site", fake.issue(2)["body"])
+
+    def test_someone_elses_comment_carrying_the_days_marker_is_not_edited(self):
+        bait = {"id": 5, "body": f"<!-- kdash:Refresh news:{today()} -->", "user": {"login": "someone"},
+                "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True)})], [bait])
+        run(fake, ["news: Independent Tribune couldn't read (HTTP 503)"])
+        self.assertEqual([a[:2] for a in fake.posted()], [("issue", "comment")])
+        self.assertEqual(fake.comments[0]["body"], bait["body"])
+
+
 if __name__ == "__main__":
     unittest.main()
