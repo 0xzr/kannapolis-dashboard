@@ -1,0 +1,11 @@
+# Emails the weekly Google Analytics report; kdash-ga.timer starts it. Log: journalctl -u kdash-ga
+[Unit]
+Description=Weekly analytics report for kannapolistalk.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/home/ec2-user/kdash/ga-venv/bin/python /home/ec2-user/kdash/ga_mail.py
+TimeoutStartSec=20min

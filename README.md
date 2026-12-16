@@ -237,7 +237,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-510 sources, generated from `data/manual/sources.csv`.
+512 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -751,6 +751,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Wikipedia: the car brands' articles (one per clue, linked by clue in the window)](https://en.wikipedia.org/wiki/Automotive_industry_in_the_United_States) | Wikipedia | Encyclopedia | The crossword's clues, one article per brand (read Dec. 15, 2026) |
 | [David Roman, RomanDA Photography: the Dale Earnhardt statue in the snow (buy the print)](https://www.romandaphotography.com/shop/home?token=Z9LAM6zi3kGBcoHaEdKNwg~~) | RomanDA Photography | Photograph | The Snow Dale puzzle's photo, sent by Brad Dec. 15, 2026 (David featured with his blessing, Dec. 13, 2026) |
 | [NC Department of Natural and Cultural Resources: Dale Earnhardt Tribute Plaza (Moonshine and Motorsports Trail)](https://www.dncr.nc.gov/things-do/north-carolina-trails-guide/moonshine-and-motorsports-trail/moonshine-motorsports-trail-locations/dale-earnhardt-tribute-plaza) | NC Department of Natural and Cultural Resources | Web page | The statue: nine feet of bronze by Clyde Ross Morgan; the pedestal's seven sections for seven Winston Cup championships |
+| [Hayworth-Miller Funeral Homes & Crematory: obituary of Anthoula Nikopoulos Sklapanis (died Dec. 15, 2026)](https://www.hayworth-miller.com/obituaries/anthoula-sklapanis) | Hayworth-Miller Funeral Homes & Crematory, Silas Creek Chapel (Winston-Salem) | Web page | A Kannapolis-family obituary (her daughter Maria Labrakis of Kannapolis): name, dates, photo, the Dec. 17, 2026 services at Annunciation Greek Orthodox Church; the connection quoted from it |
+| [Harrisburg Funeral & Cremation: obituary of Kasandra Hernandez (died Dec. 11, 2026)](https://www.harrisburgfc.com/obituaries/kasandra-hernandez) | Harrisburg Funeral & Cremation (Harrisburg, N.C.) | Web page | An obituary of a Kannapolis woman from a Harrisburg funeral home (the page gives her place as Kannapolis, NC): name, dates, photo; the family's ceremony is private |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
@@ -795,6 +797,13 @@ clean, the issue closes itself; the next failure reopens it. Notices that a hand
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 
 Some sources stumble now and then on GitHub's servers, so a few harvesters try again before reporting (Dec. 15, 2026): the Swanee Theatre's events feed four times over about 2½ minutes, longer pauses each time, and its report says what came back instead of the feed; every Jobs employer once more after 30 seconds. The City's and County's job boards (governmentjobs.com) are read once the page itself has loaded and the listings appear, not once the page's background traffic stops, which on that site can take past the time limit.
+The North Carolina Music Hall of Fame's feeds are tried four times over about 2 minutes when something other than JSON comes back (Dec. 16, 2026: all three had answered empty in one run).
+
+## Visitor analytics
+
+Google Analytics runs on the live site only (`site/js/analytics.js`). The dashboard is one page, so each widget opened is sent as its own page view at `/<widget>/` with a `widget_open` event (how: tile, link, shared link or back button; and the tab), each tab as a page view, and each share as GA's `share` event. Since Dec. 16, 2026 every tile also sends **`widget_view`** once it has been at least half on screen for a second (once per tile, tab and page load; not in share-card pictures), with the window it opens, the tab, its size and whether it was lit as timely. Opens mostly follow where Home puts a tile, and most come from shared links (Dec. 7–13, 2026: 63%; the Parade 255 of 277), so the fairer measure of what people want from a tile is tile taps per showing. The event parameters are custom dimensions in GA (Admin → Data display → Custom definitions): Widget (`widget_id`), Tab (`tab`) and Opened Via (`via`) since Nov. 28, 2026; Widget size (`widget_size`) and Timely (`timely`) from Dec. 16.
+
+**The weekly report.** Every Monday at 8:00 Brad's server emails last week's report (Monday through Sunday): visitors against the week before, the most opened widgets and how many came from shared links, how widgets were opened, tile taps per showing (best, and shown a lot but rarely opened), the biggest changes, where visits came from and devices (`etl/ga_weekly.py`, sent by `timer/ga_mail.py` with `kdash-ga.timer`). It's emailed, not posted to GitHub, because this repository is public. It reads Analytics as a read-only service account (a Viewer on the property); its key, and the Gmail app password that sends the mail, stay on the server, never in the repository. `python3 etl/ga_weekly.py` prints the same report anywhere the key is (`GA_KEY_FILE`, default `.secrets/ga-key.json`).
 
 ## License
 
