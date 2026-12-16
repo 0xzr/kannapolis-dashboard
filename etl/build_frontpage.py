@@ -67,16 +67,50 @@ CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commiss
               r"(?:\s+(?:[a-z]+ly|already|also|just|then)){0,2}\s+(?:met|voted|approved|adopted|rejected|decided)\b")
 
 
+# Only inspect a continuation attached to this date. In particular, a
+# festival that "will return" in the next sentence says nothing about a vote.
+AT_TIME = re.compile(r"\s*,?\s*at\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?(?=\s|[,.;!?]|$),?\s*", re.I)
+PREVIOUS = re.compile(r"\s*[.;,]?\s*(?:the\s+)?(?:previous|prior|last|original)\s+(?:public\s+)?"
+                      r"(?:meeting|hearing|session|event|vote)\s+(?:was|had been)\s+(?:held\s+)?then\b", re.I)
+CHOICE = re.compile(r"\s+as\s+(?:the\s+)?(?:date|day|start|deadline)\b", re.I)
+FOR_EVENT = re.compile(r"\s+for\s+(?:(?:a|an|the|its|our)\s+)?(?:upcoming|next|(?:public\s+)?(?:hearing|meeting|session))\b", re.I)
+
+
+def time_continues_clause(rest):
+    """A predicate or subject and finite verb, not a modifier like 'sharp' or 'local time'."""
+    if PREVIOUS.match(rest):
+        return True
+    if not rest or not rest[0].islower():
+        return False  # e.g. "...at 6 p.m. Repairs will follow."
+    return bool(re.match(r"(?:[a-z-]+\s+){0,4}(?:is|are|was|were|has|have|had|will|can|may|must|should|"
+                         r"marks?|remains?|begins?|starts?|ends?|opens?|closes?|hosts?|held)\b", rest))
+
+
 def reported_date(text, date) -> bool:
     before, after = text[:date.start()], text[date.end():]
-    # "approved on May 16" dates the vote. In "approved May 16 as the
-    # date for ...", May 16 is the choice, not when the vote occurred.
-    if (re.search(r"\bapproved\s+$", before, re.I)
-            and re.match(r"\s+(?:as\s+(?:the\s+)?(?:date|day|start|deadline)|"
-                         r"for\s+(?:(?:the|its|our)\s+)?(?:upcoming|next))\b", after, re.I)):
+    stamp = AT_TIME.match(after)
+    tail = after[stamp.end():] if stamp else after
+    if PREVIOUS.match(tail) or re.match(r"\s*(?:was|had been)\s+(?:the\s+)?(?:previous|prior|last|original)\b", tail, re.I):
+        return True
+    # "approved on May 16" dates the vote. "approved May 16 for a
+    # hearing" chooses a date; don't renew one explicitly described as past.
+    if re.search(r"\bapproved\s+$", before, re.I):
+        selected = CHOICE.match(after)
+        if selected:
+            rest = after[selected.end():]
+            # A bare "as the date." has no event to justify renewing an
+            # expired date. Don't borrow "will return" from the next sentence.
+            return bool(re.match(r"\s*(?:[.;!?]|$)", rest) or PREVIOUS.match(rest) or re.match(
+                r"\s+(?:for|of)\s+(?:(?:its|our|the)\s+)?(?:last|previous|prior|past)\b", rest, re.I))
+        if FOR_EVENT.match(after):
+            return False
+    # In "May 16, the commission had decided, will be ...", the
+    # parenthesis isn't reporting the day the commission decided.
+    if re.match(r"\s*,\s*(?:the\s+)?" + CIVIC_PAST + r"\s*,\s*(?:will|is|remains)\b", tail, re.I):
         return False
     return bool(re.search(CIVIC_PAST + r"(?:\s+on)?\s+$", before, re.I)
-                or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, after, re.I))
+                or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, tail, re.I)
+                or (stamp and re.match(r"(?:the\s+)?(?:board|commission|council|city)\s+held\b", tail, re.I)))
 
 
 def dated_weekday(text, weekday, dates):
@@ -94,9 +128,14 @@ def dated_weekday(text, weekday, dates):
                 # A complete new clause is not just the time of the weekday
                 # in the previous sentence. Keep short "May 16 at 6 p.m."
                 # fragments attached, even after a headline stop.
-                if re.match(r",?\s*at\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?,?\s+"
-                            r"(?:is|will\s+be|marks|(?:the|our)\s+\w+\s+(?:will|is|was))\b", tail, re.I):
-                    continue
+                stamp = AT_TIME.match(tail)
+                if stamp:
+                    rest = tail[stamp.end():]
+                    # "May 16 at 6 p.m. remains ..." has its own predicate.
+                    # A bare time, extra time range, purpose, or a new sentence
+                    # ("Repairs will follow.") is still a date fragment.
+                    if time_continues_clause(rest):
+                        continue
                 if re.match(r",?\s*(?:$|[.!?;]|(?:at|from|between|until|through|for|during)\b)", tail, re.I):
                     return True
             if not gap.strip(" \n\t,()—–-:/"):
