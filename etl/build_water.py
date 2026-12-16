@@ -142,6 +142,16 @@ def noaa(cfg: dict) -> dict:
 def cube(cfg: dict) -> tuple[dict, str | None]:
     page = get(cfg["CUBE_HYDRO_URL"], timeout=20, retries=2)
     ts = re.search(r'id="FormView1_timestmpLabel"[^>]*>([^<]*)<', page)
+    # The page stopped updating on 2/16/2026 but still answers with that hour's table; an old hour fails the source
+    # (marked stale, reported) rather than passing it off as today's level. 2 days covers the UTC runner vs Eastern time.
+    when = None
+    if ts:
+        try:
+            when = dt.datetime.strptime(ts.group(1).strip(), "%m/%d/%Y %I:%M %p")
+        except ValueError:
+            pass
+    if when and dt.datetime.now() - when > dt.timedelta(days=2):
+        raise RuntimeError(f"Cube Hydro's levels are from {ts.group(1).strip()}")
     table = re.search(r'(?is)<table[^>]*id="GridView1".*?</table>', page)
     out = {}
     for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
