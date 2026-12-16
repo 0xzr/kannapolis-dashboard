@@ -113,3 +113,14 @@ class CalendarRefresh(unittest.TestCase):
             "All libraries closed": (None, True), "KAN Story time": (None, False),
             "KAN closes at 7 PM": ("AFT", True), "AFT closes at 4 PM": ("KAN", True),
         })
+
+    def test_closed_captioning_is_a_program_not_a_shutdown(self):
+        rows = self.refresh({"events": [
+            event(1, "Movie with Closed Captioning (KAN)"),
+            {**event(2, "Closed Captioning Workshop (AFT)"), "categories": [{"name": "Special Events"}]},
+            event(3, "KAN closes early at 5 PM"),
+            event(4, "ALL LIBRARIES CLOSED FOR THE HOLIDAY"),
+            event(5, "Closed-Captioned Movie (KAN)"), event(6, "Cinema with Closed Captions (AFT)"),
+        ]})
+        self.assertEqual({r["title"]: r["branch"] for r in rows if r["closure"]},
+                         {"KAN closes early at 5 PM": "KAN", "ALL LIBRARIES CLOSED FOR THE HOLIDAY": None})
