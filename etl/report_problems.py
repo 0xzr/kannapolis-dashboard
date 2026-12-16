@@ -76,7 +76,9 @@ def main() -> None:
         marker = f"<!-- kdash:{wf}:{today} -->"
         text = (f"**{wf}**, {today}: {len(problems)} problem{'s' if len(problems) != 1 else ''} ([run]({run}))\n\n"
                 + "\n".join(f"- `{p}`" for p in problems) + f"\n\n{marker}")
-        comments = json.loads(gh("api", f"repos/{REPO}/issues/{num}/comments?per_page=100"))
+        # only the comments touched since midnight here: GitHub lists the oldest first, and past 100 the day's comment is off the page
+        since = dt.datetime.combine(dt.date.fromisoformat(today), dt.time(), ZoneInfo("America/New_York")).astimezone(dt.timezone.utc)
+        comments = json.loads(gh("api", f"repos/{REPO}/issues/{num}/comments?per_page=100&since={since:%Y-%m-%dT%H:%M:%SZ}"))
         mine = next((c for c in comments if marker in c["body"]), None)
         if mine:
             gh("api", "-X", "PATCH", f"repos/{REPO}/issues/comments/{mine['id']}", "-f", f"body={text}")

@@ -1,0 +1,97 @@
+"""etl/report_problems.py against a stand-in for the gh command (no network): which issue and comment it writes to. Offline."""
+import contextlib
+import datetime as dt
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "etl"))
+import report_problems  # noqa: E402
+
+BOT_APP, BOT_USER = "app/github-actions", "github-actions[bot]"  # how gh and the REST API name the workflow's token
+
+
+def today() -> str:
+    return dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+
+
+class FakeGitHub:
+    """Answers the gh calls report_problems makes, from issues and comments held in memory."""
+
+    def __init__(self, issues=None, comments=None):
+        self.issues = issues or []        # dicts: number, title, state, body, author
+        self.comments = comments or []    # dicts: id, body, user, updated_at (UTC ISO), oldest first
+        self.calls = []
+
+    def __call__(self, *args, data=None):
+        self.calls.append(args)
+        if args[:2] == ("issue", "list"):
+            fields = args[args.index("--json") + 1].split(",")
+            return json.dumps([{k: (i[k] if k != "author" else {"login": i[k], "is_bot": True}) for k in fields} for i in self.issues])
+        if args[:2] == ("issue", "create"):
+            self.issues.append({"number": 1, "title": args[args.index("--title") + 1], "state": "OPEN", "body": data, "author": BOT_APP})
+            return "https://github.com/o/r/issues/1\n"
+        if args[:2] == ("issue", "edit"):
+            self.issue(args[2])["body"] = data
+        elif args[:2] in (("issue", "reopen"), ("issue", "close")):
+            self.issue(args[2])["state"] = "OPEN" if args[1] == "reopen" else "CLOSED"
+        elif args[:2] == ("issue", "comment"):
+            body = data if "--body-file" in args else args[args.index("--body") + 1]
+            self.comments.append({"id": 1000 + len(self.comments), "body": body, "user": {"login": BOT_USER},
+                                  "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
+        elif args[0] == "api" and args[1:3] == ("-X", "PATCH"):
+            cid = int(args[3].rsplit("/", 1)[-1])
+            next(c for c in self.comments if c["id"] == cid)["body"] = args[5].removeprefix("body=")
+        elif args[0] == "api":  # GET .../issues/N/comments?per_page=..&since=..: oldest first, one page
+            q = dict(re.findall(r"[?&](\w+)=([^&]*)", args[1]))
+            rows = [c for c in self.comments if c["updated_at"] >= q.get("since", "")]
+            return json.dumps(rows[:int(q.get("per_page", 30))])
+        return ""
+
+    def issue(self, num):
+        return next(i for i in self.issues if str(i["number"]) == str(num))
+
+    def posted(self):
+        return [a for a in self.calls if a[:2] == ("issue", "comment") or a[:3] == ("api", "-X", "PATCH")]
+
+
+def run(fake, problems=(), env=None):
+    """One report_problems run with these logged problems; returns what it printed."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "problems.txt")
+        Path(path).write_text("".join(f"{p}\n" for p in problems), encoding="utf-8")
+        base = {"GITHUB_WORKFLOW": "Refresh news", "GITHUB_RUN_ID": "7", "KDASH_PROBLEMS": path, "JOB_STATUS": "success"}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {**base, **(env or {})}), mock.patch.object(report_problems, "gh", fake), contextlib.redirect_stdout(out):
+            report_problems.main()
+        return out.getvalue()
+
+
+def standing_issue(state, issue_state="OPEN", author=BOT_APP, number=2):
+    return {"number": number, "title": "Harvester problems", "state": issue_state, "author": author,
+            "body": f"table\n\n<!-- kdash-state {json.dumps(state)} -->"}
+
+
+def row(ok, date="2026-12-01", count=0):
+    return {"ok": ok, "date": date, "run": "https://github.com/o/r/actions/runs/1", "count": 0 if ok else count or 1}
+
+
+class SameDayCommentTest(unittest.TestCase):
+    def test_edits_the_days_comment_when_the_issue_has_more_than_100_comments(self):
+        old = [{"id": n, "body": f"old {n}", "user": {"login": BOT_USER}, "updated_at": "2026-12-01T12:00:00Z"} for n in range(120)]
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True)})], old)
+        run(fake, ["news: Independent Tribune couldn't read (HTTP 503)"])
+        run(fake, ["news: Independent Tribune couldn't read (HTTP 503)"])
+        self.assertEqual([a[:2] for a in fake.posted()], [("issue", "comment"), ("api", "-X")])
+        self.assertEqual(sum(f"kdash:Refresh news:{today()}" in c["body"] for c in fake.comments), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
