@@ -86,6 +86,8 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Refresh open data ($(date -u +%Y-%m-%d))"
+            # the site step may rewrite README.md (etl/readme_sources.py), never committed here; left unstaged, it makes git pull --rebase refuse
+            git checkout -- .
             # A full run takes about half an hour and other jobs push meanwhile (gas, jobs): retry (Nov 30, 2026: a lost race lost the week's property data)
             for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
