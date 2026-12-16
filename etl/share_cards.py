@@ -137,8 +137,9 @@ def gas_share(g: dict, dist: Path, today: dt.date | None = None) -> dict | None:
     desc = [f"Cheapest regular ${c['price']:.2f} at {c['name']}"]
     if dsl:
         desc.append(f"diesel ${dsl[0]['price']:.2f} at {dsl[0]['name']}")
-    if av:
-        desc.append(f"100LL avgas ${av[0]['price']:.2f}")
+    ll = next((a for a in av if "100LL" in (a.get("fuel") or "")), None)  # av is sorted by price, so av[0] may be Jet A
+    if ll:
+        desc.append(f"100LL avgas ${ll['price']:.2f}")
     text = ", ".join(desc) + ". " + (f"{n['short']}. " if n else "") + "The cheapest stations, a map and the week's trend, updated daily."
     log(f"share cards: gas {'drew ' + name if ok else 'no card'}")
     return {"title": f"Gas in Kannapolis: ${c['price']:.2f} regular at {c['name']}", "description": text,
