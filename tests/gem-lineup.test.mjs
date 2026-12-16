@@ -106,3 +106,37 @@ test("if the first tick is already due, no detached box can be mounted later", t
   assert.equal(countdown({ films: [opening] }), null);
   assert.equal(timers.size, 0);
 });
+
+test("a known upcoming start is useful on Home even without an end date", t => {
+  clock(t, "2026-12-16T12:00:00");
+  assert.equal(whenText({ ...opening, end: null }), "Starts Dec 17 (in 1 day)");
+});
+
+test("a mounted countdown refreshes the lineup once at opening", t => {
+  const set = clock(t, "2026-12-16T23:59:59");
+  const { timers, tick } = localDOM(t);
+  const later = { ...opening, start: "2027-01-07", end: null, title: "Next", countdown: false };
+  const gem = { films: [current, opening, later] };
+  const changes = [];
+  countdown(gem, { mini: true, onOpen: () => changes.push(gemLineup(gem)) });
+  assert.deepEqual(changes, []);
+  set("2026-12-17T00:00:00");
+  tick();
+  tick();
+  assert.deepEqual(changes, [{ now: opening, next: [later], specials: [] }]);
+  assert.equal(timers.size, 0);
+});
+
+test("unmount and an already-due first tick never refresh a detached tile", t => {
+  const set = clock(t, "2026-12-16T23:59:59");
+  const { timers, tick } = localDOM(t);
+  const gem = { films: [opening] };
+  const onOpen = () => assert.fail("unexpected refresh");
+  countdown(gem, { onOpen }).remove();
+  set("2026-12-17T00:00:00");
+  tick();
+  set("2026-12-16T23:59:59.999");
+  Date.now = () => NativeDate.parse("2026-12-17T00:00:00");
+  assert.equal(countdown(gem, { onOpen }), null);
+  assert.equal(timers.size, 0);
+});
