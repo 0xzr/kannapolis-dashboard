@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.location = { search: "" };
-const { gemLineup, countdown, whenText, renderGem } = await import("../site/js/sections/gem.js");
+const { gemLineup, countdown, whenText, renderGem, buildGemTile } = await import("../site/js/sections/gem.js");
 delete globalThis.location;
 
 const NativeDate = Date;
@@ -36,7 +36,7 @@ test("a film with no known end date cannot throw while formatting the listing", 
 });
 
 function localDOM(t) {
-  const old = { Node: globalThis.Node, document: globalThis.document, setInterval, clearInterval };
+  const old = { Node: globalThis.Node, document: globalThis.document, setInterval, clearInterval, setTimeout };
   t.after(() => {
     for (const [k, v] of Object.entries(old)) {
       if (v === undefined) delete globalThis[k];
@@ -48,8 +48,11 @@ function localDOM(t) {
     isConnected = true;
     dataset = {};
     children = [];
-    append(child) { this.children.push(child); }
-    replaceChildren(...children) { this.children = children; }
+    writes = 0;
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; this.writes++; }
+    get lastElementChild() { return this.children.findLast(c => c instanceof Node); }
+    get text() { return this.children.map(c => c instanceof Node ? c.text : c).join(" "); }
     setAttribute() {}
     remove() { this.isConnected = false; }
     all() { return [this, ...this.children.flatMap(c => c instanceof Node ? c.all() : [])]; }
@@ -58,6 +61,12 @@ function localDOM(t) {
   globalThis.document = { head: new Node(), createElement: () => new Node(), createTextNode: String, getElementById: () => root };
   globalThis.setInterval = fn => { timers.add(fn); return fn; };
   globalThis.clearInterval = fn => timers.delete(fn);
+  globalThis.setTimeout = (fn, ms) => {
+    assert.ok(ms > 0 && ms <= 60000);
+    const once = () => { timers.delete(once); fn(); };
+    timers.add(once);
+    return once;
+  };
   return { root, timers, tick() { for (const fn of [...timers]) fn(); } };
 }
 
@@ -139,4 +148,45 @@ test("unmount and an already-due first tick never refresh a detached tile", t =>
   Date.now = () => NativeDate.parse("2026-12-17T00:00:00");
   assert.equal(countdown(gem, { onOpen }), null);
   assert.equal(timers.size, 0);
+});
+
+const laterFilm = { title: "Coming next", start: "2027-01-07", rating: "PG" };
+const schedule = { films: [current, opening, laterFilm], prices: [], online_fee: "", good_to_know: [],
+  phones: { movie_info: "555-0101" }, support: {} };
+
+for (const size of ["s", "m", "l", "xl", "detail"]) {
+  test("a mounted " + size + " view updates its actual listings at opening", t => {
+    const set = clock(t, "2026-12-16T23:59:58");
+    const { root, timers, tick } = localDOM(t);
+    const view = size === "detail" ? root : buildGemTile(schedule, size, new Node());
+    if (size === "detail") renderGem(schedule);
+    assert.match(view.text, /Feature/);
+    const boxes = () => view.all().filter(n => n.className?.split(" ").includes("gem-cd"));
+    assert.equal(boxes().length, size === "s" ? 0 : 1);
+    set("2026-12-16T23:59:59.999");
+    tick();
+    assert.equal(view.writes, 1);
+    set("2026-12-17T00:00:00");
+    tick();
+    tick();
+    assert.doesNotMatch(view.text, /Feature/);
+    assert.match(view.text, /Premiere/);
+    assert.equal(boxes().length, 0);
+    assert.equal(view.writes, 2);
+    assert.equal(timers.size, 0);
+    if (size === "m") assert.match(view.text, /Coming soon.*Coming next/);
+  });
+}
+
+test("the compact tile stops watching after unmount and never builds a hidden clock", t => {
+  const set = clock(t, "2026-12-16T12:00:00");
+  const { timers, tick } = localDOM(t);
+  const tile = buildGemTile(schedule, "s", new Node());
+  assert.equal(timers.size, 1);
+  tile.remove();
+  set("2026-12-17T00:00:00");
+  tick();
+  assert.equal(timers.size, 0);
+  assert.equal(tile.writes, 1);
+  assert.equal(document.head.children.length, 0);
 });

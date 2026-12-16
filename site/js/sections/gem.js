@@ -123,8 +123,55 @@ function historyCard(gem) {
       " by Mary Ruffin Hanbury (2019), which cites newspaper reports of the time, the architects' drawings and the county deed book."));
 }
 
+// The smallest tile has no visible countdown. Check only on minute boundaries,
+// including midnight, and stop after unmount. Share cards remain static.
+function watchOpening(gem, tile, draw) {
+  const opening = !CARD && countdownFilm(gem);
+  if (!opening) return;
+  const schedule = () => setTimeout(() => {
+    if (!tile.isConnected) return;
+    if (countdownFilm(gem) !== opening) draw();
+    else schedule();
+  }, 60000 - Date.now() % 60000);
+  schedule();
+}
+
+/** Gem home tile. Keep the header owned by the tile registry. */
+export function buildGemTile(gem, size, top) {
+  const tile = h("div", { class: "tile-body" });
+  // At opening, use the same lineup and fallback as a newly built tile.
+  const draw = () => {
+    const timer = size === "s" ? null : countdown(gem, { compact: true, mini: size === "m", onOpen: draw });
+    const { now, next } = gemLineup(gem);
+    const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, poster(now, ps),
+      h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", rating(now), " ", tomato(now.rt)),
+        h("div", { class: "tile-meta" }, whenText(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
+    const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
+      h("li", {}, h("span", { class: "mini-date" }, f.start ? new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : f.dates || ""), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
+    if (size === "s") {
+      watchOpening(gem, tile, draw);
+      return fill(tile, top, nowBlock("sm"));
+    }
+    if (size === "m") {
+      return fill(tile, top,
+        h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
+    }
+    if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
+      const nb = nowBlock("md");
+      (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
+      return fill(tile, top, nb, timer, h("div", { class: "mini-head" }, "Coming soon"), nextList(3));
+    }
+    return fill(tile, top,
+      h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
+        h("b", {}, f.title), h("small", {}, i === 0 && f === now ? "Now showing" : whenText(f), f.rt?.score != null ? ` · 🍅 ${f.rt.score}%` : "")))),
+      h("div", { class: "gem-xl-foot" }, ticketsButton(gem), timer));
+  };
+  return draw();
+}
+
 export function renderGem(gem) {
   const root = document.getElementById("gem-body");
+  const timer = countdown(gem, { onOpen: () => renderGem(gem) });
   const { now, next, specials } = gemLineup(gem);
 
   const hero = now ? h("section", { class: "card gem-hero" },
@@ -141,7 +188,7 @@ export function renderGem(gem) {
 
   fill(root, 
     hero,
-    countdown(gem),
+    timer,
     next.length ? h("h3", { class: "about-h" }, "Coming soon") : null,
     next.length ? h("div", { class: "gem-next" }, next.map((f) => h("article", { class: "card gem-card" },
       trailerPoster(f, "md"),
