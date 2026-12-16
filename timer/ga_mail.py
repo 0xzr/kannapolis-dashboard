@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The weekly Google Analytics report, emailed to Brad from his server on Monday mornings (kdash-ga.timer; Brad, Dec. 16,
-2026: by email from the server, since the site's repository is public). It runs the site's own etl/ga_weekly.py, fetched
+2026: by email from the server, since the site's repository is public), and with --daily yesterday's, every morning at
+7:00 (kdash-ga-daily.timer, also Dec. 16). It runs the site's own etl/ga_weekly.py, fetched
 fresh from the repository each time, and sends what it writes through Gmail.
 
 Needs, in ~/kdash/.secrets/ (chmod 600, never in the repository):
@@ -10,8 +11,9 @@ Needs, in ~/kdash/.secrets/ (chmod 600, never in the repository):
 
 Setup, beside refresh_timer.py in ~/kdash:
   python3.13 -m venv ~/kdash/ga-venv; ~/kdash/ga-venv/bin/pip install google-analytics-data
-  kdash-ga.service and kdash-ga.timer to /etc/systemd/system/; sudo systemctl daemon-reload && sudo systemctl enable --now kdash-ga.timer
-Log: journalctl -u kdash-ga. `--dry-run` prints the report without sending it.
+  kdash-ga.service, kdash-ga.timer, kdash-ga-daily.service and kdash-ga-daily.timer to /etc/systemd/system/;
+  sudo systemctl daemon-reload && sudo systemctl enable --now kdash-ga.timer kdash-ga-daily.timer
+Log: journalctl -u kdash-ga (or -u kdash-ga-daily). `--dry-run` prints the report without sending it.
 """
 import html
 import os
@@ -82,11 +84,11 @@ def main() -> None:
         else:
             with urllib.request.urlopen(SCRIPT, timeout=60) as r:
                 script.write_bytes(r.read())
-        report = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=600,
+        report = subprocess.run([sys.executable, str(script), *[a for a in sys.argv[1:] if a == "--daily"]], capture_output=True, text=True, timeout=600,
                                 env={**os.environ, "GA_KEY_FILE": str(HOME / ".secrets" / "ga-key.json")})
     if report.returncode:
         text = f"The weekly report failed:\n\n{report.stderr[-3000:]}"
-        subject = "Kannapolis Talk weekly report: failed"
+        subject = f"Kannapolis Talk {'daily' if '--daily' in sys.argv else 'weekly'} report: failed"
     else:
         text = report.stdout
         subject = text.splitlines()[0].lstrip("# ").strip()

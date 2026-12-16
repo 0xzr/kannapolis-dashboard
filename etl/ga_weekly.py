@@ -1,5 +1,6 @@
 """The weekly Google Analytics report (Brad, Dec. 16, 2026): what visitors opened last week, Monday through Sunday, and
-how that compares with the week before, written as Markdown for Brad to read.
+how that compares with the week before, written as Markdown for Brad to read. With --daily, the same for yesterday,
+compared with the same day a week before (weekdays and weekends differ; Brad asked for a daily one the same day).
 
 Read with the Google Analytics Data API as the read-only service account ga-reader@kannapolis-talk.iam.gserviceaccount.com
 (a Viewer on property 565722171). The key is the JSON in GA_KEY (a secret) or the file GA_KEY_FILE
@@ -12,6 +13,7 @@ the report says so and lists opens alone. Opens mostly follow where Home puts a 
 fairer measure of what people want, and small counts are noise: the report marks anything under 10 showings.
 
   python3 etl/ga_weekly.py            # last week's report to stdout
+  python3 etl/ga_weekly.py --daily    # yesterday's
   python3 etl/ga_weekly.py --out f.md
 """
 from __future__ import annotations
@@ -97,8 +99,15 @@ def change(now: float, before: float) -> str:
 
 def main() -> None:
     today = dt.datetime.now(ZoneInfo("America/New_York")).date()
-    end = today - dt.timedelta(days=today.weekday() + 1)  # last Sunday
-    start, pstart, pend = end - dt.timedelta(days=6), end - dt.timedelta(days=13), end - dt.timedelta(days=7)
+    daily = "--daily" in sys.argv
+    if daily:  # yesterday, and the same day a week before
+        start = end = today - dt.timedelta(days=1)
+        pstart = pend = start - dt.timedelta(days=7)
+        vs, top = f"vs. {pstart:%a} {pstart:%b} {pstart.day}", 10
+    else:
+        end = today - dt.timedelta(days=today.weekday() + 1)  # last Sunday
+        start, pstart, pend = end - dt.timedelta(days=6), end - dt.timedelta(days=13), end - dt.timedelta(days=7)
+        vs, top = "vs. week before", 15
     s, e, ps, pe = (d.isoformat() for d in (start, end, pstart, pend))
     c = client()
     t, pt = totals(c, s, e), totals(c, ps, pe)
@@ -108,14 +117,16 @@ def main() -> None:
     tapped = lambda wid: how.get(wid, {}).get("tile", 0)  # noqa: E731 - only a tile tap follows a showing
 
     span = f"{start:%b} {start.day}–{end:%b} {end.day}, {end.year}"
-    out = [f"# Kannapolis Talk, week of {span}", "",
-           f"**{t['people']:,} visitors** ({change(t['people'], pt['people']) or 'no change'} from the week before's {pt['people']:,}), "
+    head = f"# Kannapolis Talk, {start:%A}, {start:%b} {start.day}, {start.year}" if daily else f"# Kannapolis Talk, week of {span}"
+    before_name = f"last {pstart:%A}'s" if daily else "the week before's"
+    out = [head, "",
+           f"**{t['people']:,} visitors** ({change(t['people'], pt['people']) or 'no change'} from {before_name} {pt['people']:,}), "
            f"{t['visits']:,} visits, {t['views']:,} views.", ""]
 
-    out += ["## Most opened widgets", "", "| | Widget | Opens | People | vs. week before | From shared links |" + (" Showings | Tile taps per 100 showings |" if shown else ""),
+    out += ["## Most opened widgets", "", f"| | Widget | Opens | People | {vs} | From shared links |" + (" Showings | Tile taps per 100 showings |" if shown else ""),
             "|---|---|---|---|---|---|" + ("---|---|" if shown else "")]
     ranked = sorted(now.items(), key=lambda kv: -kv[1]["opens"])
-    for i, (wid, o) in enumerate(ranked[:15], 1):
+    for i, (wid, o) in enumerate(ranked[:top], 1):
         row = f"| {i} | {o['title']} | {o['opens']} | {o['people']} | {change(o['opens'], before.get(wid, {}).get('opens', 0))} | {how.get(wid, {}).get('url', 0)} |"
         if shown:
             n = shown.get(wid, 0)
@@ -133,8 +144,7 @@ def main() -> None:
             out += ["", "## Shown a lot, rarely opened (candidates to shrink or move)", ""] + \
                    [f"- **{title(w)}**: {r * 100:.0f} taps per 100 showings ({n} showings)" for w, r, n in worst]
     else:
-        out += ["", "_Tile taps per showing: not yet. The site sends showings (widget_view) from Dec. 16, 2026; the first full "
-                "week of them is Dec. 21–27._"]
+        out += ["", "_Tile taps per showing: no showings in this period yet (the site sends them from Dec. 16, 2026)._"]
     names = {"url": "shared links or bookmarks", "tile": "tiles", "link": "links inside the site", "history": "back button"}
     via = {}
     for d in how.values():
@@ -146,8 +156,9 @@ def main() -> None:
 
     rose = sorted(((w, o["opens"] - before.get(w, {}).get("opens", 0)) for w, o in now.items()), key=lambda x: -x[1])
     fell = sorted(((w, o["opens"] - now.get(w, {}).get("opens", 0)) for w, o in before.items()), key=lambda x: -x[1])
-    up = [f"{now[w]['title']} (+{d})" for w, d in rose[:5] if d >= 5]
-    down = [f"{before[w]['title']} (−{d})" for w, d in fell[:5] if d >= 5]
+    least = 3 if daily else 5
+    up = [f"{now[w]['title']} (+{d})" for w, d in rose[:5] if d >= least]
+    down = [f"{before[w]['title']} (−{d})" for w, d in fell[:5] if d >= least]
     if up or down:
         out += ["", "## Biggest changes", ""] + ([f"- Up: {', '.join(up)}"] if up else []) + ([f"- Down: {', '.join(down)}"] if down else [])
 
@@ -160,7 +171,7 @@ def main() -> None:
     out += ["", "## Where visits came from", ""] + [f"- {name}: {int(n)}" for name, n in src]
     tot = sum(n for _, n in dev) or 1
     out += ["", "## Devices", "", ", ".join(f"{name} {n / tot * 100:.0f}%" for name, n in dev)]
-    out += ["", f"_Counts under {FEW} are noise; read trends over several weeks. Made by etl/ga_weekly.py._"]
+    out += ["", f"_Counts under {FEW} are noise; read trends over several weeks. Made by etl/ga_weekly.py{' --daily' if daily else ''}._"]
 
     text = "\n".join(out) + "\n"
     if "--out" in sys.argv:
