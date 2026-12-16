@@ -15,6 +15,11 @@ fairer measure of what people want, and small counts are noise: the report marks
   python3 etl/ga_weekly.py            # last week's report to stdout
   python3 etl/ga_weekly.py --daily    # yesterday's
   python3 etl/ga_weekly.py --out f.md
+
+Google searches come from Search Console (property https://kannapolistalk.com/), read view-only as Brad: Search Console
+wouldn't add the service account, so it's his own sign-in (Google Cloud project kannapolis-talk, the "Kannapolis Talk
+reports" OAuth app, scope webmasters.readonly), saved as GSC_TOKEN_FILE (default .secrets/gsc-token.json). Without that
+file the section is left out. Search Console runs two or three days behind, so the daily report shows the latest week.
 """
 from __future__ import annotations
 
@@ -83,6 +88,22 @@ def ways(c, start: str, end: str) -> dict[str, dict[str, int]]:
     return out
 
 
+GSC_SITE = "https://kannapolistalk.com/"
+
+
+def searches(start: str, end: str) -> dict | None:
+    """Google searches that showed the site: totals, the top searches and pages. None without the sign-in."""
+    path = os.environ.get("GSC_TOKEN_FILE", ".secrets/gsc-token.json")
+    if not os.path.exists(path):
+        return None
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    sc = build("searchconsole", "v1", credentials=Credentials.from_authorized_user_file(path), cache_discovery=False)
+    q = lambda dims, n: sc.searchanalytics().query(siteUrl=GSC_SITE, body={"startDate": start, "endDate": end, "dimensions": dims, "rowLimit": n}).execute().get("rows", [])  # noqa: E731
+    tot = q([], 1)
+    return {"total": tot[0] if tot else {"clicks": 0, "impressions": 0, "position": 0}, "queries": q(["query"], 10), "pages": q(["page"], 5)}
+
+
 def totals(c, start: str, end: str) -> dict[str, int]:
     r = report(c, start, end, [], ["totalUsers", "sessions", "screenPageViews"])
     return dict(zip(("people", "visits", "views"), (int(x) for x in r[0]))) if r else {"people": 0, "visits": 0, "views": 0}
@@ -145,7 +166,7 @@ def main() -> None:
                    [f"- **{title(w)}**: {r * 100:.0f} taps per 100 showings ({n} showings)" for w, r, n in worst]
     else:
         out += ["", "_Tile taps per showing: no showings in this period yet (the site sends them from Dec. 16, 2026)._"]
-    names = {"url": "shared links or bookmarks", "tile": "tiles", "link": "links inside the site", "history": "back button"}
+    names = {"url": "shared links or bookmarks", "tile": "tiles", "link": "links inside the site", "history": "back button", "more": "the More in Kannapolis footer"}
     via = {}
     for d in how.values():
         for k, n in d.items():
@@ -173,6 +194,25 @@ def main() -> None:
     out += ["", "## Where visits came from", ""] + [f"- {name}: {int(n)}" for name, n in src]
     tot = sum(n for _, n in dev) or 1
     out += ["", "## Devices", "", ", ".join(f"{name} {n / tot * 100:.0f}%" for name, n in dev)]
+    if daily:  # Search Console runs two or three days behind: its latest week
+        gs, ge = (today - dt.timedelta(days=9)), (today - dt.timedelta(days=3))
+    else:
+        gs, ge = start, end
+    try:
+        g = searches(gs.isoformat(), ge.isoformat())
+    except Exception as ex:  # noqa: BLE001 - the sign-in revoked or expired: say so, don't lose the report
+        g, out = None, out + ["", f"_Google searches: couldn't read Search Console ({str(ex)[:120]}); the sign-in may need renewing._"]
+    if g is not None:
+        T = g["total"]
+        out += ["", f"## Google searches ({gs:%b} {gs.day}–{ge:%b} {ge.day})", "",
+                f"The site appeared in Google results {int(T['impressions'])} times and was clicked {int(T['clicks'])} "
+                f"time{'s' if int(T['clicks']) != 1 else ''}" + (f"; average position {T['position']:.1f}." if T["impressions"] else ".")]
+        if g["queries"]:
+            out += ["", "Searches (Google leaves out rare ones):", ""] + [
+                f"- “{r['keys'][0]}”: {int(r['impressions'])} shown, {int(r['clicks'])} clicked, position {r['position']:.0f}" for r in g["queries"]]
+        if g["pages"]:
+            out += ["", "Pages shown:", ""] + [
+                f"- {r['keys'][0].replace(GSC_SITE, '/')}: {int(r['impressions'])} shown, {int(r['clicks'])} clicked" for r in g["pages"]]
     if launches or hints:  # the iPhone "Add to Home Screen" banner (site/js/homescreen.js), from Dec. 16, 2026
         out += ["", "## Home Screen", "", f"{launches} visit{'s' if launches != 1 else ''} opened from a Home Screen icon; "
                 f"the iPhone banner was shown, or answered, {hints} time{'s' if hints != 1 else ''}."]
