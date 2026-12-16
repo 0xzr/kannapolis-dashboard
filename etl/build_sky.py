@@ -243,6 +243,11 @@ def showers(page: str, today: dt.date) -> list[dict]:
             continue
         block = L[k:k + 40]
         yr = next((int(y) for x in block for y in re.findall(r"\b(20\d\d)\b", x)), today.year)
+        # Active across the new year ("December 28, 2026 to January 12, 2027": the Quadrantids): a January peak is in the later year
+        own = block[:next((i for i, x in enumerate(block) if i and x == "PEAK NIGHT"), len(block))]
+        span = next((r for x in own if (r := re.fullmatch(r"([A-Z][a-z]{2})[a-z]* \d{1,2}, (20\d\d) to [A-Z][a-z]+ \d{1,2}, (20\d\d)", x))), None)
+        if span and dt.datetime.strptime(m.group(1), "%b").month < dt.datetime.strptime(span.group(1), "%b").month:
+            yr = int(span.group(3))
         try:
             first = dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {yr}", "%b %d %Y").date()
         except ValueError:
