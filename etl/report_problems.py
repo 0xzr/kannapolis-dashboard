@@ -62,6 +62,8 @@ def main() -> None:
     problems = list(dict.fromkeys(p for p in problems if p))
     if os.environ.get("JOB_STATUS") == "failure" and not problems:
         problems = ["A step of this run failed before its scrapers could report (see the run's log)."]
+    if os.environ.get("JOB_STATUS") == "cancelled" and not problems:  # superseded (Deploy) or stopped early: it checked nothing, so it clears nothing
+        print(f"report: {wf} cancelled; status unchanged"); return
 
     # only the bot's own issue counts: the repository is public, so anyone can open an issue with this title
     found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}" author:{BOT_APP}', "--json", "number,title,state,body,author", "--limit", "5"))

@@ -120,5 +120,22 @@ class OnlyTheBotsOwnTest(unittest.TestCase):
         self.assertEqual(fake.comments[0]["body"], bait["body"])
 
 
+class CancelledRunTest(unittest.TestCase):
+    def test_a_cancelled_run_leaves_a_failure_standing(self):
+        state = {"Deploy site": row(False, count=1), "Refresh news": row(True)}
+        fake = FakeGitHub([standing_issue(state)])
+        out = run(fake, env={"GITHUB_WORKFLOW": "Deploy site", "JOB_STATUS": "cancelled"})
+        self.assertIn("status unchanged", out)
+        self.assertEqual(fake.issue(2)["state"], "OPEN")
+        self.assertEqual(fake.posted(), [])
+        self.assertIn('"Deploy site": {"ok": false', fake.issue(2)["body"])
+
+    def test_a_cancelled_run_still_reports_what_it_logged(self):
+        fake = FakeGitHub([standing_issue({"Deploy site": row(True)})])
+        run(fake, ["incidents: DriveNC couldn't read (HTTP 502)"], env={"GITHUB_WORKFLOW": "Deploy site", "JOB_STATUS": "cancelled"})
+        self.assertEqual(len(fake.posted()), 1)
+        self.assertIn('"Deploy site": {"ok": false', fake.issue(2)["body"])
+
+
 if __name__ == "__main__":
     unittest.main()
