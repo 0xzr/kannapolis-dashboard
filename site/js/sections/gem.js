@@ -20,10 +20,11 @@ export function gemLineup(gem) {
 }
 
 export function whenText(f) {
-  if (!f?.start || !f.end) return "";
-  const t = today(), s = parseDay(f.start), e = parseDay(f.end);
+  if (!f?.start) return "";
+  const t = today(), s = parseDay(f.start);
   if (s > t) { const d = Math.round((s - t) / DAY_MS); return `Starts ${md(f.start)}${d <= 7 ? ` (in ${d} day${d === 1 ? "" : "s"})` : ""}`; }
-  const left = Math.round((e - t) / DAY_MS);
+  if (!f.end) return "";
+  const left = Math.round((parseDay(f.end) - t) / DAY_MS);
   return left === 0 ? "Last day today" : `Through ${md(f.end)} · ${left + 1} days left`;
 }
 
@@ -69,7 +70,7 @@ export function countdownFilm(gem, now = new Date()) {
   return (gem.films || []).find((f) => f.countdown && f.start && parseDay(f.start) > now) || null;
 }
 let cdFont = false;
-export function countdown(gem, { compact = false, mini = false } = {}) {
+export function countdown(gem, { compact = false, mini = false, onOpen } = {}) {
   const f = countdownFilm(gem);
   if (!f) return null;
   const target = parseDay(f.start), opens = target.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -85,12 +86,14 @@ export function countdown(gem, { compact = false, mini = false } = {}) {
     h("div", { class: "gem-cd-digits", "aria-hidden": "true" }, units.map((u) => u.el)),
     h("div", { class: "gem-cd-sub" }, `until it opens at the Gem · ${opens}`));
   const tick = () => {
-    if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
+    const started = box.dataset.started;
+    if (!box.isConnected && started) { clearInterval(timer); return; }
     box.dataset.started = "1";
     const remaining = target - Date.now();
     if (remaining <= 0) {
       clearInterval(timer);
       box.remove();
+      if (started) onOpen?.(); // An already-due initial tick returns null to its caller instead.
       return false;
     }
     const s = Math.ceil(remaining / 1000);
