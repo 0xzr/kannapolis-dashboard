@@ -230,6 +230,7 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
 # the live site, then writes the list again with today's added.
 KEEP_DAYS = {"share/gas-": 30, "share/w/": 14, "share/t/": 14}  # prices go stale quickly; widget pictures are ~7 MB a day
 _DATED = __import__("re").compile(r"(\d{4}-\d{2}-\d{2})")
+_PICTURE = __import__("re").compile(r"share/(gas-[0-9.-]+\.png|[wt]/[A-Za-z0-9._-]+\.jpg)")  # the names this file writes: no other folder, no ".."
 
 
 def _keep(path: str, today: dt.date) -> bool:
@@ -251,7 +252,8 @@ def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> N
     except Exception as e:  # first deploy with the list, or the site is down: keep what's here
         log(f"share cards: no published list from the site ({e}); keeping only this build's pictures")
         listed = []
-    missing = [p for p in listed if _keep(p, today) and not (dist / p).exists()]
+    # only names of the shape this file writes, so a bad list can't place a file outside dist/share/
+    missing = [p for p in listed if isinstance(p, str) and _PICTURE.fullmatch(p) and _keep(p, today) and not (dist / p).exists()]
 
     def fetch(p: str) -> bool:
         try:
