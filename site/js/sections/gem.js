@@ -20,7 +20,7 @@ export function gemLineup(gem) {
 }
 
 export function whenText(f) {
-  if (!f?.start) return "";
+  if (!f?.start || !f.end) return "";
   const t = today(), s = parseDay(f.start), e = parseDay(f.end);
   if (s > t) { const d = Math.round((s - t) / DAY_MS); return `Starts ${md(f.start)}${d <= 7 ? ` (in ${d} day${d === 1 ? "" : "s"})` : ""}`; }
   const left = Math.round((e - t) / DAY_MS);
@@ -80,7 +80,9 @@ export function countdown(gem, { compact = false, mini = false } = {}) {
   const tick = () => {
     if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
     box.dataset.started = "1";
-    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const remaining = target - Date.now();
+    if (remaining <= 0) clearInterval(timer);
+    const s = Math.max(0, Math.floor(remaining / 1000));
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     for (const u of units) { const t = String(v[u.k]).padStart(2, "0"); if (u.n.textContent !== t) u.n.textContent = t; }
   };
