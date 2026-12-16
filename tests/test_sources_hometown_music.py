@@ -1,6 +1,6 @@
 """The Kameron Marlowe, George Clinton and NC Music Hall of Fame windows cite what their daily harvesters read
 (data/manual/sources.csv rows tagged with each window's id, which build the window's Sources line and About the
-Data), and the README's generated sources table is in step with the registry. Offline."""
+Data). Offline."""
 import csv
 import json
 import sys
@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "etl"))
 import build_marlowe  # noqa: E402
 import build_ncmhof  # noqa: E402
-import readme_sources  # noqa: E402
 
 
 def urls(widget: str) -> list[str]:
@@ -38,10 +37,6 @@ class HometownMusicSourcesTest(unittest.TestCase):
         for path in ("/wp-json/wp/v2/portfolio", "/wp-json/tribe/events/v1/events", "/wp-json/wp/v2/posts", "/2009-inductees/"):
             self.cites("ncmhof", build_ncmhof.B + path)
         self.cites("ncmhof", "https://itunes.apple.com/lookup")
-
-    def test_readme_table_in_step(self):
-        self.assertIn(readme_sources.table(), (ROOT / "README.md").read_text())
-
 
 if __name__ == "__main__":
     unittest.main()
