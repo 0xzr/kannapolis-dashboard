@@ -97,6 +97,19 @@ class AlertFallbackTest(unittest.TestCase):
         self.assertEqual(calls, [FEED])
         self.assertEqual([s["title"] for s in stories], ["Kannapolis holiday concert"])
 
+    def test_repeated_search_results_use_the_newest_copy_before_syndication(self):
+        latest = post(SP[0]["link"], "Kannapolis names a new fire chief", when=f"{TODAY}T09:30:00")
+        for order in ([SP[0], latest], [latest, SP[0]]):
+            with self.subTest(first=order[0]["date"]):
+                responses = {**self.WP, "https://www.salisburypost.com/wp-json/wp/v2/posts?search=": order}
+                with patch.object(alerts, "fetch", site(responses)[0]):
+                    self.assertEqual([p["title"] for p in alerts.wp_hits()], [
+                        "Kannapolis names a new fire chief", "Longtime Kannapolis firefighter Kirk Beard named new fire chief",
+                    ])
+                stories, _ = self.run_alerts({"GOOGLE_ALERTS_FEED": ""}, responses)
+                self.assertEqual([s["title"] for s in stories], ["Kannapolis names a new fire chief"])
+                self.assertEqual([l["outlet"] for l in stories[0]["links"]], ["Salisbury Post", "Queen City News"])
+
     def test_one_outlet_down_still_reads_the_other(self):
         stories, _ = self.run_alerts({"GOOGLE_ALERTS_FEED": ""}, {"https://www.salisburypost.com/": RuntimeError("timed out"),
                                                                   "https://www.qcnews.com/": QCN})
