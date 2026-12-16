@@ -769,6 +769,7 @@ function sourcesFooter(id) {
 
 function renderWindow(id) {
   const w = windows.get(id);
+  document.getElementById(id)?.querySelectorAll(":scope > p.error").forEach((p) => p.remove()); // the last draw's note: this draw decides again
   try { w.render(); } catch (e) {
     console.error(`Failed to render ${id}:`, e);
     document.getElementById(id)?.prepend(h("p", { class: "error" }, "Part of this widget couldn't be displayed."));
