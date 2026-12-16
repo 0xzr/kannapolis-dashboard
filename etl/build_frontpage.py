@@ -56,17 +56,18 @@ LEADERSHIP = re.compile(r"\b(sworn in|swear\w* in|take\w* office|took office|ele
 MONTH_NUM = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 DATED = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b(?:(?:,\s*|\s+)(\d{4})\b)?")
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+WEEKDAY = re.compile(r"\b(" + "|".join(WEEKDAYS) + r")\b", re.I)
 AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend|saturday|sunday|friday)|tonight|upcoming|join|ahead of|returns?)\b", re.I)
 
 
 # Narrow retrospective cue. A completed civic action attached to the date
 # is not evidence of a repeat next year, even if another sentence looks ahead.
-CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commissioners?|officials?|voters?)"
-              r"\s+(?:met|voted|approved|adopted|rejected|decided)\b")
+CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commission(?:ers?)?|officials?|voters?)"
+              r"(?:\s+(?:[a-z]+ly|already|also|just|then)){0,2}\s+(?:met|voted|approved|adopted|rejected|decided)\b")
 
 
 def reported_date(text, date) -> bool:
-    return bool(re.search(CIVIC_PAST + r"\s+on\s+$", text[:date.start()], re.I)
+    return bool(re.search(CIVIC_PAST + r"(?:\s+on)?\s+$", text[:date.start()], re.I)
                 or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, text[date.end():], re.I))
 
 
@@ -80,9 +81,10 @@ def dated_weekday(text, weekday, dates):
             gap = re.sub(r"\b(?:morning|afternoon|evening|night|on|of|at|the)\b", "", gap, flags=re.I)
             # A bare date fragment can follow a headline stop. Do not cross
             # into prose such as "Saturday. May 16 was the original opening."
-            if (start is weekday and gap.strip() in {".", ";"}
-                    and text[date.end():].lstrip()[:1] in ("", ".", "!", "?")):
-                return True
+            if start is weekday and gap.strip() in {".", ";"}:
+                tail = text[date.end():].lstrip()
+                if re.match(r",?\s*(?:$|[.!?;]|(?:at|from|between|until|through|for|during)\b)", tail, re.I):
+                    return True
             if not gap.strip(" \n\t,()—–-:/"):
                 return True
     return False
@@ -95,6 +97,7 @@ def event_date(text: str, published: str) -> str | None:
     cutoff = pub - dt.timedelta(days=60)
     ahead = pub + dt.timedelta(days=305)
     dates = list(DATED.finditer(text))
+    weekdays = list(WEEKDAY.finditer(text))
     for m in dates:
         mon = MONTH_NUM[m.group(1)[:3].lower()]
         day = int(m.group(2))
@@ -111,6 +114,11 @@ def event_date(text: str, published: str) -> str | None:
             d = dt.date(year, mon, day)
         except ValueError:
             continue
+        # Do not infer next year when a directly paired weekday rules it out.
+        # An explicit year remains authoritative, even if the headline has a typo.
+        if not m.group(3) and year > pub.year and any(
+                w.group(1).lower() != WEEKDAYS[d.weekday()] and dated_weekday(text, w, [m]) for w in weekdays):
+            continue
         if d >= pub:
             found.append(d)
     if AHEAD.search(text):
@@ -118,8 +126,8 @@ def event_date(text: str, published: str) -> str | None:
             found.append(pub)
         if re.search(r"\bthis weekend\b", text, re.I):  # through that Sunday
             found.append(pub + dt.timedelta(days=(6 - pub.weekday()) % 7))
-        for w in re.finditer(r"\b(" + "|".join(WEEKDAYS) + r")\b", text, re.I):
-            if dated_weekday(text, w, dates):
+        for w in weekdays:
+            if reported_date(text, w) or dated_weekday(text, w, dates):
                 continue  # "Saturday, May 16" isn't necessarily this coming Saturday
             found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.group(1).lower()) - pub.weekday()) % 7))
     return max(found).isoformat() if found else None

@@ -64,6 +64,39 @@ class EventDatesTest(unittest.TestCase):
         self.assertEqual(frontpage.event_date("The city voted on May 16, 2026. It will reopen Saturday.", pub),
                          "2026-12-19")
 
+    def test_expired_fragment_with_time_or_purpose_is_still_attached(self):
+        pub = "2026-12-16"
+        for tail in (" at 10 a.m.", " from 9 to noon.", ", for maintenance.", ". Repairs follow."):
+            with self.subTest(tail=tail):
+                self.assertIsNone(frontpage.event_date("Will close Saturday. May 16, 2026" + tail, pub))
+        self.assertEqual(frontpage.event_date("Will close Saturday. May 16, 2026 was the original opening.", pub),
+                         "2026-12-19")
+
+    def test_reported_votes_with_adverbs_are_not_repeat_events(self):
+        pub = "2026-12-16"
+        for report in ("On May 16 the commission unanimously voted.", "The commission formally approved on May 16.",
+                       "On May 16 the city unanimously voted.", "The commission approved on May 16."):
+            with self.subTest(report=report):
+                self.assertIsNone(frontpage.event_date(report, pub))
+                self.assertEqual(frontpage.event_date("Join the parade Saturday. " + report, pub), "2026-12-19")
+        self.assertEqual(frontpage.event_date("On May 16 the commission will vote.", pub), "2027-05-16")
+
+    def test_future_cue_is_not_evidence_of_another_vote(self):
+        pub = "2026-12-16"
+        self.assertIsNone(frontpage.event_date("Council voted Saturday. The closure will last two days.", pub))
+        self.assertEqual(frontpage.event_date("Council voted Saturday. They will reopen Friday.", pub), "2026-12-18")
+        self.assertEqual(frontpage.event_date("The council voted to reopen Saturday. Work will start at noon.", pub),
+                         "2026-12-19")
+
+    def test_inferred_next_year_must_agree_with_a_paired_weekday(self):
+        pub = "2026-12-16"
+        for text in ("Saturday. May 16", "Saturday. May 16,", "Will close Saturday. May 16", "Saturday, May 16"):
+            with self.subTest(text=text):
+                self.assertIsNone(frontpage.event_date(text, pub))
+        self.assertEqual(frontpage.event_date("Will close Saturday. Jan 2", pub), "2027-01-02")
+        self.assertEqual(frontpage.event_date("Will close Sunday. May 16", pub), "2027-05-16")
+        self.assertEqual(frontpage.event_date("Will close Saturday. May 16, 2027", pub), "2027-05-16")
+
 
 class CityNewsTest(unittest.TestCase):
     def test_extra_classes_and_attributes_and_a_cut_short_teaser(self):
