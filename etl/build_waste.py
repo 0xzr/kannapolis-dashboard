@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 
-from common import MANUAL, SITE, write_json
+from common import MANUAL, SITE, log, write_json
 
 
 def main() -> None:
@@ -15,6 +15,10 @@ def main() -> None:
     for key in ("delay_holidays", "yard_holidays"):
         for h in info[key]:
             dt.date.fromisoformat(h["date"])  # raises on a bad date
+    # The holiday dates are one year's, by hand: say so before they run out (the widget would go quiet, then say "none left this year")
+    last = max(dt.date.fromisoformat(h["date"]) for key in ("delay_holidays", "yard_holidays") for h in info[key])
+    if last < dt.date.today() + dt.timedelta(days=45):
+        log(f"waste: the hand-kept holiday dates end {last}; data/manual/waste.json needs updating with next year's holidays from the City's Garbage page")
     ls = info["leaf_season"]
     if dt.date.fromisoformat(ls["start"]) >= dt.date.fromisoformat(ls["end"]):
         raise ValueError("waste.json: leaf season ends before it starts")
