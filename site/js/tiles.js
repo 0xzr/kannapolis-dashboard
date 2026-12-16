@@ -706,8 +706,11 @@ export function tileDefs(data, COLORS) {
         const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
           h("li", {}, h("span", { class: "mini-date" }, f.start ? new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : f.dates || ""), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
-        if (size === "m") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
+        if (size === "m") {
+          const timer = gemCountdown(gem, { mini: true });
+          return h("div", { class: "tile-body" }, ...top,
+            h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
+        }
         if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
           const nb = nowBlock("md");
           (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
