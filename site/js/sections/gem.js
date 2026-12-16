@@ -15,7 +15,7 @@ export function gemLineup(gem) {
   const t = today();
   const live = gem.films.filter((f) => !f.end || parseDay(f.end) >= t);
   const films = live.filter((f) => !isSpecial(f));
-  const now = films.find((f) => !f.start || parseDay(f.start) <= t) || null;
+  const now = films.find((f) => (!f.start && !f.dates) || (f.start && parseDay(f.start) <= t)) || null; // no dates at all is the Now Playing page's fallback; dates the build couldn't read aren't "now"
   return { now, next: films.filter((f) => f !== now), specials: live.filter(isSpecial) };
 }
 

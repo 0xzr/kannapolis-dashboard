@@ -704,7 +704,7 @@ export function tileDefs(data, COLORS) {
           h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", gemRating(now), " ", tomato(now.rt)),
             h("div", { class: "tile-meta" }, gemWhen(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
         const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
-          h("li", {}, h("span", { class: "mini-date" }, new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
+          h("li", {}, h("span", { class: "mini-date" }, f.start ? new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : f.dates || ""), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
         if (size === "m") return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
