@@ -136,6 +136,9 @@ def explore_events(city: list[dict]) -> list[dict]:
     for c in city:
         dates_by_title.setdefault(c["title"], set()).update(c["dates"])
     city_words = [(dates, words(title)) for title, dates in dates_by_title.items()]
+    def optional_text(value):
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
     out = []
     for e in json.loads(path.read_text()).get("events", []):
         try:
@@ -153,6 +156,10 @@ def explore_events(city: list[dict]) -> list[dict]:
         if opening and closing:
             a, b = (x.hour * 60 + x.minute for x in (opening, closing))
             # An evening that runs past midnight is not a second event the next evening.
+            # A single printed date gives the county parser start == end.
+            # The earlier closing clock then belongs to the next morning.
+            if end == start and b < a and start < dt.date.max:
+                end += dt.timedelta(days=1)
             overnight = (end - start).days == 1 and b < a
             dur = (1440 + b - a) if overnight else (b - a if b > a else None)
         n = 1 if overnight else min((end - start).days, 90) + 1
@@ -162,14 +169,15 @@ def explore_events(city: list[dict]) -> list[dict]:
         if w and any(not ds.isdisjoint(iso) and other and len(w & other) / min(len(w), len(other)) >= 0.6
                      for ds, other in city_words):
             continue
-        first = e.get("from") or "00:00"
-        last = e["to"] if overnight else first
-        ev = {"title": e["title"], "category": "Events", "location": e.get("venue"), "time": e.get("from"), "duration_min": dur,
-              "start": f"{e['start']}T{first}", "end": f"{e['end']}T{last}",
+        clock = opening.strftime("%H:%M") if opening else None
+        first = clock or "00:00"
+        last = closing.strftime("%H:%M") if overnight else first
+        ev = {"title": e["title"], "category": "Events", "location": optional_text(e.get("venue")), "time": clock, "duration_min": dur,
+              "start": f"{start}T{first}", "end": f"{end}T{last}",
               "dates": iso, "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
-              "admission": e.get("admission")}
+              "admission": optional_text(e.get("admission"))}
         if len(dates) > 1:
-            ev["recurrence"] = summarize(dates, evening=(e.get("from") or "") >= "17:00")
+            ev["recurrence"] = summarize(dates, evening=first >= "17:00")
         out.append(ev)
     return out
 
@@ -181,7 +189,11 @@ def main() -> None:
     groups: dict[tuple, list[dict]] = {}
     seen = set()
     city_listings = []
-    for o in sorted(occ, key=lambda o: (o["start"], o["title"], o["url"])):
+    # A shared calendar URL can describe more than one listing. Break ties
+    # before grouping as well as before output so the representative is stable.
+    for o in sorted(occ, key=lambda o: (o["start"], o["title"], o["url"], o["location"] or "",
+                                         o["all_day"], o["canceled"], o["category"] or "",
+                                         o["duration_min"] is None, o["duration_min"] or 0)):
         exact = tuple(o.items())
         if exact in seen:
             continue
@@ -198,19 +210,23 @@ def main() -> None:
                 runs.append([])
             runs[-1].append(o)
         for run in runs:
-            merge = len(run) >= MIN_SERIES and not any(is_meeting(o) for o in run)
+            # Canceled dates count toward the original run length, but should
+            # not classify the remaining dates as a set of public meetings.
+            active = [o for o in run if not o["canceled"]]
+            merge = len(run) >= MIN_SERIES and not any(is_meeting(o) for o in (active or run))
             batches.extend([run] if merge else [[o] for o in run])
 
     events = []
     for items in batches:
         live = [o for o in items if not o["canceled"]]
-        first, last = (live or items)[0], (live or items)[-1]
+        visible = live or items
+        first, last = visible[0], visible[-1]
         dates = sorted({o["start"].date() for o in live})
         ev = {
             "title": first["title"],
-            "category": next((o["category"] for o in items if o["category"]), None)
+            "category": next((o["category"] for o in visible if o["category"]), None)
             or ("Meetings" if MEETING_WORDS.search(first["title"]) else "Events"),
-            "location": next((o["location"] for o in items if o["location"]), None),
+            "location": next((o["location"] for o in visible if o["location"]), None),
             "time": None if first["all_day"] else first["start"].strftime("%H:%M"),
             "duration_min": first["duration_min"],
             "start": first["start"].strftime("%Y-%m-%dT%H:%M"),
@@ -240,7 +256,9 @@ def main() -> None:
                     ev["recurrence"] = summarize([dt.date.fromisoformat(d) for d in ev["dates"]], evening=(ev["time"] or "") >= "17:00")
     city = len(events)
     events += explore_events(city_listings)
-    events.sort(key=lambda e: (e["start"], e["title"], e["url"]))
+    events.sort(key=lambda e: (e["start"], e["title"], e["url"], e.get("source", ""), e["location"] or "",
+                               e["category"], e["time"] or "", e["end"], e["canceled"], e["dates"],
+                               e["duration_min"] or 0, e.get("admission") or ""))
     merged = sum(1 for e in events if e["count"] > 1)
     log(f"events: {len(occ)} feed items -> {city} City events ({merged} repeating series), plus {len(events) - city} from Explore Cabarrus")
     write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "explore": "https://www.explorecabarrus.com/events/",
