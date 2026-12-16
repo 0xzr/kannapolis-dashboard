@@ -63,7 +63,13 @@ function localDOM(t) {
   globalThis.clearInterval = fn => timers.delete(fn);
   globalThis.setTimeout = (fn, ms) => {
     assert.ok(ms > 0 && ms <= 60000);
-    const once = () => { timers.delete(once); fn(); };
+    const due = Date.now() + ms;
+    const once = () => {
+      if (Date.now() < due) return;
+      timers.delete(once);
+      fn();
+    };
+    once.delay = ms;
     timers.add(once);
     return once;
   };
@@ -150,6 +156,30 @@ test("unmount and an already-due first tick never refresh a detached tile", t =>
   assert.equal(timers.size, 0);
 });
 
+// Run the compact tile through the last millisecond. Advance the clock on
+// a selected read during construction rather than only between timer ticks.
+function checkCrossing(at, crossOn, timers, tick) {
+  const old = Date;
+  let reads = 0, now = at - 1;
+  function read() {
+    const stamp = now;
+    if (++reads === crossOn) now = at;
+    return stamp;
+  }
+  try {
+    globalThis.Date = class extends NativeDate {
+      constructor(...args) { super(...(args.length ? args : [read()])); }
+      static now() { return read(); }
+    };
+    const tile = buildGemTile(schedule, "s", new Node());
+    now = at + 1;
+    tick();
+    assert.doesNotMatch(tile.text, /Feature/);
+    assert.match(tile.text, /Premiere/);
+    assert.equal(timers.size, 0);
+  } finally { globalThis.Date = old; }
+}
+
 const laterFilm = { title: "Coming next", start: "2027-01-07", rating: "PG" };
 const schedule = { films: [current, opening, laterFilm], prices: [], online_fee: "", good_to_know: [],
   phones: { movie_info: "555-0101" }, support: {} };
@@ -161,6 +191,7 @@ for (const size of ["s", "m", "l", "xl", "detail"]) {
     const view = size === "detail" ? root : buildGemTile(schedule, size, new Node());
     if (size === "detail") renderGem(schedule);
     assert.match(view.text, /Feature/);
+    if (size === "s") assert.equal([...timers][0].delay, 2000);
     const boxes = () => view.all().filter(n => n.className?.split(" ").includes("gem-cd"));
     assert.equal(boxes().length, size === "s" ? 0 : 1);
     set("2026-12-16T23:59:59.999");
@@ -174,6 +205,9 @@ for (const size of ["s", "m", "l", "xl", "detail"]) {
     assert.equal(boxes().length, 0);
     assert.equal(view.writes, 2);
     assert.equal(timers.size, 0);
+    if (size === "s") {
+      for (const crossOn of [1, 2, 3]) checkCrossing(Date.now(), crossOn, timers, tick);
+    }
     if (size === "m") assert.match(view.text, /Coming soon.*Coming next/);
   });
 }
