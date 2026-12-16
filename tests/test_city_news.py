@@ -18,6 +18,34 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_a_date_approved_for_a_future_event_is_not_the_date_of_the_vote(self):
+        pub = "2026-12-16"
+        for text in ("The commission approved May 16 as the date for the next public hearing.",
+                     "The council approved May 16 for the upcoming parade."):
+            self.assertEqual(frontpage.event_date(text, pub), "2027-05-16", text)
+        self.assertEqual(frontpage.event_date("The board approved Saturday as the day the parade will return.", pub),
+                         "2026-12-19")
+        self.assertIsNone(frontpage.event_date("The board approved on May 16 for the upcoming budget year.", pub))
+        self.assertIsNone(frontpage.event_date("The board approved May 16, 2026 as the date of the parade.", pub))
+
+    def test_unrelated_weekday_cannot_veto_a_date_in_the_next_sentence(self):
+        pub = "2026-12-16"
+        for text in ("The commission met Saturday. May 16 at 6 p.m. will be its next meeting.",
+                     "The parade will return Saturday. On May 16 at 6 p.m. the city will hold another parade."):
+            self.assertEqual(frontpage.event_date(text, pub), "2027-05-16", text)
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m.", pub))
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16, 2026 at 6 p.m.", pub))
+        self.assertIsNone(frontpage.event_date("Will close Saturday. On May 16, 2026 at 6 p.m. Repairs will follow.", pub))
+
+    def test_completed_civic_action_with_auxiliary_does_not_roll_forward(self):
+        pub = "2026-12-16"
+        for text in ("The commission had already voted on May 16.", "On May 16 the commission had previously voted.",
+                     "The board had met on May 16."):
+            self.assertIsNone(frontpage.event_date(text, pub), text)
+        self.assertEqual(frontpage.event_date("The commission had already voted Saturday. Work will start Friday.", pub),
+                         "2026-12-18")
+        self.assertEqual(frontpage.event_date("The commission had voted to reopen on May 16.", pub), "2027-05-16")
+
     def test_explicit_year_beats_rollover(self):
         self.assertIsNone(frontpage.event_date("Restrictions in place May 15, 2026", "2026-10-08"))
         self.assertEqual(frontpage.event_date("Nov. 2, 2026 through January 15, 2027", "2026-10-20"), "2027-01-15")
