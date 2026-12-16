@@ -45,6 +45,11 @@ export function watchSeen(tile, { id, tab, size, timely = false }) {
   seenIO.observe(tile);
 }
 
+/** Any other event, by name: the Home Screen banner (homescreen.js) uses it. */
+export function trackEvent(name, params = {}) {
+  send("event", name, params);
+}
+
 /** method: "native" (the phone's share sheet), "facebook", "copy". GA's standard share event. */
 export function trackShare(id, method) {
   send("event", "share", { method, content_type: "widget", item_id: id });

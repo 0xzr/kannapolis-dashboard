@@ -168,9 +168,14 @@ def main() -> None:
         src[name] = src.get(name, 0) + n
     src = sorted(src.items(), key=lambda kv: -kv[1])[:8]
     dev = report(c, s, e, ["deviceCategory"], ["totalUsers"])
+    count = lambda ev: int(sum(n for (n,) in report(c, s, e, [], ["eventCount"], event=ev)))  # noqa: E731
+    launches, hints = count("homescreen_launch"), count("homescreen_hint")
     out += ["", "## Where visits came from", ""] + [f"- {name}: {int(n)}" for name, n in src]
     tot = sum(n for _, n in dev) or 1
     out += ["", "## Devices", "", ", ".join(f"{name} {n / tot * 100:.0f}%" for name, n in dev)]
+    if launches or hints:  # the iPhone "Add to Home Screen" banner (site/js/homescreen.js), from Dec. 16, 2026
+        out += ["", "## Home Screen", "", f"{launches} visit{'s' if launches != 1 else ''} opened from a Home Screen icon; "
+                f"the iPhone banner was shown, or answered, {hints} time{'s' if hints != 1 else ''}."]
     out += ["", f"_Counts under {FEW} are noise; read trends over several weeks. Made by etl/ga_weekly.py{' --daily' if daily else ''}._"]
 
     text = "\n".join(out) + "\n"
