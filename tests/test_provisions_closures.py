@@ -24,7 +24,7 @@ def refresh(page=PAGE, special=(), previous=(), menu=MENU, stored=None):
         (manual / "provisions.json").write_text(json.dumps({"special": list(special)}))
         (out / "provisions.json").write_text(json.dumps({"events": list(previous), **(stored or {})}))
         shops = SimpleNamespace(ktown_for=lambda info: [])
-        with patch.object(pom, "kannapolis_today", return_value=dt.date(2026, 12, 16), create=True), \
+        with patch.object(pom, "kannapolis_today", return_value=dt.date(2026, 12, 16)), \
                 patch.dict(sys.modules, build_shops=shops), patch.multiple(pom, MANUAL=manual, OUT=out), \
                 patch.object(pom, "fetch", side_effect=[page, menu]), patch.object(pom, "log"), \
                 patch.object(pom, "write_json") as write:
@@ -129,6 +129,56 @@ class ProvisionsRefreshTest(unittest.TestCase):
                       "Closed to the public at 4 pm", "CLOSED FOR THE HOLIDAY OPEN 4 PM", "CLOSED EARLY"]:
             with self.subTest(title=title):
                 self.assertEqual(parsed(title), [])
+
+
+class ProvisionsSectionTest(unittest.TestCase):
+    saved = [{"date": "2026-12-25", "title": "CLOSED"}]
+
+    def test_incidental_empty_phrases_cannot_clear_a_saved_calendar(self):
+        for home in [
+            "No upcoming events for private groups. Check the store calendar below.",
+            "Private events: none. EVENTS Loading...",
+            "EVENTS Loading... We hope you visit. No events at the bakery.",
+            "EVENTS 2/31 Invalid We hope you visit. Private events: Nothing scheduled",
+            "<p>No events in the tasting room.</p><h2>Events</h2><p>Loading...</p>",
+            "<h2>Events</h2><p>Loading...</p><h2>Private parties</h2><p>No upcoming events</p>",
+        ]:
+            with self.subTest(home=home):
+                self.assertEqual(refresh(home, previous=self.saved)["events"], self.saved)
+
+    def test_a_reliable_empty_notice_still_retires_previous_events(self):
+        for home in [
+            "EVENTS: None.", "Events: Nothing scheduled", "No events at this time",
+            "Upcoming Events No upcoming events We hope you visit",
+            "<h2>Events</h2><p>No upcoming events.</p><h2>Contact us</h2>",
+        ]:
+            with self.subTest(home=home):
+                self.assertEqual(refresh(home, previous=self.saved)["events"], [])
+
+    def test_only_calendar_dates_are_events(self):
+        before = "<p>Private events 12/04/26 Deposit deadline</p>"
+        after = "<h2>Our History</h2><p>12/29/26 Anniversary</p>"
+        for body in ["<h2>Upcoming Events</h2><p>12/19/26 Singalong</p>",
+                     "<h2><span>EVENTS</span></h2><p>12/19/26 Singalong</p>"]:
+            self.assertEqual(refresh(before + body + after)["events"], [{"date": "2026-12-19", "title": "Singalong"}])
+        menu = "<p>Events for private groups are available on request</p>"
+        listing = "<p>EVENTS:</p><p>12/19/26 Singalong</p>"
+        self.assertEqual(refresh(menu + listing + after)["events"], [{"date": "2026-12-19", "title": "Singalong"}])
+        for home in [before + after, "We host events 12/04/26 is a deposit deadline.", "Private events available 12/24/26 Closed"]:
+            self.assertEqual(refresh(home, previous=self.saved)["events"], self.saved)
+
+    def test_thanksgiving_must_be_a_full_day_and_impossible_hours_cannot_hide_it(self):
+        holiday = {"date": "2027-11-25", "closed": True}
+        for title in ["Closed for Thanksgiving", "CLOSED FOR THANKSGIVING DAY."]:
+            self.assertEqual(refresh("EVENTS 11/25/27 " + title)["special"], [holiday])
+            for a, b in [("11:00", "11:00"), ("15:00", "10:00"), ("13:00", "9:00")]:
+                bad = {"date": "2027-11-25", "open": a, "close": b}
+                with self.subTest(title=title, hours=bad):
+                    self.assertEqual(refresh("EVENTS 11/25/27 " + title, special=[bad])["special"], [holiday])
+        good = {"date": "2027-11-25", "open": "9:00", "close": "11:00"}
+        self.assertEqual(refresh("EVENTS 11/25/27 CLOSED", special=[good])["special"], [good])
+        for title in ["Closed for Thanksgiving lunch", "Closed for Thanksgiving at 2 pm", "Closed for Thanksgiving Day until noon"]:
+            self.assertEqual(refresh("EVENTS 11/25/27 " + title)["special"], [])
 
 
 if __name__ == "__main__":
