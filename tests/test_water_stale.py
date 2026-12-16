@@ -88,6 +88,34 @@ class WaterMainFrozenCubeTest(unittest.TestCase):
         self.assertFalse(any("res:High Rock" in h for h in w["history"] if h["date"] == today.isoformat()))
         self.assertTrue(any(m.startswith("water: cube failed") and PROBLEM_RE.search(m) for m in logged), logged)
 
+    def test_stale_reading_has_no_change(self):
+        """A kept reading isn't 'steady' since yesterday; it has no day-over-day change at all."""
+        today = dt.date.today()
+        days = [(today - dt.timedelta(days=n)).isoformat() for n in (3, 2)]
+        with tempfile.TemporaryDirectory() as d:
+            out, manual = Path(d) / "out", Path(d) / "manual"
+            out.mkdir(), manual.mkdir()
+            (manual / "water.json").write_text("{}")
+            res = [{"id": "High Rock", "name": "High Rock Lake", "elevation_ft": 647.58, "ft_below_full": 7.42, "source": "Cube Hydro Carolinas", "url": CUBE_URL, "change_ft": -0.4}]
+            (out / "water.json").write_text(json.dumps({"reservoirs": res, "checked": {"cube": days[1]},
+                                                        "history": [{"date": days[0], "res:High Rock": 647.98}, {"date": days[1], "res:High Rock": 647.58}]}))
+            written = {}
+
+            def offline(url, **kw):
+                raise RuntimeError("offline")
+
+            saved = {k: getattr(bw, k) for k in ("get", "repo_constants", "OUT", "MANUAL", "write_json", "log")}
+            bw.get, bw.repo_constants, bw.OUT, bw.MANUAL = offline, lambda *a, **kw: CFG, out, manual
+            bw.write_json, bw.log = (lambda name, data: written.update({name: data})), lambda msg: None
+            try:
+                bw.main()
+            finally:
+                for k, v in saved.items():
+                    setattr(bw, k, v)
+        (hr,) = written["water.json"]["reservoirs"]
+        self.assertTrue(hr["stale"])
+        self.assertIsNone(hr["change_ft"])
+
 
 if __name__ == "__main__":
     unittest.main()

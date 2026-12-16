@@ -226,12 +226,13 @@ def main() -> None:
     for r in reservoirs:
         if r.get("elevation_ft") is not None and not r.get("stale"):
             entry[f"res:{r['id']}"] = r["elevation_ft"]
+    # A stale (kept) reading has no day-over-day change: against its own history entry it would always read "steady".
     for l in city:
-        l["change_in"] = trend(history, f"lake:{l['key']}", today, l.get("inches"))
+        l["change_in"] = trend(history, f"lake:{l['key']}", today, None if l.get("stale") else l.get("inches"))
     for s in streams.values():
-        s["change_cfs"] = trend(history, f"usgs:{s['site_no']}", today, s.get("flow_cfs"))
+        s["change_cfs"] = trend(history, f"usgs:{s['site_no']}", today, None if s.get("stale") else s.get("flow_cfs"))
     for r in reservoirs:
-        r["change_ft"] = trend(history, f"res:{r['id']}", today, r.get("elevation_ft"))
+        r["change_ft"] = trend(history, f"res:{r['id']}", today, None if r.get("stale") else r.get("elevation_ft"))
     if len(entry) > 1:
         history.append(entry)
     cutoff = (dt.date.today() - dt.timedelta(days=HISTORY_DAYS)).isoformat()
