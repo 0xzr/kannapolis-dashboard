@@ -13,7 +13,8 @@ async function open(t, hash) {
   globalThis.location = { hash, search: "", pathname: "/", protocol: "https:", hostname: "kannapolistalk.com", origin: "https://kannapolistalk.com" };
   globalThis.history = { replaceState() {} };
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-  globalThis.document = { getElementById: () => null, querySelectorAll: () => [] }; // no window section: openWindow stops there
+  // no window section: openWindow stops there; no kdash-open meta (a widget's own page, build_site.py WIDGET_PAGES)
+  globalThis.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
   const os = await import(`../site/js/os.js?test=${encodeURIComponent(t.name)}`);
   const parts = [];
   os.defineWindow("crossword", { title: "Crossword", render() {}, part: (p) => parts.push(p) });
