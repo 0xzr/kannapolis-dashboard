@@ -46,13 +46,19 @@ def text(fragment: str) -> str:
     return "\n".join(line.strip() for line in clean.splitlines() if line.strip()).replace("  ", " ")
 
 
+def month(name: str) -> int | None:
+    """'December', 'Dec' or 'Sept' -> 12, 12, 9 (the theatre abbreviates some listings: 'Dec. 17- Jan. 6')."""
+    name = name.lower()
+    return MONTHS.get(name) or next((n for full, n in MONTHS.items() if len(name) >= 3 and full.startswith(name)), None)
+
+
 def parse_range(raw: str, today: dt.date) -> tuple[str | None, str | None]:
-    """'November 19 - December 2' / 'December 3-16' -> ISO dates, choosing the year nearest today."""
+    """'November 19 - December 2' / 'December 3-16' / 'Dec. 17- Jan. 6' -> ISO dates, choosing the year nearest today."""
     m = re.match(r"\s*([A-Za-z]+)\.?\s+(\d{1,2})\s*[-–]\s*(?:([A-Za-z]+)\.?\s+)?(\d{1,2})", raw)
-    if not m or m.group(1).lower() not in MONTHS:
+    if not m or not month(m.group(1)):
         return None, None
-    m1, d1 = MONTHS[m.group(1).lower()], int(m.group(2))
-    m2 = MONTHS.get((m.group(3) or m.group(1)).lower(), m1)
+    m1, d1 = month(m.group(1)), int(m.group(2))
+    m2 = month(m.group(3) or m.group(1)) or m1
     d2 = int(m.group(4))
 
     def nearest(month: int, day: int) -> dt.date:
