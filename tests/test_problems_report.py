@@ -137,5 +137,24 @@ class CancelledRunTest(unittest.TestCase):
         self.assertIn('"Deploy site": {"ok": false', fake.issue(2)["body"])
 
 
+class MultiLineMessageTest(unittest.TestCase):
+    def test_a_message_with_line_breaks_is_one_problem(self):
+        import common
+        msgs = ['jobs: City of Kannapolis: TimeoutError: Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to "https://www.governmentjobs.com/careers/kannapolis", waiting until "networkidle"\n; keeping the last list',
+                'jobs: Cabarrus County: TimeoutError: Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to "https://www.governmentjobs.com/careers/Cabarruscounty?page=3"\n; keeping the last list']
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "problems.txt")
+            with mock.patch.dict(os.environ, {"KDASH_PROBLEMS": path}), mock.patch.object(common, "PROBLEMS", msgs):
+                common._save_problems()
+            lines = Path(path).read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 2)
+            self.assertTrue(lines[0].startswith("jobs: City of Kannapolis: TimeoutError") and lines[0].endswith("; keeping the last list"))
+            fake = FakeGitHub([standing_issue({})])
+            with mock.patch.dict(os.environ, {"GITHUB_WORKFLOW": "Refresh jobs", "KDASH_PROBLEMS": path, "JOB_STATUS": "success"}), \
+                    mock.patch.object(report_problems, "gh", fake), contextlib.redirect_stdout(io.StringIO()):
+                report_problems.main()
+            self.assertIn("**Refresh jobs**, " + today() + ": 2 problems", fake.comments[0]["body"])
+
+
 if __name__ == "__main__":
     unittest.main()
