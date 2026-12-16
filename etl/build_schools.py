@@ -33,6 +33,8 @@ def build(slug: str) -> None:
     first, last = dt.date.fromisoformat(info["first_day"]), dt.date.fromisoformat(info["last_day"])
     student = [first + dt.timedelta(n) for n in range((last - first).days + 1)]
     student = [d for d in student if d.weekday() < 5 and d not in off]
+    if dt.date.today() > last - dt.timedelta(days=60):  # one school year, by hand: say so before the widget says "School's out for the summer" into the next
+        log(f"{slug}: the {info['year']} calendar ends {last}; data/manual/{slug}.json needs updating with the Board's next calendar")
     if not info.get("terms"):  # the calendar gives no count to check against (Rowan-Salisbury)
         log(f"{slug}: {info['year']} calendar, {len(info['events'])} dates, {len(student)} student days by its dates, unchecked ({first} to {last})")
         write_json(f"{slug}.json", {k: v for k, v in info.items() if not k.startswith("_")})
