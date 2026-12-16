@@ -367,7 +367,8 @@ const RULES = {
       const when = d.getDate() === now.getDate() ? (d.getHours() < 12 ? "this morning" : "tonight") : (d.getHours() < 12 ? "tomorrow morning" : "tomorrow night");
       return at({ score: Math.round(54 * cloudy), reason: `Space Station passes over ${when} at ${hm}, ${p.max}° high` });
     }
-    if (m && (new Date(`${m.peak}T12:00`) - now) / 864e5 < 1.5) return at({ score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` });
+    const until = m && (new Date(`${m.peak}T12:00`) - now) / 864e5; // a peak already past (sky.json keeps it the day after): nothing
+    if (m && until > 0 && until < 1.5) return at({ score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` });
     return night ? { score: 34, reason: night, night: true } : null;
   },
   baseball(D, now) {
