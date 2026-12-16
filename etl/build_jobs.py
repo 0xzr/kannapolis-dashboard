@@ -181,7 +181,12 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
     log(f"jobs: {total} openings at {len(out)} employers" + (f"; failed: {', '.join(failed)}" if failed else ""))
     new = sum(1 for e in out for j in e["jobs"] if j.get("first_seen") == today)
     log(f"jobs: {new} new since the last harvest (tracking since {tracking_since})")
-    write_json("jobs.json", {"repo": info["repo"], "sectors": info["sectors"], "tracking_since": tracking_since, "employers": out, "school_bus": school_bus(out)})
+    try:  # the widget reads its rules from kannapolis-jobs' run.py; if those move, the harvest above is still written
+        sb = school_bus(out)
+    except Exception as e:  # noqa: BLE001
+        log(f"jobs: school bus FAILED ({type(e).__name__}: {e}); keeping the last list")
+        sb = prev_all.get("school_bus")
+    write_json("jobs.json", {"repo": info["repo"], "sectors": info["sectors"], "tracking_since": tracking_since, "employers": out, "school_bus": sb})
     if len(failed) > len(info["employers"]) // 2:
         raise SystemExit(f"jobs: {len(failed)} of {len(info['employers'])} employers failed")
 
