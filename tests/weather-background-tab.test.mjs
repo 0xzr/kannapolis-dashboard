@@ -26,7 +26,8 @@ async function start(t, { hidden, down = false }) {
   globalThis.fetch = async (url) => {
     page.asked++;
     if (down) throw new Error("Unavailable");
-    return { ok: true, json: async () => url === "alerts" ? { features: [] } : { properties: { periods: [] } } };
+    const periods = [{ startTime: "2026-12-16T12:00:00-05:00", temperature: 50, shortForecast: "Sunny", isDaytime: true }];
+    return { ok: true, json: async () => url === "alerts" ? { features: [] } : { properties: { periods } } };
   };
   api.startWeather(meta);
   await settle();
