@@ -786,6 +786,8 @@ In the repository, open **Settings → Pages** and set **Source: GitHub Actions*
 - GitHub runs its own schedules hours late, so the same server also starts **Deploy site**, **Refresh news**, **Refresh jobs** and **Refresh data** when they're due (`timer/refresh_timer.py`). **Refresh news** runs every 30 minutes (since Dec. 15, 2026; it was every two hours), so a new story reaches the News tab within about half an hour; each run also rebuilds the site.
 - **Deploy site** also runs every 15 minutes and fetches NCDOT incidents fresh at build time, so they're never more than about a quarter hour old (GitHub can start scheduled runs a few minutes late). They aren't committed, so there's no history churn. Without the `DRIVENC_API_KEY` secret it keeps the last committed snapshot, and after two hours the widget says it has no recent check instead of "All clear".
 
+**Missing addresses.** `site/404.html` is GitHub Pages' page for any address the site doesn't have: a friendly "That page isn't here" with a button to Home. The site's old address, `/kannapolis-dashboard/` (from before it had its own domain; about 130 visits still came to it through Dec. 2, 2026), goes straight to the same place without that prefix, keeping `?tab=` and `#widget` (Dec. 16, 2026).
+
 Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under **Settings → Secrets and variables → Actions**.
 
 ## When a harvester fails
