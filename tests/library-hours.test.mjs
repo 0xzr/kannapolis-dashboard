@@ -119,3 +119,29 @@ test("overlapping notices use the most restrictive local closure in either order
     assert.equal(pulse(lib).reason, earlier.title);
   }
 });
+
+test("closes early at is a cutoff for the named branch, not an all-day shutdown", async t => {
+  const { openStatus, pulse, at } = await load(t);
+  for (const title of ["KAN closes early at 5 PM", "Kannapolis closing EARLY AT 5 p.m.", "All libraries close early at 5PM"]) {
+    const branch = title.startsWith("All") ? null : "KAN";
+    const lib = library({ ...early, branch, title });
+    at("2026-12-31T21:59Z");
+    assert.deepEqual(openStatus(lib, "KAN"), {open: true, text: "Open until 5 PM"}, title);
+    assert.equal(pulse(lib).reason, title);
+    at("2026-12-31T22:00Z");
+    assert.equal(openStatus(lib, "KAN").open, false);
+    assert.equal(openStatus(lib, "AFT").open, !!branch);
+  }
+});
+
+test("the Home program count includes a running session but retires it at its NC end minute", async t => {
+  const { pulse, upcoming, at } = await load(t);
+  const club = {title: "Book club", branch: "KAN", start: "2026-07-02T17:00", end: "2026-07-02T18:00"};
+  const lib = library(club, { ...club, branch: "CON" }, { ...club, branch: "AFT", start: "2026-07-02T18:30", end: "2026-07-02T20:00" });
+  for (const [when, n] of [["2026-07-02T21:59Z", 2], ["2026-07-02T22:00Z", 1], ["2026-07-03T00:00Z", 0]]) {
+    at(when);
+    assert.equal(upcoming(lib, { local: true }).length, n);
+    if (n) assert.equal(pulse(lib)?.reason, n + (n === 1 ? " event" : " events") + " at the Kannapolis library today");
+    else assert.equal(pulse(lib), undefined);
+  }
+});

@@ -17,14 +17,18 @@ import time
 import urllib.parse
 import urllib.request
 
+import common
 from common import MANUAL, USER_AGENT, kannapolis_today, log, write_json
 
 API = "https://cabarrus-cep.bc.sirsidynix.net/wp-json/tribe/events/v1/events"
 DAYS = 28
 PER_PAGE = 50
+MAX_PAGES = 24  # up to 1,200 listed occurrences, even if the service omits totals
 CODE = re.compile(r"\s*\((KAN|AFT|CON|HAR|MID|MTP)\)\s*$")
 # Distinguish notices from ordinary titles such as "Closing Ceremony" or "A Close Look".
-CLOSURE = re.compile(r"\b(?:CLOSED|CLOSURE|CLOS(?:ES?|ING)(?=\s+(?:AT|EARLY|FOR|TODAY|TOMORROW)\b|$))\b", re.I)
+CLOSURE = re.compile(
+    r"\b(?:CLOSED(?![\s-]+CAPTION(?:S|ING|ED)?\b)|CLOSURE|CLOS(?:ES?|ING)(?=\s+(?:AT|EARLY|FOR|TODAY|TOMORROW)\b|$))\b", re.I
+)
 # Audience, from the calendar's categories (an event can be for several).
 AUDIENCES = [
     ("kids", "Kids", {"Children", "Babies (Ages 0-Walking)", "Toddlers (Walking to 3 years)", "Preschool", "Ages 3-5",
@@ -73,10 +77,29 @@ def branch_of(ev: dict, branches: dict) -> str | None:
     return None
 
 
+def calendar_start(today: dt.date) -> dt.date:
+    """Recheck a known long closure without carrying a withdrawn notice forward."""
+    start = today - dt.timedelta(days=7)
+    try:
+        saved = json.loads((common.OUT / "library.json").read_text())
+    except (OSError, ValueError):
+        return start
+    rows = saved.get("events") if isinstance(saved, dict) else None
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict) or row.get("closure") is not True:
+            continue
+        try:
+            first = dt.date.fromisoformat(row["start"][:10])
+            last = dt.date.fromisoformat(row["end"][:10])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if first < start and last >= today:
+            start = first
+    return start
+
+
 def calendar_events(today: dt.date) -> list[dict]:
-    # A start-date filter can exclude a closure that began earlier this week.
-    # Recheck it at the source rather than carrying a possibly withdrawn event.
-    q = urllib.parse.urlencode({"start_date": (today - dt.timedelta(days=7)).isoformat(),
+    q = urllib.parse.urlencode({"start_date": calendar_start(today).isoformat(),
                                 "end_date": (today + dt.timedelta(days=DAYS)).isoformat(),
                                 "per_page": PER_PAGE, "status": "publish"})
     url, raw = f"{API}?{q}", []
@@ -107,6 +130,8 @@ def calendar_events(today: dt.date) -> list[dict]:
                 raise RuntimeError("library: repeated calendar page")
             if "total_pages" in totals and len(seen) >= totals["total_pages"]:
                 raise RuntimeError("library: unexpected extra calendar page")
+            if len(seen) >= MAX_PAGES:
+                raise RuntimeError("library: calendar exceeds the page limit")
             time.sleep(2)  # be polite between pages
     if totals.get("total_pages", len(seen)) != len(seen) or totals.get("total", len(raw)) != len(raw):
         raise RuntimeError("library: incomplete calendar results")
