@@ -368,7 +368,8 @@ def main() -> None:
     log(f"sky: evening {[p['name'] for p in out['evening_planets']]}, morning {[p['name'] for p in out['morning_planets']]}, "
         f"meteors {[s['name'] for s in near]}, clouds {out.get('clouds')}, aurora {out.get('aurora')}")
     write_json("starmap.json", json.loads((MANUAL / "starmap.json").read_text()))  # the star chart's stars and lines (static)
-    out["orbit_read"] = out.get("orbit_read", "") if out.get("passes") and "track" in out["passes"][0] else ""  # passes from before tracks: read again
+    if out.get("passes") and "track" not in out["passes"][0]:  # passes from before tracks: read again (no passes: still once a day)
+        out["orbit_read"] = ""
     write_json("sky.json", {**out, "sources": {"usno": "https://aa.usno.navy.mil/data/api", "jpl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
                                                "orbit": "https://www.nasa.gov/spot-the-station/", "ams": AMS, "nws": "https://forecast.weather.gov/MapClick.php?lat=35.4874&lon=-80.6217",
                                                "swpc": "https://www.swpc.noaa.gov/noaa-scales-explanation"}})
