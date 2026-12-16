@@ -59,6 +59,17 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend|saturday|sunday|friday)|tonight|upcoming|join|ahead of|returns?)\b", re.I)
 
 
+# Narrow retrospective cue. A completed civic action attached to the date
+# is not evidence of a repeat next year, even if another sentence looks ahead.
+CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commissioners?|officials?|voters?)"
+              r"\s+(?:met|voted|approved|adopted|rejected|decided)\b")
+
+
+def reported_date(text, date) -> bool:
+    return bool(re.search(CIVIC_PAST + r"\s+on\s+$", text[:date.start()], re.I)
+                or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, text[date.end():], re.I))
+
+
 def dated_weekday(text, weekday, dates):
     """A day part or punctuation can separate a weekday from its own date."""
     for date in dates:
@@ -67,6 +78,11 @@ def dated_weekday(text, weekday, dates):
         if len(gap) <= 36:
             gap = re.sub(r"\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?", "", gap, flags=re.I)
             gap = re.sub(r"\b(?:morning|afternoon|evening|night|on|of|at|the)\b", "", gap, flags=re.I)
+            # A bare date fragment can follow a headline stop. Do not cross
+            # into prose such as "Saturday. May 16 was the original opening."
+            if (start is weekday and gap.strip() in {".", ";"}
+                    and text[date.end():].lstrip()[:1] in ("", ".", "!", "?")):
+                return True
             if not gap.strip(" \n\t,()—–-:/"):
                 return True
     return False
@@ -86,6 +102,8 @@ def event_date(text: str, published: str) -> str | None:
         # constructing the date: Feb. 29 may be valid next year but not this year.
         year = int(m.group(3)) if m.group(3) else pub.year
         if not m.group(3) and (year, mon, day) < (cutoff.year, cutoff.month, cutoff.day):
+            if reported_date(text, m):
+                continue
             year += 1  # "Jan. 3" in a December story
         elif not m.group(3) and (year, mon, day) > (ahead.year, ahead.month, ahead.day):
             year -= 1  # "Dec. 26" in a January story
