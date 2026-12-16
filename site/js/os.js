@@ -1021,6 +1021,10 @@ export function initOS({ defaultLayout = null } = {}) {
 
 /** Open the window named in the URL (#budget etc.), e.g. from a shared link. */
 export function openFromHash() {
+  // A widget's own page (/events/, build_site.py WIDGET_PAGES) names its window: open it as a shared link would,
+  // at the address a shared link gives (/#events), so closing it leaves Home at /
+  const own = document.querySelector('meta[name="kdash-open"]')?.content;
+  if (own && windows.has(own) && !location.hash) { history.replaceState(null, "", `/${location.search}#${own}`); }
   const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
