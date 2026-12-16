@@ -63,12 +63,20 @@ AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend
 # Narrow retrospective cue. A completed civic action attached to the date
 # is not evidence of a repeat next year, even if another sentence looks ahead.
 CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commission(?:ers?)?|officials?|voters?)"
+              r"(?:\s+(?:had|has|have))?"
               r"(?:\s+(?:[a-z]+ly|already|also|just|then)){0,2}\s+(?:met|voted|approved|adopted|rejected|decided)\b")
 
 
 def reported_date(text, date) -> bool:
-    return bool(re.search(CIVIC_PAST + r"(?:\s+on)?\s+$", text[:date.start()], re.I)
-                or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, text[date.end():], re.I))
+    before, after = text[:date.start()], text[date.end():]
+    # "approved on May 16" dates the vote. In "approved May 16 as the
+    # date for ...", May 16 is the choice, not when the vote occurred.
+    if (re.search(r"\bapproved\s+$", before, re.I)
+            and re.match(r"\s+(?:as\s+(?:the\s+)?(?:date|day|start|deadline)|"
+                         r"for\s+(?:(?:the|its|our)\s+)?(?:upcoming|next))\b", after, re.I)):
+        return False
+    return bool(re.search(CIVIC_PAST + r"(?:\s+on)?\s+$", before, re.I)
+                or re.match(r"\s*(?:,\s*)?(?:the\s+)?" + CIVIC_PAST, after, re.I))
 
 
 def dated_weekday(text, weekday, dates):
@@ -83,6 +91,12 @@ def dated_weekday(text, weekday, dates):
             # into prose such as "Saturday. May 16 was the original opening."
             if start is weekday and gap.strip() in {".", ";"}:
                 tail = text[date.end():].lstrip()
+                # A complete new clause is not just the time of the weekday
+                # in the previous sentence. Keep short "May 16 at 6 p.m."
+                # fragments attached, even after a headline stop.
+                if re.match(r",?\s*at\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?,?\s+"
+                            r"(?:is|will\s+be|marks|(?:the|our)\s+\w+\s+(?:will|is|was))\b", tail, re.I):
+                    continue
                 if re.match(r",?\s*(?:$|[.!?;]|(?:at|from|between|until|through|for|during)\b)", tail, re.I):
                     return True
             if not gap.strip(" \n\t,()—–-:/"):
