@@ -6,11 +6,12 @@ fresh from the repository each time, and sends what it writes through Gmail.
 
 Needs, in ~/kdash/.secrets/ (chmod 600, never in the repository):
   ga-key.json  the read-only service account's key (ga-reader, a Viewer on the Analytics property)
+  gsc-token.json  Brad's view-only Search Console sign-in (etl/ga_weekly.py; without it, no Google searches section)
   mail.env     MAIL_FROM=<Brad's Gmail address>, MAIL_TO=<where the report goes>, and
                GMAIL_APP_PASSWORD=<a Gmail app password: myaccount.google.com/apppasswords>
 
 Setup, beside refresh_timer.py in ~/kdash:
-  python3.13 -m venv ~/kdash/ga-venv; ~/kdash/ga-venv/bin/pip install google-analytics-data
+  python3.13 -m venv ~/kdash/ga-venv; ~/kdash/ga-venv/bin/pip install google-analytics-data google-api-python-client
   kdash-ga.service, kdash-ga.timer, kdash-ga-daily.service and kdash-ga-daily.timer to /etc/systemd/system/;
   sudo systemctl daemon-reload && sudo systemctl enable --now kdash-ga.timer kdash-ga-daily.timer
 Log: journalctl -u kdash-ga (or -u kdash-ga-daily). `--dry-run` prints the report without sending it.
@@ -85,7 +86,8 @@ def main() -> None:
             with urllib.request.urlopen(SCRIPT, timeout=60) as r:
                 script.write_bytes(r.read())
         report = subprocess.run([sys.executable, str(script), *[a for a in sys.argv[1:] if a == "--daily"]], capture_output=True, text=True, timeout=600,
-                                env={**os.environ, "GA_KEY_FILE": str(HOME / ".secrets" / "ga-key.json")})
+                                env={**os.environ, "GA_KEY_FILE": str(HOME / ".secrets" / "ga-key.json"),
+                                     "GSC_TOKEN_FILE": str(HOME / ".secrets" / "gsc-token.json")})
     if report.returncode:
         text = f"The weekly report failed:\n\n{report.stderr[-3000:]}"
         subject = f"Kannapolis Talk {'daily' if '--daily' in sys.argv else 'weekly'} report: failed"
