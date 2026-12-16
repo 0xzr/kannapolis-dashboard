@@ -17,6 +17,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -86,33 +87,69 @@ def fetch(url: str, retries: int = 3) -> bytes:
                 return r.read()
         except Exception as e:  # noqa: BLE001
             last = e
-    raise RuntimeError(f"couldn't read the alert feed: {last}")
+    raise RuntimeError("couldn't read the alert feed") from last
+
+
+def feed_failure(error: Exception) -> str:
+    """Report useful retry information without copying the private feed address."""
+    cause = error.__cause__ or error
+    if isinstance(cause, urllib.error.HTTPError):
+        return f"HTTP {cause.code}"
+    if isinstance(cause, urllib.error.URLError) and isinstance(cause.reason, Exception):
+        cause = cause.reason
+    return type(cause).__name__
+
+
+def timestamp(stamp: str | None) -> dt.datetime | None:
+    """No runner-local dates. An unreadable publication may have a dated revision."""
+    try:
+        when = dt.datetime.fromisoformat((stamp or "").strip().replace("Z", "+00:00"))
+        if when.tzinfo:
+            return when.astimezone(ZONE)
+    except (ValueError, OverflowError):
+        pass
+    return None
+
+
+def ordered_pages(rows) -> list[dict]:
+    """Newest copy of each page, then first-publication order across outlets."""
+    latest = {}
+    for published, updated, h in rows:
+        # If no timestamp distinguishes revisions, prefer a populated excerpt
+        # and a stable content tie-break instead of relying on publisher order.
+        key = (published, updated, bool(h["excerpt"]), h["title"], h["excerpt"])
+        url = h["url"]
+        if url not in latest or key > latest[url][0]:
+            latest[url] = key, h
+    return [h for _, h in sorted(latest.values(), key=lambda pair: (pair[0][0], pair[1]["url"]))]
 
 
 def hits(xml: bytes) -> list[dict]:
-    out = []
+    rows = []
+    skipped = 0
     entries = ET.fromstring(xml).findall(f"{A}entry")
     for e in entries:
         href = next((l.get("href") for l in e.findall(f"{A}link")
                      if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
         title = SUFFIX.sub("", plain(e.findtext(f"{A}title")))
-        # Atom allows updated without published. Require an offset so a runner's
-        # local timezone can never decide which day to assign to the story.
-        stamp = e.findtext(f"{A}published") or e.findtext(f"{A}updated") or ""
+        updated = timestamp(e.findtext(f"{A}updated"))
+        when = timestamp(e.findtext(f"{A}published")) or updated
         try:
-            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00"))
             url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0].strip()
-            if not when.tzinfo or not title or not urllib.parse.urlparse(url).hostname:
-                continue
-            day = when.astimezone(ZONE).date().isoformat()
-        except (ValueError, OverflowError):
+            valid = when and title and urllib.parse.urlparse(url).hostname
+        except ValueError:
+            valid = False
+        if not valid:
+            skipped += 1
             continue
-        out.append((when, {"title": title, "url": url, "date": day,
-                           "excerpt": plain(e.findtext(f"{A}content")).removesuffix("...").strip()}))
-    if len(entries) != len(out):
-        log(f"alerts: couldn't read {len(entries) - len(out)} of {len(entries)} feed entries")
-    # Even if the feed changes order, the first publisher leads a same-day story.
-    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
+        note = plain(e.findtext(f"{A}content")).removesuffix("...").strip()
+        # Compare actual instants even across the repeated hour in November.
+        rows.append((when.timestamp(), (updated or when).timestamp(), {
+            "title": title, "url": url, "date": when.date().isoformat(), "excerpt": note,
+        }))
+    if skipped:
+        log(f"alerts: couldn't read {skipped} of {len(entries)} feed entries")
+    return ordered_pages(rows)
 
 
 # Kept by hand: Kannapolis stories the headline/dateline rule misses (Kannapolis named only in the story).
@@ -308,8 +345,8 @@ def wp_hits() -> list[dict]:
             except (KeyError, TypeError, AttributeError, ValueError):
                 continue
             if title and urllib.parse.urlparse(url).hostname:
-                out.append((p["date"], {"title": title, "url": url, "date": day, "excerpt": text}))
-    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
+                out.append((p["date"], p["date"], {"title": title, "url": url, "date": day, "excerpt": text}))
+    return ordered_pages(out)
 
 
 def save_obit_hits(got: list[dict]) -> None:
@@ -332,8 +369,11 @@ def save_obit_hits(got: list[dict]) -> None:
 def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
+    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
     stories = []
     for s in json.loads(prev.read_text()).get("stories", []) if prev.exists() else []:  # one story saved twice: keep the first
+        if s["date"] < cutoff:
+            continue  # an expired copy cannot block a recent issue of the same page
         if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
             stories.append(s)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
@@ -346,7 +386,7 @@ def main(seed: list[dict] | None = None) -> None:
             got = hits(fetch(feed))
             save_obit_hits(got)
         except Exception as e:  # keep the last list
-            log(f"alerts: couldn't read the alert feed ({type(e).__name__}); keeping the last list")
+            log(f"alerts: couldn't read the alert feed ({feed_failure(e)}); keeping the last list")
             got = wp_hits()
     for h in [*got, *(seed or []), *HAND_ADDED]:
         why = keep(h)
@@ -357,7 +397,7 @@ def main(seed: list[dict] | None = None) -> None:
     new.sort(key=lambda h: h["date"])  # oldest first: a story's first outlet leads it
     known = {l["url"] for s in stories for l in s["links"]}
     for h in new:
-        if h["url"] in known:
+        if h["date"] < cutoff or h["url"] in known:
             continue
         link = {"outlet": outlet(h["url"]), "url": h["url"], "title": h["title"]}
         match = next((s for s in stories if same_story(s, h)), None)
@@ -369,8 +409,7 @@ def main(seed: list[dict] | None = None) -> None:
         else:
             stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
         known.add(h["url"])
-    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
-    stories = sorted((s for s in stories if s["date"] >= cutoff), key=lambda s: s["date"], reverse=True)
+    stories.sort(key=lambda s: s["date"], reverse=True)
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")
     add_pictures(stories)

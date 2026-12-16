@@ -59,13 +59,27 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend|saturday|sunday|friday)|tonight|upcoming|join|ahead of|returns?)\b", re.I)
 
 
+def dated_weekday(text, weekday, dates):
+    """A day part or punctuation can separate a weekday from its own date."""
+    for date in dates:
+        start, end = sorted((weekday, date), key=lambda m: m.start())
+        gap = text[start.end():end.start()]
+        if len(gap) <= 36:
+            gap = re.sub(r"\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?", "", gap, flags=re.I)
+            gap = re.sub(r"\b(?:morning|afternoon|evening|night|on|of|at|the)\b", "", gap, flags=re.I)
+            if not gap.strip(" \n\t,()—–-:/"):
+                return True
+    return False
+
+
 def event_date(text: str, published: str) -> str | None:
     import datetime as dt
     pub = dt.date.fromisoformat(published)
     found = []
     cutoff = pub - dt.timedelta(days=60)
     ahead = pub + dt.timedelta(days=305)
-    for m in DATED.finditer(text):
+    dates = list(DATED.finditer(text))
+    for m in dates:
         mon = MONTH_NUM[m.group(1)[:3].lower()]
         day = int(m.group(2))
         # Only infer a year when the publisher didn't specify one. Decide before
@@ -87,7 +101,7 @@ def event_date(text: str, published: str) -> str | None:
         if re.search(r"\bthis weekend\b", text, re.I):  # through that Sunday
             found.append(pub + dt.timedelta(days=(6 - pub.weekday()) % 7))
         for w in re.finditer(r"\b(" + "|".join(WEEKDAYS) + r")\b", text, re.I):
-            if DATED.match(text[w.end():].lstrip(", ")):
+            if dated_weekday(text, w, dates):
                 continue  # "Saturday, May 16" isn't necessarily this coming Saturday
             found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.group(1).lower()) - pub.weekday()) % 7))
     return max(found).isoformat() if found else None
