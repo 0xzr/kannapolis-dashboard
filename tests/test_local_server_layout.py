@@ -34,7 +34,10 @@ class LayoutPostTest(unittest.TestCase):
         head = "".join(f"{k}: {v}\r\n" for k, v in headers.items())
         with socket.create_connection(self.httpd.server_address, timeout=5) as s:
             s.sendall(f"POST /api/layout HTTP/1.1\r\n{head}Connection: close\r\n\r\n".encode() + body)
-            s.shutdown(socket.SHUT_WR)
+            try:
+                s.shutdown(socket.SHUT_WR)
+            except OSError:  # a refused request: the server may answer and close before this, its answer already here
+                pass
             data = b""
             try:
                 while chunk := s.recv(65536):
