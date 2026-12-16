@@ -7,6 +7,7 @@ import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse,
 import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startReloadCheck } from "./reload.js";
+import { initHomeScreen } from "./homescreen.js";
 import { renderWeather } from "./sections/weather.js";
 import { renderPolice } from "./sections/police.js";
 import { renderFire } from "./sections/fire.js";
@@ -288,6 +289,7 @@ function main() {
   renderHome();
   openFromHash();
   startReloadCheck(); // a tab left open picks up a newer build when you come back to it
+  initHomeScreen(); // iPhone and iPad: how to put the site on the Home Screen (homescreen.js)
 
   // Rider Transit: live bus positions and alerts (every 30 s while the page is visible).
   if (D.transit) startTransitLive(D.transit);

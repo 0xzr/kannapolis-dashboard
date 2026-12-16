@@ -7,7 +7,7 @@
 import { fitSoon } from "./fit.js";
 import { h, fixedDates, fixDatesIn } from "./ui.js";
 import { shareBar } from "./share.js";
-import { trackWidget, trackTab } from "./analytics.js";
+import { trackWidget, trackTab, watchSeen } from "./analytics.js";
 import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
 import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
@@ -276,6 +276,7 @@ function makeTile(t, size, note = null, lit = false, isNew = false) {
     h("button", { class: "tile-remove", type: "button", "aria-label": t.spacer ? "Delete this blank space" : `Remove the ${name} widget from ${tabById(tab).name}`,
       onclick: () => (t.spacer ? removeSpacer(t.id) : removeTile(t.id, name)) }, icon("minus", 14)));
   for (const [k, v] of Object.entries(t.vars || {})) tile.style.setProperty(k, v); // e.g. an employer's --brand color
+  if (!t.spacer) watchSeen(tile, { id: t.opens, tab, size, timely: !!(note || lit) }); // a showing, to measure opens against
   return watchOffscreen(tile);
 }
 

@@ -796,18 +796,28 @@ In the repository, open **Settings → Pages** and set **Source: GitHub Actions*
 - GitHub runs its own schedules hours late, so the same server also starts **Deploy site**, **Refresh news**, **Refresh jobs** and **Refresh data** when they're due (`timer/refresh_timer.py`). **Refresh news** runs every 30 minutes (since Dec. 15, 2026; it was every two hours), so a new story reaches the News tab within about half an hour; each run also rebuilds the site.
 - **Deploy site** also runs every 15 minutes and fetches NCDOT incidents fresh at build time, so they're never more than about a quarter hour old (GitHub can start scheduled runs a few minutes late). They aren't committed, so there's no history churn. Without the `DRIVENC_API_KEY` secret it keeps the last committed snapshot, and after two hours the widget says it has no recent check instead of "All clear".
 
+**Missing addresses.** `site/404.html` is GitHub Pages' page for any address the site doesn't have: a friendly "That page isn't here" with a button to Home. The site's old address, `/kannapolis-dashboard/` (from before it had its own domain; about 130 visits still came to it through Dec. 2, 2026), goes straight to the same place without that prefix, keeping `?tab=` and `#widget` (Dec. 16, 2026).
+
 Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under **Settings → Secrets and variables → Actions**.
 
 ## When a harvester fails
 
 Every scheduled workflow (data, news, jobs, gas and the deploy) ends by running `etl/report_problems.py`. Any source that
 couldn't be read, or step that failed, goes to one GitHub issue, **Harvester problems**: a comment per workflow per day
-listing what failed and why (GitHub emails it), and a table of each workflow's latest run (Refresh data's and Refresh
-jobs' daily and weekly runs each keep their own row, so a daily run doesn't clear a weekly-only source's failure). When every workflow runs
+listing what failed and why (GitHub emails it), and a table of each workflow's latest run. When every workflow runs
 clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 
 Some sources stumble now and then on GitHub's servers, so a few harvesters try again before reporting (Dec. 15, 2026): the Swanee Theatre's events feed four times over about 2½ minutes, longer pauses each time, and its report says what came back instead of the feed; every Jobs employer once more after 30 seconds. The City's and County's job boards (governmentjobs.com) are read once the page itself has loaded and the listings appear, not once the page's background traffic stops, which on that site can take past the time limit.
+The North Carolina Music Hall of Fame's feeds are tried four times over about 2 minutes when something other than JSON comes back (Dec. 16, 2026: all three had answered empty in one run).
+
+## Visitor analytics
+
+Google Analytics runs on the live site only (`site/js/analytics.js`). The dashboard is one page, so each widget opened is sent as its own page view at `/<widget>/` with a `widget_open` event (how: tile, link, shared link or back button; and the tab), each tab as a page view, and each share as GA's `share` event. Since Dec. 16, 2026 every tile also sends **`widget_view`** once it has been at least half on screen for a second (once per tile, tab and page load; not in share-card pictures), with the window it opens, the tab, its size and whether it was lit as timely. Opens mostly follow where Home puts a tile, and most come from shared links (Dec. 7–13, 2026: 63%; the Parade 255 of 277), so the fairer measure of what people want from a tile is tile taps per showing. The event parameters are custom dimensions in GA (Admin → Data display → Custom definitions): Widget (`widget_id`), Tab (`tab`) and Opened Via (`via`) since Nov. 28, 2026; Widget size (`widget_size`) and Timely (`timely`) from Dec. 16.
+
+**Add to Home Screen (iPhone and iPad).** Safari has no install prompt a page can call, so `site/js/homescreen.js` shows a small banner at the bottom: Share (in Safari's ••• menu on newer iPhones), then Add to Home Screen; the icon then opens the site full screen (`manifest.webmanifest`). Only in Safari on iOS (in-app browsers such as Facebook's can't add to the Home Screen), never when the site is already running from the Home Screen or while a window is open, and only after 30 seconds on the first visit or right away on a later one. "Not now" hides it for 30 days, × for good. It sends `homescreen_hint` (`action`: shown, later, never), and a visit opened from the icon sends `homescreen_launch`; the reports count both (Brad, Dec. 16, 2026: only 12% of visitors came back in the site's first three weeks, and 61% were on iPhones).
+
+**The weekly report.** Every Monday at 8:00 Brad's server emails last week's report (Monday through Sunday): visitors against the week before, the most opened widgets and how many came from shared links, how widgets were opened, tile taps per showing (best, and shown a lot but rarely opened), the biggest changes, where visits came from and devices (`etl/ga_weekly.py`, sent by `timer/ga_mail.py` with `kdash-ga.timer`). **Every morning at 7:00** it also emails the same report for yesterday, compared with the same day a week before (`--daily`, `kdash-ga-daily.timer`; Dec. 16, 2026). It's emailed, not posted to GitHub, because this repository is public. It reads Analytics as a read-only service account (a Viewer on the property); its key, and the Gmail app password that sends the mail, stay on the server, never in the repository. `python3 etl/ga_weekly.py` prints the same report anywhere the key is (`GA_KEY_FILE`, default `.secrets/ga-key.json`).
 
 ## License
 

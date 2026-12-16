@@ -4911,3 +4911,20 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .about-press { display: flex; flex-direction: column; gap: 6px; }
 .about-press-head { font: 700 20px/1.3 Georgia, "Times New Roman", serif; color: inherit; text-decoration: none; }
 .about-press-head:hover { text-decoration: underline; }
+
+/* "Add to Home Screen" banner, iPhone and iPad Safari only (homescreen.js). Slides up from the bottom: transform and
+   opacity only, so it costs no layout while it moves. */
+.a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; align-items: center; gap: 12px; max-width: 520px; margin: 0 auto; padding: 12px 12px 12px 14px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); transform: translateY(140%); opacity: 0;
+  transition: transform 0.3s cubic-bezier(.2, .8, .2, 1), opacity 0.3s; }
+.a2hs.in { transform: none; opacity: 1; }
+.a2hs-icon { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.a2hs-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.35; min-width: 0; }
+.a2hs-text > span { color: var(--text-secondary); }
+.a2hs-share { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 600; vertical-align: -3px; }
+.a2hs-buttons { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.a2hs-later { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 4px; }
+.a2hs-close { font-size: 22px; line-height: 1; color: var(--text-muted); background: none; border: 0; padding: 0 4px; order: -1; }
+@media (prefers-reduced-motion: reduce) { .a2hs { transition: none; } }
