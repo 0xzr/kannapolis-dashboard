@@ -271,7 +271,7 @@ const RULES = {
     const soon = all.filter((b) => d <= b.last), away = all.filter((b) => d > b.last && d <= b.back);
     if (soon.length) {
       const week = soon.some((b) => Math.round((new Date(`${b.last}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 6);
-      const last = group((b) => b.last).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
+      const last = group((b) => b.last).filter(([s]) => s >= d).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
       return { score: week ? 60 : 32, reason: `Winter break: last day ${last}${soon.some((b) => b.early) ? " (early dismissal)" : ""}` };
     }
     const backSoon = away.filter((b) => Math.round((new Date(`${b.back}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 3);
