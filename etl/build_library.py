@@ -17,12 +17,14 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, USER_AGENT, log, write_json
+from common import MANUAL, USER_AGENT, kannapolis_today, log, write_json
 
 API = "https://cabarrus-cep.bc.sirsidynix.net/wp-json/tribe/events/v1/events"
 DAYS = 28
 PER_PAGE = 50
 CODE = re.compile(r"\s*\((KAN|AFT|CON|HAR|MID|MTP)\)\s*$")
+# Distinguish notices from ordinary titles such as "Closing Ceremony" or "A Close Look".
+CLOSURE = re.compile(r"\b(?:CLOSED|CLOSURE|CLOS(?:ES?|ING)(?=\s+(?:AT|EARLY|FOR|TODAY|TOMORROW)\b|$))\b", re.I)
 # Audience, from the calendar's categories (an event can be for several).
 AUDIENCES = [
     ("kids", "Kids", {"Children", "Babies (Ages 0-Walking)", "Toddlers (Walking to 3 years)", "Preschool", "Ages 3-5",
@@ -52,52 +54,102 @@ def text(s: str) -> str:
 
 
 def branch_of(ev: dict, branches: dict) -> str | None:
-    m = CODE.search(html.unescape(ev["title"]))
+    title = text(ev["title"])
+    m = CODE.search(title)
     if m:
         return m.group(1)
     venue = ev.get("venue") or {}
     vid = venue.get("id") if isinstance(venue, dict) else None
+    if isinstance(vid, str) and vid.isdecimal():
+        vid = int(vid)
     for code, b in branches.items():
         if vid in b.get("venue_ids", []):
             return code
+    # No branch suffix or venue: a notice like "KAN closes at 5 PM"
+    # still applies to that branch alone, not the whole county.
+    prefix, _, rest = title.partition(" ")
+    if prefix in branches and CLOSURE.match(rest):
+        return prefix
     return None
+
+
+def calendar_events(today: dt.date) -> list[dict]:
+    # A start-date filter can exclude a closure that began earlier this week.
+    # Recheck it at the source rather than carrying a possibly withdrawn event.
+    q = urllib.parse.urlencode({"start_date": (today - dt.timedelta(days=7)).isoformat(),
+                                "end_date": (today + dt.timedelta(days=DAYS)).isoformat(),
+                                "per_page": PER_PAGE, "status": "publish"})
+    url, raw = f"{API}?{q}", []
+    seen, occurrences = set(), set()
+    totals = {}
+    while url:
+        seen.add(url)
+        page = get(url)
+        rows = page.get("events") if isinstance(page, dict) else None
+        if not isinstance(rows, list) or not rows:
+            raise RuntimeError("library: incomplete calendar page")
+        for field in ("total", "total_pages"):
+            if field in page:
+                count = int(page[field])
+                if totals.setdefault(field, count) != count:
+                    raise RuntimeError("library: calendar changed during pagination")
+        for ev in rows:
+            # Distinct recurring sessions can share a public URL.
+            if ev.get("id") is not None:
+                occurrence = (ev["id"], ev.get("start_date"))
+                if occurrence in occurrences:
+                    raise RuntimeError("library: repeated event during pagination")
+                occurrences.add(occurrence)
+            raw.append(ev)
+        url = page.get("next_rest_url")
+        if url:
+            if url in seen:
+                raise RuntimeError("library: repeated calendar page")
+            if "total_pages" in totals and len(seen) >= totals["total_pages"]:
+                raise RuntimeError("library: unexpected extra calendar page")
+            time.sleep(2)  # be polite between pages
+    if totals.get("total_pages", len(seen)) != len(seen) or totals.get("total", len(raw)) != len(raw):
+        raise RuntimeError("library: incomplete calendar results")
+    return raw
 
 
 def main() -> None:
     info = json.loads((MANUAL / "library.json").read_text())
     branches = info["branches"]
-    today = dt.date.today()
-    q = urllib.parse.urlencode({"start_date": today.isoformat(), "end_date": (today + dt.timedelta(days=DAYS)).isoformat(),
-                                "per_page": PER_PAGE, "status": "publish"})
-    url, raw = f"{API}?{q}", []
-    while url:
-        page = get(url)
-        raw += page.get("events", [])
-        url = page.get("next_rest_url")
-        if url:
-            time.sleep(2)  # be polite between pages
+    today = kannapolis_today()
+    raw = calendar_events(today)
     events = []
     for ev in raw:
         if ev.get("hide_from_listings") or ev.get("status") != "publish":
             continue
+        try:
+            start = dt.datetime.fromisoformat(ev["start_date"][:16])
+            end = dt.datetime.fromisoformat(ev["end_date"][:16])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("library: invalid program time") from exc
+        if end < start:
+            raise RuntimeError("library: program ends before it starts")
+        if end.date() < today:
+            continue
         cats = {html.unescape(c["name"]) for c in ev.get("categories", [])}
         venue = ev.get("venue") if isinstance(ev.get("venue"), dict) else {}
         code = branch_of(ev, branches)
+        title = CODE.sub("", text(ev["title"]))
         events.append({
-            "title": CODE.sub("", text(ev["title"])),
+            "title": title,
             "branch": code,
             "venue": text(venue.get("venue", "")) if venue else "",
-            "start": ev["start_date"][:16].replace(" ", "T"),
-            "end": ev["end_date"][:16].replace(" ", "T"),
+            "start": start.isoformat(timespec="minutes"),
+            "end": end.isoformat(timespec="minutes"),
             "all_day": bool(ev.get("all_day")),
             "audience": [k for k, _, names in AUDIENCES if cats & names],
             "special": bool({"Special Events", "Special Presenter"} & cats) or bool(ev.get("featured")),
             # "ALL LIBRARIES CLOSED", "ALL LIBRARIES CLOSE AT 5PM": shown as notices, not programs.
-            "closure": bool(re.search(r"\bCLOS(ED|E|ING)\b", ev["title"], re.I)) and not cats - {"Special Events"},
+            "closure": bool(CLOSURE.search(title)) and not cats - {"Special Events"},
             "summary": text(ev.get("excerpt") or ev.get("description"))[:220],
             "url": ev["url"],
         })
-    events.sort(key=lambda e: (e["start"], e["title"]))
+    events.sort(key=lambda e: (e["start"], e["title"], e["branch"] or "", e["end"], e["url"]))
     local = [e for e in events if e["branch"] in info["kannapolis_branches"]]
     if not events:
         raise RuntimeError("library: the events calendar returned no upcoming events")

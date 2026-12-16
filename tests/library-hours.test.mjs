@@ -102,3 +102,20 @@ test("a local early close shortens only its branch and the earliest posted limit
     assert.equal(openStatus(lib, "KAN").open, true);
   }
 });
+
+test("overlapping notices use the most restrictive local closure in either order", async t => {
+  const {openStatus, pulse, at} = await load(t);
+  at("2026-12-31T16:00Z");
+  const closed = {...early, title: "All libraries closed", start: "2026-12-31T00:00", end: "2027-01-01T00:00"};
+  const earlier = {...early, title: "All branches close at 3 PM"};
+  for (const notices of [[early, closed], [closed, early], [earlier, early, closed]]) {
+    const lib = library(...notices);
+    assert.equal(openStatus(lib, "KAN").open, false);
+    assert.equal(pulse(lib).reason, "Library closed today");
+  }
+  for (const notices of [[early, earlier], [earlier, early]]) {
+    const lib = library({...closed, branch: "CON"}, ...notices);
+    assert.equal(openStatus(lib, "KAN").text, "Open until 3 PM");
+    assert.equal(pulse(lib).reason, earlier.title);
+  }
+});

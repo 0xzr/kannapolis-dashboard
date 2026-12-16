@@ -50,7 +50,11 @@ export function closures(lib, days = 14, now = new Date()) {
 export function libraryToday(lib, now) {
   const { day } = kannapolisTime(now), today = dateKey(day);
   const here = new Set((lib.kannapolis_branches || []).map((b) => b.code || b));
-  const closed = closures(lib, 1, now).find((c) => covers(c, day) && (!c.branch || !here.size || here.has(c.branch)));
+  // Match the hours calculation: a full-day closure wins, then the
+  // earliest cutoff. Prefer countywide notices on an otherwise equal day.
+  const closed = closures(lib, 1, now)
+    .filter((c) => covers(c, day) && (!c.branch || !here.size || here.has(c.branch)))
+    .sort((a, b) => (a.cutoff ?? -1) - (b.cutoff ?? -1) || Number(!!a.branch) - Number(!!b.branch))[0];
   if (closed) {
     const branch = closed.venue || lib.branches?.[closed.branch]?.short || "Library";
     return { notice: closed.cutoff == null ? `${branch} closed today` : closed.title };
