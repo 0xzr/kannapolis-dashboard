@@ -18,6 +18,55 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_a_completed_choice_is_not_automatically_next_years_event(self):
+        pub = "2026-12-16"
+        for text in ("The board approved May 16 as the date.",
+                     "The board approved May 16 as the date of the previous meeting.",
+                     "The commission approved May 16 as the date for last spring's festival.",
+                     "The council approved May 16 as the date. The previous meeting was held then."):
+            self.assertIsNone(frontpage.event_date(text, pub), text)
+        self.assertEqual(frontpage.event_date("The board approved May 16 as the date for its next meeting.", pub),
+                         "2027-05-16")
+
+    def test_retrospective_followup_is_local_not_a_veto_on_an_independent_date(self):
+        pub = "2026-12-16"
+        for past in ("May 16. The previous meeting was held then.",
+                     "May 16 at 6 p.m. The previous meeting was held then.",
+                     "The city approved May 16 as the date. The previous meeting was held then."):
+            self.assertEqual(frontpage.event_date(past + " The parade will return Friday.", pub), "2026-12-18", past)
+        self.assertEqual(frontpage.event_date("The previous meeting was held then. The next hearing is May 16.", pub),
+                         "2027-05-16")
+
+    def test_dates_selected_for_a_hearing_are_not_the_dates_of_completed_votes(self):
+        pub = "2026-12-16"
+        for text in ("The board approved May 16 for a public hearing.",
+                     "The commission approved May 16 for its public hearing on the proposed budget.",
+                     "The hearing was approved for May 16."):
+            self.assertEqual(frontpage.event_date(text, pub), "2027-05-16", text)
+        self.assertIsNone(frontpage.event_date("The board approved on May 16 for the next public hearing.", pub))
+
+    def test_auxiliary_action_must_not_hide_a_separate_scheduled_subject(self):
+        pub = "2026-12-16"
+        text = "May 16, the commission had already decided, will be the next hearing date."
+        self.assertEqual(frontpage.event_date(text, pub), "2027-05-16")
+        self.assertIsNone(frontpage.event_date("On May 16, the commission had already decided to extend the permit.", pub))
+        self.assertIsNone(frontpage.event_date("On May 16 the commission had already decided. A vote will follow.", pub))
+
+    def test_post_time_sentences_do_not_inherit_an_unrelated_weekday(self):
+        pub = "2026-12-16"
+        for text in ("The board met Saturday. May 16 at 6 p.m. remains the next hearing date.",
+                     "The commission met Saturday. On May 16 at 6 p.m. residents can attend the next hearing.",
+                     "The council met Saturday. May 16 at 6 p.m. has been set for the next hearing."):
+            self.assertEqual(frontpage.event_date(text, pub), "2027-05-16", text)
+        for text in ("The board met Friday. May 16 at 6 p.m. was the previous public hearing.",
+                     "The council met Sunday. On May 16 at 6 p.m. the commission held its last meeting."):
+            self.assertIsNone(frontpage.event_date(text, pub), text)
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m. Repairs will follow.", pub))
+
+    def test_short_time_modifiers_are_still_date_fragments(self):
+        for ending in ("sharp.", "local time.", "at City Hall.", "for repairs.", "through noon."):
+            self.assertIsNone(frontpage.event_date("Will close Saturday. May 16, 2026 at 6 p.m. " + ending, "2026-12-16"), ending)
+
     def test_a_date_approved_for_a_future_event_is_not_the_date_of_the_vote(self):
         pub = "2026-12-16"
         for text in ("The commission approved May 16 as the date for the next public hearing.",
