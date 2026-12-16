@@ -75,7 +75,9 @@ def write_json(name: str, data) -> None:
     if isinstance(data, dict) and not name.endswith(".geojson"):
         data = {"generated": kannapolis_today().isoformat(), **data}
     path = OUT / name
-    path.write_text(json.dumps(data, separators=(",", ":")))
+    tmp = path.with_name(path.name + ".tmp")  # write then rename: a run killed mid-write leaves the last good file, not half of one
+    tmp.write_text(json.dumps(data, separators=(",", ":")))
+    os.replace(tmp, path)
     log(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size / 1024:.0f} KB)")
 
 
