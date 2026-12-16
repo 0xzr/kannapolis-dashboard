@@ -996,7 +996,9 @@ export function openFromHash() {
   const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
-    if (part) windows.get(id).part?.(decodeURIComponent(part));
+    let p = null;
+    try { p = part && decodeURIComponent(part); } catch { /* a garbled link (#crossword/50%): open the window without the part */ }
+    if (p) windows.get(id).part?.(p);
     openWindow(id, null, { via: "url" });
   }
 }
