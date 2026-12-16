@@ -35,6 +35,15 @@ class EventDatesTest(unittest.TestCase):
         self.assertIsNone(frontpage.event_date("Will close Saturday, May 16, 2026", "2026-10-08"))
         self.assertEqual(frontpage.event_date("Will close Saturday", "2026-10-08"), "2026-10-10")
 
+    def test_separated_historic_weekday_is_not_a_future_announcement(self):
+        for phrase in ("Saturday — May 16, 2026", "Saturday afternoon, May 16, 2026",
+                       "Saturday (May 16, 2026)", "May 16, 2026 (Saturday)",
+                       "Saturday at 8 p.m., May 16, 2026"):
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(frontpage.event_date("Will close " + phrase, "2026-10-08"))
+        self.assertEqual(frontpage.event_date("Moved from Saturday, May 16, 2026 to Friday. Will reopen then.",
+                                              "2026-10-08"), "2026-10-09")
+
 
 class CityNewsTest(unittest.TestCase):
     def test_extra_classes_and_attributes_and_a_cut_short_teaser(self):

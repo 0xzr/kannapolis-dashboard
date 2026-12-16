@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,17 +47,22 @@ class FeedTest(unittest.TestCase):
         good = good.replace("<link", '<link rel="self" href="https://example.org/feed"/><link')
         bad = ["<entry><title>Draft</title></entry>", entry("wcnc.com", "No date"),
                entry("wcnc.com", "2026-12-11T12:22:00Z", title="")]
-        hits = alerts.hits(atom([*bad, good]))
+        other = entry("wcnc.com", "2026-12-11T12:22:00Z")
+        hits = alerts.hits(atom([other, *bad, good]))
         self.assertEqual([(a["date"], a["url"]) for a in hits],
-                         [("2026-12-09", "https://www.wbtv.com/news/concert/")])
+                         [("2026-12-09", "https://www.wbtv.com/news/concert/"),
+                          ("2026-12-11", "https://www.wcnc.com/news/concert/")])
 
     def test_rss_does_not_drop_a_valid_sibling_or_guess_a_timezone(self):
         good = ("<item><title>KANNAPOLIS concert</title><link>https://example.org/a</link>"
                 "<pubDate>Wed, 16 Dec 2026 02:00:00 -0000</pubDate></item>")
         bad = ("<item><title>Incomplete</title></item>", good.replace("https://example.org/a", ""),
                good.replace("02:00:00", "bad date"))
-        posts = compass.parse(rss(*bad, good))
-        self.assertEqual([(p["date"], p["kannapolis"]) for p in posts], [("2026-12-15", True)])
+        other = good.replace("/a</link>", "/b</link>").replace("02:00:", "18:00:")
+        posts = compass.parse(rss(good, *bad, other))
+        self.assertEqual([(p["url"], p["date"], p["kannapolis"]) for p in posts],
+                         [("https://example.org/b", "2026-12-16", True),
+                          ("https://example.org/a", "2026-12-15", True)])
 
     def test_same_day_syndication_uses_first_publication_in_either_feed_order(self):
         entries = [entry("wbtv.com", "2026-12-10T18:40:00Z"), entry("wcnc.com", "2026-12-10T17:00:00Z")]
@@ -71,6 +77,79 @@ class FeedTest(unittest.TestCase):
         forward = compass.parse(rss(one, two))
         self.assertEqual(forward, compass.parse(rss(two, one)))
         self.assertEqual(forward[0]["title"], "Updated announcement")
+
+    def test_malformed_or_naive_publication_falls_back_to_a_dated_revision(self):
+        for stamp in ("unknown", "2026-12-10T17:00:00", "2026-12-10T17:00:00Z"):
+            with self.subTest(published=stamp):
+                story = entry("wbtv.com", stamp).replace("<link", "<updated>2026-12-16T01:10:00Z</updated><link")
+                day = "2026-12-10" if stamp.endswith("Z") else "2026-12-15"
+                self.assertEqual([h["date"] for h in alerts.hits(atom([story]))], [day])
+
+    def test_new_issue_of_the_same_url_survives_an_expired_copy(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        old = now - dt.timedelta(days=alerts.DAYS + 2)
+        one = entry("wbtv.com", old.isoformat(), "Kannapolis original")
+        two = entry("wbtv.com", now.isoformat(), "Kannapolis revised")
+        path = self.out / "alerts.json"
+        saved = {"date": old.date().isoformat(), "title": "Kannapolis original",
+                 "links": [{"url": "https://www.wbtv.com/news/concert/", "outlet": "WBTV"}]}
+        with patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": "https://example.org/feed"}), patch.object(alerts, "add_pictures"):
+            for previous in ([], [saved]):
+                with self.subTest(previous=len(previous)), patch.object(alerts, "fetch", return_value=atom([two, one])):
+                    path.write_text(json.dumps({"stories": previous}))
+                    alerts.main()
+                    first = path.read_bytes()
+                    self.assertEqual([(s["title"], s["date"]) for s in json.loads(first)["stories"]],
+                                     [("Kannapolis revised", now.astimezone(alerts.ZONE).date().isoformat())])
+                    alerts.main()
+                    self.assertEqual(first, path.read_bytes())
+
+    def test_fall_clock_change_compares_instants_not_local_wall_hours(self):
+        first = entry("wbtv.com", "2026-11-01T01:30:00-04:00", "Kannapolis original")
+        last = entry("wbtv.com", "2026-11-01T01:11:00-05:00", "Kannapolis correction")
+        self.assertEqual([h["title"] for h in alerts.hits(atom([first, last]))], ["Kannapolis correction"])
+
+    def test_same_url_atom_tie_is_order_independent_and_respects_updates(self):
+        one = entry("wbtv.com", "2026-12-10T17:00:00Z", "Kannapolis winter")
+        two = one.replace("winter", "autumn")
+        self.assertEqual(alerts.hits(atom([one, two])), alerts.hits(atom([two, one])))
+        revised = two.replace("<link", "<updated>2026-12-10T18:00:00Z</updated><link")
+        for batch in ([revised, one], [one, revised]):
+            self.assertEqual([h["title"] for h in alerts.hits(atom(batch))], ["Kannapolis autumn"])
+
+    def test_compass_reordering_same_day_ties_does_not_change_saved_news(self):
+        (self.root / "compass.json").write_text(json.dumps({"feed": "https://example.org/feed"}))
+        one = ("<item><title>Concert</title><link>https://example.org/a</link>"
+               f"<pubDate>{dt.datetime.now(dt.timezone.utc):%a, %d %b %Y %H:%M:%S} GMT</pubDate></item>")
+        two = one.replace("</item>", "<description>All welcome</description></item>")
+        empty = one.replace("</item>", '<enclosure type="image/png" url=""/></item>')
+        self.assertEqual(compass.parse(rss(empty, one)), compass.parse(rss(one, empty)))
+        with patch.object(compass, "fetch", side_effect=[rss(one, two), rss(two, one)]):
+            compass.main()
+            path = self.out / "compass.json"
+            first = path.read_bytes()
+            compass.main()
+            self.assertEqual(first, path.read_bytes())
+            self.assertEqual([p["subtitle"] for p in json.loads(first)["posts"]], ["All welcome"])
+
+    def test_feed_errors_distinguish_status_timeout_and_bad_xml_without_echoing_the_feed(self):
+        feed = "https://example.org/feed"
+        path = self.out / "alerts.json"
+        path.write_text('{"stories":[]}')
+        errors = [(urllib.error.HTTPError(feed, 429, "raw error", {}, None), "HTTP 429"),
+                  (urllib.error.URLError(TimeoutError("raw error")), "TimeoutError")]
+        with patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": feed}), patch.object(alerts.time, "sleep"):
+            for err, reason in errors:
+                with self.subTest(reason=reason), patch.object(alerts.urllib.request, "urlopen", side_effect=err), \
+                        patch.object(alerts, "log") as log:
+                    alerts.main()
+                    lines = str(log.call_args_list)
+                    self.assertNotIn(feed, lines)
+                    self.assertNotIn("raw error", lines)
+                    self.assertIn(reason, lines)
+            with patch.object(alerts, "fetch", return_value=b"<feed>"), patch.object(alerts, "log") as log:
+                alerts.main()
+                self.assertIn("ParseError", str(log.call_args_list))
 
     def test_obituary_leads_are_unique_within_a_batch_and_across_replays(self):
         one = {"title": "Obituary", "url": "https://example.org/obituary", "date": dt.date.today().isoformat()}

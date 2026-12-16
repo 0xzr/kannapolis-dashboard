@@ -61,6 +61,7 @@ def parse(xml: bytes) -> list[dict]:
         except (ValueError, OverflowError):
             continue
         enc = it.find("enclosure")
+        image = enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None
         body = text(it.findtext("content:encoded", namespaces=NS))
         posts.append((when, {
             "title": title,
@@ -68,14 +69,19 @@ def parse(xml: bytes) -> list[dict]:
             "date": day,
             "subtitle": text(it.findtext("description")),
             "byline": text(it.findtext("dc:creator", namespaces=NS)),
-            "image": enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None,
+            "image": (image or "").strip() or None,
             # Kannapolis in the headline, subtitle or story: the widget can show just those
             "kannapolis": bool(re.search(r"\bKannapolis\b", f"{it.findtext('title')} {it.findtext('description')} {body}", re.I)),
         }))
     if len(items) != len(posts):
         log(f"compass: couldn't read {len(items) - len(posts)} of {len(items)} feed entries")
-    # Newest publication wins even when a feed reorders repeated entries.
-    return [p for _, p in sorted(posts, key=lambda pair: (pair[0], pair[1]["url"]), reverse=True)]
+    # Newest copy first. With equal timestamps use the most complete copy,
+    # then a stable tie-break, so feed order never decides the saved fields.
+    def rank(pair):
+        when, p = pair
+        details = (p["subtitle"], p["byline"], p["image"] or "")
+        return when, p["url"], sum(map(bool, details)), p["title"], details, p["kannapolis"]
+    return [p for _, p in sorted(posts, key=rank, reverse=True)]
 
 
 def main() -> None:
