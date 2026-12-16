@@ -2,7 +2,7 @@
 // branches (KAN = Kannapolis Library, AFT = Afton Ridge) up front. Events come from the library's
 // public events calendar; the search box just opens the library catalog with the visitor's search.
 import { h, fill, CARD } from "../ui.js";
-import { DAY, dateKey, kannapolisTime } from "../civic-time.js";
+import { DAY, kannapolisTime } from "../civic-time.js";
 
 // The library publishes local dates and times without an offset. Use UTC fields
 // for those civil values, never the browser's time zone or a fixed EST offset.
@@ -34,7 +34,7 @@ function notice(e) {
   const _s = parse(e.start), _e = parse(e.end || e.start);
   const first = +day0(_s), last = +day0(_e);
   const until = last > first && +_e === last ? last : last + DAY;
-  const m = e.title.match(/\b(?:CLOSE[SD]?|CLOSING)\s+AT\s+(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([AP])\.?M\b/i);
+  const m = e.title.match(/\b(?:CLOSE[SD]?|CLOSING)(?:\s+EARLY)?\s+AT\s+(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([AP])\.?M\b/i);
   const cutoff = m ? ((+m[1] % 12) + (m[3].toUpperCase() === "P" ? 12 : 0)) * 60 + Number(m[2] || 0) : null;
   return { ...e, _s, _e, first, until, cutoff };
 }
@@ -48,7 +48,8 @@ export function closures(lib, days = 14, now = new Date()) {
 }
 
 export function libraryToday(lib, now) {
-  const { day } = kannapolisTime(now), today = dateKey(day);
+  const local = localNow(now), day = +day0(local);
+  const stamp = local.toISOString().slice(0, 16), today = stamp.slice(0, 10);
   const here = new Set((lib.kannapolis_branches || []).map((b) => b.code || b));
   // Match the hours calculation: a full-day closure wins, then the
   // earliest cutoff. Prefer countywide notices on an otherwise equal day.
@@ -59,7 +60,9 @@ export function libraryToday(lib, now) {
     const branch = closed.venue || lib.branches?.[closed.branch]?.short || "Library";
     return { notice: closed.cutoff == null ? `${branch} closed today` : closed.title };
   }
-  const events = (lib.events || []).filter((e) => !e.closure && e.start?.slice(0, 10) === today && (!here.size || here.has(e.branch)));
+  // Retire today’s programs at the same local end minute as the upcoming list.
+  const events = (lib.events || []).filter((e) => !e.closure && e.start?.slice(0, 10) === today
+    && e.end > stamp && (!here.size || here.has(e.branch)));
   return { count: events.length };
 }
 
