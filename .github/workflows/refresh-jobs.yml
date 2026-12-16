@@ -39,7 +39,7 @@ jobs:
           python-version: "3.12"
       - name: Install the scrapers' packages
         run: |
-          pip install requests playwright
+          pip install "requests==2.34.2" "playwright==1.66.0" # the versions in use Dec. 16, 2026 (kannapolis-jobs names none); Playwright brings its own Chromium build, so upgrade on purpose
           python -m playwright install --with-deps chromium
       - name: Harvest openings
         env:
