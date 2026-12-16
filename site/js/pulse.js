@@ -694,8 +694,9 @@ export const STORIES = {
     // Tonight's Night Sky: from 30 minutes before sunset until dawn it opens Home, extra large (Brad, Dec. 7, 2026);
     // in the daytime a Space Station pass or a meteor shower still brings it to Also Today.
     { id: "night", name: "Tonight's Night Sky", blurb: "What you can see from Kannapolis tonight", ids: ["sky"], xl: ["sky"], phoneTall: ["sky"], when: 30, nightOnly: true, tab: "news" },
-    // At Home: Weather always, anything timely (a trash holiday, rain on the way), and the rest taking turns, four in all (Brad, Dec. 8, 2026)
-    { id: "home", name: "At Home", blurb: "Weather, trash, water and bills", ids: ["weather", "waste", "utility", "drought", "water", "stormwater"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
+    // At Home: Weather always, anything timely (a trash holiday, rain on the way), and the rest taking turns, four in all (Brad, Dec. 8, 2026);
+    // Police, Fire and Public Notices joined the turns (Brad, Dec. 16, 2026: "widen the pool"), so Home's Safety chapter went away
+    { id: "home", name: "At Home", blurb: "Weather, trash, water, bills, safety and public notices", ids: ["weather", "waste", "utility", "drought", "water", "stormwater", "police", "fire", "notices"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Sights & Sounds until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
@@ -738,7 +739,7 @@ export const STORIES = {
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
     { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
-      xl: ["winterbreak"], xlFirst: true, rises: 60, speaksFor: { winterbreak: ["kcs", "ccs", "rss"] } }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026); Winter Break, full width at the top, speaks for the three calendars while it's on (Brad, Dec. 14, 2026)
+      xl: ["winterbreak"], xlFirst: true, rises: 60, speaksFor: { winterbreak: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"] } }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026); Winter Break, full width at the top, speaks for the three calendars while it's on (Brad, Dec. 14, 2026), and for the boards and the district map: Winter Break alone (Brad, Dec. 16, 2026)
     // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
     { id: "councilday", name: "City Council Meeting", blurb: "Tonight's agenda, public speaking and the live stream", ids: ["councilmeeting"], xl: ["councilmeeting"], phoneTall: ["councilmeeting"], when: 30, tab: "city" },
@@ -748,7 +749,6 @@ export const STORIES = {
       // meetings always, the rest taking turns week to week
       weekday: { 2: { name: "Town Hall Tuesday", blurb: "Your City government: the Council, its meetings, the budget and who runs the City", when: null, leads: true, rotate: true,
         always: ["council", "meetings"] } } },
-    { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices, and neighbors in need", ids: ["ccm", "ktown", "homeless"], when: 30 },
     { id: "work", name: "Jobs & Economy", blurb: "New job openings this week, Kannapolis unemployment and local companies", ids: ["unemployment", "stocks", "school-bus"], when: 30, joins: ["unemployment"], always: ["unemployment"], cap: 5, strictCap: true, tab: "jobs", // Unemployment joins whenever the chapter shows (Brad, Dec. 7, 2026)
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new

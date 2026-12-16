@@ -448,7 +448,7 @@ function story(list, blanks = []) {
   let chs = [...groups.entries()].map(([c, items]) => ({ c, items: trim(c, items, day) })).filter((ch) => ch.items.length).sort((a, b) => pos(a.c) - pos(b.c));
   // Timely-only chapters down to one widget each (City Hall's meetings, Safety's police) share one "Also Today"
   // chapter, side by side, where the first of them was, rather than each running alone across the page.
-  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night || r.own)); // the night sky and a council meeting day stand alone
+  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night || r.own || ch.c.xl?.includes(r.t.id))); // the night sky, a council meeting day and an extra-large widget (Schools' Winter Break, alone in its chapter: Brad, Dec. 16, 2026) stand alone
   if (lone.length > 1) {
     const items = lone.flatMap((ch) => ch.items);
     const today = { c: { id: "today", name: "Also Today", blurb: "", ids: [], noSmall: true }, items: Object.assign(items, { left: 0 }) };

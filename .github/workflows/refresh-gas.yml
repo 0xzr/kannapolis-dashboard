@@ -2,9 +2,9 @@ name: Refresh gas
 
 # The Gas Prices widget, from bradspry/kannapolis-gas's rules (gas_prices.py). Since Nov 28, 2026 GasBuddy refuses
 # GitHub's runners, so Brad's server reads the prices at 9:00 and noon (timer/gas_prices.py) and starts this workflow
-# with them; etl/accept_gas.py checks every value before they're committed. Backups, each only when today's prices
-# aren't in yet: gas_on_mac.sh at 9:30, and the scheduled run here, which tries GasBuddy itself and, if refused, keeps
-# the last good prices, marked with their date.
+# with them; etl/accept_gas.py checks every value before they're committed. The backup, only when today's prices
+# aren't in yet: the scheduled run here, which tries GasBuddy itself and, if refused, keeps the last good prices,
+# marked with their date. (A Mac backup at 9:30 was removed Dec. 16, 2026: the server never missed.)
 on:
   schedule:
     - cron: "30 17 * * *" # 17:30 UTC (1:30 p.m. Eastern in summer, 12:30 in winter), after the server's noon run
