@@ -290,6 +290,28 @@ def add_pictures(stories: list[dict]) -> None:
 OBIT = re.compile(r"obituar", re.I)
 
 
+def wp_hits() -> list[dict]:
+    """When the alert can't be read: the WordPress outlets' own search for "Kannapolis", as alert hits, so the same
+    rules (keep, same_story) pick from them."""
+    out = []
+    for dom, base in WP_API.items():
+        try:
+            posts = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?search=Kannapolis&per_page=20&_fields=link,title,date,excerpt"))
+        except Exception as e:  # noqa: BLE001
+            log(f"alerts: couldn't read {OUTLETS[dom]}'s WordPress search ({e})")
+            continue
+        for p in posts if isinstance(posts, list) else []:
+            try:
+                title, url = SUFFIX.sub("", plain(p["title"]["rendered"])), p["link"].strip()
+                day = dt.date.fromisoformat(p["date"][:10]).isoformat()  # the site's own (Eastern) date
+                text = plain(p.get("excerpt", {}).get("rendered")).removesuffix("[…]").strip()
+            except (KeyError, TypeError, AttributeError, ValueError):
+                continue
+            if title and urllib.parse.urlparse(url).hostname:
+                out.append((p["date"], {"title": title, "url": url, "date": day, "excerpt": text}))
+    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
+
+
 def save_obit_hits(got: list[dict]) -> None:
     """The alert's obituaries (Brad, Dec. 9, 2026: Kannapolis-connected people's obituaries): every hit whose address or
     title says obituary, from any site, kept 60 days in obit_hits.json for build_obits.py, which reads the funeral
@@ -315,22 +337,18 @@ def main(seed: list[dict] | None = None) -> None:
         if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
             stories.append(s)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
-    new, dropped = [], {}
+    new, dropped, got = [], {}, []
     if not feed:
         log("alerts: GOOGLE_ALERTS_FEED not set; keeping the last list")
+        got = wp_hits()  # obituary leads stay the alert's only
     else:
         try:
             got = hits(fetch(feed))
             save_obit_hits(got)
-            for h in got:
-                why = keep(h)
-                if why:
-                    dropped[why] = dropped.get(why, 0) + 1
-                else:
-                    new.append(h)
         except Exception as e:  # keep the last list
             log(f"alerts: couldn't read the alert feed ({type(e).__name__}); keeping the last list")
-    for h in [*(seed or []), *HAND_ADDED]:
+            got = wp_hits()
+    for h in [*got, *(seed or []), *HAND_ADDED]:
         why = keep(h)
         if why:
             dropped[why] = dropped.get(why, 0) + 1
