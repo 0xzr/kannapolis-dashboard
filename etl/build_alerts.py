@@ -238,14 +238,16 @@ def feed_pictures(wanted: set[str]) -> dict[str, str]:
 
 
 def wp_picture(url: str) -> str | None:
+    """The story's featured image, or None when it has none. Raises when the site couldn't be asked, so a timeout
+    isn't taken for "no picture"."""
     base = WP_API.get(host_of(url))
     if not base:
         return None
     slug = urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
     if not slug:
         return None
+    r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
     try:
-        r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
         media = (r[0].get("_embedded") or {}).get("wp:featuredmedia") or [] if r else []
         return media[0].get("source_url") if media and isinstance(media[0], dict) else None
     except Exception:  # noqa: BLE001
@@ -257,23 +259,31 @@ def add_pictures(stories: list[dict]) -> None:
               for l in s["links"]}
     feeds = feed_pictures(wanted)
     th = Thumbs("alerts", width=480)
+    unasked = 0
     for s in stories:
         if s.get("image"):
             th.get(s["image"])  # keep its thumbnail
             continue
         if s.get("image_checked"):
             continue
+        missed = False
         for l in s["links"]:
-            src = feeds.get(l["url"].split("?")[0]) or wp_picture(l["url"])
+            try:
+                src = feeds.get(l["url"].split("?")[0]) or wp_picture(l["url"])
+            except Exception:  # noqa: BLE001
+                src, missed = None, True  # couldn't ask: ask again next run
             if src:
                 s["image"], s["image_from"] = th.get(src), l["outlet"]
                 if s["image"].startswith("thumbs/"):
                     s["focus"] = face_focus(OUT / s["image"])
                 break
         else:
-            if not any(host_of(l["url"]) in RSS for l in s["links"]):  # WordPress: asked once; a feed may still list it
+            unasked += missed
+            if not missed and not any(host_of(l["url"]) in RSS for l in s["links"]):  # WordPress: asked once; a feed may still list it
                 s["image_checked"] = True
     th.prune()
+    if unasked:
+        log(f"alerts: couldn't look up the outlet's picture for {unasked} stories; asking again next run")
     log(f"alerts: {sum(1 for s in stories if s.get('image'))} of {len(stories)} stories have the outlet's picture")
 
 
