@@ -64,10 +64,16 @@ def _save_problems() -> None:
             f.write("".join(" ".join(m.split()) + "\n" for m in PROBLEMS))  # one line each, as report_problems reads them (Playwright's errors run to several)
 
 
+def kannapolis_today() -> dt.date:
+    """The day in Kannapolis: GitHub's runners are on UTC, so an evening run's dt.date.today() is already tomorrow."""
+    from zoneinfo import ZoneInfo
+    return dt.datetime.now(ZoneInfo("America/New_York")).date()
+
+
 def write_json(name: str, data) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if isinstance(data, dict) and not name.endswith(".geojson"):
-        data = {"generated": dt.date.today().isoformat(), **data}
+        data = {"generated": kannapolis_today().isoformat(), **data}
     path = OUT / name
     path.write_text(json.dumps(data, separators=(",", ":")))
     log(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size / 1024:.0f} KB)")

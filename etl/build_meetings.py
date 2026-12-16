@@ -16,7 +16,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import USER_AGENT, log, write_json
+from common import USER_AGENT, kannapolis_today, log, write_json
 
 API = "https://kannapolisnc.api.civicclerk.com/v1"
 PORTAL = "https://kannapolisnc.portal.civicclerk.com"
@@ -119,7 +119,7 @@ def agenda_items(event_id: int) -> list[dict] | None:
 
 
 def main() -> None:
-    today = dt.date.today()
+    today = kannapolis_today()  # Kannapolis's day: on a UTC runner, tonight's meeting would be "yesterday" by 7 PM
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
     log(f"meetings: CivicClerk events {lo} .. {hi}")
