@@ -237,7 +237,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-510 sources, generated from `data/manual/sources.csv`.
+520 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -751,6 +751,16 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Wikipedia: the car brands' articles (one per clue, linked by clue in the window)](https://en.wikipedia.org/wiki/Automotive_industry_in_the_United_States) | Wikipedia | Encyclopedia | The crossword's clues, one article per brand (read Dec. 15, 2026) |
 | [David Roman, RomanDA Photography: the Dale Earnhardt statue in the snow (buy the print)](https://www.romandaphotography.com/shop/home?token=Z9LAM6zi3kGBcoHaEdKNwg~~) | RomanDA Photography | Photograph | The Snow Dale puzzle's photo, sent by Brad Dec. 15, 2026 (David featured with his blessing, Dec. 13, 2026) |
 | [NC Department of Natural and Cultural Resources: Dale Earnhardt Tribute Plaza (Moonshine and Motorsports Trail)](https://www.dncr.nc.gov/things-do/north-carolina-trails-guide/moonshine-and-motorsports-trail/moonshine-motorsports-trail-locations/dale-earnhardt-tribute-plaza) | NC Department of Natural and Cultural Resources | Web page | The statue: nine feet of bronze by Clyde Ross Morgan; the pedestal's seven sections for seven Winston Cup championships |
+| [Apple's public catalog (iTunes Search API lookup): Kameron Marlowe's albums and songs](https://itunes.apple.com/lookup?id=1467288596&entity=album&limit=200&sort=recent) | Apple (iTunes Search API) | JSON API | His albums and EPs, newest first, and the featured album's songs with their 30-second previews and Apple Music links (read daily) |
+| [Kameron Marlowe YouTube channel feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCWSqMNoaslymTKNYC4I8Fqg) | Kameron Marlowe | RSS | Newest videos: titles, dates, view counts (read daily; Shorts left out) |
+| [Kameron Marlowe's tour list (Seated's public feed, the tour widget on kameronmarlowe.com)](https://cdn.seated.com/api/tour/04e93a45-d9c7-49a8-b230-ffc1b227c34f?include=tour-events) | Seated | JSON API | His shows: dates, cities, venues, notes, sold out, ticket links (read daily) |
+| [Apple's public catalog (iTunes Search API lookup): George Clinton, Parliament and Funkadelic](https://itunes.apple.com/lookup?id=291329&entity=album&limit=50&sort=recent) | Apple (iTunes Search API) | JSON API | The classics' 30-second previews and Apple Music links; the newest releases with him on them (read daily) |
+| [George Clinton YouTube channel feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCEcVmk43YMmc_6CrwrufEnA) | George Clinton | RSS | Newest videos: titles, dates, view counts (read daily; Shorts left out) |
+| [North Carolina Music Hall of Fame WordPress API: inductees (wp-json/wp/v2/portfolio and wp/v2/media)](https://northcarolinamusichalloffame.org/wp-json/wp/v2/portfolio) | North Carolina Music Hall of Fame | JSON API | Inductees: names, pages, photos and the first sentence of each biography (read daily) |
+| [North Carolina Music Hall of Fame: inductee year pages](https://northcarolinamusichalloffame.org/2009-inductees/) | North Carolina Music Hall of Fame | Web page | Each inductee's year, which the API doesn't give (read daily) |
+| [North Carolina Music Hall of Fame events calendar (wp-json/tribe/events/v1/events)](https://northcarolinamusichalloffame.org/wp-json/tribe/events/v1/events) | North Carolina Music Hall of Fame | JSON API | Upcoming events: dates, times, venues, cost (read daily) |
+| [North Carolina Music Hall of Fame news posts (wp-json/wp/v2/posts)](https://northcarolinamusichalloffame.org/wp-json/wp/v2/posts) | North Carolina Music Hall of Fame | JSON API | The newest news posts (read daily) |
+| [Apple's public catalog (iTunes Search API lookup): inductees' songs](https://itunes.apple.com/lookup) | Apple (iTunes Search API) | JSON API | 30-second previews and Apple Music links for the inductees on a hand-checked list (read daily) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
