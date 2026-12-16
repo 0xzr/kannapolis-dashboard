@@ -36,8 +36,11 @@ class LayoutPostTest(unittest.TestCase):
             s.sendall(f"POST /api/layout HTTP/1.1\r\n{head}Connection: close\r\n\r\n".encode() + body)
             s.shutdown(socket.SHUT_WR)
             data = b""
-            while chunk := s.recv(65536):
-                data += chunk
+            try:
+                while chunk := s.recv(65536):
+                    data += chunk
+            except ConnectionResetError:  # the server answered without reading the whole body; the answer is already here
+                pass
         return int(data.split(b" ", 2)[1])
 
     def json_post(self, host: str, origin: str | None, body: bytes = GOOD, ctype: str = "application/json") -> int:
@@ -78,6 +81,12 @@ class LayoutPostTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(self.json_post(host, f"http://{host}", body=EVIL), 403)
                 self.assertEqual(self.saved(), {})
+
+    def test_a_negative_content_length_is_refused(self):
+        # int("-1") passed the size cap and rfile.read(-1) read the whole stream, however large
+        body = GOOD + b" " * 20000
+        self.assertEqual(self.post(body, {"Host": "localhost:5180", "Origin": "http://localhost:5180", "Content-Type": "application/json", "Content-Length": "-1"}), 400)
+        self.assertEqual(self.saved(), {})
 
 
 if __name__ == "__main__":

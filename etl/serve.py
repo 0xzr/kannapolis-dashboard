@@ -130,6 +130,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
             if length > 100000:
                 raise ValueError("too large")
+            if length < 0:  # rfile.read(-1) would read until the client hangs up, past the size cap
+                raise ValueError("bad Content-Length")
             layout = clean_layout(self.rfile.read(length))
         except Exception as e:
             self.send_json(400, {"ok": False, "error": str(e)})
