@@ -50,6 +50,8 @@ def parse_events(t: str, today: dt.date) -> list[dict]:
             continue
         if date < today - dt.timedelta(days=60):
             date = dt.date(year + 1, month, day)
+        elif date > today + dt.timedelta(days=300):  # "12/19" still posted in January is last December's
+            date = dt.date(year - 1, month, day)
         time = None
         tm = re.search(r"(\d{1,2}(?::\d{2})?\s*[ap]\.?m)\s*(?:-|–|to)?\s*(until\.*|\d{1,2}(?::\d{2})?\s*[ap]\.?m)?", title, re.I)
         late = False

@@ -51,6 +51,8 @@ def when(month: str, day: int, year: str | None, today: dt.date) -> dt.date:
     if year:
         return dt.date(int(year), m, day)
     d = dt.date(today.year, m, day)
+    if (d - today).days > 180:  # "December 23" still posted in January is last December's, not next
+        return d.replace(year=today.year - 1)
     return d.replace(year=today.year + 1) if (today - d).days > 180 else d  # "January 1" read in December
 
 
