@@ -38,7 +38,7 @@ def ring_area_sqmi(ring: list[list[float]]) -> float:
 
 
 def polygon_area_sqmi(geom: dict) -> float:
-    # Esri rings: outer rings clockwise (negative here), holes counter-clockwise.
+    # Esri rings: outer rings clockwise (positive here), holes counter-clockwise.
     return abs(sum(-ring_area_sqmi(r) for r in geom["rings"]))
 
 
@@ -51,7 +51,15 @@ def centroid(geom: dict | None) -> tuple[float, float] | None:
 
 
 def esri_to_geojson_polygon(geom: dict) -> dict:
-    return {"type": "MultiPolygon", "coordinates": [[r] for r in geom["rings"]]}
+    # Esri lists each hole (counter-clockwise) after the outer ring it cuts; keep it there, or the map fills the
+    # unincorporated pockets inside the city as if they were part of it.
+    polys = []
+    for r in geom["rings"]:
+        if ring_area_sqmi(r) > 0 or not polys:  # clockwise = outer
+            polys.append([r])
+        else:
+            polys[-1].append(r)
+    return {"type": "MultiPolygon", "coordinates": polys}
 
 
 def area_field(fields: list[str]) -> str | None:
