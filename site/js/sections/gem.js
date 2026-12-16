@@ -126,14 +126,19 @@ function historyCard(gem) {
 // The smallest tile has no visible countdown. Check only on minute boundaries,
 // including midnight, and stop after unmount. Share cards remain static.
 function watchOpening(gem, tile, draw) {
-  const opening = !CARD && countdownFilm(gem);
+  if (CARD) return;
+  // Use the same instant to pick an opening and calculate the next
+  // minute boundary. Re-reading the clock can skip midnight entirely.
+  const now = Date.now();
+  const opening = countdownFilm(gem, new Date(now));
   if (!opening) return;
-  const schedule = () => setTimeout(() => {
+  const schedule = (stamp) => setTimeout(() => {
     if (!tile.isConnected) return;
-    if (countdownFilm(gem) !== opening) draw();
-    else schedule();
-  }, 60000 - Date.now() % 60000);
-  schedule();
+    const tick = Date.now();
+    if (countdownFilm(gem, new Date(tick)) !== opening) draw();
+    else schedule(tick);
+  }, 60000 - stamp % 60000);
+  schedule(now);
 }
 
 /** Gem home tile. Keep the header owned by the tile registry. */
@@ -142,6 +147,9 @@ export function buildGemTile(gem, size, top) {
   // At opening, use the same lineup and fallback as a newly built tile.
   const draw = () => {
     const timer = size === "s" ? null : countdown(gem, { compact: true, mini: size === "m", onOpen: draw });
+    // Arm first: if midnight passes during construction, either the
+    // lineup already reflects it or the pending check will redraw it.
+    if (size === "s") watchOpening(gem, tile, draw);
     const { now, next } = gemLineup(gem);
     const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, poster(now, ps),
       h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", rating(now), " ", tomato(now.rt)),
@@ -149,7 +157,6 @@ export function buildGemTile(gem, size, top) {
     const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
       h("li", {}, h("span", { class: "mini-date" }, f.start ? new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : f.dates || ""), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
     if (size === "s") {
-      watchOpening(gem, tile, draw);
       return fill(tile, top, nowBlock("sm"));
     }
     if (size === "m") {
