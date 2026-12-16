@@ -54,7 +54,10 @@ def read_state(body: str) -> dict:
 
 
 def main() -> None:
-    wf = os.environ.get("GITHUB_WORKFLOW", "local")
+    # Refresh data and Refresh jobs run a short daily list and a weekly "everything" (KDASH_SCOPE): each keeps its own row, so a
+    # clean daily run can't clear a weekly-only source's failure. A one-off list (run by hand) keeps a row only while it fails.
+    workflow, scope = os.environ.get("GITHUB_WORKFLOW", "local"), " ".join(os.environ.get("KDASH_SCOPE", "").split())
+    wf = f"{workflow}: {scope}" if scope else workflow
     run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     today = dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     path = os.environ.get("KDASH_PROBLEMS", "")
@@ -69,7 +72,12 @@ def main() -> None:
     found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}" author:{BOT_APP}', "--json", "number,title,state,body,author", "--limit", "5"))
     issue = next((i for i in found if i["title"] == TITLE and i["author"]["login"] == BOT_APP), None)
     state = read_state(issue["body"]) if issue else {}
-    state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
+    if scope:
+        state.pop(workflow, None)  # the workflow's one row from before it reported by scope
+    if problems or scope in ("", "everything", "daily"):
+        state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
+    else:
+        state.pop(wf, None)
     def status(v: dict) -> str:
         return "✅ clean" if v["ok"] else f"❌ {v['count']} problem{'s' if v['count'] != 1 else ''}"
     rows = "\n".join(f"| {k} | {status(v)} | {v['date']} | [run]({v['run']}) |" for k, v in sorted(state.items()))

@@ -156,5 +156,41 @@ class MultiLineMessageTest(unittest.TestCase):
             self.assertIn("**Refresh jobs**, " + today() + ": 2 problems", fake.comments[0]["body"])
 
 
+class RowPerScopeTest(unittest.TestCase):
+    def state(self, fake):
+        return json.loads(report_problems.STATE_RE.search(fake.issue(2)["body"]).group(1))
+
+    def test_a_clean_daily_run_leaves_the_weekly_runs_failure(self):
+        fake = FakeGitHub([standing_issue({"Deploy site": row(True)})])
+        jobs = {"GITHUB_WORKFLOW": "Refresh jobs"}
+        run(fake, ["jobs: City of Kannapolis: TimeoutError: Page.goto: Timeout 60000ms exceeded.; keeping the last list"], env={**jobs, "KDASH_SCOPE": "everything"})
+        out = run(fake, env={**jobs, "KDASH_SCOPE": "daily"})
+        self.assertNotIn("closed", out)
+        self.assertEqual(fake.issue(2)["state"], "OPEN")
+        state = self.state(fake)
+        self.assertFalse(state["Refresh jobs: everything"]["ok"])
+        self.assertTrue(state["Refresh jobs: daily"]["ok"])
+
+    def test_the_old_single_row_gives_way_to_the_scoped_rows(self):
+        fake = FakeGitHub([standing_issue({"Refresh data": row(False, count=3), "Deploy site": row(True)})])
+        out = run(fake, env={"GITHUB_WORKFLOW": "Refresh data", "KDASH_SCOPE": "daily"})
+        self.assertIn("closed", out)
+        self.assertEqual(sorted(self.state(fake)), ["Deploy site", "Refresh data: daily"])
+
+    def test_a_one_off_list_keeps_a_row_only_while_it_fails(self):
+        fake = FakeGitHub([standing_issue({"Deploy site": row(True)})])
+        data = {"GITHUB_WORKFLOW": "Refresh data", "KDASH_SCOPE": "property  zoning"}
+        run(fake, ["=== property FAILED: ArcGIS request failed after 4 tries"], env=data)
+        self.assertFalse(self.state(fake)["Refresh data: property zoning"]["ok"])
+        out = run(fake, env=data)
+        self.assertIn("closed", out)
+        self.assertEqual(sorted(self.state(fake)), ["Deploy site"])
+
+    def test_workflows_without_a_scope_keep_their_rows(self):
+        fake = FakeGitHub([standing_issue({"Deploy site": row(False, count=1)})])
+        run(fake, env={"GITHUB_WORKFLOW": "Deploy site"})
+        self.assertEqual(self.state(fake)["Deploy site"]["ok"], True)
+
+
 if __name__ == "__main__":
     unittest.main()
