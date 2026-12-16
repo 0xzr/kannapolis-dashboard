@@ -68,7 +68,7 @@ export function shuttleStatus(sh, now = new Date()) {
   for (let d = first; d <= end && d < first + 7 * DAY; d += DAY) {
     if (!isDay(d)) continue;
     const when = `${dayName(d, day)}, ${clock(o)}–${clock(c)}`;
-    return { running: false, text: `Next: ${when}`, short: `Next ${when}` };
+    return { running: false, laterToday: d === day, text: `Next: ${when}`, short: `Next ${when}` };
   }
   return { running: false, text: `Season over (it ran ${fmtDate(sh.season[0])}–${fmtDate(sh.season[1])}); watch for its return in the spring`, short: "Season over; back in the spring", off: true };
 }
