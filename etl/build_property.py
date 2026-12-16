@@ -166,7 +166,7 @@ def value_grid(feats: list[dict], value_field: str) -> dict:
         cell["acres"] += a
         cell["n"] += 1
     out = []
-    for (i, j), c in cells.items():
+    for (i, j), c in sorted(cells.items()):  # grid order, not the server's parcel order, so weekly runs only diff real changes
         if c["n"] < 3 or c["acres"] < 0.5:  # suppress tiny cells (noise / single-owner disclosure)
             continue
         x0, y0 = i * GRID_DEG, j * GRID_DEG
