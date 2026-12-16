@@ -27,6 +27,13 @@ export function whenText(f) {
   return left === 0 ? "Last day today" : `Through ${md(f.end)} · ${left + 1} days left`;
 }
 
+function listingDates(f, detail = false) {
+  if (!f.start) return f.dates || "";
+  if (!f.end) return md(f.start);
+  const range = `${md(f.start)}–${md(f.end)}`;
+  return detail ? `${range} · ${whenText(f)}` : range;
+}
+
 export function poster(f, size = "md") {
   if (!f?.poster) return h("div", { class: `gem-poster ${size} none`, "aria-hidden": "true" }, "🎬");
   const img = h("img", { class: `gem-poster ${size}`, src: f.poster, alt: `${f.title} poster`, loading: "lazy", referrerpolicy: "no-referrer" });
@@ -81,14 +88,18 @@ export function countdown(gem, { compact = false, mini = false } = {}) {
     if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
     box.dataset.started = "1";
     const remaining = target - Date.now();
-    if (remaining <= 0) clearInterval(timer);
-    const s = Math.max(0, Math.floor(remaining / 1000));
+    if (remaining <= 0) {
+      clearInterval(timer);
+      box.remove();
+      return false;
+    }
+    const s = Math.ceil(remaining / 1000);
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     for (const u of units) { const t = String(v[u.k]).padStart(2, "0"); if (u.n.textContent !== t) u.n.textContent = t; }
   };
   const timer = setInterval(tick, 1000);
-  tick();
-  return box;
+  // Midnight may fall between selecting the film and the first tick.
+  return tick() === false ? null : box;
 }
 
 export function ticketsButton(gem, label = "Showtimes & tickets") {
@@ -133,13 +144,13 @@ export function renderGem(gem) {
       trailerPoster(f, "md"),
       h("div", {},
         h("b", {}, f.title, " ", rating(f), " ", tomato(f.rt)),
-        h("div", { class: "gem-when" }, f.start ? `${md(f.start)}–${md(f.end)} · ${whenText(f)}` : f.dates || ""),
+        h("div", { class: "gem-when" }, listingDates(f, true)),
         f.description ? h("p", {}, f.description) : null,
         f.note ? h("p", { class: "gem-warn" }, h("span", { "aria-hidden": "true" }, "⚠ "), f.note) : null,
         trailerButton(f.trailer, { compact: true }))))) : null,
     specials.length ? h("h3", { class: "about-h" }, "Special screenings") : null,
     ...specials.map((f) => h("section", { class: "card gem-card" }, poster(f, "sm"),
-      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, f.start ? `${md(f.start)}–${md(f.end)}` : f.dates || ""),
+      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, listingDates(f)),
         f.schedule ? h("ul", { class: "pk-rules" }, f.schedule.map((s) => { const x = extraFor(f, s); return h("li", {}, s, x ? [" ", tomato(x.rt), " ", trailerButton(x.trailer, { compact: true })] : null); })) : (f.description ? h("p", {}, f.description) : null)))),
 
     h("div", { class: "grid" },
