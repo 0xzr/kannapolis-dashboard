@@ -321,7 +321,7 @@ def main() -> None:
     today = now.date()
     prev = OUT / "sky.json"
     old = json.loads(prev.read_text()) if prev.exists() else {}
-    out = {k: old[k] for k in ("passes", "orbit_read", "showers") if k in old}
+    out = {k: old[k] for k in ("passes", "orbit_read", "showers", "clouds_read") if k in old}
     try:  # sun & moon: USNO, today
         off = now.utcoffset().total_seconds() / 3600  # -5, or -4 in daylight saving time
         d = json.loads(get(f"{USNO}/rstt/oneday?date={today}&coords={LAT},{LON}&tz={off:g}"))["properties"]["data"]
@@ -354,9 +354,15 @@ def main() -> None:
     for name, fn in (("clouds", lambda: clouds_tonight(dark)), ("aurora", aurora)):
         try:
             out[name] = fn()
+            if name == "clouds":
+                out["clouds_read"] = today.isoformat()
         except Exception as e:
             log(f"sky: couldn't read {name} ({e})")
-            out[name] = old.get(name)
+            # The last reading only while it still holds: tonight's clouds (read today), a storm still ahead (SWPC's times are UTC)
+            last = old.get(name)
+            if (name == "clouds" and old.get("clouds_read") != today.isoformat()) or (name == "aurora" and last and dt.datetime.fromisoformat(last["at"]).replace(tzinfo=dt.timezone.utc) < now):
+                last = None
+            out[name] = last
     near = [s for s in out.get("showers", []) if 0 <= (dt.date.fromisoformat(s["peak"]) - today).days <= 7 or s["peak"] == (today - dt.timedelta(days=1)).isoformat()]
     out["meteors"] = near[:1]
     log(f"sky: evening {[p['name'] for p in out['evening_planets']]}, morning {[p['name'] for p in out['morning_planets']]}, "
