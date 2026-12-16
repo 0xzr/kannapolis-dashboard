@@ -64,6 +64,29 @@ def parse_events(t: str, today: dt.date) -> list[dict]:
     return out
 
 
+def special_hours(manual: list[dict], events: list[dict]) -> list[dict]:
+    """Copy only explicit full-day closures into the schedule. Hand-checked exceptions win."""
+    result = list(manual)
+    dated = {r["date"] for r in manual}
+    for event in events:
+        if not isinstance(event, dict) or not isinstance(event.get("title"), str) or event.get("time"):
+            continue
+        key = event.get("date")
+        try:
+            if dt.date.fromisoformat(key).isoformat() != key or key in dated:
+                continue
+        except (TypeError, ValueError):
+            continue
+        # The final date can run into the recurring Open Mic footer. Older snapshots
+        # also joined the next dated CLOSED announcement onto the previous one.
+        title = event["title"].strip()
+        if not re.fullmatch(r"CLOSED[!.]?(?:\s+(?:OPEN MIC EVERY\b|\d{1,2}/\d{1,2}/\d{2,4}\s+CLOSED\b).*)?", title, re.I):
+            continue
+        result.append({"date": key, "closed": True})
+        dated.add(key)
+    return result
+
+
 def parse_menu(t: str) -> dict:
     """Sandwiches ('The Market Melt — $8.49 Fresh, locally baked sourdough...') and small plates, from the Deli Menu."""
     def items(section: str) -> list[dict]:
@@ -108,7 +131,8 @@ def main() -> None:
         menu = {"sandwiches": prev.get("sandwiches", []), "small_plates": prev.get("small_plates", [])}
         log(f"provisions: couldn't read the Deli Menu ({e}); keeping the last {len(menu['sandwiches'])} sandwiches")
     from build_shops import ktown_for  # K-Town Connection episodes about the POM
-    write_json("provisions.json", {**info, "events": events, **menu, "ktown": ktown_for(info)})
+    special = special_hours(info.get("special", []), events)
+    write_json("provisions.json", {**info, "events": events, "special": special, **menu, "ktown": ktown_for(info)})
 
 
 if __name__ == "__main__":
