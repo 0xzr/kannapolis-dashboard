@@ -388,7 +388,7 @@ const RULES = {
   },
   swanee(D, now) {
     const today = ymd(now);
-    const e = (D.swanee?.events || []).filter((x) => x.start).sort((a, b) => a.start.localeCompare(b.start)).find((x) => x.start.slice(0, 10) >= today);
+    const e = (D.swanee?.events || []).filter((x) => x.start).sort((a, b) => a.start.localeCompare(b.start)).find((x) => x.start.slice(0, 10) >= today && !(x.end && new Date(x.end) <= now)); // not one that has ended
     if (!e) return null;
     const d = e.start.slice(0, 10);
     if (d === today) return { score: 66, reason: `Tonight at the Swanee: ${clip(e.title, 36)}` };
