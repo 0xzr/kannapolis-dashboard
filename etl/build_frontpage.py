@@ -64,6 +64,7 @@ def event_date(text: str, published: str) -> str | None:
     pub = dt.date.fromisoformat(published)
     found = []
     cutoff = pub - dt.timedelta(days=60)
+    ahead = pub + dt.timedelta(days=305)
     for m in DATED.finditer(text):
         mon = MONTH_NUM[m.group(1)[:3].lower()]
         day = int(m.group(2))
@@ -72,6 +73,8 @@ def event_date(text: str, published: str) -> str | None:
         year = int(m.group(3)) if m.group(3) else pub.year
         if not m.group(3) and (year, mon, day) < (cutoff.year, cutoff.month, cutoff.day):
             year += 1  # "Jan. 3" in a December story
+        elif not m.group(3) and (year, mon, day) > (ahead.year, ahead.month, ahead.day):
+            year -= 1  # "Dec. 26" in a January story
         try:
             d = dt.date(year, mon, day)
         except ValueError:
