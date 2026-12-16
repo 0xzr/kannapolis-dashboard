@@ -36,8 +36,11 @@ test("a reservation line can have weekday hours only", () => {
 
 test("the season's last shuttle can be running after midnight UTC", () => {
   assert.equal(shuttleStatus(sh, new Date("2026-12-20T02:59:59Z")).running, true);
-  assert.match(shuttleStatus(sh, new Date("2026-12-20T03:00Z")).short, /Season over/);
-  assert.match(shuttleStatus(sh, new Date("2026-04-03T20:59Z")).short, /today/);
+  assert.equal(shuttleStatus(sh, new Date("2026-12-20T03:00Z")).short, "Season over; back in the spring");
+  const next = shuttleStatus(sh, new Date("2026-04-03T20:59Z"));
+  assert.equal(next.short, "Next today, 5:00 PM–10:00 PM");
+  assert.equal(next.laterToday, true);
+  assert.equal(shuttleStatus(sh, new Date("2026-04-03T03:59Z")).laterToday, false);
 });
 
 test("next departures use city time, not the viewer's day or time", () => {
@@ -60,5 +63,9 @@ test("extended GTFS times belong to the preceding service day, not tonight", () 
   assert.deepEqual(departures(t, "2026-12-19T04:45Z"), []);
   assert.deepEqual(departures(t, "2026-12-19T05:10Z"), [15]);
   assert.deepEqual(departures(t, "2026-12-19T05:16Z"), []);
+  // The stop list explicitly covers today, not the rest of a service day.
+  // Friday's early trip can be from Thursday even if Friday is a holiday.
+  assert.deepEqual(departures(t, "2026-12-25T05:15Z"), [15]);
+  assert.deepEqual(departures(t, "2026-12-26T05:15Z"), []);
   assert.equal(clock(1455), "12:15 AM");
 });
