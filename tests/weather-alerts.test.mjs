@@ -65,3 +65,43 @@ test("cached alerts cannot outlive CAP expiry even if the expected event lasts l
   assert.deepEqual(state.alerts, []);
   assert.equal(state.alertsCurrent, false);
 });
+
+test("a valid Cancel beside a live warning does not mark that warning as saved", async t => {
+  const canceled = { ...warning, event: "Winter Storm Watch", messageType: "Cancel" };
+  const state = await start(t, { features: [{ properties: warning }, { properties: canceled }] });
+  assert.equal(state.alertsCurrent, true);
+  assert.deepEqual(state.alerts.map(a => a.event), [warning.event]);
+});
+
+test("a well-formed Test-only feed is current, but its message is not an active warning", async t => {
+  const state = await start(t, { features: [{ properties: { ...warning, status: "Test" } }] });
+  assert.equal(state.alertsCurrent, true);
+  assert.deepEqual(state.alerts, []);
+});
+
+test("other excluded messages and already expired events do not imply a broken feed", async () => {
+  const { normalize } = await import("../site/js/weather.js");
+  const past = "2000-01-01T00:00:00Z";
+  for (const excluded of [{ messageType: "Ack" }, { messageType: "Error" }, { status: "Exercise" },
+    { expires: past, ends: later }, { ends: past, expires: later }]) {
+    const state = normalize(meta, { alerts: [{ ...warning, ...excluded }] }, "live");
+    assert.equal(state.alertsCurrent, true);
+    assert.deepEqual(state.alerts, []);
+  }
+});
+
+test("a missing or unreadable message is not a verified all-clear", async () => {
+  const { normalize } = await import("../site/js/weather.js");
+  for (const bad of [null, {}, { ...warning, event: "   " }, { ...warning, expires: "not dated" },
+    { ...warning, ends: "not dated" }, { ...warning, status: "Unknown" }]) {
+    const state = normalize(meta, { alerts: [bad] }, "live");
+    assert.equal(state.alertsCurrent, false);
+    assert.deepEqual(state.alerts, []);
+  }
+});
+
+test("keep the usable message from a structurally incomplete response", async t => {
+  const state = await start(t, { features: [{ properties: warning }, {}] });
+  assert.equal(state.alertsCurrent, false);
+  assert.deepEqual(state.alerts.map(a => a.event), [warning.event]);
+});

@@ -33,8 +33,11 @@ export function alertParts(desc = "") {
   return parts;
 }
 
-const validMessage = a => typeof a?.event === "string" && a.event.trim() && Number.isFinite(Date.parse(a.expires || a.ends));
-const validUntil = a => Math.min(...[a.expires, a.ends].filter(Boolean).map(t => Date.parse(t)));
+const validUntil = a => Math.min(...[a.expires, a.ends].filter(t => t != null)
+  .map(t => typeof t === "string" ? Date.parse(t) : NaN));
+const validMessage = a => typeof a?.event === "string" && a.event.trim() && Number.isFinite(validUntil(a))
+  && (a.status == null || ["Actual", "Exercise", "System", "Test", "Draft"].includes(a.status))
+  && (a.messageType == null || ["Alert", "Update", "Cancel", "Ack", "Error"].includes(a.messageType));
 const activeMessage = (a, now) => validMessage(a)
   && (!a.status || a.status === "Actual") && (!a.messageType || ["Alert", "Update"].includes(a.messageType))
   // CAP expires is the message's freshness limit, not the event's expected end.
@@ -85,8 +88,10 @@ export function normalize(meta, raw, source) {
     ends: a.ends ? new Date(a.ends) : null, description: a.description, instruction: a.instruction,
     sender: a.senderName, onset: a.onset ? new Date(a.onset) : null, parts: alertParts(a.description),
   }));
+  // A well-formed cancellation, exercise or expired entry can be omitted
+  // from the display without making the live response incomplete.
   const alertsCurrent = (raw.alertsCurrent ?? source === "live") && Array.isArray(raw.alerts)
-    && messages.length === alerts.length;
+    && messages.every(validMessage);
   return { source, fetched: source === "live" ? now : null, meta, current, hourly: upcoming, days, periods, alerts, alertsCurrent };
 }
 
