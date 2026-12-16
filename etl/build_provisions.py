@@ -19,8 +19,12 @@ SITE = "https://www.provisionsonmain.com"
 POSTED_HOURS = "Sunday and Monday 11 am to 8 pm Wednesday and Thursday 11 am to 8 pm Friday and Saturday 11 am to 9 pm"
 
 
+def visible(page: str) -> str:
+    return re.sub(r"<(script|style|svg)\b.*?</\1>", " ", page, flags=re.S | re.I)
+
+
 def text(page: str) -> str:
-    page = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    page = visible(page)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page))).replace("​", "").strip()
 
 
@@ -37,13 +41,46 @@ def clock24(s: str) -> str | None:
     return f"{int(m.group(1)) % 12 + (12 if m.group(3).lower() == 'p' else 0):02d}:{int(m.group(2) or 0):02d}"
 
 
+EVENTS = re.compile(r"(?:upcoming\s+)?events\b\s*:?\s*", re.I)
+NO_EVENTS = r"no (?:upcoming )?events(?: at this time| scheduled)?"
+EMPTY_CALENDAR = re.compile(rf"(?:{NO_EVENTS}|none|nothing scheduled)[.!]?", re.I)
+
+DATE_LABEL = re.compile(r"\d{1,2}/\d{1,2}\b")
+FOOTER = re.compile(r"\b(?:We hope you|Made for Neighbors)\b", re.I)
+
+
+def event_section(page: str) -> str:
+    """Keep the calendar separate from mentions of private events or dates in neighboring sections."""
+    page = visible(page)
+    headings = list(re.finditer(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", page, re.I | re.S))
+    for i, heading in enumerate(headings):
+        if EVENTS.fullmatch(text(heading[2])):
+            stop = next((h.start() for h in headings[i + 1:] if h[1] <= heading[1]), len(page))
+            return FOOTER.split(text(page[heading.end():stop]), maxsplit=1)[0].strip()
+    # Some copies use paragraphs or plain text. A label must start its
+    # block, and a following heading starts a different section.
+    for section in re.split(r"<h[1-6]\b[^>]*>|</(?:section|nav|header|footer)\s*>", page, flags=re.I):
+        blocks = [text(b) for b in re.split(r"</(?:div|p|li)\s*>|<br\b[^>]*>", section, flags=re.I)]
+        for i, block in enumerate(blocks):
+            if label := EVENTS.match(block):
+                rest = " ".join([block[label.end():], *blocks[i + 1:]])
+                body = FOOTER.split(rest, maxsplit=1)[0].strip()
+                if DATE_LABEL.match(body) or EMPTY_CALENDAR.fullmatch(body):
+                    return body
+    standalone = text(page)
+    return standalone if re.fullmatch(NO_EVENTS + r"[.!]?", standalone, re.I) else ""
+
+
 def parse_events(t: str, today: dt.date) -> list[dict]:
-    """'EVENTS 11/14 Madilyn Cherry Music 11/21 POM Karaoke Night 7:00 pm - until... 12/5 ...  We hope you'll ...'"""
-    m = re.search(r"\bEVENTS\b\s*(.*?)\s*(?:We hope you|Made for Neighbors|$)", t, re.I)
-    if not m:
+    """'EVENTS 11/14 Madilyn Cherry Music 11/21 POM Karaoke Night 7:00 pm - until... 12/5 ...'"""
+    return event_rows(event_section(t), today)
+
+
+def event_rows(body: str, today: dt.date) -> list[dict]:
+    if not DATE_LABEL.match(body):
         return []
     out = []
-    for em in re.finditer(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\s+(.*?)(?=\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?\s|$)", m.group(1)):
+    for em in re.finditer(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\s+(.*?)(?=\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?\s|$)", body):
         month, day, title = int(em.group(1)), int(em.group(2)), em.group(4).strip()
         posted = em.group(3)  # "1/1/27 CLOSED": the year as posted, two digits or four
         year = int(posted) + (2000 if len(posted) == 2 else 0) if posted else today.year
@@ -86,6 +123,8 @@ def special_hours(manual: list[dict], events: list[dict]) -> list[dict]:
             if row.get("closed", False) is not False or not all(
                     isinstance(row.get(k), str) and clock.fullmatch(row[k]) for k in ("open", "close")):
                 continue
+            if row["open"].zfill(5) >= row["close"].zfill(5):
+                continue
         result.append(row)
         dated.add(key)
     for event in events:
@@ -103,7 +142,7 @@ def special_hours(manual: list[dict], events: list[dict]) -> list[dict]:
         # Require a complete phrase: "closed for lunch" and "closed early"
         # cannot override the whole day.
         if not re.fullmatch(
-            r"CLOSED(?:\s+(?:ALL DAY|FOR (?:CHRISTMAS(?: DAY)?|THE HOLIDAY|NEW YEAR['’]S DAY)))?[!.]?"
+            r"CLOSED(?:\s+(?:ALL DAY|FOR (?:(?:CHRISTMAS|THANKSGIVING)(?: DAY)?|THE HOLIDAY|NEW YEAR['’]S DAY)))?[!.]?"
             r"(?:\s+(?:OPEN MIC EVERY\b|\d{1,2}/\d{1,2}/\d{2,4}\s+CLOSED\b).*)?", title, re.I
         ):
             continue
@@ -138,9 +177,11 @@ def main() -> None:
     prev = json.loads(prev_path.read_text()) if prev_path.exists() else {}
     today = kannapolis_today()
     try:
-        home = text(fetch("/"))
-        events = parse_events(home, today)
-        if not events and not re.search(r"\bno (?:upcoming )?events\b|\bevents:? (?:none|nothing scheduled)\b", home, re.I):
+        page = fetch("/")
+        home = text(page)
+        section = event_section(page)
+        events = event_rows(section, today)
+        if not events and not EMPTY_CALENDAR.fullmatch(section):
             raise ValueError("no readable events or explicit empty calendar")
         if POSTED_HOURS not in home:
             hm = re.search(r"Visit Us Soon\s*(.*?)\s*Live Music", home)
