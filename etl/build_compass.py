@@ -67,6 +67,7 @@ def parse(xml: bytes) -> list[dict]:
             "title": title,
             "url": url,
             "date": day,
+            "source_time": int(when.timestamp()),
             "subtitle": text(it.findtext("description")),
             "byline": text(it.findtext("dc:creator", namespaces=NS)),
             "image": (image or "").strip() or None,
@@ -96,14 +97,26 @@ def main() -> None:
     if not new and not old:
         raise RuntimeError("no Cabarrus Compass posts")
     cutoff = (dt.datetime.now(ET_ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
-    seen = {h["url"] for h in info.get("hide", [])}  # posts hidden by hand (manual compass.json "hide")
-    posts = []
-    for p in new + old:  # newest copy of each post wins
-        if p["url"] in seen or p["date"] < cutoff:
+    hidden = {h["url"] for h in info.get("hide", [])}
+
+    def order(post):
+        # Older saved posts have only the local day. Leave their original
+        # within-day order alone until the feed supplies an exact time.
+        stamp = post.get("source_time")
+        if type(stamp) is not int:
+            return post["date"], -1, ""
+        return post["date"], stamp, post["url"]
+
+    # A partial or replayed feed isn't necessarily newer than the archive.
+    # New rows come first so equal publication times still allow corrections.
+    chosen = {}
+    for p in new + old:
+        url = p["url"]
+        if url in hidden or p["date"] < cutoff:
             continue
-        seen.add(p["url"])
-        posts.append(p)
-    posts.sort(key=lambda p: p["date"], reverse=True)
+        if url not in chosen or order(p) > order(chosen[url]):
+            chosen[url] = p
+    posts = sorted(chosen.values(), key=order, reverse=True)
     th = Thumbs("compass", width=480)
     focus = {p["image"]: p["focus"] for p in old if p.get("image") and p.get("focus")}  # found on an earlier run (no face: look again; it is quick)
     for p in posts:
