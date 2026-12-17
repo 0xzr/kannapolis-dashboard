@@ -114,6 +114,21 @@ class CalendarRefresh(unittest.TestCase):
             "KAN closes at 7 PM": ("AFT", True), "AFT closes at 4 PM": ("KAN", True),
         })
 
+    def test_program_deadlines_are_not_branch_or_county_closures(self):
+        titles = ["Registration Closed", "Spring art: Registration is closed (KAN)",
+                  "Storytime registration closes at 3 PM", "Sign-ups will close at 4 PM (AFT)",
+                  "Registration: now closed", "Registration has already closed (MID)",
+                  "ALL LIBRARIES CLOSED", "KAN closes at 5 PM",
+                  "Workshop registration closed; ALL LIBRARIES CLOSED"]
+        for categories in [[], [{"name": "Special Events"}]]:
+            with self.subTest(categories=categories):
+                records = [{**event(i, title), "categories": categories} for i, title in enumerate(titles)]
+                rows = self.refresh({"events": records})
+                self.assertEqual(len(rows), len(titles))
+                self.assertEqual({r["source_id"]: r["branch"] for r in rows if r["closure"]},
+                                 {6: None, 7: "KAN", 8: None})
+                self.assertEqual({r["branch"] for r in rows if not r["closure"]}, {None, "KAN", "AFT", "MID"})
+
     def test_closed_captioning_is_a_program_not_a_shutdown(self):
         rows = self.refresh({"events": [
             event(1, "Movie with Closed Captioning (KAN)"),
