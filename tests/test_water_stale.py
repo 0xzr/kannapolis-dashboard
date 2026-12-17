@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "etl"))
 import build_water as bw  # noqa: E402
-from common import PROBLEM_RE  # noqa: E402
+from common import PROBLEM_RE, kannapolis_today  # noqa: E402
 
 CUBE_URL = "https://ww4.cubecarolinas.com/lake/levels?orgID=3"
 CFG = {"LAKES": {}, "USGS_SITES": {}, "NOAA_LAKES": {}, "SUPPLY_SOURCES": [], "KANNAPOLIS_HUB": [35.49, -80.62], "EXISTING_CAPACITY_MGD": 24,
@@ -57,7 +57,7 @@ class WaterMainFrozenCubeTest(unittest.TestCase):
     """main() keeps the last Yadkin reading marked stale, adds no history for it, and reports the problem."""
 
     def test_frozen_page_is_stale_and_reported(self):
-        today = dt.date.today()
+        today = kannapolis_today()
         yesterday = (today - dt.timedelta(days=1)).isoformat()
         with tempfile.TemporaryDirectory() as d:
             out, manual = Path(d) / "out", Path(d) / "manual"
@@ -90,7 +90,7 @@ class WaterMainFrozenCubeTest(unittest.TestCase):
 
     def test_stale_reading_has_no_change(self):
         """A kept reading isn't 'steady' since yesterday; it has no day-over-day change at all."""
-        today = dt.date.today()
+        today = kannapolis_today()
         days = [(today - dt.timedelta(days=n)).isoformat() for n in (3, 2)]
         with tempfile.TemporaryDirectory() as d:
             out, manual = Path(d) / "out", Path(d) / "manual"

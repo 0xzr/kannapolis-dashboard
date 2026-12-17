@@ -22,7 +22,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, OUT, USER_AGENT, log, repo_constants, write_json
+from common import MANUAL, OUT, USER_AGENT, kannapolis_today, log, repo_constants, write_json
 
 REPO = "kannapolis-water-levels"
 NAMES = {"LAKES", "USGS_SITES", "CUBE_LAKES", "NOAA_LAKES", "KANNAPOLIS_HUB", "EXISTING_CAPACITY_MGD", "SUPPLY_SOURCES",
@@ -72,7 +72,7 @@ def city_lakes(cfg: dict) -> tuple[dict, str | None]:
     return levels, when
 
 
-def usgs(cfg: dict) -> dict:
+def usgs(cfg: dict, today: dt.date | None = None) -> dict:
     sites = ",".join(s["site_no"] for s in cfg["USGS_SITES"].values())
     iv = json.loads(get(f"{cfg['USGS_IV_URL']}?" + urllib.parse.urlencode({"sites": sites, "format": "json", "period": "PT6H", "parameterCd": "00060"})))
     flows = {}
@@ -82,7 +82,7 @@ def usgs(cfg: dict) -> dict:
             flows[ts["sourceInfo"]["siteCode"][0]["value"]] = (float(vals[-1]["value"]), vals[-1]["dateTime"])
     rdb = get("https://waterservices.usgs.gov/nwis/stat/?" + urllib.parse.urlencode(
         {"sites": sites, "statReportType": "daily", "statType": "all", "parameterCd": "00060", "format": "rdb"}))
-    today = dt.date.today()
+    today = today or kannapolis_today()
     hist: dict[str, dict] = {}
     header = None
     for line in rdb.splitlines():
@@ -170,8 +170,9 @@ def trend(history: list[dict], key: str, today: str, value: float | None) -> flo
     """Change since the most recent earlier day with a reading (the map's day-over-day arrows)."""
     if value is None:
         return None
-    prior = [h for h in history if h["date"] < today and h.get(key) is not None]
-    return round(value - prior[-1][key], 2) if prior else None
+    prior = max((h for h in history if h["date"] < today and h.get(key) is not None),
+                key=lambda h: h["date"], default=None)
+    return round(value - prior[key], 2) if prior else None
 
 
 def main() -> None:
@@ -179,7 +180,8 @@ def main() -> None:
     cfg = repo_constants(REPO, "water_map.py", NAMES)
     prev_file = OUT / "water.json"
     prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
-    today = dt.date.today().isoformat()
+    local_day = kannapolis_today()
+    today = local_day.isoformat()
     stale = {}
 
     def keep(name, fn):
@@ -208,15 +210,21 @@ def main() -> None:
                          "hidden": c.get("hidden", False), "level": level, "inches": inches(level) if level else None, "updated": got[1]})
         elif key in lakes_prev:
             city.append({**lakes_prev[key], "stale": True})
-    streams = keep("usgs", lambda: usgs(cfg)) or {k["name"]: {**k, "stale": True} for k in prev.get("streams", [])}
+    streams = keep("usgs", lambda: usgs(cfg, local_day)) or {k["name"]: {**k, "stale": True} for k in prev.get("streams", [])}
     catawba = keep("noaa", lambda: noaa(cfg)) or {k["id"]: {**k, "stale": True} for k in prev.get("reservoirs", []) if k.get("source") == "NOAA"}
     cube_got = keep("cube", lambda: cube(cfg))
     yadkin, cube_at = cube_got if cube_got else ({k["id"]: {**k, "stale": True} for k in prev.get("reservoirs", []) if k.get("source") != "NOAA"}, prev.get("cube_updated"))
     reservoirs = list(catawba.values()) + list(yadkin.values())
 
     # Daily history and day-over-day trends.
-    history = [h for h in prev.get("history", []) if h["date"] != today]
-    entry = {"date": today}
+    # An afternoon retry may lose a source that responded in the morning. Keep
+    # its reading for this day, without promoting stale data from earlier days.
+    history, entry = [], {"date": today}
+    for row in prev.get("history", []):
+        if row["date"] == today:
+            entry.update({k: v for k, v in row.items() if v is not None})
+        else:
+            history.append(row)
     for l in city:
         if l.get("inches") is not None and not l.get("stale"):
             entry[f"lake:{l['key']}"] = l["inches"]
@@ -235,7 +243,7 @@ def main() -> None:
         r["change_ft"] = trend(history, f"res:{r['id']}", today, None if r.get("stale") else r.get("elevation_ft"))
     if len(entry) > 1:
         history.append(entry)
-    cutoff = (dt.date.today() - dt.timedelta(days=HISTORY_DAYS)).isoformat()
+    cutoff = (local_day - dt.timedelta(days=HISTORY_DAYS)).isoformat()
     history = sorted((h for h in history if h["date"] >= cutoff), key=lambda h: h["date"])
 
     checked = {**(prev.get("checked") or {}), **{k: today for k in ("concord", "usgs", "noaa", "cube") if k not in stale}}
