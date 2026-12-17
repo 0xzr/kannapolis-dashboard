@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from common import MANUAL, OUT, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, kannapolis_today, log, write_json
 
 B = "https://northcarolinamusichalloffame.org"
 
@@ -132,10 +132,28 @@ def songs(people: list[dict], tracks: dict, old: list[dict]) -> None:
 
 
 def events() -> list[dict]:
-    j = get_json(f"{B}/wp-json/tribe/events/v1/events?per_page=20&start_date={date.today().isoformat()}")
+    # Keep the same single 20-show window. A missing or incomplete page
+    # must reach main's fallback, not announce an empty calendar.
+    limit = 20
+    today = kannapolis_today().isoformat()
+    page = get_json(f"{B}/wp-json/tribe/events/v1/events?per_page={limit}&start_date={today}")
+    rows = page.get("events") if isinstance(page, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("missing Hall events list")
+    if "total" in page:
+        total = str(page["total"])
+        if not total.isdecimal() or len(rows) != min(limit, int(total)):
+            raise ValueError("incomplete Hall events page")
+    if not rows and ("total" not in page or page.get("next_rest_url")
+                     or str(page.get("total_pages", 0)) not in ("0", "1")):
+        raise ValueError("unconfirmed empty Hall calendar")
+    for row in rows:
+        date.fromisoformat(row["start_date"][:10])
+        if not isinstance(row.get("title"), str) or not row["title"].strip():
+            raise ValueError("missing Hall event title")
     return [{"date": e["start_date"][:10], "time": e["start_date"][11:16], "title": html.unescape(e["title"]), "url": e.get("url"),
              "venue": html.unescape((e.get("venue") or {}).get("venue") or "") if isinstance(e.get("venue"), dict) else "",
-             "cost": e.get("cost") or None} for e in j.get("events", [])]
+             "cost": e.get("cost") or None} for e in rows]
 
 
 def news() -> list[dict]:
