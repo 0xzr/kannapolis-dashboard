@@ -275,7 +275,13 @@ def read_roots(url: str, entry: dict) -> dict | None:
         elif d.get("@type") == "Event":
             events.append(d)
     if not person:
-        return None
+        # a Tukios site (Hayworth-Miller, Winston-Salem) has no Person data: read it like Whitley's and Lady's pages
+        o = read_obit({"id": "roots", "kind": "tukios"}, url, page=page) if 'content="Tukios' in page or "tukioswebsites.com" in page else None
+        if not o:
+            return None
+        # the page's own place name is the chapel's ("Silas Creek Chapel"), not the person's town: only the entry's
+        return {**o, "town": entry.get("town"), "home": "roots", "home_name": entry["home_name"],
+                "home_site": entry.get("home_site"), "roots": entry.get("roots"), "tie": entry.get("tie", "roots")}
     def day(s):
         s = (s or "").strip()
         for fmt in ("%B %d, %Y", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y"):
