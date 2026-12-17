@@ -84,6 +84,59 @@ class AgendaPayloadTest(unittest.TestCase):
             self.assertFalse(event.get("agenda_items"))
             self.assertFalse(clip.get("agenda_items"))
 
+    def test_unreadable_attachment_metadata_cannot_republish_a_superseded_hearing(self):
+        items = [
+            {"agendaObjectItemName": "New hearing", "reportsList": [{}, {"id": "18"}, {"id": 7}]},
+            {"agendaObjectItemName": "Second hearing", "reportsList": [None], "attachmentsList": [
+                {"id": 1, "isDeleted": True}, {"id": 2, "isPublished": False}, {}, {"id": 19}]},
+            {"agendaObjectItemName": "Third hearing", "attachmentsList": [{"id": None}]},
+        ]
+        expected = [f"{meetings.PORTAL}/event/77/files/report/7", f"{meetings.PORTAL}/event/77/files/attachment/19", None]
+        for old in (8, 9):
+            with self.subTest(previous_agenda=old):
+                event, clip, titles = self.run_collectors({"agendaId": 5}, {"items": [
+                    {"agendaObjectItemName": "Public Hearings", "childItems": items}]}, old_file=old)
+                self.assertEqual(titles, ["New hearing", "Second hearing", "Third hearing"])
+                for row in (event, clip):
+                    section = row["agenda_items"][0]
+                    self.assertEqual(section["items"], titles)
+                    self.assertEqual(section["files"], expected)
+
+    def test_an_unusable_file_row_cannot_abort_a_calendar_with_a_current_agenda(self):
+        files = [None, {"fileId": None}, {"fileId": 5, "type": "Minutes", "sort": 1},
+                 {"fileId": "9", "type": "Agenda", "sort": "2"}]
+        with patch.dict(EVENT, publishedFiles=files):
+            event, _, titles = self.run_collectors({"agendaId": 5}, {"items": [
+                {"agendaObjectItemName": "Public Hearings", "childItems": [{"agendaObjectItemName": "New item"}]}]})
+        self.assertEqual(titles, ["New item"])
+        self.assertEqual([f["type"] for f in event["files"]], ["Minutes", "Agenda"])
+        self.assertTrue(event["agenda_page"].endswith("/agenda/9"))
+
+    def test_only_positive_portal_file_numbers_can_lead_a_document_list(self):
+        # An unusable ID must not hide the valid agenda or report behind it.
+        for bad in (-1, "0", "00", "pending", "9A", "7.5", True):
+            with self.subTest(file_id=bad):
+                event = meetings.meeting(dict(EVENT, publishedFiles=[
+                    {"type": "Agenda", "fileId": bad}, {"type": "Agenda", "fileId": "9"}]))
+                self.assertEqual([row["url"] for row in event["files"]], [meetings.file_url(9)])
+                self.assertEqual(meetings.first_file(77, {"reportsList": [{"id": bad}, {"id": "17"}]}),
+                                 f"{meetings.PORTAL}/event/77/files/report/17")
+                self.assertEqual(meetings.first_file(77, {"reportsList": [{"id": bad}],
+                                                        "attachmentsList": [{"id": bad}, {"id": 5}]}),
+                                 f"{meetings.PORTAL}/event/77/files/attachment/5")
+
+    def test_unusable_documents_keep_the_item_without_a_broken_link(self):
+        for fields in [
+            {"reportsList": [None, {}]},
+            {"attachmentsList": [{"id": None}, {"id": ""}, {"id": False}]},
+            {"reportsList": None, "attachmentsList": {}},
+        ]:
+            with self.subTest(fields=fields):
+                self.assertIsNone(meetings.first_file(77, fields))
+        item = {"reportsList": [{}], "attachmentsList": [
+            {"id": 8, "sortOrder": "21"}, {"id": 3, "sortOrder": 9}, {"id": 1, "isDeleted": True}]}
+        self.assertEqual(meetings.first_file(77, item), f"{meetings.PORTAL}/event/77/files/attachment/3")
+
     def test_fresh_hearing_replaces_old_one(self):
         event, clip, titles = self.run_collectors({"agendaId": 5}, {"items": [
             {"agendaObjectItemName": "Public Hearings", "childItems": [{"agendaObjectItemName": "New item"}]}]})
