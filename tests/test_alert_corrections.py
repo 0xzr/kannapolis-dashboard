@@ -64,6 +64,61 @@ class AlertCorrectionsTest(unittest.TestCase):
         self.assertEqual(json.loads(self.file.read_text())["hits"], [self.saved])
         self.assertTrue(any("obituary" in line for line in common.PROBLEMS))
 
+    def test_object_without_hits_is_not_a_verified_empty_cache(self):
+        for document in ({}, {"generated": self.day}):
+            with self.subTest(document=document):
+                raw = json.dumps(document)
+                self.file.write_text(raw)
+                with patch.object(common, "PROBLEMS", []) as problems:
+                    alerts.save_obit_hits([])
+                self.assertEqual(self.file.read_text(), raw)
+                self.assertTrue(any("obituary" in msg for msg in problems))
+                alerts.save_obit_hits([self.saved])
+                self.assertEqual(json.loads(self.file.read_text())["hits"], [self.saved])
+
+    def test_nonfinite_obituary_revision_does_not_block_a_finite_update_or_leak_to_disk(self):
+        for stamp in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(stamp=stamp):
+                self.file.write_text(json.dumps({"hits": [dict(self.saved, source_time=stamp)]}))
+                alerts.save_obit_hits([])
+                self.assertEqual(json.loads(self.file.read_text())["hits"], [self.saved])
+                fresh = edition(self.saved["url"], "Updated obituary", self.day + "T12:00:00Z",
+                                self.day + "T16:00:00Z")
+                alerts.save_obit_hits(read(fresh))
+                self.assertEqual(json.loads(self.file.read_text())["hits"][0]["title"], "Updated obituary")
+
+    def test_update_only_notice_changes_text_not_the_original_publication_clock(self):
+        url = self.saved["url"]
+        original = edition(url, "Obituary first edition", self.day + "T12:00:00Z")
+        today = dt.datetime.now(alerts.ZONE).date().isoformat()
+        correction = edition(url, "Obituary update", updated=today + "T15:00:00Z")
+        alerts.save_obit_hits(read(original))
+        alerts.save_obit_hits(read(correction))
+        row, = json.loads(self.file.read_text())["hits"]
+        self.assertEqual((row["title"], row["date"]), ("Obituary update", self.day))
+        saved = self.file.read_bytes()
+        alerts.save_obit_hits(read(original))
+        self.assertEqual(self.file.read_bytes(), saved)
+
+    def test_correction_on_an_older_unversioned_notice_keeps_its_original_day(self):
+        self.file.write_text(json.dumps({"hits": [self.saved]}))
+        today = dt.datetime.now(alerts.ZONE).date().isoformat()
+        correction = edition(self.saved["url"], "Updated obituary", updated=today + "T15:00:00Z")
+        alerts.save_obit_hits(read(correction))
+        row, = json.loads(self.file.read_text())["hits"]
+        self.assertEqual((row["title"], row["date"]), ("Updated obituary", self.day))
+
+    def test_editing_an_expired_notice_does_not_restart_the_retention_window(self):
+        today = dt.datetime.now(alerts.ZONE).date()
+        expired = dict(self.saved, date=(today - dt.timedelta(days=61)).isoformat())
+        self.file.write_text(json.dumps({"hits": [expired]}))
+        update = edition(expired["url"], "Updated obituary", updated=today.isoformat() + "T15:00:00Z")
+        alerts.save_obit_hits(read(update))
+        self.assertEqual(json.loads(self.file.read_text())["hits"], [])
+        new = edition(expired["url"], "New obituary", published=today.isoformat() + "T16:00:00Z")
+        alerts.save_obit_hits(read(new))
+        self.assertEqual(json.loads(self.file.read_text())["hits"][0]["date"], today.isoformat())
+
     def test_later_obituary_correction_replaces_stale_text_and_resists_replay(self):
         url = self.saved["url"]
         old = edition(url, self.saved["title"], self.day + "T12:00:00Z")

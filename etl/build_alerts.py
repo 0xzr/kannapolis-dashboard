@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import math
 import os
 import re
 import time
@@ -158,14 +159,16 @@ def hits(xml: bytes) -> list[dict]:
     for url, title, note, original, updated in copies:
         # An update-only correction may be paired with the original issue in
         # either order. Never borrow another URL's day or override an explicit one.
-        when = original or updated
+        publication = original
         if not original and url in dated and dated[url].timestamp() <= updated.timestamp():
-            when = dated[url]
+            publication = dated[url]
+        when = publication or updated
         # Compare actual instants even across the repeated hour in November.
         published, changed = when.timestamp(), (updated or when).timestamp()
         rows.append((published, changed, {
             "title": title, "url": url, "date": when.date().isoformat(), "excerpt": note,
             "source_time": max(published, changed), "edited": changed > published,
+            "date_from_update": publication is None,
         }))
     # A genuinely empty feed is normal. Unreadable entries are not a
     # successful empty refresh; use the existing publisher search fallback.
@@ -377,12 +380,24 @@ def wp_hits() -> list[dict]:
     return ordered_pages(out)
 
 
+def discard_bad_revision(row: dict) -> bool:
+    """An unreadable edit time does not invalidate a usable title and publication day."""
+    if "source_time" not in row:
+        return False
+    stamp = row["source_time"]
+    if type(stamp) is int or (type(stamp) is float and math.isfinite(stamp)):
+        return False
+    del row["source_time"]
+    return True
+
+
 def save_obit_hits(got: list[dict]) -> None:
     """The alert's obituaries (Brad, Dec. 9, 2026: Kannapolis-connected people's obituaries): every hit whose address or
     title says obituary, from any site, kept 60 days in obit_hits.json for build_obits.py, which reads the funeral
     home's own page for a Kannapolis connection (Legacy.com's become leads for Brad). They aren't news stories here."""
     path = OUT / "obit_hits.json"
-    saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
+    cache = json.loads(path.read_text()) if path.exists() else {"hits": []}
+    saved = cache.get("hits", []) if isinstance(cache, dict) else None
     cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=60)).isoformat()
     if not isinstance(saved, list):
         raise ValueError("expected a list of obituary leads")
@@ -391,26 +406,34 @@ def save_obit_hits(got: list[dict]) -> None:
         if not isinstance(h, dict) or not all(isinstance(h.get(k), str) and h[k].strip() for k in ("url", "title", "date")):
             return False
         try:
-            return (bool(urllib.parse.urlsplit(h["url"]).hostname) and dt.date.fromisoformat(h["date"]).isoformat() == h["date"]
-                    and ("source_time" not in h or type(h["source_time"]) in (int, float)))
+            return bool(urllib.parse.urlsplit(h["url"]).hostname) and dt.date.fromisoformat(h["date"]).isoformat() == h["date"]
         except ValueError:
             return False
 
     prior_rows = [h for h in saved if valid(h)]
+    skipped = len(saved) - len(prior_rows) + int("hits" not in cache)
+    skipped += sum(discard_bad_revision(h) for h in prior_rows)
+    # Retain the day through this pass even for newly expired notices:
+    # an edit stamp alone is not a new publication or a new 60-day window.
+    prior_days = {h["url"]: h["date"] for h in prior_rows}
     by_url = {h["url"]: h for h in prior_rows if h["date"] >= cutoff}
-    previous, skipped = len(by_url), len(saved) - len(prior_rows)
+    previous = len(by_url)
     for h in got:
         if not valid(h):
             skipped += 1
             continue
-        if h["date"] < cutoff or not OBIT.search(h["url"] + " " + h["title"]):
-            continue
+        h = h.copy()
+        skipped += discard_bad_revision(h)
         prior = by_url.get(h["url"])
         if prior and not newer_edition(prior.get("source_time"), prior["date"], h):
             continue
+        if h.get("date_from_update"):
+            h["date"] = prior["date"] if prior else prior_days.get(h["url"], h["date"])
+        if h["date"] < cutoff or not OBIT.search(h["url"] + " " + h["title"]):
+            continue
         by_url[h["url"]] = {k: h[k] for k in ("title", "url", "date", "source_time") if k in h}
     if skipped:
-        log(f"alerts: couldn't read {skipped} obituary lead(s)")
+        log(f"alerts: couldn't read {skipped} field(s) in the obituary cache or leads")
         if not prior_rows and not by_url:
             return  # no valid replacement for an entirely unreadable cache
     write_json("obit_hits.json", {"hits": list(by_url.values())})
@@ -501,9 +524,8 @@ def read_stories(saved: dict, cutoff: str) -> tuple[list[dict], int]:
             s.pop("updated")
             partial = True
         for link in links:
-            if "source_time" in link and type(link["source_time"]) not in (int, float):
-                link.pop("source_time")  # same day-only fallback as a legacy link
-                partial = True
+            if discard_bad_revision(link):
+                partial = True  # same day-only fallback as a legacy link
         damaged += int(partial)
         pages = {page_key(l["url"]) for l in links}
         if seen.isdisjoint(pages):

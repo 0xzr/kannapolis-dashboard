@@ -99,6 +99,19 @@ class AlertReplayTest(unittest.TestCase):
             self.assertEqual(self.refresh(), rows)
             self.assertLessEqual(key.call_count, len(rows) + 2)
 
+    def test_nonfinite_saved_revision_cannot_block_a_dated_correction(self):
+        for stamp in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(stamp=stamp):
+                self.path.write_text('{"stories":[]}')
+                story, = self.refresh(self.item(self.lead))
+                story["links"][0]["source_time"] = stamp
+                self.path.write_text(json.dumps({"stories": [story]}))
+                clean, = self.refresh()
+                self.assertNotIn("source_time", clean["links"][0])
+                self.assertEqual(clean["title"], story["title"])
+                result, = self.refresh(self.item(self.lead, "Sunday", edited=1))
+                self.assertEqual(result["title"], "Kannapolis winter concert: Sunday")
+
     def test_incomplete_revision_metadata_falls_back_to_the_legacy_publication_day(self):
         story, = self.refresh(self.item(self.lead))
         story.update(updated="not set")
