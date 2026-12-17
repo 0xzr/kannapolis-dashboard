@@ -82,3 +82,39 @@ class OrgRefresh(unittest.TestCase):
         self.assertEqual(current["name"], "Successor")
         self.assertEqual(current["since"], "2026-12-23")
         self.assertFalse({"email", "email_source", "phone", "photo", "successor"} & current.keys())
+
+    def test_current_personnel_notices_reach_the_watcher_but_never_edit_the_chart(self):
+        staff = ["Director announces retirement", "Officers retire from department",
+                 "Chief takes oath of office"]
+        other = ["Retirement planning workshop", "Oath of office ceremony postponed",
+                 "New park opens", "City announces retirement planning workshops"]
+        items = [{"title": title, "date": "2026-12-22"} for title in staff + other]
+        items.extend([{"title": "Manager announces retirement", "date": "2026-12-14"},
+                      {"title": "Manager takes oath of office", "date": None}])
+        (self.path / "news.json").write_text(json.dumps({"items": items}))
+        self.assertEqual(self.run_at("2026-12-22T18:00:00+00:00")["name"], "Current")
+        notices = [c.args[0] for c in self.log.call_args_list if common.PROBLEM_RE.search(c.args[0])]
+        self.assertEqual(len(notices), len(staff))
+        for title in staff:
+            self.assertTrue(any(title in msg for msg in notices))
+
+    def test_bad_news_snapshot_cannot_delay_the_scheduled_handover(self):
+        for snapshot in ("{", "null", "[]", "{}", '{"items":null}'):
+            with self.subTest(snapshot=snapshot):
+                self.log.reset_mock()
+                self.write.reset_mock()
+                (self.path / "news.json").write_text(snapshot)
+                person = self.run_at("2026-12-23T05:00:00+00:00")
+                self.assertEqual(person["name"], "Successor")
+                self.assertFalse({"email", "email_source", "phone", "photo"} & person.keys())
+                self.assertTrue(any(common.PROBLEM_RE.search(c.args[0]) for c in self.log.call_args_list))
+
+    def test_bad_rows_do_not_silence_later_appointments(self):
+        items = [None, {"date": 123, "title": "Chief named"}, {"date": "2026-12-20", "title": None},
+                 {"date": "2026-12-38", "title": "Director appointed"},
+                 {"date": "2026-12-21", "title": "Manager appointed"}]
+        (self.path / "news.json").write_text(json.dumps({"items": items}))
+        self.run_at("2026-12-21T19:00:00+00:00")
+        notices = [c.args[0] for c in self.log.call_args_list if "needs updating" in c.args[0]]
+        self.assertEqual(len(notices), 1)
+        self.assertIn("Manager appointed", notices[0])
