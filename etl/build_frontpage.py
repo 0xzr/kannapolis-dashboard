@@ -391,14 +391,46 @@ def topic(text: str) -> str | None:
     return next((name for name, pat in TOPICS if re.search(pat, text, re.I)), None)
 
 
+def pin_key(url: object) -> tuple | None:
+    """Ignore query field order for pins, but preserve the order within a repeated field."""
+    if not isinstance(url, str) or not url.strip():
+        return None
+    try:
+        host, path, fields = edition_key(url)
+    except ValueError:
+        return None
+    if not host:
+        return None
+    return host, path, tuple(sorted(fields, key=lambda field: field[0]))
+
+
 def main() -> None:
     def load(name):
         p = OUT / name
         return json.loads(p.read_text()) if p.exists() else {}
     compass, alerts, city = load("compass.json"), load("alerts.json"), load("news.json")
     stories: list[dict] = []
+    keys = {}
+    skipped = 0
 
     def add(item: dict, sources: list[dict]) -> None:
+        nonlocal skipped
+        valid = []
+        for i, source in enumerate(sources):
+            key = pin_key(source.get("url"))
+            if i == 0 and "title" not in source:
+                source["title"] = item["title"]  # legacy lead link
+            if key is None or not all(isinstance(source.get(k), str) and source[k].strip() for k in ("title", "outlet")):
+                skipped += 1
+                continue
+            keys[source["url"]] = key
+            valid.append(source)
+        if not valid:
+            return
+        if valid[0] is not sources[0]:
+            # Never attribute a missing lead's headline or image to a surviving outlet.
+            item.update(title=valid[0]["title"], dek="", image=None, focus=None, image_from=None, byline=None)
+        sources = valid
         match = next((s for s in stories if same_story(s, {**item, "links": sources})), None)
         if match:
             have = {x["outlet"] for x in match["links"]}
@@ -421,11 +453,14 @@ def main() -> None:
     for p in compass.get("posts", []):
         add({"title": p["title"], "date": p["date"], "dek": p.get("subtitle") or "", "image": p.get("image"), "focus": p.get("focus"), "byline": p.get("byline"),
              "kinds": ["reporting"], "kannapolis": bool(p.get("kannapolis")), "column": p.get("column") or bool(COLUMN.match(p["title"])), "service": False},
-            [{"outlet": compass.get("name", "The Cabarrus Compass"), "url": p["url"], "title": p["title"], "widget": "compass"}])
+            [{"outlet": compass.get("name", "The Cabarrus Compass"), "url": p.get("url"), "title": p["title"], "widget": "compass"}])
     for s in alerts.get("stories", []):
+        if not isinstance(s.get("links"), list) or not s["links"]:
+            skipped += 1
+            continue
         add({"title": s["title"], "date": s["date"], "dek": s.get("excerpt") or "", "image": s.get("image"), "focus": s.get("focus"), "image_from": s.get("image_from"), "byline": None,
              "kinds": ["press"], "kannapolis": True, "column": False, "service": False},
-            [{**l, "widget": "alerts"} for l in s["links"]])
+            [{**l, "widget": "alerts"} if isinstance(l, dict) else {} for l in s["links"]])
     undated = 0
     for n in city.get("items", []):
         if not n.get("date"):
@@ -434,7 +469,7 @@ def main() -> None:
             continue
         add({"title": n["title"], "date": n["date"], "dek": n.get("snippet") or "", "image": None, "byline": None,
              "kinds": ["city"], "kannapolis": True, "column": False, "service": bool(SERVICE.search(n["title"]))},
-            [{"outlet": "City of Kannapolis", "url": n["url"], "title": n["title"], "widget": "news"}])
+            [{"outlet": "City of Kannapolis", "url": n.get("url"), "title": n["title"], "widget": "news"}])
     if undated:
         log(f"frontpage: couldn't read {undated} City release date(s); kept those items in City News only")
     for i, s in enumerate(stories):
@@ -456,16 +491,29 @@ def main() -> None:
     # Pinned stories (data/manual/frontpage_pins.json; Brad, Dec. 15, 2026): marked, and brought back from the pin's own
     # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
     pf = MANUAL / "frontpage_pins.json"
+    indexed = {}
+    for story in stories:
+        for link in story["links"]:
+            indexed.setdefault(keys[link["url"]], story)
     for pin in (json.loads(pf.read_text()).get("pins", []) if pf.exists() else []):
         # A tracking or AMP link still identifies this article, not a new copy of the pin.
-        key = edition_key(pin["url"])
-        s = next((s for s in stories if any(edition_key(x["url"]) == key for x in s["links"])), None)
+        key = pin_key(pin.get("url")) if isinstance(pin, dict) else None
+        if key is None:
+            skipped += 1
+            continue
+        s = indexed.get(key)
         if not s:
+            if not all(isinstance(pin.get(k), str) and pin[k].strip() for k in ("title", "date", "outlet")):
+                skipped += 1
+                continue
             s = {"title": pin["title"], "date": pin["date"], "dek": "", "image": None, "byline": None, "kinds": ["press"], "kannapolis": True,
                  "column": False, "service": False, "links": [{"outlet": pin["outlet"], "url": pin["url"], "title": pin["title"], "widget": "alerts"}],
                  "updated": pin["date"], "id": f"pin{len(stories)}", "here": 2, "elsewhere": False, "civic": 0, "topic": None}
             stories.append(s)
+            indexed[key] = s
         s["pinned"] = pin.get("pinned") or True
+    if skipped:
+        log(f"frontpage: couldn't read {skipped} source link(s) or pin(s)")
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)
     log(f"frontpage: {len(stories)} stories ({merged} told by more than one newsroom)")
