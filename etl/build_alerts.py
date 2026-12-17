@@ -117,17 +117,23 @@ def ordered_pages(rows) -> list[dict]:
     for published, updated, h in rows:
         # If no timestamp distinguishes revisions, prefer a populated excerpt
         # and a stable content tie-break instead of relying on publisher order.
-        key = (published, updated, bool(h["excerpt"]), h["title"], h["excerpt"])
+        # An edit can correct an earlier publication. A stale update field
+        # must not make a later publication appear older than it is.
+        key = (max(published, updated), published, bool(h["excerpt"]), h["title"], h["excerpt"])
         url = h["url"]
         if url not in latest or key > latest[url][0]:
             latest[url] = key, h
-    return [h for _, h in sorted(latest.values(), key=lambda pair: (pair[0][0], pair[1]["url"]))]
+    # An edit does not promote a story ahead of an earlier outlet.
+    return [h for _, h in sorted(latest.values(), key=lambda pair: (pair[0][1], pair[1]["url"]))]
 
 
 def hits(xml: bytes) -> list[dict]:
     rows = []
     skipped = 0
-    entries = ET.fromstring(xml).findall(f"{A}entry")
+    feed = ET.fromstring(xml)
+    if feed.tag != f"{A}feed":
+        raise ValueError("expected an Atom feed")
+    entries = feed.findall(f"{A}entry")
     for e in entries:
         href = next((l.get("href") for l in e.findall(f"{A}link")
                      if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
@@ -147,6 +153,10 @@ def hits(xml: bytes) -> list[dict]:
         rows.append((when.timestamp(), (updated or when).timestamp(), {
             "title": title, "url": url, "date": when.date().isoformat(), "excerpt": note,
         }))
+    # A genuinely empty feed is normal. Unreadable entries are not a
+    # successful empty refresh; use the existing publisher search fallback.
+    if entries and not rows:
+        raise ValueError("no readable Atom entries")
     if skipped:
         log(f"alerts: couldn't read {skipped} of {len(entries)} feed entries")
     return ordered_pages(rows)
@@ -384,10 +394,15 @@ def main(seed: list[dict] | None = None) -> None:
     else:
         try:
             got = hits(fetch(feed))
-            save_obit_hits(got)
         except Exception as e:  # keep the last list
             log(f"alerts: couldn't read the alert feed ({feed_failure(e)}); keeping the last list")
             got = wp_hits()
+        else:
+            # The local obituary cache is not part of the primary feed.
+            try:
+                save_obit_hits(got)
+            except Exception as e:  # keep valid news and report the independent failure
+                log(f"alerts: FAILED to save obituary leads ({type(e).__name__}); keeping the alert feed")
     for h in [*got, *(seed or []), *HAND_ADDED]:
         why = keep(h)
         if why:
