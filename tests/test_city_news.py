@@ -18,6 +18,60 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_direct_cancellation_or_last_meeting_is_not_a_future_date(self):
+        for text in ("The May 16 meeting was canceled.", "The board held its last meeting on May 16.",
+                     "The council held the previous public hearing on May 16."):
+            with self.subTest(text=text):
+                self.assertIsNone(frontpage.event_date(text, "2026-12-16"))
+                self.assertEqual(frontpage.event_date(text + " Join us Friday.", "2026-12-16"), "2026-12-18")
+        self.assertEqual(frontpage.event_date("The May 16 hearing was not canceled.", "2026-12-16"), "2027-05-16")
+
+    def test_clear_cancellations_also_apply_to_near_and_explicit_future_dates(self):
+        for day in ("Dec. 21", "Dec. 21, 2026", "May 16, 2027"):
+            with self.subTest(day=day):
+                self.assertIsNone(frontpage.event_date(f"The {day} meeting was canceled.", "2026-12-16"))
+                self.assertIsNone(frontpage.event_date(f"The board approved {day} for the next hearing, but the city council later canceled it.", "2026-12-16"))
+                self.assertIsNotNone(frontpage.event_date(f"The board approved {day} for the next hearing, but canceled a workshop.", "2026-12-16"))
+
+    def test_identify_which_event_was_canceled_including_active_voice_and_followup_sentences(self):
+        lead = "The board approved May 16 for the next hearing"
+        for end in (", but the council later canceled it.", ", which the board canceled.",
+                    ", but later canceled the hearing.", ". It was later canceled.", ". The hearing was called off."):
+            with self.subTest(end=end):
+                self.assertIsNone(frontpage.event_date(lead + end, "2026-12-16"))
+        for end in (", but later canceled the workshop.", ", but the council canceled another hearing.",
+                    ". The workshop was canceled.", ". The meeting was canceled.", ". It was not canceled."):
+            with self.subTest(end=end):
+                self.assertEqual(frontpage.event_date(lead + end, "2026-12-16"), "2027-05-16")
+
+    def test_only_same_date_reinstatement_restores_the_hearing(self):
+        lead = "The board approved May 16 for the next hearing, which was previously canceled"
+        for suffix in (" but has now been rescheduled for then.", " but was reinstated for that day."):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(frontpage.event_date(lead + suffix, "2026-12-16"), "2027-05-16")
+        for suffix in (" but was rescheduled for another date.", ". A workshop was reinstated for that day."):
+            self.assertIsNone(frontpage.event_date(lead + suffix, "2026-12-16"), suffix)
+
+    def test_committee_decision_or_explicit_followup_can_set_a_future_date(self):
+        lead = "The board approved May 16 as the date. "
+        for text in ("The planning committee decided May 16 would be the date for a hearing.",
+                     lead + "The planning committee will meet then.",
+                     lead + "The city council will meet on that day."):
+            with self.subTest(text=text):
+                self.assertEqual(frontpage.event_date(text, "2026-12-16"), "2027-05-16")
+        for text in ("The planning committee decided on May 16 to hold a hearing.",
+                     lead + "The planning committee met then.",
+                     lead + "The planning committee will meet then. The meeting was canceled.",
+                     lead + "The next hearing will be held then. It was later canceled."):
+            with self.subTest(text=text):
+                self.assertIsNone(frontpage.event_date(text, "2026-12-16"))
+
+    def test_separate_schedule_after_a_complete_timed_fragment_does_not_steal_its_weekday(self):
+        subject = "The city parks and recreation advisory board will meet"
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m. " + subject + " next week.", "2026-12-16"))
+        self.assertEqual(frontpage.event_date("The board met Saturday. On May 16 at 6 p.m. " + subject + ".", "2026-12-16"),
+                         "2027-05-16")
+
     def test_selected_event_can_have_an_explicit_past_or_cancelled_continuation(self):
         start = "The board approved May 16 for "
         for event in ("a special hearing that was already held.",
