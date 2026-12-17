@@ -77,13 +77,21 @@ PAST_CHOICE = re.compile(r"\s+(?:for|of)\s+(?:(?:a|an|its|our|the)\s+)?(?:last|p
 FOR_EVENT = re.compile(
     r"\s+(?:for|of)\s+(?:(?:a|an|the|its|our)\s+)?(?:(?:upcoming|next)\s+)?"
     r"(?:(?:special|regular|public)\s+){0,2}(?P<event>hearing|meeting|session|event)\b", re.I)
+EVENT_MODS = r"(?:(?:special|regular|public|budget|planning|zoning|city|county|school|town|council|board)\s+){0,4}"
+EVENT_NAME = r"(?:meeting|hearing|session|event)"
+DATED_EVENT = re.compile(r"\s*(?:['’]s\s+)?" + EVENT_MODS + r"(" + EVENT_NAME + r")\b", re.I)
+BEFORE_DATE = re.compile(r"\b(?:(" + EVENT_NAME + r")\s+(?:(?:scheduled|set|planned)\s+)?(?:(?:for|on)\s+)?"
+                         r"|meets?\s+(?:on\s+)?)$", re.I)
+CANCELED_BEFORE = re.compile(r"\b(?:canceled|cancelled|cancels|called off|calls off)\s+"
+                             r"(?:(?:the|a|our|their|its)\s+)?" + EVENT_MODS + r"$", re.I)
 # A completion or withdrawal must belong to this event, not to some
-# unrelated proposal, workshop, or sentence mentioned afterwards.
+# unrelated proposal, workshop, or different event in the story.
 FINISHED = re.compile(
     r"\s*(?P<stop>[.;])?,?\s*(?:(?:but|though|and|although)\s+)?"
-    r"(?:(?P<reference>which|that|it|the (?P<subject>hearing|meeting|session|event))\s+)?"
-    r"(?:(?:the\s+)?(?:city council|planning committee|city|board|council|committee|commission|officials?)\s+)?"
-    r"(?:(?:(?:was|had|has|been|already|later|previously|subsequently|since|then)\s+){0,5}"
+    r"(?:(?P<reference>which|that|it|the " + EVENT_MODS + r"(?P<subject>" + EVENT_NAME + r"))\s+)?"
+    r"(?:(?:the\s+)?(?:(?:city|county|town|school|planning|parks|and|zoning)\s+){0,4}"
+    r"(?:city|county|board|council|committee|commission(?:ers)?|officials?|organizers?)\s+)?"
+    r"(?:(?:(?:is|are|was|were|had|has|been|already|later|previously|subsequently|since|then|now)\s+){0,5}"
     r"(?:cancelled|canceled|called off|took place|taken place)|"
     r"(?:(?:was|had|has|been|previously|already)\s+){1,4}held|held\s+(?:earlier|previously|last))\b", re.I)
 # Only the immediate continuation can explicitly schedule something for
@@ -95,6 +103,20 @@ SCHEDULED_THEN = re.compile(
     r"(?P<event>meeting|hearing|event|session|council|board|committee|commission|it)\s+"
     r"(?:(?:is|has been|(?P<past>was))\s+(?:scheduled|set|planned)\s+for|will\s+(?:be held|meet|take place|begin|start))"
     r"\s+(?:then|(?:on\s+)?that\s+(?:date|day))\b", re.I)
+
+
+def reinstated(tail, event):
+    """A later sentence must name this event and explicitly restore this date."""
+    restore = re.match(
+        r"\s*(?:,?\s*(?:but|and)|[.;]\s*(?:it|the (?P<subject>" + EVENT_NAME + r")))\s+"
+        r"(?:(?:has|was|is|now|since|been)\s+){0,5}"
+        r"(?:reinstated|rescheduled)\s+for\s+(?:then|(?:that|the same) (?:date|day))\b", tail, re.I)
+    return bool(restore and (restore["subject"] or event).lower() == event.lower())
+
+
+def canceled_before(text):
+    cancel = CANCELED_BEFORE.search(text)
+    return cancel and not re.search(r"(?:\bnot|\bnever|n['’]t)\s+(?:\w+ly\s+)?$", text[:cancel.start()], re.I)
 
 
 def event_finished(tail, event):
@@ -109,16 +131,14 @@ def event_finished(tail, event):
         return False
     # "... but later canceled the workshop" does not cancel the hearing.
     rest = tail[done.end():]
-    obj = re.match(r"\s+((?:a|an|the|another|its)\s+\w+|it)\b", rest, re.I)
+    obj = re.match(r"\s+(?:(?P<article>a|an|the|another|its)\s+" + EVENT_MODS + r"(?P<object>\w+)|it)\b", rest, re.I)
     if obj:
-        if obj[1].lower() not in ("it", "the " + event, "the event"):
+        if obj["article"] and (obj["article"].lower() != "the" or obj["object"].lower() not in (event, "event")):
             return False
         rest = rest[obj.end():]
     if done["stop"] and not (done["reference"] or obj):
         return False
-    # A rescheduling only restores this date with an explicit reference.
-    return not re.match(r"\s*,?\s*(?:but|and)\s+(?:(?:has|was|is|now|since|been)\s+){0,5}"
-                        r"(?:reinstated|rescheduled)\s+for\s+(?:then|that (?:date|day))\b", rest, re.I)
+    return not reinstated(rest, event)
 
 
 def time_continues_clause(rest):
@@ -147,9 +167,18 @@ def reported_date(text, date, *, check_history=True) -> bool:
     tail = after[stamp.end():] if stamp else after
     if PREVIOUS.match(tail) or re.match(r"\s*(?:was|had been)\s+(?:the\s+)?(?:previous|prior|last|original)\b", tail, re.I):
         return check_history
-    dated = re.match(r"\s*(?:(?:special|regular|public)\s+){0,2}(meeting|hearing|session|event)\b", tail, re.I)
-    if dated and event_finished(tail[dated.end():], dated[1]):
-        return True
+    # Identify what the day belongs to on either side: "Dec. 21 hearing",
+    # "hearing scheduled for Dec. 21" or "the board will meet Dec. 21".
+    dated = DATED_EVENT.match(tail)
+    if dated:
+        follow = tail[dated.end():]
+        if event_finished(follow, dated[1]) or (canceled_before(before) and not reinstated(follow, dated[1])):
+            return True
+    linked = BEFORE_DATE.search(before)
+    if linked:
+        event = linked[1] or "meeting"
+        if event_finished(tail, event) or (canceled_before(before[:linked.start()]) and not reinstated(tail, event)):
+            return True
     if re.search(r"\bheld\s+(?:(?:its|the|our)\s+)?(?:last|prior|previous)\s+(?:(?:public|regular|special)\s+){0,2}"
                  r"(?:meeting|hearing|session|event)\s+on\s+$", before, re.I):
         return check_history
@@ -210,6 +239,10 @@ def dated_weekday(text, weekday, dates):
                     # A bare time, extra time range, purpose, or a new sentence
                     # ("Repairs will follow.") is still a date fragment.
                     if time_continues_clause(rest):
+                        if PREVIOUS.match(rest) or re.search(
+                                r"\b(?:library|store|school|city|county|council|board|office)\s+"
+                                r"(?:closed|opened|reopened|adjourned)\s+(?:on\s+)?$", text[:weekday.start()], re.I):
+                            continue
                         # "Saturday. May 16 at 6 p.m. The board will meet ..."
                         # can end a bare date fragment before a separate sentence.
                         # An explicit "On May 16" or past weekday starts a new clause.
@@ -258,10 +291,11 @@ def event_date(text: str, published: str) -> str | None:
         if d >= pub:
             found.append(d)
     if AHEAD.search(text):
-        if re.search(r"\btonight\b|\btoday\b", text, re.I):
-            found.append(pub)
-        if re.search(r"\bthis weekend\b", text, re.I):  # through that Sunday
-            found.append(pub + dt.timedelta(days=(6 - pub.weekday()) % 7))
+        for relative in re.finditer(r"\b(?:tonight|today|this weekend)\b", text, re.I):
+            if not reported_date(text, relative, check_history=False):
+                # A weekend listing stays current through Sunday.
+                days = (6 - pub.weekday()) % 7 if relative[0].lower() == "this weekend" else 0
+                found.append(pub + dt.timedelta(days=days))
         for w in weekdays:
             if reported_date(text, w) or dated_weekday(text, w, dates):
                 continue  # "Saturday, May 16" isn't necessarily this coming Saturday
