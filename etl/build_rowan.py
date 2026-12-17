@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 
 from build_meetings import clean_title, event_pages  # canceled-meeting titles, as CivicClerk writes them
-from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, kannapolis_today, log, write_json
 
 API = "https://rowancountync.api.civicclerk.com/v1"
 PAST_DAYS, FUTURE_DAYS = 400, 180
@@ -110,7 +110,7 @@ def apply_roster(board: list[dict], r: dict | None) -> tuple[list[dict], dict | 
 def main() -> None:
     info = json.loads((MANUAL / "rowan.json").read_text())
     portal = info["portal"]
-    today = dt.date.today()
+    today = kannapolis_today()
     lo, hi = (today - dt.timedelta(days=PAST_DAYS)).isoformat(), (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
     events = event_pages(get, {
         "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z and categoryName eq '{CATEGORY}'",
@@ -157,7 +157,7 @@ def main() -> None:
         board = json.loads(prev.read_text()).get("members", []) if prev.exists() else []
     board, roster_note = apply_roster(board, info.get("roster"))
     write_json("rowan.json", {**{k: v for k, v in info.items() if k not in ("_source", "roster")}, "meetings": meetings, "members": board, "roster_note": roster_note, "members_page": MEMBERS_PAGE,
-                              "generated": dt.datetime.now().strftime("%Y-%m-%d")})
+                              "generated": today.isoformat()})
 
 
 if __name__ == "__main__":
