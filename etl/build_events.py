@@ -123,7 +123,7 @@ def words(t: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", t.lower())) - STOP
 
 
-def explore_events(city: list[dict]) -> list[dict]:
+def explore_events(city: list[dict], holiday: dict | None = None) -> list[dict]:
     """Kannapolis events from Explore Cabarrus (build_explore.py, which runs first), as this calendar's entries, tagged
     `source: "explore"`. One the City lists too (a City event on the same day whose title shares most of its words:
     "Kannapolis Christmas Parade" and "Christmas Parade") is left to the City's listing."""
@@ -136,6 +136,16 @@ def explore_events(city: list[dict]) -> list[dict]:
     for c in city:
         dates_by_title.setdefault(c["title"], set()).update(c["dates"])
     city_words = [(dates, words(title)) for title, dates in dates_by_title.items()]
+
+    # A county calendar can still list a holiday closure missing from the RSS.
+    # Match the park's name as well as the show's, not unrelated holiday events.
+    holiday = holiday or {}
+    place = holiday.get("place")
+    park = place.split(",")[0].strip().casefold() if isinstance(place, str) else ""
+    shut = {d for d in holiday.get("closed") or [] if isinstance(d, str)}
+    shut.update(c["date"] for c in holiday.get("weather_closed") or []
+                if isinstance(c, dict) and isinstance(c.get("date"), str))
+
     def optional_text(value):
         return value.strip() if isinstance(value, str) and value.strip() else None
 
@@ -166,13 +176,26 @@ def explore_events(city: list[dict]) -> list[dict]:
         dates = [start + dt.timedelta(days=k) for k in range(n)]
         iso = [d.isoformat() for d in dates]
         w = words(e["title"])
-        if w and any(not ds.isdisjoint(iso) and other and len(w & other) / min(len(w), len(other)) >= 0.6
-                     for ds, other in city_words):
-            continue
+        # A City date takes priority, not the rest of the county's run.
+        covered = set()
+        for ds, other in city_words:
+            if w and other and not ds.isdisjoint(iso) and len(w & other) / min(len(w), len(other)) >= 0.6:
+                covered.update(ds)
+        venue = optional_text(e.get("venue"))
+        if park and venue and venue.casefold() == park and w in (
+                {"celebration", "lights"}, {"celebration", "lights", "winterland", "express"}):
+            covered.update(shut)
+        if covered:
+            dates = [d for d in dates if d.isoformat() not in covered]
+            if not dates:
+                continue
+            if len(dates) < n:  # a single overnight start is kept whole or skipped above
+                start, end = dates[0], dates[-1]
+                iso = [d.isoformat() for d in dates]
         clock = opening.strftime("%H:%M") if opening else None
         first = clock or "00:00"
         last = closing.strftime("%H:%M") if overnight else first
-        ev = {"title": e["title"], "category": "Events", "location": optional_text(e.get("venue")), "time": clock, "duration_min": dur,
+        ev = {"title": e["title"], "category": "Events", "location": venue, "time": clock, "duration_min": dur,
               "start": f"{start}T{first}", "end": f"{end}T{last}",
               "dates": iso, "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
               "admission": optional_text(e.get("admission"))}
@@ -241,7 +264,8 @@ def main() -> None:
         events.append(ev)
     # Nights the City closed the Celebration of Lights for weather (data/manual/parks.json holiday.weather_closed):
     # the calendar feed isn't updated for these, so take them out of the series and say why.
-    closed = json.loads((MANUAL / "parks.json").read_text()).get("holiday", {}).get("weather_closed", [])
+    holiday = json.loads((MANUAL / "parks.json").read_text()).get("holiday", {})
+    closed = holiday.get("weather_closed", [])
     for ev in events:
         if closed and "celebration of lights" in ev["title"].lower():
             shut = [c for c in closed if c["date"] in ev["dates"]]
@@ -255,7 +279,7 @@ def main() -> None:
                 if len(ev["dates"]) > 1:
                     ev["recurrence"] = summarize([dt.date.fromisoformat(d) for d in ev["dates"]], evening=(ev["time"] or "") >= "17:00")
     city = len(events)
-    events += explore_events(city_listings)
+    events += explore_events(city_listings, holiday)
     events.sort(key=lambda e: (e["start"], e["title"], e["url"], e.get("source", ""), e["location"] or "",
                                e["category"], e["time"] or "", e["end"], e["canceled"], e["dates"],
                                e["duration_min"] or 0, e.get("admission") or ""))
