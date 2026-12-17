@@ -42,6 +42,83 @@ class AlertReplayTest(unittest.TestCase):
             fallback.assert_not_called()
         return json.loads(self.path.read_bytes())["stories"]
 
+    def test_one_unreadable_record_does_not_block_fresh_and_saved_stories(self):
+        first, = self.refresh(self.item(self.lead))
+        new = self.item("https://www.wbtv.com/news/market/", "market", day=1)
+        for broken in (None, {**first, "date": "2026-02-30"}, {**first, "title": ""},
+                       {**first, "links": []}, {**first, "links": [{"url": ""}]}):
+            with self.subTest(broken=broken):
+                common.PROBLEMS.clear()
+                self.path.write_text(json.dumps({"stories": [broken, first]}))
+                stories = self.refresh(new)
+                self.assertEqual([s["title"] for s in stories], ["Kannapolis winter concert: market", first["title"]])
+                self.assertEqual(stories[1], first)
+                self.assertTrue(any("couldn't read" in msg for msg in common.PROBLEMS))
+
+    def test_a_partial_secondary_does_not_erase_an_outlet_or_block_a_correction(self):
+        story, = self.refresh(self.item(self.lead), self.item(self.other, day=1))
+        lead, other = story["links"]
+        story["links"] = [lead, None, other]
+        self.path.write_text(json.dumps({"stories": [story]}))
+        result, = self.refresh(self.item(self.other, "Monday", day=1, edited=2))
+        self.assertEqual(result["links"][0], lead)
+        self.assertEqual([x["outlet"] for x in result["links"]], ["WBTV", "WCNC"])
+        self.assertEqual(result["links"][1]["title"], "Kannapolis winter concert: Monday")
+
+    def test_a_missing_lead_never_attaches_its_words_to_a_different_outlet(self):
+        story, = self.refresh(self.item(self.lead), self.item(self.other, "Monday", day=1))
+        other = story["links"][1]
+        story.update(links=[None, other], image="old.jpg", image_from="WBTV", focus=[0.4, 0.2])
+        self.path.write_text(json.dumps({"stories": [story]}))
+        result, = self.refresh()
+        self.assertEqual(result["links"], [other])
+        self.assertEqual(result["title"], other["title"])
+        self.assertFalse(result.get("excerpt"))
+        self.assertFalse(any(k in result for k in ("image", "image_from", "focus")))
+
+    def test_no_readable_replacement_does_not_overwrite_or_prune(self):
+        for saved in ({"stories": [None]}, {"stories": {}}, {}):
+            with self.subTest(saved=saved):
+                self.path.write_text(json.dumps(saved))
+                before = self.path.read_bytes()
+                with patch.object(alerts, "add_pictures") as pictures, self.assertRaises(ValueError):
+                    self.refresh()
+                self.assertEqual(self.path.read_bytes(), before)
+                pictures.assert_not_called()
+
+    def test_replay_checks_each_saved_link_once_and_only_retained_stories_claim_pages(self):
+        story, = self.refresh(self.item(self.lead))
+        def one(i):
+            link = {**story["links"][0], "url": f"https://www.wbtv.com/news/story-{i}/"}
+            return {**story, "links": [link]}
+
+        rows = [one(i) for i in range(20)]
+        duplicate = {**story, "links": rows[0]["links"] + rows[-1]["links"]}
+        self.path.write_text(json.dumps({"stories": [rows[0], duplicate, *rows[1:]]}))
+        with patch.object(alerts, "page_key", wraps=alerts.page_key) as key:
+            self.assertEqual(self.refresh(), rows)
+            self.assertLessEqual(key.call_count, len(rows) + 2)
+
+    def test_incomplete_revision_metadata_falls_back_to_the_legacy_publication_day(self):
+        story, = self.refresh(self.item(self.lead))
+        story.update(updated="not set")
+        story["links"][0]["source_time"] = ""
+        self.path.write_text(json.dumps({"stories": [story]}))
+        result, = self.refresh(self.item(self.lead, "Sunday", edited=1))
+        self.assertEqual(result["title"], "Kannapolis winter concert: Sunday")
+        self.assertNotIn("updated", result)
+        self.assertEqual(result["date"], self.day.isoformat())
+
+    def test_a_legacy_lead_can_reuse_its_story_title_but_not_for_other_outlets(self):
+        story, = self.refresh(self.item(self.lead), self.item(self.other, day=1))
+        for link in story["links"]:
+            del link["title"]
+        self.path.write_text(json.dumps({"stories": [story]}))
+        restored, = self.refresh()
+        self.assertEqual([l["outlet"] for l in restored["links"]], ["WBTV"])
+        self.assertEqual(restored["links"][0]["title"], story["title"])
+        self.assertEqual(restored["excerpt"], story["excerpt"])
+
     def test_lead_correction_replaces_stale_text_but_not_the_story_date(self):
         first = self.item(self.lead)
         self.refresh(first, self.item(self.other, day=1))
