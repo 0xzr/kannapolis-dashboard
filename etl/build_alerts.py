@@ -443,16 +443,77 @@ def refresh_link(story: dict, link: dict, hit: dict) -> None:
         story["title"] = hit["title"]
 
 
+def read_stories(saved: dict, cutoff: str) -> tuple[list[dict], int]:
+    """Keep the first in-window copy. A damaged record cannot claim a page or block its siblings."""
+    if not isinstance(saved, dict) or not isinstance(saved.get("stories"), list):
+        raise ValueError("expected a list of saved alert stories")
+
+    def dated(day):
+        try:
+            return isinstance(day, str) and dt.date.fromisoformat(day).isoformat() == day
+        except ValueError:
+            return False
+
+    def text(value):
+        return isinstance(value, str) and value.strip()
+
+    def readable(link):
+        if not isinstance(link, dict) or not all(text(link.get(k)) for k in ("url", "title", "outlet")):
+            return False
+        try:
+            return bool(urllib.parse.urlsplit(link["url"]).hostname)
+        except ValueError:
+            return False
+
+    stories, seen, damaged = [], set(), 0
+    for s in saved["stories"]:
+        if not isinstance(s, dict) or not dated(s.get("date")):
+            damaged += 1
+            continue
+        if s["date"] < cutoff:
+            continue  # an expired copy cannot block a recent issue of the same page
+        old = s.get("links")
+        if not isinstance(old, list) or not old:
+            damaged += 1
+            continue
+        # Old lead links sometimes rely on the story headline. It isn't a secondary's headline.
+        if isinstance(old[0], dict) and "title" not in old[0] and text(s.get("title")):
+            old[0]["title"] = s["title"]
+        links = [l for l in old if readable(l)]
+        if not links:
+            damaged += 1
+            continue
+        partial = len(links) != len(old)
+        s["links"] = links
+        if links[0] is not old[0]:
+            # Don't attribute the missing lead's words or photo to another publication.
+            s.update(title=links[0]["title"], excerpt="")
+            for key in ("image", "image_from", "focus", "image_checked"):
+                s.pop(key, None)
+        if not text(s.get("title")):
+            s["title"], partial = links[0]["title"], True
+        if "updated" in s and not dated(s["updated"]):
+            s.pop("updated")
+            partial = True
+        for link in links:
+            if "source_time" in link and type(link["source_time"]) not in (int, float):
+                link.pop("source_time")  # same day-only fallback as a legacy link
+                partial = True
+        damaged += int(partial)
+        pages = {page_key(l["url"]) for l in links}
+        if seen.isdisjoint(pages):
+            stories.append(s)
+            seen.update(pages)
+    if damaged:
+        log(f"alerts: couldn't read all fields in {damaged} saved story record(s)")
+    return stories, damaged
+
+
 def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
     cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
-    stories = []
-    for s in json.loads(prev.read_text()).get("stories", []) if prev.exists() else []:  # one story saved twice: keep the first
-        if s["date"] < cutoff:
-            continue  # an expired copy cannot block a recent issue of the same page
-        if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
-            stories.append(s)
+    stories, damaged = read_stories(json.loads(prev.read_text()), cutoff) if prev.exists() else ([], 0)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
     new, dropped, got = [], {}, []
     if not feed:
@@ -500,6 +561,8 @@ def main(seed: list[dict] | None = None) -> None:
             stories.append(match)
         known[key] = match, link
     stories.sort(key=lambda s: s["date"], reverse=True)
+    if not stories and damaged:
+        raise ValueError("no readable replacement for damaged alert stories")
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")
     add_pictures(stories)
