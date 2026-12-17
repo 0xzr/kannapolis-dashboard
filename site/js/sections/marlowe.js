@@ -66,10 +66,14 @@ export function marloweTile(M, size, head) {
   const show = near ? h("p", { class: "tile-meta km-near" }, "🎸 Nearest show: ", h("b", {}, `${near.city.replace(/, (NC|SC)$/, " $1")}`), ` · ${near.venue} · ${day(near.date)}`) : null;
   const outHead = h("div", { class: "mini-head" }, st.out ? "From the album" : `Out now from the album · ${songs.length} of ${A.songs.length}`);
   if (size === "m") return h("div", { class: "tile-body" }, top, lead, list(2));
-  if (size === "l") return h("div", { class: "tile-body" }, top, lead, outHead, list(4), show);
+  const v = M.videos?.[0];
+  // Large: his newest video beside the album and songs where the tile is wide enough (Brad, Dec. 16, 2026: "plenty of
+  // room on right side"); it plays right on the tile, so people stay. A narrow Large tile (phones) hides it.
+  if (size === "l") return h("div", { class: "tile-body km-lwrap" }, top, h("div", { class: "km-l" },
+    h("div", { class: "km-col" }, lead, outHead, list(4), show),
+    v ? h("div", { class: "km-col km-l-vid" }, h("div", { class: "mini-head" }, "Newest video"), video(v)) : null));
   // XL: three columns: the album and his Carolina shows, the songs out now, his newest video (plays right here)
   const carolina = upcomingShows(M, now).filter((x) => NEAR.test(x.city));
-  const v = M.videos?.[0];
   return h("div", { class: "tile-body" }, top, h("div", { class: "km-xl" },
     h("div", { class: "km-col" }, lead,
       carolina.length ? [h("div", { class: "mini-head km-gap" }, `In the Carolinas · ${carolina.length} show${carolina.length > 1 ? "s" : ""}`),
