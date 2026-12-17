@@ -13,6 +13,7 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import timedelta
 
 from common import OUT, USER_AGENT, log, write_json
 import build_meetings as bm
@@ -103,20 +104,28 @@ def main() -> None:
         older = older_council_meetings([v["date"] for v in videos if not v["_m"]], cal)
     except Exception as e:  # noqa: BLE001
         log(f"videos: couldn't look up older meetings in CivicClerk ({e})")
-        older = {}
-    today = dt.date.today().isoformat()
+        older = None  # a failed lookup is not confirmation that the archive has no entry
+    day = bm.kannapolis_today()
+    today = day.isoformat()
+    archive_before = (day - timedelta(days=bm.PAST_DAYS)).isoformat()
     read = 0
     for v in videos:
-        m = v.pop("_m") or older.get(v["date"]) or {}
+        m = v.pop("_m") or (older or {}).get(v["date"]) or {}
         if m and not v["agenda"]:
             v.update({"start": m.get("start") or v["start"], "agenda": (m.get("agenda") or {}).get("url"),
                       "minutes": (m.get("minutes") or {}).get("url") if isinstance(m.get("minutes"), dict) else m.get("minutes"),
                       "meeting_url": m.get("meeting_url")})
         # The agenda's sections and items: kept from earlier runs once the meeting is past; read when new or upcoming.
         old = prev.get(v["id"], {})
+        if old.get("date") not in (None, v["date"]):
+            old = {}  # A reused recording id is not sufficient to identify a meeting.
+        if not m and older is None and v["date"] < archive_before and old.get("date") == v["date"]:
+            # Outside the calendar's coverage, retain only the meeting metadata
+            # for this exact recording and date, not the old feed title or views.
+            v.update({k: old[k] for k in ("start", "agenda", "minutes", "meeting_url") if old.get(k)})
         if v["agenda"] and old.get("agenda") not in (None, v["agenda"]):
             old = {}  # The recording now links to a replacement agenda.
-        if old.get("agenda_items") and v["date"] < today:
+        if v["agenda"] and old.get("agenda_items") and v["date"] < today:
             v["agenda_items"] = old["agenda_items"]
         elif m.get("id") and v["agenda"]:
             try:
