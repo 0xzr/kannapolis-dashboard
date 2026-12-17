@@ -58,8 +58,9 @@ export function marloweTile(M, size, head) {
   const lead = h("div", { class: "km-lead" }, cover, h("div", {},
     h("div", { class: `bb-next-label${st.days === 0 ? " cm-live" : ""}` }, st.label),
     h("div", { class: "km-title" }, A.title),
-    h("div", { class: "km-when" }, st.text),
-    size !== "s" ? ext(A.url, "▶ Listen on Apple Music ↗", "km-apple") : null));
+    h("div", { class: "km-when" }, st.text)));
+  // No Listen on Apple Music button on the tile (Brad, Dec. 16, 2026: a tap should open the widget, not send people off
+  // to Apple Music right away); it's in the window, like George Clinton's.
   if (size === "s") return h("div", { class: "tile-body" }, top, lead);
   const list = (n) => h("ul", { class: "km-songs", role: "list" }, songs.slice(0, n).map((s) => songRow(s, now)));
   const show = near ? h("p", { class: "tile-meta km-near" }, "🎸 Nearest show: ", h("b", {}, `${near.city.replace(/, (NC|SC)$/, " $1")}`), ` · ${near.venue} · ${day(near.date)}`) : null;
