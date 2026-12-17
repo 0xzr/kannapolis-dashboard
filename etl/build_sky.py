@@ -392,6 +392,12 @@ def main() -> None:
     if out.get("orbit_read", "")[:10] != today.isoformat():  # the orbit file: once a day
         try:
             states = oem_states(get(OEM, "application/xml"))
+            # A valid day with no sightings is cacheable. An unreadable file
+            # or one entirely outside the ten-day window is not that forecast.
+            start = now.timestamp()
+            end = start + dt.timedelta(days=10).total_seconds()
+            if len(states) < 2 or max(start, states[0][0]) >= min(end, states[-1][0]):
+                raise ValueError("no station data covering the forecast window")
             out["passes"], out["orbit_read"] = station_passes(states), now.isoformat(timespec="minutes")
             log(f"sky: {len(states)} station positions read, {len(out['passes'])} passes likely visible in the next 10 days")
         except Exception as e:
