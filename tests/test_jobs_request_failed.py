@@ -102,6 +102,19 @@ class HarvestTests(unittest.TestCase):
 
 
 TODAY = dt.date(2026, 12, 17)
+
+
+class _Today(dt.date):
+    @classmethod
+    def today(cls):
+        return TODAY
+
+
+def on_the_day():
+    """Run on TODAY, however build_jobs reads the date: Kannapolis's day where it has kannapolis_today, else date.today()."""
+    if hasattr(jobs, "kannapolis_today"):
+        return patch.object(jobs, "kannapolis_today", lambda: TODAY)
+    return patch.object(jobs, "dt", types.SimpleNamespace(date=_Today, datetime=dt.datetime, timedelta=dt.timedelta))
 KEPT = [
     {
         "title": "CDL A Delivery Driver",
@@ -151,9 +164,9 @@ def refresh(**fetches):
                 MANUAL=manual,
                 OUT=root,
                 log=lambda _: None,
-                kannapolis_today=lambda: TODAY,
                 school_bus_rules=lambda: rules,
             ),
+            on_the_day(),
             patch.object(jobs, "write_json") as save,
             scrapers(**fetches),
             quiet(io.StringIO()),
