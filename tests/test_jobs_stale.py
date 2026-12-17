@@ -85,6 +85,34 @@ class JobsStaleTests(unittest.TestCase):
                     data, _ = refresh(stale, 8, **options)
                     self.assertEqual(data["employers"][0]["jobs"], [])
 
+    def test_unavailable_filter_cannot_keep_advertising_a_failed_employers_expired_opening(self):
+        initial, _ = refresh(prior(), 0, daily=True)
+        with patch.object(jobs, "school_bus", side_effect=RuntimeError("missing filter")):
+            recent, _ = refresh(initial, 7, fail=True)
+            expired, reads = refresh(recent, 8, daily=True)
+        day7 = recent["school_bus"]["districts"][0]
+        day8 = expired["school_bus"]["districts"][0]
+        self.assertEqual([j["url"] for j in day7["jobs"]], [OPENING["url"]])
+        self.assertEqual((day8["jobs"], expired["employers"][0]["jobs"]), ([], []))
+        self.assertTrue(day7["error"] and day8["error"])
+        self.assertEqual(day8["fetched"], MONDAY.isoformat())
+        self.assertEqual(reads, [DAILY["scraper"]])
+
+    def test_a_saved_filter_result_cannot_revive_a_replaced_or_reclassified_role(self):
+        initial, _ = refresh(prior(), 0, daily=True)
+        with patch.object(jobs, "school_bus", side_effect=RuntimeError("missing filter")):
+            replaced, _ = refresh(initial, 1)
+            unchanged, _ = refresh(initial, 8, daily=True)
+            initial["employers"][0]["jobs"][0]["title"] = "Bus Mechanic"
+            changed, _ = refresh(initial, 8, daily=True)
+        self.assertEqual(unchanged["school_bus"], initial["school_bus"])
+        self.assertEqual(changed["school_bus"]["districts"][0]["jobs"], [])
+        self.assertEqual(replaced["school_bus"]["districts"][0]["jobs"], [])
+        self.assertEqual(len(replaced["employers"][0]["jobs"]), 1)
+        recovered, _ = refresh(replaced, 2)
+        self.assertEqual([j["url"] for j in recovered["school_bus"]["districts"][0]["jobs"]],
+                         ["https://example.org/current"])
+
     def test_healthy_untouched_employer_never_loses_openings_due_to_a_partial_run(self):
         data, _ = refresh(prior(), 8, daily=True)
         self.assertEqual(data["employers"][0]["jobs"], [OPENING])
