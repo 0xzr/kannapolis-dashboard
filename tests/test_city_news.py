@@ -18,6 +18,44 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_scheduled_subject_after_a_clock_can_start_with_a_proper_name(self):
+        for clause in ("City Council convenes for its next meeting.", "the next hearing takes place.",
+                       "The Board will hold a public hearing.", "the library reopens."):
+            text = "The board met Saturday. On May 16 at 6 p.m. " + clause
+            self.assertEqual(frontpage.event_date(text, "2026-12-16"), "2027-05-16", text)
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m. Repairs will follow.",
+                                               "2026-12-16"))
+
+    def test_a_chosen_day_can_be_explicitly_scheduled_in_the_next_sentence(self):
+        start = "The board approved May 16 as the date. "
+        for ending in ("The next hearing will be held then.", "The meeting is scheduled for then.",
+                       "A hearing is scheduled for that date.", "The board will meet on that date."):
+            self.assertEqual(frontpage.event_date(start + ending, "2026-12-16"), "2027-05-16", ending)
+        for ending in ("The festival will return.", "The hearing is not scheduled for then.",
+                       "The board will meet next week.", "The vote ended. A hearing is scheduled for then."):
+            self.assertIsNone(frontpage.event_date(start + ending, "2026-12-16"), ending)
+
+    def test_interposed_time_does_not_change_a_choice_of_dates(self):
+        for owner in ("The parks committee", "The board"):
+            for clock in ("", " at 6 p.m.", " at 6 PM,", " at 18:00"):
+                start = owner + " approved May 16" + clock + " as the date"
+                for ending in (" for the previous meeting.", ". The previous meeting was held then."):
+                    self.assertIsNone(frontpage.event_date(start + ending, "2026-12-16"), start + ending)
+                self.assertEqual(frontpage.event_date(start + " for the next hearing.", "2026-12-16"),
+                                 "2027-05-16", start)
+
+    def test_a_special_hearing_can_be_scheduled_but_the_vote_can_still_be_past(self):
+        for event in ("a special hearing", "its regular meeting", "a special public hearing"):
+            self.assertEqual(frontpage.event_date("The board approved May 16 for " + event, "2026-12-16"),
+                             "2027-05-16", event)
+            self.assertIsNone(frontpage.event_date("The board approved on May 16 for " + event, "2026-12-16"))
+
+    def test_indefinite_article_does_not_make_a_prior_meeting_upcoming(self):
+        start = "The board approved May 16 as the date for a "
+        for adjective in ("prior", "previous", "past"):
+            self.assertIsNone(frontpage.event_date(start + adjective + " meeting", "2026-12-16"), adjective)
+        self.assertEqual(frontpage.event_date(start + "special meeting", "2026-12-16"), "2027-05-16")
+
     def test_a_completed_choice_is_not_automatically_next_years_event(self):
         pub = "2026-12-16"
         for text in ("The board approved May 16 as the date.",
