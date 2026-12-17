@@ -57,6 +57,66 @@ class LibraryHorizon(unittest.TestCase):
         self.collect(rows, feed)
         self.assertEqual(parse_qs(urlsplit(feed.call_args.args[0]).query)["start_date"], ["2026-12-19"])
 
+    def test_old_closure_does_not_fetch_a_year_of_unrelated_programs(self):
+        saved = {"start": "2025-09-04T12:00", "end": "2027-01-02T12:00", "closure": True}
+        current = {**program(2), "title": "Kannapolis closing early at 5 PM",
+                   "start_date": "2025-09-04 12:00:00", "end_date": "2026-12-31 15:00:00"}
+        for withdrawn in (False, True):
+            requests = []
+
+            def feed(url):
+                query = parse_qs(urlsplit(url).query)
+                start, end = [dt.date.fromisoformat(query[k][0]) for k in ("start_date", "end_date")]
+                requests.append((start, end))
+                if (end - start).days > 60:  # a busy year: too many pages, even at 50 per page
+                    n = len(requests)
+                    return {"total_pages": 30, "total": 1500, "next_rest_url": url + "&next=1",
+                            "events": [program(i) for i in range(50*n, 50*n+50)]}
+                if start <= dt.date(2025, 9, 4) <= end:
+                    return {"events": [], "total": 0} if withdrawn else {"events": [current]}
+                return {"events": [program(1)]}
+
+            rows = self.collect([saved, saved], feed)
+            self.assertEqual([r["end"] for r in rows if r["closure"]], [] if withdrawn else ["2026-12-31T15:00"])
+            self.assertEqual([r["title"] for r in rows if not r["closure"]], ["Story time"])
+            self.assertEqual(len(requests), 2)
+            self.assertTrue(all((end - start).days <= lib.DAYS + 7 for start, end in requests))
+
+    def test_named_branch_closures_do_not_apply_to_the_entire_county(self):
+        notices = ["Kannapolis closing early at 5 PM", "Kannapolis Library closed",
+                   "Afton Ridge closes at 5 PM", "CONCORD LIBRARY CLOSED", "All libraries closed",
+                   "Kannapolis reading group", "Kannapolis Library and Midland Library closed",
+                   "Kannapolis closing early at 5 PM (AFT)"]
+        rows = [{**program(i), "title": name} for i, name in enumerate(notices)]
+        got = self.collect([], lambda _: {"events": rows})
+        self.assertEqual({r["url"]: r["branch"] for r in got},
+                         {r["url"]: branch for r, branch in zip(rows, ["KAN", "KAN", "AFT", "CON", None, None, None, "AFT"])})
+
+    def test_historical_window_does_not_duplicate_or_replace_current_results(self):
+        before = {"start": "2025-12-04T12:00", "end": "2027-01-02T12:00", "closure": True}
+        notice = {**program(2), "title": "KAN CLOSED", "start_date": "2025-12-04 12:00:00",
+                  "end_date": "2026-12-31 15:00:00"}
+        reply = Mock(side_effect=[{"events": [program(1), notice]}, {"events": [notice, program(1)]}])
+        self.assertEqual([r["title"] for r in self.collect([before], reply)], ["KAN CLOSED", "Story time"])
+
+    def test_missing_historical_page_is_not_a_confirmed_withdrawal(self):
+        before = {"start": "2025-12-04T12:00", "end": "2027-01-02T12:00", "closure": True}
+        for partial in [{}, {"events": []}, {"events": [], "total": 1},
+                        {"events": [], "total": 0, "next_rest_url": "more"}]:
+            with self.subTest(partial=partial):
+                reply = Mock(side_effect=[{"events": [program(1)]}, partial])
+                with self.assertRaises(RuntimeError):
+                    self.collect([before], reply)
+                self.writer.assert_not_called()
+
+    def test_one_shared_budget_across_current_and_old_dates(self):
+        before = {"start": "2025-12-04T12:00", "end": "2027-01-02T12:00", "closure": True}
+        reply = Mock(side_effect=[{"events": [program(1)]}, {"events": [program(2)], "next_rest_url": "more"}])
+        with patch.object(lib, "MAX_PAGES", 2), self.assertRaisesRegex(RuntimeError, "page limit"):
+            self.collect([before], reply)
+        self.assertEqual(reply.call_count, 2)
+        self.writer.assert_not_called()
+
     def test_unknown_page_count_has_a_budget_and_never_writes_a_truncated_calendar(self):
         def replies(limit):
             page = 0
