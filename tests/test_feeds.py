@@ -112,10 +112,29 @@ class FeedTest(unittest.TestCase):
     def test_same_url_atom_tie_is_order_independent_and_respects_updates(self):
         one = entry("wbtv.com", "2026-12-10T17:00:00Z", "Kannapolis winter")
         two = one.replace("winter", "autumn")
-        self.assertEqual(alerts.hits(atom([one, two])), alerts.hits(atom([two, one])))
+        tied = alerts.hits(atom([one, two]))
+        self.assertEqual([h["title"] for h in tied], ["Kannapolis winter"])
+        self.assertEqual(tied, alerts.hits(atom([two, one])))
         revised = two.replace("<link", "<updated>2026-12-10T18:00:00Z</updated><link")
         for batch in ([revised, one], [one, revised]):
             self.assertEqual([h["title"] for h in alerts.hits(atom(batch))], ["Kannapolis autumn"])
+
+    def test_latest_edit_wins_without_changing_publication_or_syndication_order(self):
+        revised = entry("wbtv.com", "2026-12-10T22:00:00Z", "Kannapolis revised")
+        revised = revised.replace("<link", "<updated>2026-12-12T17:00:00Z</updated><link")
+        stale = entry("wbtv.com", "2026-12-11T16:00:00Z", "Kannapolis outdated")
+        second = entry("wcnc.com", "2026-12-11T15:00:00Z", "Kannapolis concert")
+        for batch in ([stale, second, revised], [revised, second, stale]):
+            actual = [(h["title"], h["date"]) for h in alerts.hits(atom(batch))]
+            self.assertEqual(actual, [("Kannapolis revised", "2026-12-10"), ("Kannapolis concert", "2026-12-11")])
+
+    def test_stale_edit_stamp_cannot_demote_a_new_issue_or_resurrect_replaced_copy(self):
+        old = entry("wbtv.com", "2026-12-10T18:00:00Z", "Kannapolis old edition")
+        new = entry("wbtv.com", "2026-12-11T12:00:00Z", "Regional edition")
+        new = new.replace("<link", "<updated>2026-12-10T15:00:00Z</updated><link")
+        chosen = alerts.hits(atom([new, old]))
+        self.assertEqual([h["title"] for h in chosen], ["Regional edition"])
+        self.assertEqual(alerts.keep(chosen[0]), "not about Kannapolis")
 
     def test_compass_reordering_same_day_ties_does_not_change_saved_news(self):
         (self.root / "compass.json").write_text(json.dumps({"feed": "https://example.org/feed"}))

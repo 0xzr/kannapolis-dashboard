@@ -117,11 +117,14 @@ def ordered_pages(rows) -> list[dict]:
     for published, updated, h in rows:
         # If no timestamp distinguishes revisions, prefer a populated excerpt
         # and a stable content tie-break instead of relying on publisher order.
-        key = (published, updated, bool(h["excerpt"]), h["title"], h["excerpt"])
+        # An edit can correct an earlier publication. A stale update field
+        # must not make a later publication appear older than it is.
+        key = (max(published, updated), published, bool(h["excerpt"]), h["title"], h["excerpt"])
         url = h["url"]
         if url not in latest or key > latest[url][0]:
             latest[url] = key, h
-    return [h for _, h in sorted(latest.values(), key=lambda pair: (pair[0][0], pair[1]["url"]))]
+    # An edit does not promote a story ahead of an earlier outlet.
+    return [h for _, h in sorted(latest.values(), key=lambda pair: (pair[0][1], pair[1]["url"]))]
 
 
 def hits(xml: bytes) -> list[dict]:
