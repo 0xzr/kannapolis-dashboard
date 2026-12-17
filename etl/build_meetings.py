@@ -22,7 +22,8 @@ API = "https://kannapolisnc.api.civicclerk.com/v1"
 PORTAL = "https://kannapolisnc.portal.civicclerk.com"
 UA = USER_AGENT
 PAST_DAYS, FUTURE_DAYS = 62, 180
-CANCELED = re.compile(r"^\s*cancel+ed\s*[-–:]\s*", re.I)
+CANCELED = re.compile(r"^\s*cancell?ed(?:\s*[-–—:]\s*|$)", re.I)
+CANCELED_END = re.compile(r"(?:\s+[-–—]\s*cancell?ed|\s*\(cancell?ed\))$", re.I)
 
 
 def get(path: str, params: dict, retries: int = 3) -> dict:
@@ -77,7 +78,8 @@ def clean_title(name: str) -> tuple[str, bool]:
     """'Canceled- September 01, 2026, Board of Adjustment' -> ('Board of Adjustment', True)."""
     name = (name or "").strip() or "Untitled meeting"
     if not CANCELED.match(name):
-        return name, False
+        rest, marked = CANCELED_END.subn("", name)
+        return rest.strip() or name, bool(marked)
     rest = CANCELED.sub("", name)
     # Drop a leading date like "September 01, 2026," that CivicClerk puts in canceled titles.
     rest = re.sub(r"^[A-Z][a-z]+ \d{1,2}, \d{4},?\s*", "", rest)
@@ -170,7 +172,8 @@ def main() -> None:
     events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
     prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
-    prev = {m["id"]: m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
+    # Use the same identity as event_pages: CivicClerk IDs may be numbers or strings.
+    prev = {str(m["id"]): m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
@@ -183,9 +186,12 @@ def main() -> None:
             log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
                 f"{', speakers from the floor' if m['speakers'] else ''}")
         except Exception as e:  # the meeting still shows; the widget waits for its agenda (or keeps the last one read)
-            old = prev.get(m["id"], {})
-            if ((old.get("agenda") or {}).get("url") not in (None, m["agenda"]["url"])
-                    or old.get("agenda_page") not in (None, m["agenda_page"])):
+            old = prev.get(str(m["id"]), {})
+            old_url = (old.get("agenda") or {}).get("url")
+            old_page = old.get("agenda_page")
+            # Across an ID type change, require a matching file reference too.
+            if (old_url not in (None, m["agenda"]["url"]) or old_page not in (None, m["agenda_page"])
+                    or (old.get("id") != m["id"] and not old_url and not old_page)):
                 old = {}  # Don't advertise a superseded hearing under the replacement file.
             kept = {k: old[k] for k in ("agenda_items", "speakers") if k in old}
             m.update(kept)
