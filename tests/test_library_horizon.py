@@ -34,6 +34,83 @@ class LibraryHorizon(unittest.TestCase):
         self.writer.assert_called_once()
         return self.writer.call_args.args[1]["events"]
 
+    def test_shared_archive_permalink_does_not_supply_an_unrelated_performance(self):
+        source = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+                  "end_date": "2027-01-01 12:00:00"}
+        current = self.collect([], Mock(return_value={"events": [source]}))[0]
+        unrelated = {**source, "id": 3, "title": "CON CLOSED", "start_date": "2026-11-25 12:00:00"}
+        later = {**source, "id": 4, "title": "AFT CLOSED", "start_date": "2026-11-24 15:00:00"}
+        for old in ([unrelated, source, later], [source, later, unrelated], [unrelated, later]):
+            with self.subTest(rows=len(old)):
+                feed = Mock(side_effect=[{"events": [program(1)]}, {"events": old}])
+                rows = self.collect([current], feed)
+                self.assertEqual([e["title"] for e in rows if e["closure"]], ["KAN CLOSED"] if source in old else [])
+                self.assertEqual(feed.call_count, 2)
+
+    def test_same_calendar_day_cannot_match_a_different_saved_link(self):
+        before = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True,
+                  "url": program(2)["url"]}
+        other = {**program(3), "title": "CON CLOSED", "start_date": "2026-11-24 12:00:00",
+                 "end_date": "2027-01-01 12:00:00"}
+        feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [other]}])
+        self.assertEqual([e["title"] for e in self.collect([before], feed)], ["Story time"])
+
+    def test_only_a_newer_copy_can_supersede_the_normal_lookup(self):
+        before = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True,
+                  "url": program(2)["url"]}
+        normal = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+                  "end_date": "2027-01-02 12:00:00", "modified_utc": "2026-12-25 15:00:00"}
+        new = {**normal, "end_date": "2026-12-29 12:00:00", "modified_utc": "2026-12-25 16:30:00"}
+        for old, ends in ((new, ["2026-12-29T12:00"]), ({**new, "status": "draft"}, []),
+                          ({**new, "end_date": "2026-12-22 12:00:00"}, []),
+                          ({**new, "modified_utc": "2026-12-25 14:30:00"}, ["2027-01-02T12:00"]),
+                          ({**new, "modified_utc": None}, ["2027-01-02T12:00"])):
+            with self.subTest(old=old):
+                feed = Mock(side_effect=[{"events": [program(1), normal]}, {"events": [old]}])
+                rows = self.collect([before], feed)
+                self.assertEqual([e["end"] for e in rows if e["closure"]], ends)
+
+    def test_a_real_move_of_one_notice_does_not_pull_in_its_shared_link_neighbor(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        moved = {**old, "start_date": "2026-11-25 11:30:00"}
+        other = {**old, "id": 3, "title": "CON CLOSED", "start_date": "2026-11-25 12:00:00"}
+        feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [other, moved]}])
+        rows = self.collect(saved, feed)
+        self.assertEqual([(e["title"], e["start"]) for e in rows if e["closure"]], [("KAN CLOSED", "2026-11-25T11:30")])
+
+    def test_a_verified_time_change_replaces_the_original_instead_of_duplicating_it(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00", "modified_utc": "2026-12-25 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        for version, expected in (("2026-12-26 07:30:00", "2026-11-25T11:30"), (None, "2026-11-24T12:00")):
+            moved = {**old, "start_date": "2026-11-25 11:30:00", "modified_utc": version}
+            feed = Mock(side_effect=[{"events": [program(1), old]}, {"events": [moved]}])
+            with self.subTest(version=version):
+                self.assertEqual([e["start"] for e in self.collect(saved, feed) if e["closure"]], [expected])
+
+    def test_shared_url_and_time_on_a_different_notice_does_not_override_a_legacy_hint(self):
+        before = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True,
+                  "url": program(2)["url"], "title": "KAN CLOSED"}
+        different = {**program(2), "title": "CON CLOSED", "start_date": "2026-11-25 12:00:00",
+                     "end_date": "2027-01-01 12:00:00"}
+        for saved in (before, {**before, "source_id": 2}):
+            feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [different]}])
+            with self.subTest(saved=saved):
+                self.assertEqual([e["title"] for e in self.collect([saved], feed)], ["Story time"])
+
+    def test_a_date_and_time_without_a_link_do_not_override_a_known_notice_title(self):
+        before = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True, "title": "KAN CLOSED"}
+        different = {**program(3), "title": "CON CLOSED", "start_date": "2026-11-24 12:00:00",
+                     "end_date": "2027-01-01 12:00:00"}
+        feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [different]}])
+        self.assertEqual([e["title"] for e in self.collect([before], feed)], ["Story time"])
+
+    def test_a_hidden_record_without_dates_does_not_block_visible_programs(self):
+        feed = Mock(return_value={"events": [program(1), {"id": 99, "status": "draft"}]})
+        self.assertEqual([e["title"] for e in self.collect([], feed)], ["Story time"])
+
     def test_historical_lookup_only_supplies_open_closure_notices(self):
         saved = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True}
         notice = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",

@@ -80,8 +80,8 @@ def branch_of(ev: dict, branches: dict) -> str | None:
     return None
 
 
-def old_notices(today: dt.date, start: dt.date) -> dict[dt.date, set[str]]:
-    """Use old dates and permalinks as lookup hints, never as current closure evidence."""
+def old_notices(today: dt.date, start: dt.date) -> dict[dt.date, list[dict]]:
+    """Use old occurrences as lookup hints, never as current closure evidence."""
     days = {}
     try:
         saved = json.loads((common.OUT / "library.json").read_text())
@@ -102,9 +102,7 @@ def old_notices(today: dt.date, start: dt.date) -> dict[dt.date, set[str]]:
         except (KeyError, TypeError, ValueError):
             continue
         if first < start and last >= today:
-            links = days.setdefault(first, set())
-            if isinstance(row.get("url"), str) and row["url"]:
-                links.add(row["url"])
+            days.setdefault(first, []).append(row)
     return days
 
 
@@ -159,33 +157,82 @@ def calendar_range(start: dt.date, end: dt.date, budget: int, *, historical: boo
     return raw, len(seen)
 
 
+def occurrence(row: dict) -> tuple[str, str]:
+    key = str(row["id"]) if row.get("id") is not None else row["url"]
+    return key, row["start_date"][:16].replace(" ", "T")
+
+
+def matching_notice(hint: dict, candidates: list[dict]) -> dict | None:
+    """Prefer the exact occurrence. A shared day or recurring permalink alone isn't an identity."""
+    start = hint["start"][:16].replace(" ", "T")
+    if hint.get("source_id") is not None:
+        matches = [e for e in candidates if str(e.get("id")) == str(hint["source_id"])]
+    elif hint.get("url"):
+        # Legacy snapshots have no source ID. Allow a single reschedule at
+        # the same time only with the same link and, when known, notice title.
+        matches = [e for e in candidates if e.get("url") == hint["url"] and occurrence(e)[1][11:] == start[11:]]
+    else:
+        matches = [e for e in candidates if occurrence(e)[1] == start]
+    exact = [e for e in matches if occurrence(e)[1] == start]
+    choices = exact or matches
+    if hint.get("title") and (not exact or hint.get("source_id") is None):
+        # A series ID can itself recur. A shifted occurrence needs the same notice.
+        choices = [e for e in choices if event_details(e)[0] == hint["title"]]
+    return choices[0] if len(choices) == 1 else None
+
+
+def newer_revision(update: dict, current: dict) -> bool:
+    """Different query order isn't proof that a cached response is newer."""
+    for field in ("modified_utc", "modified"):
+        try:
+            return dt.datetime.fromisoformat(update[field]) > dt.datetime.fromisoformat(current[field])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return False
+
+
 def calendar_events(today: dt.date) -> list[dict]:
     start = today - dt.timedelta(days=7)
     raw, pages = calendar_range(start, today + dt.timedelta(days=DAYS), MAX_PAGES)
     # Some calendars return events spanning the first day, some only
     # events starting within the range. Never publish a duplicate.
-    present = {(ev.get("id", ev.get("url")), ev.get("start_date")) for ev in raw}
-    for day, links in sorted(old_notices(today, start).items()):
+    present = {occurrence(ev): i for i, ev in enumerate(raw)
+               if ev.get("start_date") and (ev.get("id") is not None or ev.get("url"))}
+    for day, hints in sorted(old_notices(today, start).items()):
         if pages >= MAX_PAGES:
             raise RuntimeError("library: calendar exceeds the page limit")
         time.sleep(2)
         old, count = calendar_range(day, day + dt.timedelta(days=1), MAX_PAGES - pages, historical=True)
         pages += count
+        candidates = []
         for ev in old:
-            if ev.get("hide_from_listings") or ev.get("status") != "publish":
+            if not ev.get("start_date") and (ev.get("hide_from_listings") or ev.get("status") != "publish"):
                 continue
-            first = ev["start_date"][:10]
-            # A shifted notice can still appear on this bounded response.
-            # Do not import other days' listings or duplicate the regular window.
-            if first != day.isoformat() and (first >= start.isoformat() or ev.get("url") not in links):
+            if ev["start_date"][:10] >= start.isoformat():
                 continue
-            _, _, closure = event_details(ev)
-            if not closure:
+            # A later revision can also explicitly shorten or withdraw
+            # a closure already returned by the normal query.
+            if occurrence(ev) in present or (
+                not ev.get("hide_from_listings") and ev.get("status") == "publish"
+                and ev["end_date"][:10] >= today.isoformat() and event_details(ev)[2]
+            ):
+                candidates.append(ev)
+        for hint in hints:
+            ev = matching_notice(hint, candidates)
+            if ev is None:
                 continue
-            key = ev.get("id", ev.get("url")), ev["start_date"]
-            if key not in present:
+            key = occurrence(ev)
+            # A time correction can supersede the original occurrence
+            # only when the saved record identifies that original by ID.
+            before = (str(hint.get("source_id")), hint["start"][:16].replace(" ", "T"))
+            prior = before if key not in present and before[0] == key[0] else key
+            if prior not in present:
+                present[key] = len(raw)
                 raw.append(ev)
-                present.add(key)
+            elif newer_revision(ev, raw[present[prior]]):
+                index = present.pop(prior)
+                raw[index] = ev
+                present[key] = index
     return raw
 
 
@@ -220,6 +267,7 @@ def main() -> None:
             "audience": [k for k, _, names in AUDIENCES if cats & names],
             "special": bool({"Special Events", "Special Presenter"} & cats) or bool(ev.get("featured")),
             "closure": closure,
+            **({"source_id": ev["id"]} if closure and ev.get("id") is not None else {}),
             "summary": text(ev.get("excerpt") or ev.get("description"))[:220],
             "url": ev["url"],
         })
