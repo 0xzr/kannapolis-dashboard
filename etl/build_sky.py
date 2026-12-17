@@ -285,19 +285,29 @@ def radiants(page: str, names: list[str]) -> dict[str, list[float]]:
 def clouds_tonight(dusk: dt.datetime) -> dict | None:
     d = json.loads(get(GRID, "application/geo+json"))
     vals = d.get("properties", {}).get("skyCover", {}).get("values", [])
-    midnight = dusk.astimezone(ET).replace(hour=23, minute=59)
-    got = []
+    # Equal hours are merged by NWS: weight the time inside tonight, not the
+    # number of rows. https://weather-gov.github.io/api/gridpoints
+    tomorrow = dusk.astimezone(ET).date() + dt.timedelta(days=1)
+    midnight = dt.datetime.combine(tomorrow, dt.time(), ET)
+    weighted = seconds = 0
     for v in vals:
+        value = v["value"]
+        if value is None:  # the grid has no data for this interval
+            continue
         st, dur = v["validTime"].split("/")
         t0 = dt.datetime.fromisoformat(st)
-        hrs = int(re.search(r"(\d+)H", dur).group(1)) if "H" in dur else 0
-        days = int(re.search(r"(\d+)D", dur).group(1)) if "D" in dur else 0
-        t1 = t0 + dt.timedelta(days=days, hours=hrs)
-        if t1 > dusk and t0 < midnight:
-            got.append(v["value"])
-    if not got:
+        m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", dur)
+        if not m:
+            raise ValueError("unknown sky cover duration")
+        days, hours, minutes, secs = map(int, m.groups("0"))
+        t1 = t0 + dt.timedelta(days=days, hours=hours, minutes=minutes, seconds=secs)
+        overlap = (min(t1, midnight) - max(t0, dusk)).total_seconds()
+        if overlap > 0:
+            weighted += value * overlap
+            seconds += overlap
+    if not seconds:
         return None
-    pct = round(sum(got) / len(got))
+    pct = round(weighted / seconds)
     return {"percent": pct, "label": "Clear" if pct <= 25 else "Mostly clear" if pct <= 45 else "Partly cloudy" if pct <= 70 else "Cloudy"}
 
 
@@ -355,6 +365,8 @@ def main() -> None:
         try:
             out[name] = fn()
             if name == "clouds":
+                if out[name] is None:
+                    raise ValueError("no forecast coverage for tonight")
                 out["clouds_read"] = today.isoformat()
         except Exception as e:
             log(f"sky: couldn't read {name} ({e})")
