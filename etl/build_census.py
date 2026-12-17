@@ -117,6 +117,37 @@ TREND_VARS = {
 }
 
 
+def trend_values(rows: list) -> dict[str, float]:
+    """Only a single unambiguous Kannapolis row can supply a survey window."""
+    if not isinstance(rows, list) or not rows or not isinstance(rows[0], list):
+        raise RuntimeError("census: no trend header")
+    header = rows[0]
+    required = ["state", "place", *TREND_VARS.values()]
+    if any(header.count(col) != 1 for col in required):
+        raise RuntimeError("census: missing or duplicate trend columns")
+    if any(not isinstance(row, list) or len(row) != len(header) for row in rows[1:]):
+        raise RuntimeError("census: incomplete trend row")
+    state, place = header.index("state"), header.index("place")
+    city = [row for row in rows[1:] if row[state] == "37" and row[place] == "35200"]
+    if len(city) != 1:
+        raise RuntimeError("census: missing or ambiguous Kannapolis trend")
+    values = {}
+    for name, column in TREND_VARS.items():
+        value = city[0][header.index(column)]
+        try:
+            if isinstance(value, str):
+                value = float(value)
+        except ValueError as e:
+            raise RuntimeError(f"census: invalid trend estimate {column}") from e
+        count = name in ("population", "poverty_universe", "poverty_below")
+        if not available(value) or (count and value != int(value)):
+            raise RuntimeError(f"census: missing or invalid trend estimate {column}")
+        values[name] = value
+    if values["poverty_universe"] <= 0 or values["poverty_below"] > values["poverty_universe"]:
+        raise RuntimeError("census: inconsistent trend poverty counts")
+    return values
+
+
 def trend() -> list[dict] | None:
     """Kannapolis over time, from the official Census API. Needs a free key (CENSUS_API_KEY)."""
     key = os.environ.get("CENSUS_API_KEY")
@@ -130,8 +161,7 @@ def trend() -> list[dict] | None:
         url = f"https://api.census.gov/data/{year}/acs/acs5?{qs}"
         log(f"census: trend {year}")
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=120) as r:
-            header, values = json.loads(r.read())[:2]
-        v = {name: float(values[header.index(var)]) for name, var in TREND_VARS.items()}
+            v = trend_values(json.loads(r.read()))
         out.append({
             "years": f"{year - 4}-{year}",
             "population": int(v["population"]),
