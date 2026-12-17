@@ -24,6 +24,7 @@ from datetime import date
 from common import MANUAL, OUT, USER_AGENT, log, write_json
 
 B = "https://northcarolinamusichalloffame.org"
+MAX_PORTFOLIO_PAGES = 40  # six pages in Dec 2026; stop rather than publish an endless partial roster
 
 
 def get(url: str, tries: int = 3) -> str:
@@ -77,19 +78,38 @@ def years() -> dict[str, int]:
 
 
 def inductees() -> list[dict]:
-    items, page = [], 1
-    while True:
+    items, seen = [], set()
+    for page in range(1, MAX_PORTFOLIO_PAGES + 1):
+        if page > 1:
+            time.sleep(0.5)
         try:
             j = get_json(f"{B}/wp-json/wp/v2/portfolio?per_page=25&page={page}&_fields=slug,title,link,featured_media,content")
         except urllib.error.HTTPError as e:
-            if page > 1 and e.code == 400:  # WordPress's answer for a page past the end (a count that's a multiple of 25)
-                return items
+            # Only WordPress's explicit end-of-collection response
+            # confirms completion after an exact multiple of 25.
+            if page > 1 and e.code == 400:
+                try:
+                    response = json.load(e)
+                except (ValueError, OSError):
+                    response = None
+                if isinstance(response, dict) and response.get("code") == "rest_post_invalid_page_number":
+                    return items
             raise
-        items += j
+        # The Hall has a permanent roster. Empty results would otherwise
+        # look successful once the hand-kept recent classes are appended.
+        if not isinstance(j, list) or not j or len(j) > 25:
+            raise ValueError("unexpected Hall portfolio page")
+        for row in j:
+            slug = row.get("slug") if isinstance(row, dict) else None
+            if not isinstance(slug, str) or not slug.strip():
+                raise ValueError("missing Hall portfolio identifier")
+            if slug in seen:
+                raise ValueError("repeated Hall portfolio entry")
+            seen.add(slug)
+        items.extend(j)
         if len(j) < 25:
             return items
-        page += 1
-        time.sleep(0.5)
+    raise ValueError("Hall portfolio exceeded its page limit")
 
 
 def photos(ids: list[int]) -> dict[int, str]:
