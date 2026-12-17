@@ -118,6 +118,8 @@ def main() -> None:
                       "meeting_url": m.get("meeting_url")})
         # The agenda's sections and items: kept from earlier runs once the meeting is past; read when new or upcoming.
         old = prev.get(v["id"], {})
+        if v["agenda"] and old.get("agenda") not in (None, v["agenda"]):
+            old = {}  # The recording now links to a replacement agenda.
         if old.get("agenda_items") and v["date"] < today:
             v["agenda_items"] = old["agenda_items"]
         elif m.get("id") and v["agenda"]:

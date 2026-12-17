@@ -103,19 +103,28 @@ def first_file(event_id: int, item: dict) -> str | None:
 
 
 def agenda_items(event_id: int) -> list[dict] | None:
-    """[{section, items: [text], files: [portal page or None, one per item]}] in the agenda's order, or None when it
-    can't be read."""
+    """Sections in agenda order. Explicitly empty or removed agendas clear old
+    items; incomplete replies take the same recovery path as a failed read."""
     ev = get(f"Events/{event_id}", {})
-    if not ev.get("agendaId"):
+    if ev.get("hasAgenda") is False:
+        return None
+    if "agendaId" not in ev:
+        raise ValueError("missing agenda id field")
+    if not ev["agendaId"]:
         return None
     m = get(f"Meetings/{ev['agendaId']}", {})
+    if not isinstance(m.get("items"), list):
+        raise ValueError("missing agenda items")
     out = []
-    for it in sorted(m.get("items") or [], key=lambda x: x.get("sortOrder") or 0):
+    for it in sorted(m["items"], key=lambda x: x.get("sortOrder") or 0):
         kids = sorted(it.get("childItems") or [], key=lambda x: x.get("sortOrder") or 0)
         kids = [k for k in kids if plain(k.get("agendaObjectItemName"))]  # showOnPublishAgenda is false even on published items
         out.append({"section": plain(it.get("agendaObjectItemName")),
                     "items": [plain(k.get("agendaObjectItemName")) for k in kids], "files": [first_file(event_id, k) for k in kids]})
-    return [x for x in out if x["section"]] or None
+    sections = [x for x in out if x["section"]]
+    if out and not sections:
+        raise ValueError("no readable agenda sections")
+    return sections or None
 
 
 def main() -> None:
@@ -143,15 +152,19 @@ def main() -> None:
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
             continue
+        fid = re.search(r"fileId=(\d+)", m["agenda"]["url"])
+        m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}" if fid else m["meeting_url"]
         try:
             m["agenda_items"] = agenda_items(m["id"])
-            fid = re.search(r"fileId=(\d+)", m["agenda"]["url"])
-            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}" if fid else m["meeting_url"]
             m["speakers"] = any(re.search(r"speakers? from the floor|public comment", x["section"], re.I) for x in m["agenda_items"] or [])
             log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
                 f"{', speakers from the floor' if m['speakers'] else ''}")
         except Exception as e:  # the meeting still shows; the widget waits for its agenda (or keeps the last one read)
-            kept = {k: prev[m["id"]][k] for k in ("agenda_items", "agenda_page", "speakers") if k in prev.get(m["id"], {})}
+            old = prev.get(m["id"], {})
+            if ((old.get("agenda") or {}).get("url") not in (None, m["agenda"]["url"])
+                    or old.get("agenda_page") not in (None, m["agenda_page"])):
+                old = {}  # Don't advertise a superseded hearing under the replacement file.
+            kept = {k: old[k] for k in ("agenda_items", "speakers") if k in old}
             m.update(kept)
             log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e}){'; keeping the last' if kept else ''}")
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
