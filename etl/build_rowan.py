@@ -18,7 +18,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from build_meetings import clean_title, event_pages  # canceled-meeting titles, as CivicClerk writes them
+from build_meetings import clean_title, documents, event_pages
 from common import MANUAL, OUT, USER_AGENT, Thumbs, kannapolis_today, log, write_json
 
 API = "https://rowancountync.api.civicclerk.com/v1"
@@ -39,7 +39,7 @@ def get(path: str, params: dict, retries: int = 3) -> dict:
     raise RuntimeError(f"Rowan CivicClerk request failed: {last}")
 
 
-def file_url(fid: int) -> str:
+def file_url(fid: int | str) -> str:
     return f"{API}/Meetings/GetMeetingFileStream(fileId={fid},plainText=false)"
 
 
@@ -125,10 +125,10 @@ def main() -> None:
         if not start:
             continue
         files = {}
-        for f in sorted(ev.get("publishedFiles") or [], key=lambda f: f.get("sort") or 0):
-            t = (f.get("type") or "").lower()
-            if f.get("fileId") and t not in files:
-                files[t] = f["fileId"]
+        for f in documents(ev.get("publishedFiles"), "fileId", "sort"):
+            label = f.get("type")
+            if isinstance(label, str):
+                files.setdefault(label.strip().lower(), f["fileId"])
         loc = ev.get("eventLocation") or {}
         media = (ev.get("externalMediaUrl") or "").strip()
         vid = re.search(r"vimeo\.com/(\d+)", media)
