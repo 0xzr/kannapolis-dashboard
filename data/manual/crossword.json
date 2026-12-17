@@ -5,7 +5,7 @@
  "color": "#c0392b",
  "puzzles": [
   {
-   "_source": "State Town's streets: Cabarrus County's street centerlines (OpenData, Cabarrus_County_Centerlines), cross-checked with the U.S. Census Bureau's TIGERweb (Local Roads), Dec. 16, 2026: the 21 streets named for states on both sides of US 29 (S Cannon Blvd), between Dale Earnhardt Blvd and Mt Olivet Rd, all in Kannapolis. The County has Ohio St where TIGER has Ohio Ave; the County's name is used. Left out: S Little Texas Rd (a road named for a place) and Carolina Cove Trl (a newer street to the east). All 21 at Brad's pick (Dec. 16, 2026). The name State Town is Brad's (Dec. 16, 2026); City-Data lists a Kannapolis neighborhood called The States but doesn't say where, so it isn't cited. Clues: each state's Wikipedia article (its introduction), read Dec. 16, 2026; CAROLINA from North Carolina's, DAKOTA from North Dakota's. Map: the County's centerlines.",
+   "_source": "State Town's streets: Cabarrus County's street centerlines (OpenData, Cabarrus_County_Centerlines), cross-checked with the U.S. Census Bureau's TIGERweb (Local Roads), Dec. 16, 2026: the 21 streets named for states on both sides of US 29 (S Cannon Blvd), between Dale Earnhardt Blvd and Mt Olivet Rd, all in Kannapolis. The County has Ohio St where TIGER has Ohio Ave; the County's name is used. Left out: S Little Texas Rd (a road named for a place) and Carolina Cove Trl (a newer street to the east). All 21 at Brad's pick (Dec. 16, 2026). The name State Town is Brad's (Dec. 16, 2026); City-Data lists a Kannapolis neighborhood called The States but doesn't say where, so it isn't cited. Clues: each state's Wikipedia article (its introduction), read Dec. 16, 2026; CAROLINA from North Carolina's, DAKOTA from North Dakota's and South Dakota's (their capitals). Map: the County's centerlines.",
    "slug": "state-town",
    "title": "State Town",
    "published": "2026-12-16",
@@ -28,9 +28,8 @@
      "Rhode Island"
     ],
     "CAROLINA": [
-     "North Carolina",
-     "South Carolina"
-    ],
+    "North Carolina"
+   ],
     "OKLAHOMA": [
      "Oklahoma"
     ],
@@ -82,7 +81,7 @@
     ]
    },
    "states_title": "The states on the map",
-   "states_note": "Each state lights up when you solve its street. Carolina lights both Carolinas, Dakota both Dakotas. The star is Kannapolis.",
+   "states_note": "Each state lights up when you solve its street; one answer lights up two. The star is Kannapolis.",
    "words": [
     {
      "answer": "PENNSYLVANIA",
@@ -171,7 +170,7 @@
     {
      "answer": "DAKOTA",
      "street": "Dakota St",
-     "clue": "North or South ___, named for the Dakota Sioux",
+     "clue": "North or South ___; their capitals, Bismarck and Pierre",
      "source": "https://en.wikipedia.org/wiki/North_Dakota"
     },
     {
