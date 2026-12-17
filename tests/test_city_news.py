@@ -18,6 +18,55 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_a_linked_cancellation_excludes_only_its_own_named_date(self):
+        pub = "2026-12-16"
+        for lead, event in (("Council set a hearing for Dec. 21", "hearing"),
+                            ("The board will meet Dec. 21", "meeting")):
+            for ending in (f". The {event} was canceled.", f". The {event} has been called off."):
+                with self.subTest(lead=lead, ending=ending):
+                    self.assertIsNone(frontpage.event_date(lead + ending, pub))
+                    self.assertEqual(frontpage.event_date("Santa arrives Dec. 19. " + lead + ending, pub), "2026-12-19")
+            for ending in (". The workshop was canceled.", f". The {event} was not canceled.", ". It was postponed to Jan. 9."):
+                with self.subTest(lead=lead, ending=ending):
+                    self.assertEqual(frontpage.event_date(lead + ending, pub), "2027-01-09" if "Jan." in ending else "2026-12-21")
+
+    def test_modifiers_and_present_or_active_cancellations(self):
+        pub = "2026-12-16"
+        for text in ("The Dec. 21 council meeting was canceled.", "The Dec. 21 public budget hearing is canceled.",
+                     "The public hearing on Dec. 21 is canceled.", "The city canceled its Dec. 21 public hearing.", "The board cancelled the Dec. 21 special meeting.",
+                     "The board called off the meeting scheduled for Dec. 21.", "The city canceled the public hearing on Dec. 21.",
+                     "The board approved Dec. 21 for the hearing, but the county commissioners later canceled it.",
+                     "The board approved Dec. 21 for a hearing. The planning committee canceled the public hearing."):
+            with self.subTest(text=text):
+                self.assertIsNone(frontpage.event_date(text, pub))
+                self.assertEqual(frontpage.event_date("Santa arrives Dec. 19. " + text, pub), "2026-12-19")
+        for text in ("The Dec. 21 meeting is not canceled.", "The board has not canceled its Dec. 21 public hearing.",
+                     "The board canceled the workshop. The Dec. 21 meeting will proceed.",
+                     "The board approved Dec. 21 for a hearing. The committee canceled another public hearing."):
+            self.assertEqual(frontpage.event_date(text, pub), "2026-12-21", text)
+
+    def test_relative_cancellations_and_reinstatements_stay_attached_to_their_event(self):
+        pub = "2026-12-16"
+        for text in ("Tonight’s meeting is canceled.", "This Saturday's council meeting was canceled.",
+                     "The meeting this weekend was canceled.", "The board will meet today. The meeting was called off."):
+            self.assertIsNone(frontpage.event_date(text, pub), text)
+        self.assertEqual(frontpage.event_date("Tonight's meeting is not canceled.", pub), pub)
+        self.assertEqual(frontpage.event_date("This weekend's meeting will proceed.", pub), "2026-12-20")
+        beginning = "The Dec. 21 hearing was canceled"
+        for ending in (" but has now been reinstated for the same date.", ". It was rescheduled for that day.",
+                       ". The hearing has been reinstated for that date."):
+            self.assertEqual(frontpage.event_date(beginning + ending, pub), "2026-12-21", ending)
+        for ending in (". A meeting was rescheduled for that day.", ". It was reinstated for another date."):
+            self.assertIsNone(frontpage.event_date(beginning + ending, pub), ending)
+
+    def test_a_timed_date_does_not_consume_an_independent_weekday_or_inherit_a_past_one(self):
+        pub = "2026-12-16"
+        self.assertEqual(frontpage.event_date(
+            "The board will meet Saturday. Jan. 9 at 6 p.m. The previous meeting was held then.", pub), "2026-12-19")
+        self.assertEqual(frontpage.event_date(
+            "The library closed Sunday. Jan. 9 at 10 a.m. Council meets to discuss repairs.", pub), "2027-01-09")
+        self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m. Repairs will follow.", pub))
+
     def test_direct_cancellation_or_last_meeting_is_not_a_future_date(self):
         for text in ("The May 16 meeting was canceled.", "The board held its last meeting on May 16.",
                      "The council held the previous public hearing on May 16."):
