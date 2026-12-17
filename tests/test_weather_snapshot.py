@@ -1,4 +1,5 @@
 """A forecast outage must not suppress a usable saved or newly received warning."""
+import datetime as dt
 import json
 from pathlib import Path
 import sys
@@ -18,7 +19,7 @@ def feed(*messages):
     return {"features": [{"properties": row} for row in messages]}
 
 
-def refresh(alerts, *, fail=(), previous=None, periods=None):
+def refresh(alerts, *, fail=(), previous=None, periods=None, hourly=None):
     saved = {}
     def fetch(url):
         if "/points/" in url:
@@ -36,7 +37,7 @@ def refresh(alerts, *, fail=(), previous=None, periods=None):
                                      "gridId": "EX", "gridX": 1, "gridY": 2}},
             "stations": feed({"stationIdentifier": "ABC", "name": "Example"}),
             "daily": {"properties": {"periods": [PERIOD] if periods is None else periods}},
-            "hourly": {"properties": {"periods": [PERIOD]}},
+            "hourly": {"properties": {"periods": [PERIOD] if hourly is None else hourly}},
             "observation": {"properties": {}}, "alerts": alerts,
         }
         return replies[name]
@@ -121,8 +122,48 @@ class WeatherSnapshotTest(unittest.TestCase):
         self.assertEqual(fresh["alerts"], [SECOND])
         self.assertIsNone(fresh["observation"])
 
+    def test_unusable_periods_cannot_erase_an_entire_saved_forecast(self):
+        cases = [[None], [{"temperature": 55}], [dict(PERIOD, temperature=None)],
+                 [dict(PERIOD, temperature=False)], [dict(PERIOD, startTime="unavailable")]]
+        for key in ("periods", "hourly"):
+            for rows in cases:
+                with self.subTest(key=key, rows=rows):
+                    result = refresh(feed(SECOND), previous=self.old, **{key: rows})
+                    self.assertEqual(result["snapshot"]["alerts"], [SECOND])
+                    self.assertEqual(result["snapshot"]["forecast"], self.old["snapshot"]["forecast"])
+                    self.assertEqual(result["generated"], self.old["generated"])
+
+    def test_filter_before_the_48_hour_limit_and_preserve_zero_temperature(self):
+        freezing = dict(PERIOD, temperature=0)
+        first = dt.datetime.fromisoformat(PERIOD["startTime"])
+        periods = [{"startTime": (first + dt.timedelta(hours=i)).isoformat(), "temperature": i} for i in range(50)]
+        result = refresh(feed(SECOND), previous=self.old, periods=[{}, freezing], hourly=[None, *periods])
+        self.assertEqual(result["snapshot"]["forecast"], [freezing])
+        self.assertEqual(result["snapshot"]["hourly"], periods[:48])
+        self.assertNotIn("generated", result)  # write_json will add a fresh generated date
+
     def test_empty_forecast_still_updates_alerts_without_discarding_the_saved_periods(self):
         result = refresh(feed(SECOND), previous=self.old, periods=[])
         self.assertEqual(result["snapshot"]["alerts"], [SECOND])
         self.assertEqual(result["snapshot"]["forecast"], self.old["snapshot"]["forecast"])
         self.assertEqual(result["generated"], self.old["generated"])
+
+    def test_zoned_timestamps_keep_offsets_and_both_repeated_fall_hours(self):
+        times = ["2026-03-08T01:00:00-05:00", "2026-03-08T03:00:00-04:00",
+                 "2026-11-01T01:00:00-04:00", "2026-11-01T01:00:00-05:00",
+                 "2026-11-01T07:00:00Z", "2026-11-01T08:00:00.123+00:00"]
+        expected = [dict(PERIOD, startTime=t) for t in times]
+        result = refresh(feed(SECOND), previous=self.old, periods=expected, hourly=expected)
+        self.assertEqual(result["snapshot"]["forecast"], expected)
+        self.assertEqual(result["snapshot"]["hourly"], expected)
+        self.assertNotIn("generated", result)
+
+    def test_impossible_or_unzoned_forecast_dates_keep_the_old_forecast_and_its_age(self):
+        for stamp in ("20260630", "2026-12-16", "2026-12-16T17:00:00", "2026-02-30T14:00:00Z", "2026-11-01T01:00:00-05:60"):
+            for key in ("periods", "hourly"):
+                with self.subTest(stamp=stamp, key=key):
+                    result = refresh(feed(SECOND), previous=self.old, **{key: [dict(PERIOD, startTime=stamp)]})
+                    source = "hourly" if key == "hourly" else "forecast"
+                    self.assertEqual(result["snapshot"][source], self.old["snapshot"][source])
+                    self.assertEqual(result["snapshot"]["alerts"], [SECOND])
+                    self.assertEqual(result["generated"], self.old["generated"])
