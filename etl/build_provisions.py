@@ -51,16 +51,28 @@ FOOTER = re.compile(r"\b(?:We hope you|Made for Neighbors)\b", re.I)
 
 def event_section(page: str) -> str:
     """Keep the calendar separate from mentions of private events or dates in neighboring sections."""
-    page = visible(page)
-    # Every new heading (even a lower level) and every sibling section
-    # ends the calendar. A heading can introduce a list inside a wrapper.
+    page = re.sub(r"<!--.*?-->", "", visible(page), flags=re.S)
+    # The next section or non-date heading ends the calendar. A subordinate
+    # heading with just the occurrence date can instead introduce a row.
     frame = r"</?(?:section|article|nav|header|footer|aside|main)\b[^>]*>"
     heading = r"<h[1-6]\b[^>]*>.*?</h[1-6]\s*>"
     for label in re.finditer(heading, page, re.I | re.S):
         if EVENTS.fullmatch(text(label[0])):
             after = page[label.end():]
-            stop = re.search(rf"<h[1-6]\b|{frame}", after, re.I)
-            body = after[:stop.start()] if stop else after
+            # A semantic heading can have its own wrapper immediately before
+            # a block of paragraphs or list items. Do not cross to bare date
+            # text in an adjacent div or from an incidental paragraph label.
+            if re.search(r"<div\b[^>]*>\s*$", page[:label.start()], re.I):
+                structured = r"(?=(?:<div\b[^>]*>\s*)+<(?:p|ul|ol|li|h[1-6])\b)"
+                after = re.sub(r"^\s*</div\s*>\s*" + structured, "", after, count=1, flags=re.I)
+            body = after
+            for boundary in re.finditer(rf"{heading}|{frame}", after, re.I | re.S):
+                subheading = re.match(r"<h([1-6])\b", boundary[0], re.I)
+                if (subheading and subheading[1] > label[0][2]
+                        and re.fullmatch(r"\d{1,2}/\d{1,2}(?:/\d{2}(?:\d{2})?)?", text(boundary[0]))):
+                    continue
+                body = after[:boundary.start()]
+                break
             # Read direct paragraphs or one complete wrapper. A wrapper may
             # contain one div per occurrence; the next sibling isn't part of it.
             level = 0
