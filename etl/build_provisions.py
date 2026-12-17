@@ -54,16 +54,38 @@ SECTION_LABEL = re.compile(
     r"(?:private (?:events|parties)|reservations|(?:our )?history|(?:store |holiday )?hours|"
     r"contact(?: us)?|visit us(?: soon)?|(?:deli )?menu)\s*:?", re.I
 )
-ROW_END = re.compile(r"</(?:p|li)\s*>|<br\b[^>]*>", re.I)
+ROW_END = re.compile(r"</(?:p|li|h[1-6])\s*>|<br\b[^>]*>", re.I)
+
+
+def row_group(wrapper: str) -> dict:
+    """Compare structural labels, not casing, styles, attribute order or row numbers."""
+    group = {}
+    for key, first, second, bare in re.findall(
+            r"""\s(class|id|role|aria-label|data-section)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", wrapper, re.I):
+        key, value = key.lower(), (first or second or bare).lower().strip()
+        if key == "class":
+            classes = set(value.split()) - {"even", "odd"}
+            if classes:
+                group[key] = classes
+        elif key == "id":
+            group[key] = re.sub(r"[-_]?\d+$", "", value)
+        else:
+            group[key] = value
+    return group
 
 
 def calendar_text(blocks: list[str]) -> str:
     rows = []
     for block in blocks:
-        if SECTION_LABEL.fullmatch(block) and not (rows and DATE_LABEL.fullmatch(rows[-1])):
-            break
+        if SECTION_LABEL.fullmatch(block):
+            # History is also an event title. A navigation label like
+            # Reservations must not complete a dangling date, though.
+            if not (block.lower() == "history" and rows and DATE_LABEL.fullmatch(rows[-1])):
+                break
         if block:
             rows.append(block)
+    while rows and DATE_LABEL.fullmatch(rows[-1]):
+        rows.pop()  # don't append an incomplete final date to the previous title
     return FOOTER.split(" ".join(rows), maxsplit=1)[0].strip()
 
 
@@ -101,15 +123,24 @@ def event_section(page: str) -> str:
                 r"\s*(<div\b[^>]*>)\s*<p\b[^>]*>((?:(?!</?(?:p|div)\b).)*)</p\s*>\s*</div\s*>",
                 re.I | re.S,
             )
-            rows, pos, wrapper = [], 0, ""
+            rows, pos, group = [], 0, None
             while row := single.match(body, pos):
                 value = text(row[2])
-                if not DATE_LABEL.match(value) or len(DATE_LABEL.findall(value)) != 1 or ROW_END.search(row[2]):
+                identity = row_group(row[1])
+                if rows and identity != group:
                     break
-                if rows and row[1] != wrapper:
+                if ROW_END.search(row[2]):
+                    break
+                # A date, its title, a time and a description can each
+                # occupy a sibling paragraph. Don't claim a second
+                # calendar when the first block contains multiple dates.
+                if DATE_LABEL.match(value):
+                    if len(DATE_LABEL.findall(value)) > 1:
+                        break
+                elif not rows or DATE_LABEL.search(value):
                     break
                 rows.append(value)
-                wrapper, pos = row[1], row.end()
+                group, pos = identity, row.end()
             if rows:
                 return calendar_text(rows)
 
