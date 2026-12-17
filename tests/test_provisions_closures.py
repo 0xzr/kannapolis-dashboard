@@ -134,6 +134,63 @@ class ProvisionsRefreshTest(unittest.TestCase):
 class ProvisionsSectionTest(unittest.TestCase):
     saved = [{"date": "2026-12-25", "title": "CLOSED"}]
 
+    def test_a_date_without_a_title_is_not_a_bridge_into_reservations(self):
+        for label in ("<h2>Events</h2>", "<p>Events:</p>"):
+            for divider in ("Reservations", "Reservations:", "Contact Us", "Private parties"):
+                with self.subTest(label=label, divider=divider):
+                    page = (label + "<p>12/19 Quartet</p><p>12/24</p>"
+                            f"<p><strong>{divider}</strong></p><p>12/30 CLOSED</p>")
+                    got = refresh(page, previous=self.saved)
+                    self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Quartet"}])
+                    self.assertEqual(got["special"], [])
+
+    def test_date_only_heading_without_a_title_keeps_the_previous_calendar(self):
+        for row in ("<h3>12/24</h3>", "<p>12/24</p>", "<p>12/24<br></p>"):
+            with self.subTest(row=row):
+                page = "<h2>Events</h2>" + row + "<p>Reservations</p><p>12/30 CLOSED</p>"
+                self.assertEqual(refresh(page, previous=self.saved)["events"], self.saved)
+
+    def test_separately_wrapped_closure_and_time_belong_to_the_previous_date(self):
+        def row(value):
+            return f"<div><p>{value}</p></div>"
+
+        for label in ("<h2>Events</h2>", "<div><h2>Events</h2></div>"):
+            with self.subTest(label=label):
+                page = label + "".join(map(row, ["12/19 Quartet", "7 pm", "12/24", "CLOSED", "Reservations", "12/30 CLOSED"]))
+                got = refresh(page, previous=self.saved)
+                self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Quartet", "time": "19:00"},
+                                                 {"date": "2026-12-24", "title": "CLOSED"}])
+                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+
+    def test_visual_row_attributes_do_not_end_the_schedule_but_a_different_section_does(self):
+        for first, next_row in (("<div>", "<DIV data-index='2'>"),
+                                ("<div class='row odd'>", "<div style='color: green' class='even ROW'>"),
+                                ("<div id='event-1' class='list'>", '<DIV CLASS="list" id="event-2">')):
+            with self.subTest(first=first, second=next_row):
+                markup = ("<h2>Events</h2>" + first + "<p>12/19 Choir</p></div>" + next_row
+                          + "<p>12/24 CLOSED</p></div><div class='reservations'><p>12/30 CLOSED</p></div>")
+                result = refresh(markup, previous=self.saved)
+                self.assertEqual([x["title"] for x in result["events"]], ["Choir", "CLOSED"])
+                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True}])
+
+    def test_wrapped_date_title_time_and_short_description_form_a_single_listing(self):
+        for label in ("<h2>Events</h2>", "<div><h2>Events</h2></div>"):
+            parts = ["12/19", "Quartet", "7 pm", "Local musicians", "12/24", "CLOSED"]
+            body = "".join(f"<div data-row='{i}'><p>{value}</p></div>" for i, value in enumerate(parts))
+            with self.subTest(label=label):
+                got = refresh(label + body)
+                self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Quartet Local musicians", "time": "19:00"},
+                                                 {"date": "2026-12-24", "title": "CLOSED"}])
+
+    def test_an_explicit_wrapper_boundary_survives_row_normalization(self):
+        for marker in ("id='reservations'", "data-section='reservations'", "aria-label='Reservations'", "role='navigation'"):
+            with self.subTest(marker=marker):
+                page = ("<h2>Events</h2><div><p>12/19 Choir</p></div>"
+                        f"<div {marker}><p>12/30 CLOSED</p></div>")
+                got = refresh(page)
+                self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Choir"}])
+                self.assertEqual(got["special"], [])
+
     def test_a_neighboring_paragraph_section_is_not_another_holiday(self):
         for heading in ["<h2>Events</h2>", "<p>Events:</p>"]:
             for divider in ["<p>Private parties</p>", "<p><strong>OUR HISTORY</strong></p>"]:
