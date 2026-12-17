@@ -185,7 +185,14 @@ def agenda_items(event_id: int) -> list[dict] | None:
     return sections or None
 
 
-def main() -> None:
+def agenda_key(meeting: dict) -> tuple[str, str, str]:
+    return str(meeting["id"]), meeting["start"], meeting["agenda"]["url"]
+
+
+def main() -> dict:
+    # Only successful reads in this pass, including an explicit withdrawal.
+    # A retained copy must not prevent the recording step from retrying.
+    confirmed = {}
     today = kannapolis_today()  # Kannapolis's day: on a UTC runner, tonight's meeting would be "yesterday" by 7 PM
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
@@ -221,12 +228,15 @@ def main() -> None:
             kept = {k: old[k] for k in ("agenda_items", "speakers") if k in old}
             m.update(kept)
             log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e}){'; keeping the last' if kept else ''}")
+        else:
+            confirmed[agenda_key(m)] = m["agenda_items"]
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
     write_json("meetings.json", {
         "source": PORTAL,
         "timezone": "America/New_York",
         "meetings": meetings,
     })
+    return confirmed
 
 
 if __name__ == "__main__":
