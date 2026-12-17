@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import time
 import urllib.parse
 import urllib.request
@@ -22,9 +23,14 @@ from common import MANUAL, USER_AGENT, log, repo_constants, write_json
 CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?{q}"
 
 
+def usable_price(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and round(value, 4) > 0
+
+
 def chart(sym: str, start: dt.date) -> dict:
+    requested = int(time.time())
     q = urllib.parse.urlencode({"period1": int(dt.datetime.combine(start, dt.time()).timestamp()),
-                                "period2": int(time.time()) + 86400, "interval": "1d", "includePrePost": "false"})
+                                "period2": requested + 86400, "interval": "1d", "includePrePost": "false"})
     last: Exception | None = None
     for attempt in range(3):
         if attempt:
@@ -43,18 +49,38 @@ def chart(sym: str, start: dt.date) -> dict:
     ts = res.get("timestamp") or []
     local = lambda t: dt.datetime.fromtimestamp(t + m.get("gmtoffset", 0), dt.timezone.utc).date().isoformat()  # noqa: E731
     rmt, session = m.get("regularMarketTime") or 0, (m.get("currentTradingPeriod") or {}).get("regular") or {}
+    if not isinstance(ts, list) or not isinstance(closes, list) or len(ts) != len(closes):
+        raise RuntimeError(f"stocks: {sym} mismatched daily bars")
+    session_day = local(session["start"]) if session.get("start") else None
+    end = session.get("end")
     days = {}
     for t, c in zip(ts, closes):
-        # Yahoo can leave the newest day's close null until later; once that session is over (not while the market
-        # is open), its close is the last regular-market price in meta, from the same day.
-        if c is None and t == ts[-1] and m.get("regularMarketPrice") is not None and local(rmt) == local(t) \
-                and not session.get("start", 0) <= rmt < session.get("end", float("inf")):
-            c = m["regularMarketPrice"]
-        if c is not None:  # Yahoo leaves gaps as null
-            days[local(t)] = round(c, 4)
+        day = local(t)
+        # A daily bar can already carry the running price before that session closes.
+        if c is None or (day == session_day and end and requested < end):
+            continue
+        if not usable_price(c):
+            raise RuntimeError(f"stocks: {sym} invalid close on {day}")
+        value = round(c, 4)
+        if day in days and days[day] != value:
+            raise RuntimeError(f"stocks: {sym} conflicting closes on {day}")
+        days[day] = value
+
+    # The newest close can lag the rest of the feed. Prefer an actual bar over
+    # metadata; never substitute a quote before opening or during the session.
+    if ts and session_day and m.get("regularMarketPrice") is not None:
+        last_bar = max(ts)
+        day = local(last_bar)
+        finished = day < session_day or (day == session_day and end and requested >= end and rmt >= end)
+        if day not in days and finished and rmt >= last_bar and local(rmt) == day:
+            price = m["regularMarketPrice"]
+            if not usable_price(price):
+                raise RuntimeError(f"stocks: {sym} invalid closing quote on {day}")
+            days[day] = round(price, 4)
+    high, low = m.get("fiftyTwoWeekHigh"), m.get("fiftyTwoWeekLow")
     return {"name": m.get("longName") or m.get("shortName"), "exchange": m.get("fullExchangeName"), "currency": m.get("currency"),
-            "price": m.get("regularMarketPrice"), "market_time": m.get("regularMarketTime"), "high52": m.get("fiftyTwoWeekHigh"),
-            "low52": m.get("fiftyTwoWeekLow"), "days": days}
+            "price": m.get("regularMarketPrice"), "market_time": m.get("regularMarketTime"), "high52": high if usable_price(high) else None,
+            "low52": low if usable_price(low) else None, "days": days}
 
 
 def main() -> None:
