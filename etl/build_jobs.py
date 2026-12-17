@@ -113,6 +113,32 @@ def school_bus(employers: list[dict]) -> dict:
     return {"districts": out, "filter": "--school-bus"}
 
 
+def retained_school_bus(previous: dict | None, employers: list[dict]) -> dict | None:
+    """Without the filter we can confirm previous matches, not classify new jobs.
+    Never bring back an opening the employer list has already dropped."""
+    if not isinstance(previous, dict) or not isinstance(previous.get("districts"), list):
+        return None
+
+    def identity(job):
+        if not isinstance(job, dict):
+            return None
+        fields = job.get("url"), job.get("title"), job.get("location")
+        return fields if all(isinstance(v, str) for v in fields) and fields[1] else None
+
+    current = {e["slug"]: e for e in employers}
+    districts = []
+    for d in previous["districts"]:
+        if not isinstance(d, dict) or not isinstance(d.get("slug"), str) or d["slug"] not in current:
+            continue
+        emp = current[d["slug"]]
+        live = {identity(j) for j in emp["jobs"]} - {None}
+        saved = d.get("jobs")
+        matches = [j for j in saved if identity(j) in live] if isinstance(saved, list) else []
+        # Keep the original check date. A failed read is still a warning.
+        districts.append({**d, "jobs": matches, **({"error": True} if emp.get("error") else {})})
+    return {**previous, "districts": districts}
+
+
 def job_key(j: dict) -> str:
     return j.get("url") or f"{j['title'].lower()}|{j.get('location', '').lower()}"
 
@@ -199,8 +225,8 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
     try:  # the widget reads its rules from kannapolis-jobs' run.py; if those move, the harvest above is still written
         sb = school_bus(out)
     except Exception as e:  # noqa: BLE001
-        log(f"jobs: school bus FAILED ({type(e).__name__}: {e}); keeping the last list")
-        sb = prev_all.get("school_bus")
+        log(f"jobs: school bus FAILED ({type(e).__name__}: {e}); keeping only prior matches still listed")
+        sb = retained_school_bus(prev_all.get("school_bus"), out)
     write_json("jobs.json", {"repo": info["repo"], "sectors": info["sectors"], "tracking_since": tracking_since, "employers": out, "school_bus": sb})
     if len(failed) > len(info["employers"]) // 2:
         raise SystemExit(f"jobs: {len(failed)} of {len(info['employers'])} employers failed")
