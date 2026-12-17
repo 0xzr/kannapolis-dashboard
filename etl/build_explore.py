@@ -13,8 +13,9 @@ import json
 import re
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 
-from common import OUT, USER_AGENT, log, write_json
+from common import OUT, USER_AGENT, kannapolis_today, log, write_json
 
 SITE = "https://www.explorecabarrus.com"
 SITEMAPS = ["/events-sitemap.xml", "/events-sitemap2.xml"]
@@ -72,6 +73,11 @@ def event(url: str, page: str) -> dict | None:
     venue = L[i + 1] if i + 1 < len(L) else ""
     rest = L[i + 2:i + 60]
     addr = rest[:next((k for k, x in enumerate(rest) if x in ("Admission", "Time")), 8)]  # "1", "Cannon Baller Way", "Kannapolis", ",", "North Carolina", "28081"
+    if not venue or venue in ("Admission", "Time", "Visit Website") or (not addr and "Kannapolis" not in venue):
+        return None  # an absent venue/address is not reliable evidence of a move out of town
+    address = re.sub(r"\s+,", ",", " ".join(addr)).strip()
+    local = "Kannapolis" in venue or "Kannapolis" in addr or bool(
+        re.search(r"\bKannapolis,?\s+(?:NC|North Carolina|28\d{3})\b", address, re.I))
     adm = rest[rest.index("Admission") + 1] if "Admission" in rest else None
     k = rest.index("Time") if "Time" in rest else len(rest)
     a = rest.index("Admission") + 2 if "Admission" in rest else 0
@@ -80,9 +86,39 @@ def event(url: str, page: str) -> dict | None:
     t0, t1 = (tm.split("-") + [""])[:2] if "-" in tm else (tm, "")
     site = re.search(r'href="([^"]+)"[^>]*>\s*Visit Website', page)
     return {"title": title, "url": url, "start": start.isoformat(), "end": end.isoformat(), "venue": venue,
-            "address": re.sub(r"\s+,", ",", " ".join(addr)).strip() or None, "kannapolis": "Kannapolis" in addr or "Kannapolis" in venue,
+            "address": address or None, "kannapolis": local,
             "from": clock(t0), "to": clock(t1), "admission": adm, "about": re.sub(r"\s+([!.,])", r"\1", about)[:600] or None,
             "website": html.unescape(site[1]) if site and "explorecabarrus.com" not in site[1] else None}
+
+
+def revision(value: str) -> dt.datetime:
+    stamp = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
+
+
+def add_sitemap(text: str, pages: dict[str, str]) -> bool:
+    """Read complete rows even when a sibling is missing; flag incomplete maps before cache pruning."""
+    root = ET.fromstring(text)
+    kind = root.tag.rsplit("}", 1)[-1]
+    if kind not in ("url", "urlset"):
+        raise ValueError("expected an events sitemap")
+    rows = [root] if kind == "url" else root.findall("{*}url")
+    partial = not rows
+    for row in rows:
+        url = (row.findtext("{*}loc") or "").strip()
+        modified = (row.findtext("{*}lastmod") or "").strip()
+        if not url.startswith(SITE + "/events/"):
+            partial = True
+            continue
+        try:
+            stamp = revision(modified)
+        except ValueError:
+            partial = True
+            continue
+        # An event can straddle two maps during an update. Compare instants, not local clocks.
+        if url not in pages or (stamp, modified) > (revision(pages[url]), pages[url]):
+            pages[url] = modified
+    return not partial
 
 
 def main() -> None:
@@ -90,37 +126,51 @@ def main() -> None:
     old = json.loads(path.read_text()) if path.exists() else {}
     checked: dict = old.get("checked", {})  # url -> [lastmod, in Kannapolis?]
     kept = {e["url"]: e for e in old.get("events", [])}
-    today = dt.date.today()
+    today = kannapolis_today()
     since = (today - dt.timedelta(days=120)).isoformat()
-    pages, unread = [], False
+    pages, unread = {}, False
     for sm in SITEMAPS:
         try:
-            pages += re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", get(sm))
+            if not add_sitemap(get(sm), pages):
+                log(f"explore: couldn't read all entries in {sm}")
+                unread = True
         except Exception as e:  # noqa: BLE001
             if getattr(e, "code", None) == 404 and sm != SITEMAPS[0]:
                 continue  # the second sitemap may not exist
             log(f"explore: couldn't read {sm} ({e})")
             unread = True
-    if not pages:
+    if not pages.keys() - {SITE + "/events/"}:
         raise RuntimeError("no event pages in Explore Cabarrus' sitemaps")
-    todo = [(u, m) for u, m in pages if m[:10] >= since and checked.get(u, [None])[0] != m]
+    todo = []
+    for u, m in sorted(pages.items()):
+        if u == SITE + "/events/" or m[:10] < since:  # the archive isn't an event
+            continue
+        try:
+            if u in checked and revision(checked[u][0]) >= revision(m):
+                continue
+        except (TypeError, IndexError, KeyError, ValueError, AttributeError):
+            pass  # missing or invalid saved revision: try this page again
+        todo.append((u, m))
     for n, (u, m) in enumerate(todo):
         if n:
             time.sleep(1)
         try:
             e = event(u, get(u))
+            if e is None:
+                raise ValueError("incomplete event listing")
         except Exception as ex:  # noqa: BLE001 - try that page again tomorrow
-            log(f"explore: {u}: {ex}")
+            log(f"explore: couldn't read {u}: {ex}")
             continue
-        here = bool(e and e["kannapolis"])
+        here = e["kannapolis"]
         checked[u] = [m, here]
         if here:
             kept[u] = e
         else:
             kept.pop(u, None)
-    events = sorted((e for e in kept.values() if e["end"] >= (today - dt.timedelta(days=1)).isoformat()), key=lambda e: (e["start"], e["from"] or ""))
+    yesterday = (today - dt.timedelta(days=1)).isoformat()
+    events = sorted((e for e in kept.values() if e["end"] >= yesterday), key=lambda e: (e["start"], e["from"] or "", e["url"]))
     if not unread:  # a sitemap that couldn't be read still has its pages: keep what's known of them
-        checked = {u: v for u, v in checked.items() if any(u == p for p, _ in pages)}
+        checked = {u: v for u, v in checked.items() if u in pages}
     park = [e for e in events if VENUE.lower() in e["venue"].lower()]
     log(f"explore: {len(todo)} event pages read; {len(events)} upcoming in Kannapolis, {len(park)} at {VENUE}: " + "; ".join(f"{e['start']} {e['title']}" for e in park[:6]))
     write_json("explore.json", {"source": f"{SITE}/events/", "events": events, "checked": checked})
