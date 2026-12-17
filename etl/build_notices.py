@@ -42,30 +42,48 @@ def text(s: str) -> str:
 
 
 def due(s: str) -> str | None:
-    """'Monday, November 30, 2026 11:00 am' or '… 2026 - 4:00 pm' -> '2026-11-30T11:00'."""
-    m = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})", s)
+    """Only turn a printed deadline into a timestamp if both the day and time are clear."""
+    m = re.search(r"\b([A-Za-z]+ \d{1,2}, \d{4})\b", s)
     if not m:
         return None
-    d = dt.datetime.strptime(m.group(1), "%B %d, %Y")
-    tm = re.search(r"(\d{1,2}:\d{2})\s*([ap])\.?m", s[m.end():], re.I)
-    if tm:
-        t = dt.datetime.strptime(f"{tm.group(1)}{tm.group(2).upper()}M", "%I:%M%p")
-        d = d.replace(hour=t.hour, minute=t.minute)
+    clock = re.match(r"\s*[-–—,]?\s*(?:at\s+)?(?:(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b|(?:12(?::00)?\s+)?noon\b)",
+                     s[m.end():], re.I)
+    if not clock:
+        return None  # the original deadline remains available in due_text
+    time_text = f"{clock[1]}:{clock[2] or '00'}{clock[3]}M" if clock[1] else "12:00PM"
+    try:
+        d = dt.datetime.strptime(f"{m[1]} {time_text}", "%B %d, %Y %I:%M%p")
+    except ValueError:
+        return None
     return d.strftime("%Y-%m-%dT%H:%M")
 
 
+def bid_rows(page: str) -> list[str]:
+    # Locate the table by its own header, not the first table within a character
+    # window (which may be a layout table, or start at the end of a long page).
+    for table in re.findall(r"<table\b[^>]*>(.*?)</table\s*>", page, re.I | re.S):
+        rows = re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", table, re.I | re.S)
+        for i, row in enumerate(rows):
+            first = re.search(r"<t[hd]\b[^>]*>(.*?)</t[hd]\s*>", row, re.I | re.S)
+            if first and re.fullmatch(r"bid\s*#", text(first[1]), re.I):
+                return rows[i + 1:]
+    raise RuntimeError("no bids table on the page (did it change?)")
+
+
 def bids(page: str) -> list[dict]:
-    table = re.search(r"<table.*?</table>", page[page.find("Bid#") - 2000:], re.S)
-    if not table:
-        raise RuntimeError("no bids table on the page (did it change?)")
+    rows = bid_rows(page)
     out = []
-    for row in re.findall(r"<tr>(.*?)</tr>", table.group(0), re.S)[1:]:
-        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+    for row in rows:
+        cells = re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]\s*>", row, re.I | re.S)
         if len(cells) < 6 or not text(cells[1]):
             continue
-        docs = [{"label": text(l), "url": urllib.parse.urljoin(SITE, html.unescape(u))} for u, l in re.findall(r'href="([^"]+)"[^>]*>(.*?)</a>', row, re.S)]
+        links = re.findall(r"""<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>(.*?)</a\s*>""", row, re.I | re.S)
+        docs = [{"label": text(l), "url": urllib.parse.urljoin(SITE, html.unescape(u))} for _, u, l in links]
         out.append({"number": text(cells[0]), "title": text(cells[1]), "due_text": text(cells[3]), "due": due(text(cells[3])),
                     "status": text(cells[5]), "document": docs[0] if docs else None, "addenda": docs[1:]})
+    if not out and any(text(row) and not re.search(r"\bno\s+(?:(?:open|current|active)\s+)?(?:bids?|rfps?)\b", text(row), re.I)
+                       for row in rows):
+        raise RuntimeError("no readable rows in the bids table")
     return out
 
 
