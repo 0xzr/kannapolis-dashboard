@@ -55,14 +55,10 @@ def older_council_meetings(dates: list[str], known: dict) -> dict[str, dict]:
     want = sorted(d for d in dates if d not in known)
     if not want:
         return {}
-    events, skip = [], 0
-    while skip < 2000:  # CivicClerk may send a page at a time, whatever $top asks
-        page = bm.get("Events", {"$filter": f"startDateTime ge {want[0]}T00:00:00Z and startDateTime le {want[-1]}T23:59:59Z",
-                                 "$orderby": "startDateTime asc", "$top": 200, "$skip": skip}).get("value", [])
-        if not page:
-            break
-        events += page
-        skip += len(page)
+    events = bm.event_pages(bm.get, {
+        "$filter": f"startDateTime ge {want[0]}T00:00:00Z and startDateTime le {want[-1]}T23:59:59Z",
+        "$orderby": "startDateTime asc", "$top": 200,
+    })
     out = {}
     for ev in events:
         if ev.get("isPublished", True) and not ev.get("isDeleted"):
