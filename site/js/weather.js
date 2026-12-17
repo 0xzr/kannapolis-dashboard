@@ -127,8 +127,10 @@ export function startWeather(meta) {
   if (!meta) return;
   let lastAlerts = meta.snapshot.alerts;
   state = normalize(meta, meta.snapshot, "snapshot");
+  let lastTry = 0;
   const refresh = async () => {
     if (document.hidden) return;
+    lastTry = Date.now();
     try {
       const live = await fetchLive(meta);
       // An unavailable feed is not a confirmed empty response. Forecast and
@@ -145,7 +147,9 @@ export function startWeather(meta) {
   };
   refresh();
   setInterval(refresh, REFRESH_MS);
+  // Shown again: refresh if the forecast is old, or not live yet (a page opened in a background tab never asked NWS);
+  // at most once a minute, so switching tabs while NWS is down doesn't ask again each time.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && state?.fetched && Date.now() - state.fetched > REFRESH_MS) refresh();
+    if (!document.hidden && (!state?.fetched || Date.now() - state.fetched > REFRESH_MS) && Date.now() - lastTry > 60e3) refresh();
   });
 }

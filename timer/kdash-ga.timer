@@ -1,0 +1,10 @@
+# Mondays at 8:00, Kannapolis time: last week (Monday through Sunday) is complete in Analytics by then.
+[Unit]
+Description=Mondays 8:00: weekly analytics report for kannapolistalk.com
+
+[Timer]
+OnCalendar=Mon *-*-* 08:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
