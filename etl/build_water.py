@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime as dt
 import html as htmllib
 import json
+import math
 import re
 import time
 import urllib.parse
@@ -72,33 +73,71 @@ def city_lakes(cfg: dict) -> tuple[dict, str | None]:
     return levels, when
 
 
-def usgs(cfg: dict, today: dt.date | None = None) -> dict:
-    sites = ",".join(s["site_no"] for s in cfg["USGS_SITES"].values())
-    iv = json.loads(get(f"{cfg['USGS_IV_URL']}?" + urllib.parse.urlencode({"sites": sites, "format": "json", "period": "PT6H", "parameterCd": "00060"})))
-    flows = {}
-    for ts in iv["value"]["timeSeries"]:
-        vals = [v for v in ts["values"][0]["value"] if v["value"] not in ("", "-999999")]
-        if vals:
-            flows[ts["sourceInfo"]["siteCode"][0]["value"]] = (float(vals[-1]["value"]), vals[-1]["dateTime"])
+def latest_flows(series: list[dict]) -> dict:
+    """Choose by observation time across groups, not document order."""
+    latest = {}
+    for ts in series:
+        try:
+            station = ts["sourceInfo"]["siteCode"][0]["value"]
+        except (KeyError, TypeError, IndexError):
+            log("water: USGS flow failed (missing gauge identifier)")
+            continue
+        for group in ts.get("values") or []:
+            if not isinstance(group, dict):
+                continue
+            for reading in group.get("value") or []:
+                try:
+                    if reading["value"] in ("", "-999999", None, -999999):
+                        continue
+                    flow = float(reading["value"])
+                    stamp = reading["dateTime"]
+                    at = dt.datetime.fromisoformat(stamp)
+                    if at.tzinfo is None or not math.isfinite(flow):
+                        raise ValueError
+                except (KeyError, TypeError, ValueError):
+                    log(f"water: USGS flow failed (unreadable measurement for {station})")
+                    continue
+                if station not in latest or at > latest[station][0]:
+                    latest[station] = (at, flow, stamp)
+    return {site: (flow, stamp) for site, (_, flow, stamp) in latest.items()}
+
+
+def daily_statistics(sites: str, today: dt.date) -> dict:
+    """An unavailable rank must not suppress a measured discharge."""
     rdb = get("https://waterservices.usgs.gov/nwis/stat/?" + urllib.parse.urlencode(
         {"sites": sites, "statReportType": "daily", "statType": "all", "parameterCd": "00060", "format": "rdb"}))
-    today = today or kannapolis_today()
-    hist: dict[str, dict] = {}
-    header = None
-    for line in rdb.splitlines():
-        if line.startswith("#") or not line.strip():
-            continue
-        parts = line.split("\t")
-        if header is None:
-            header = parts
-            continue
+    hist = {}
+    lines = (line.split("\t") for line in rdb.splitlines() if line.strip() and not line.startswith("#"))
+    header = next(lines, [])
+    if not {"agency_cd", "site_no", "parameter_cd", "month_nu", "day_nu"}.issubset(header):
+        raise ValueError("missing daily statistics header")
+    for parts in lines:
         if parts[0] != "USGS":
             continue
         row = dict(zip(header, parts))
-        if row.get("parameter_cd") != "00060" or int(row["month_nu"]) != today.month or int(row["day_nu"]) != today.day:
-            continue
-        hist[row["site_no"]] = {k: float(row[k]) for k in ("p05_va", "p10_va", "p20_va", "p25_va", "p50_va", "p75_va", "p80_va", "p90_va", "p95_va") if row.get(k)}
-        hist[row["site_no"]]["years"] = f"{row.get('begin_yr')}–{row.get('end_yr')}"
+        try:
+            if row["parameter_cd"] != "00060" or int(row["month_nu"]) != today.month or int(row["day_nu"]) != today.day:
+                continue
+            p = {k: float(row[k]) for k in ("p05_va", "p10_va", "p20_va", "p25_va", "p50_va", "p75_va", "p80_va", "p90_va", "p95_va") if row.get(k)}
+            if not all(math.isfinite(v) for v in p.values()):
+                raise ValueError
+            if row.get("begin_yr") and row.get("end_yr"):
+                p["years"] = f"{row['begin_yr']}–{row['end_yr']}"
+            hist[row["site_no"]] = p
+        except (KeyError, ValueError):
+            log("water: USGS statistics failed (unreadable row)")
+    return hist
+
+
+def usgs(cfg: dict, today: dt.date | None = None) -> dict:
+    sites = ",".join(s["site_no"] for s in cfg["USGS_SITES"].values())
+    iv = json.loads(get(f"{cfg['USGS_IV_URL']}?" + urllib.parse.urlencode({"sites": sites, "format": "json", "period": "PT6H", "parameterCd": "00060"})))
+    flows = latest_flows(iv["value"]["timeSeries"])
+    try:
+        hist = daily_statistics(sites, today or kannapolis_today())
+    except (RuntimeError, ValueError) as exc:
+        log(f"water: USGS statistics failed ({exc}); using current flows without ranks")
+        hist = {}
     out = {}
     for name, s in cfg["USGS_SITES"].items():
         flow, when = flows.get(s["site_no"], (None, None))
