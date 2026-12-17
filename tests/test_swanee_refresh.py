@@ -78,6 +78,38 @@ class SwaneeTest(unittest.TestCase):
                              ("2026-12-31T20:00", "2027-01-01T01:00", "7 pm"))
             self.assertEqual(self.requests[1:], [NEXT])
 
+    def test_invalid_page_marker_never_means_end_even_on_an_otherwise_empty_page(self):
+        for cursor in (False, 0, [], {}, "", "  "):
+            for rows in ([A], []):
+                with self.subTest(cursor=cursor, rows=len(rows)):
+                    with self.assertRaises(RuntimeError):
+                        self.refresh({"events": rows, "total": len(rows), "next_rest_url": cursor})
+                    self.assertEqual(len(self.requests), 1)
+                    self.assertEqual(self.out.read_text(), self.saved)
+
+    def test_final_page_without_a_next_link_accepts_absent_or_null(self):
+        for marker in ({}, {"next_rest_url": None}):
+            with self.subTest(marker=marker):
+                data = self.refresh({"events": [A], "total": 1, **marker})
+                self.assertEqual([e["title"] for e in data["events"]], ["Brass & Keys"])
+                self.assertEqual(len(self.requests), 1)
+
+    def test_timed_bookings_need_a_clock_not_an_inferred_midnight(self):
+        for field, value in (("start_date", "2026-12-31"), ("end_date", "2027-01-01"),
+                             ("start_date", "2026-12-31T20"), ("end_date", "2027-01-01T01")):
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(RuntimeError):
+                    self.refresh({"events": [dict(A, all_day=False, **{field: value})]})
+                self.assertEqual(self.out.read_text(), self.saved)
+
+    def test_all_day_dates_and_timed_midnight_are_different(self):
+        for flag in (True, "true"):
+            day = dict(A, all_day=flag, start_date="2026-12-31", end_date="2027-01-01")
+            timed = dict(B, all_day="false", start_date="2026-12-31T00:00", end_date=None)
+            data = self.refresh({"events": [timed, day], "total": 2})
+            self.assertEqual([(e["start"], e["all_day"]) for e in data["events"]],
+                             [("2026-12-31", True), ("2026-12-31T00:00", False)])
+
     def test_local_archive_bounds_use_one_kannapolis_date(self):
         today = dt.date(2026, 12, 31)
         with patch.object(swanee, "kannapolis_today", return_value=today) as clock:
