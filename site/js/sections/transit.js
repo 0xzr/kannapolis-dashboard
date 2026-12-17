@@ -79,8 +79,11 @@ export function liveCount(cls = "tile-meta tr-count") {
 }
 
 export function alertList(t, { compact = false } = {}) {
-  if (!live.alerts.length) return null;
-  return h("div", { class: `tr-alerts${compact ? " compact" : ""}` }, live.alerts.slice(0, compact ? 1 : 6).map((a) => h("div", { class: "wx-alert warning tr-alert" },
+  const now = Math.floor(Date.now() / 1000);
+  const alerts = live.alerts.filter(a => !a.periods?.length || a.periods.some(({ start, end }) =>
+    (start == null || start <= now) && (end == null || now < end)));
+  if (!alerts.length) return null;
+  return h("div", { class: `tr-alerts${compact ? " compact" : ""}` }, alerts.slice(0, compact ? 1 : 6).map((a) => h("div", { class: "wx-alert warning tr-alert" },
     h("b", {}, "⚠️ ", a.header || "Service alert"), compact ? null : (a.description ? h("p", {}, a.description) : null),
     !compact && a.routeIds.length ? h("small", {}, a.routeIds.map((id) => routeById(t, id)?.name).filter(Boolean).join(", ")) : null,
     !compact && a.url ? ext(a.url, "More ↗") : null)));
