@@ -38,6 +38,37 @@ def get(path: str, params: dict, retries: int = 3) -> dict:
     raise RuntimeError(f"CivicClerk request failed: {last}")
 
 
+def event_pages(fetch, params: dict, limit: int = 2000) -> list[dict]:
+    """Read all CivicClerk events or fail before a partial window can replace the calendar.
+    The server may return just 15 per page regardless of $top; only [] ends the walk.
+    """
+    events, seen, total = [], set(), None
+    while True:
+        result = fetch("Events", {**params, "$skip": len(events)})
+        if not isinstance(result, dict) or not isinstance(result.get("value"), list):
+            raise RuntimeError("CivicClerk events page missing its value list")
+        if "@odata.count" in result:
+            count = result["@odata.count"]
+            if isinstance(count, str) and count.isdecimal():
+                count = int(count)
+            if type(count) is not int or count < 0 or (total is not None and count != total):
+                raise RuntimeError("CivicClerk event count changed or unreadable")
+            total = count
+        page = result["value"]
+        if not page:
+            if result.get("@odata.nextLink") or (total is not None and len(events) != total):
+                raise RuntimeError("CivicClerk events ended before the reported total")
+            return events
+        if len(events) + len(page) > limit:
+            raise RuntimeError("CivicClerk events exceeded the calendar limit")
+        for event in page:
+            key = event.get("id") if isinstance(event, dict) else None
+            if type(key) not in (str, int) or not str(key).strip() or str(key) in seen:
+                raise RuntimeError("CivicClerk events contain a missing or repeated id")
+            seen.add(str(key))
+        events.extend(page)
+
+
 def file_url(file_id: int) -> str:
     return f"{API}/Meetings/GetMeetingFileStream(fileId={file_id},plainText=false)"
 
@@ -132,18 +163,10 @@ def main() -> None:
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
     log(f"meetings: CivicClerk events {lo} .. {hi}")
-    raw, skip = [], 0
-    while skip < 2000:  # CivicClerk sends 15 events a page, whatever $top asks: read every page
-        page = get("Events", {
-            "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z",
-            "$orderby": "startDateTime asc",
-            "$top": 200,
-            "$skip": skip,
-        }).get("value", [])
-        if not page:
-            break
-        raw += page
-        skip += len(page)
+    raw = event_pages(get, {
+        "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z",
+        "$orderby": "startDateTime asc", "$top": 200,
+    })
     events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
     prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
