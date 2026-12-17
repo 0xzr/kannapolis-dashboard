@@ -93,3 +93,34 @@ class FrontPageSources(unittest.TestCase):
         rows, _ = refresh(PUBLISHED, pins=[{**COMPASS, "outlet": "Compass"}])
         self.assertEqual(len(rows), 3)
         self.assertEqual([s["title"] for s in rows if s.get("pinned")], [COMPASS["title"]])
+
+
+class MergedEventDates(unittest.TestCase):
+    def story(self, headline="calendar", subtitle="", snippet="", *, lead="2026-12-14", city="2026-12-12"):
+        name = "Kannapolis winter reading"
+        first = {**COMPASS, "date": lead, "title": f"{name} {headline}", "subtitle": subtitle}
+        other = {**CITY, "date": city, "title": f"{name} notice", "snippet": snippet}
+        rows, _ = refresh({**EMPTY, "compass": json.dumps({"posts": [first]}), "news": json.dumps({"items": [other]})})
+        row, = rows
+        self.assertEqual((row["title"], row["dek"]), (first["title"], subtitle or snippet))
+        self.assertEqual((row["date"], row["updated"]), (min(lead, city), max(lead, city)))
+        self.assertEqual([link["url"] for link in row["links"]], [COMPASS["url"], CITY["url"]])
+        self.assertFalse(any(key.startswith("_") for key in row))
+        return row.get("event_date")
+
+    def test_earlier_coverage_does_not_backdate_the_lead_headline_or_summary(self):
+        self.assertEqual(self.story("tonight"), "2026-12-14")
+        # Saturday in Monday's report means the next Saturday, not the prior release date.
+        self.assertEqual(self.story(subtitle="Join us Saturday."), "2026-12-19")
+        self.assertEqual(self.story(subtitle="Join us this weekend."), "2026-12-20")
+
+    def test_borrowed_summary_uses_its_own_date_and_not_always_the_latest_date(self):
+        self.assertEqual(self.story(snippet="Join us tonight."), "2026-12-12")
+        self.assertEqual(self.story(snippet="Join us tonight.", city="2026-12-16"), "2026-12-16")
+        self.assertEqual(self.story("tonight", city="2026-12-16"), "2026-12-14")
+        self.assertEqual(self.story("tonight", snippet="Join us tonight.", city="2026-12-16"), "2026-12-16")
+
+    def test_ignore_unselected_wording_and_keep_explicit_dates_and_cancellations(self):
+        self.assertIsNone(self.story(subtitle="A library program.", snippet="Join us tonight."))
+        self.assertEqual(self.story("on Dec. 20", snippet="Join us tonight."), "2026-12-20")
+        self.assertIsNone(self.story("meeting", subtitle="The meeting this weekend was canceled."))
