@@ -72,16 +72,17 @@ CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|committ
 AT_TIME = re.compile(r"\s*,?\s*at\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?(?=\s|[,.;!?]|$),?\s*", re.I)
 PREVIOUS = re.compile(r"\s*[.;,]?\s*(?:the\s+)?(?:previous|prior|last|original)\s+(?:public\s+)?"
                       r"(?:meeting|hearing|session|event|vote)\s+(?:was|had been)\s+(?:held\s+)?then\b", re.I)
-CHOICE = re.compile(r"\s+as\s+(?:the\s+)?(?:date|day|start|deadline)\b", re.I)
+CHOICE = re.compile(r"\s+(?:as|(?:would|will)\s+be)\s+(?:the\s+)?(?:date|day|start|deadline)\b", re.I)
 PAST_CHOICE = re.compile(r"\s+(?:for|of)\s+(?:(?:a|an|its|our|the)\s+)?(?:last|previous|prior|past)\b", re.I)
 FOR_EVENT = re.compile(
     r"\s+(?:for|of)\s+(?:(?:a|an|the|its|our)\s+)?(?:(?:upcoming|next)\s+)?"
-    r"(?:(?:special|regular|public)\s+){0,2}(?:hearing|meeting|session|event)\b", re.I)
+    r"(?:(?:special|regular|public)\s+){0,2}(?P<event>hearing|meeting|session|event)\b", re.I)
 # A completion or withdrawal must belong to this event, not to some
 # unrelated proposal, workshop, or sentence mentioned afterwards.
 FINISHED = re.compile(
-    r"\s*,?\s*(?:(?:but|though|and|although)\s+)?"
-    r"(?:(?:which|that|it|the (?:hearing|meeting|session|event))\s+)?"
+    r"\s*(?P<stop>[.;])?,?\s*(?:(?:but|though|and|although)\s+)?"
+    r"(?:(?P<reference>which|that|it|the (?P<subject>hearing|meeting|session|event))\s+)?"
+    r"(?:(?:the\s+)?(?:city council|planning committee|city|board|council|committee|commission|officials?)\s+)?"
     r"(?:(?:(?:was|had|has|been|already|later|previously|subsequently|since|then)\s+){0,5}"
     r"(?:cancelled|canceled|called off|took place|taken place)|"
     r"(?:(?:was|had|has|been|previously|already)\s+){1,4}held|held\s+(?:earlier|previously|last))\b", re.I)
@@ -90,9 +91,34 @@ FINISHED = re.compile(
 SCHEDULED_THEN = re.compile(
     r"\s*[.;!?]\s*(?:(?:a|an|the|its|our)\s+)?(?P<future>(?:next|upcoming)\s+)?"
     r"(?:(?:special|public|regular)\s+){0,2}"
-    r"(?:meeting|hearing|event|session|council|board|committee|commission|it)\s+"
+    r"(?:(?:city|school|planning|parks|and|zoning)\s+){0,4}"
+    r"(?P<event>meeting|hearing|event|session|council|board|committee|commission|it)\s+"
     r"(?:(?:is|has been|(?P<past>was))\s+(?:scheduled|set|planned)\s+for|will\s+(?:be held|meet|take place|begin|start))"
     r"\s+(?:then|(?:on\s+)?that\s+(?:date|day))\b", re.I)
+
+
+def event_finished(tail, event):
+    """Only a cancellation referring to this event can veto its date."""
+    done = FINISHED.match(tail)
+    if not done:
+        return False
+    event = event.lower()
+    if event in ("council", "board", "committee", "commission"):
+        event = "meeting"
+    if done["subject"] and done["subject"].lower() not in (event, "event"):
+        return False
+    # "... but later canceled the workshop" does not cancel the hearing.
+    rest = tail[done.end():]
+    obj = re.match(r"\s+((?:a|an|the|another|its)\s+\w+|it)\b", rest, re.I)
+    if obj:
+        if obj[1].lower() not in ("it", "the " + event, "the event"):
+            return False
+        rest = rest[obj.end():]
+    if done["stop"] and not (done["reference"] or obj):
+        return False
+    # A rescheduling only restores this date with an explicit reference.
+    return not re.match(r"\s*,?\s*(?:but|and)\s+(?:(?:has|was|is|now|since|been)\s+){0,5}"
+                        r"(?:reinstated|rescheduled)\s+for\s+(?:then|that (?:date|day))\b", rest, re.I)
 
 
 def time_continues_clause(rest):
@@ -114,15 +140,22 @@ def time_continues_clause(rest):
                          r"marks?|remains?|begins?|starts?|ends?|opens?|closes?|hosts?|held)\b", rest))
 
 
-def reported_date(text, date) -> bool:
+def reported_date(text, date, *, check_history=True) -> bool:
+    """Check cancellations on any date. Infer old civic actions only for ambiguous dates."""
     before, after = text[:date.start()], text[date.end():]
     stamp = AT_TIME.match(after)
     tail = after[stamp.end():] if stamp else after
     if PREVIOUS.match(tail) or re.match(r"\s*(?:was|had been)\s+(?:the\s+)?(?:previous|prior|last|original)\b", tail, re.I):
+        return check_history
+    dated = re.match(r"\s*(?:(?:special|regular|public)\s+){0,2}(meeting|hearing|session|event)\b", tail, re.I)
+    if dated and event_finished(tail[dated.end():], dated[1]):
         return True
+    if re.search(r"\bheld\s+(?:(?:its|the|our)\s+)?(?:last|prior|previous)\s+(?:(?:public|regular|special)\s+){0,2}"
+                 r"(?:meeting|hearing|session|event)\s+on\s+$", before, re.I):
+        return check_history
     # "approved on May 16" dates the vote. "approved May 16 for a
     # hearing" chooses a date; don't renew one explicitly described as past.
-    if re.search(r"\bapproved\s+$", before, re.I):
+    if re.search(r"\b(?:approved|decided)\s+$", before, re.I):
         # "at 6 p.m., as the date" and "as the date" are the same choice.
         choice = " " + tail if stamp else after
         selected = CHOICE.match(choice)
@@ -132,18 +165,20 @@ def reported_date(text, date) -> bool:
             if scheduled:
                 # "The next hearing was scheduled" dates the scheduling,
                 # not the hearing. Past tense alone gives no future cue.
-                if scheduled["past"] and not scheduled["future"]:
+                if check_history and scheduled["past"] and not scheduled["future"]:
                     return True
-                return bool(FINISHED.match(choice[scheduled.end():]))
+                return event_finished(choice[scheduled.end():], scheduled["event"])
             if re.match(r"\s*(?:[.;!?]|$)", choice) or PREVIOUS.match(choice):
-                return True
+                return check_history
         if PAST_CHOICE.match(choice):
-            return True
+            return check_history
         event = FOR_EVENT.match(choice)
         if event:
-            return bool(FINISHED.match(choice[event.end():]))
+            return event_finished(choice[event.end():], event["event"])
         if selected or re.match(r"\s+for\s+(?:(?:a|an|the|its|our)\s+)?(?:upcoming|next)\b", choice, re.I):
             return False
+    if not check_history:
+        return False
     # In "May 16, the commission had decided, will be ...", the
     # parenthesis isn't reporting the day the commission decided.
     if re.match(r"\s*,\s*(?:the\s+)?" + CIVIC_PAST + r"\s*,\s*(?:will|is|remains)\b", tail, re.I):
@@ -175,6 +210,13 @@ def dated_weekday(text, weekday, dates):
                     # A bare time, extra time range, purpose, or a new sentence
                     # ("Repairs will follow.") is still a date fragment.
                     if time_continues_clause(rest):
+                        # "Saturday. May 16 at 6 p.m. The board will meet ..."
+                        # can end a bare date fragment before a separate sentence.
+                        # An explicit "On May 16" or past weekday starts a new clause.
+                        if (rest[:1].isupper() and stamp[0].rstrip().endswith(".")
+                                and not re.search(r"\bon\s*$", text[weekday.end():date.start()], re.I)
+                                and not reported_date(text, weekday)):
+                            return True
                         continue
                 if re.match(r",?\s*(?:$|[.!?;]|(?:at|from|between|until|through|for|during)\b)", tail, re.I):
                     return True
@@ -197,9 +239,10 @@ def event_date(text: str, published: str) -> str | None:
         # Only infer a year when the publisher didn't specify one. Decide before
         # constructing the date: Feb. 29 may be valid next year but not this year.
         year = int(m.group(3)) if m.group(3) else pub.year
-        if not m.group(3) and (year, mon, day) < (cutoff.year, cutoff.month, cutoff.day):
-            if reported_date(text, m):
-                continue
+        rollover = not m.group(3) and (year, mon, day) < (cutoff.year, cutoff.month, cutoff.day)
+        if reported_date(text, m, check_history=rollover):
+            continue
+        if rollover:
             year += 1  # "Jan. 3" in a December story
         elif not m.group(3) and (year, mon, day) > (ahead.year, ahead.month, ahead.day):
             year -= 1  # "Dec. 26" in a January story
