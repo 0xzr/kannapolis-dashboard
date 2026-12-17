@@ -73,7 +73,7 @@ export function crosswordTile(S, size, head) {
     const xtop = head("crossword", S.color, h("span", { class: "cw-xl-name" }, h("b", {}, X.title), h("span", {}, S.name)));
     const list = (d) => h("div", {}, h("div", { class: "mini-head" }, d ? "Down" : "Across"),
       h("ol", { class: "cw-tile-clues", role: "list" }, X.entries.filter((e) => e.down === d).map((e) => h("li", { class: keysOf(e).every((k, i) => letters[k] === e.answer[i]) ? "done" : "" }, h("b", {}, String(e.number)), h("span", {}, e.clue)))));
-    return h("div", { class: "tile-body" }, xtop, h("div", { class: "tile-split top cw-tile-xl" },
+    return h("div", { class: "tile-body" }, xtop, h("div", { class: `tile-split top cw-tile-xl${n > 14 ? " cw-many" : ""}` }, // many clues (State Town's 21): smaller type, so all fit
       h("div", { class: "cw-tile-left" }, status, h("div", { class: "cw-tile-cols" }, list(false), list(true))), grid));
   }
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top cw-tile-split" },
@@ -113,6 +113,33 @@ function streetMap(X, solved) {
   return svg;
 }
 
+/** The lower 48 (Albers equal-area, the usual U.S. map), each answer's state lit once it's solved (State Town; Brad,
+ * Dec. 16, 2026: CAROLINA lights both Carolinas, DAKOTA both Dakotas). A star marks Kannapolis. */
+function statesMap(X, solved) {
+  const NS = "http://www.w3.org/2000/svg", W = 560, H = 350, r = Math.PI / 180;
+  const p1 = 29.5 * r, p2 = 45.5 * r, n = (Math.sin(p1) + Math.sin(p2)) / 2, C = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
+  const rho = (lat) => Math.sqrt(C - 2 * n * Math.sin(lat * r)) / n, rho0 = rho(37.5);
+  const raw = ([lon, lat]) => { const t = n * (lon + 96) * r, q = rho(lat); return [q * Math.sin(t), rho0 - q * Math.cos(t)]; };
+  const all = Object.values(X.us_states).flatMap((s) => s.rings.flat()).map(raw);
+  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+  const k = Math.min((W - 16) / (x1 - x0), (H - 16) / (y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  const xy = (p) => { const [x, y] = raw(p); return [ox + (x - x0) * k, H - oy - (y - y0) * k]; };
+  const el = (tag, a, t) => { const x = document.createElementNS(NS, tag); for (const [kk, v] of Object.entries(a)) x.setAttribute(kk, v); if (t) x.textContent = t; return x; };
+  const lit = new Set(), named = new Set();
+  for (const [ans, names] of Object.entries(X.states)) for (const s of names) { named.add(s); if (solved.has(ans)) lit.add(s); }
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "cw-us", role: "img", "aria-label": `Map of the states: ${lit.size} of ${named.size} lit` });
+  for (const [name, s] of Object.entries(X.us_states)) {
+    const d = s.rings.map((ring) => `M${ring.map((p) => xy(p).map((v) => v.toFixed(1)).join(",")).join("L")}Z`).join("");
+    // filled in once its answer is solved; until then an answer's state looks like any other, so nothing is given away
+    const shape = el("path", { d, class: `cw-st${lit.has(name) ? " on" : ""}` });
+    if (lit.has(name)) shape.append(el("title", {}, name)); // a name only once solved, so hovering gives nothing away
+    svg.append(shape);
+  }
+  const [kx, ky] = xy([-80.62, 35.48]);
+  svg.append(el("text", { x: kx.toFixed(1), y: ky.toFixed(1), class: "cw-us-star", dy: "4" }, "★"));
+  return svg;
+}
+
 export function renderCrossword(S, slug = null) {
   const X = S.puzzles.find((p) => p.slug === slug) || newest(S);
   showing = X;
@@ -122,6 +149,7 @@ export function renderCrossword(S, slug = null) {
   const banner = h("div", { class: "cw-banner", hidden: "" }, `🏁 Solved!${X.solved ? ` ${X.solved}` : ""}`);
   const count = h("span", { class: "cw-count" });
   const mapBox = h("div", { class: "cw-mapbox" });
+  const usBox = h("div", { class: "cw-mapbox" });
   const entryAt = (k, d) => cells.get(k)?.[d ? "down" : "across"];
 
   const paint = () => {
@@ -137,6 +165,7 @@ export function renderCrossword(S, slug = null) {
     count.textContent = `${solved.size} of ${X.entries.length} solved`;
     banner.hidden = solved.size !== X.entries.length;
     if (X.roads) mapBox.replaceChildren(streetMap(X, solved));
+    if (X.us_states) usBox.replaceChildren(statesMap(X, solved));
   };
   const store = () => { save(X, { ...saved(X), letters }); redrawMinis(X); };
   const focus = (k) => { cur = k; if (!entryAt(k, down)) down = !down; inputs.get(k)?.focus({ preventScroll: true }); paint(); };
@@ -196,6 +225,7 @@ export function renderCrossword(S, slug = null) {
       h("div", { class: "cw-board" }, banner, grid, h("div", { class: "cw-status" }, count), tools),
       h("div", { class: "cw-clue-cols" }, clueList(false), clueList(true))),
     X.roads ? [h("h3", { class: "about-h" }, X.map_title || "On the map"), h("div", { class: "card" }, mapBox, X.map_note ? h("p", { class: "tile-meta" }, X.map_note) : null)] : null,
+    X.us_states ? [h("h3", { class: "about-h" }, X.states_title || "The states"), h("div", { class: "card" }, usBox, X.states_note ? h("p", { class: "tile-meta" }, X.states_note) : null)] : null,
     others.length ? [h("h3", { class: "about-h" }, X === newest(S) ? "Earlier puzzles" : "More puzzles"),
       h("ul", { class: "cw-more", role: "list" }, others.map((p) => {
         const l = lettersOf(p), d = solvedOf(p, l).length;
