@@ -84,7 +84,7 @@ def bids(page: str) -> list[dict]:
     # Some versions link the title itself; others provide a dedicated file
     # column. Never use a calendar, status or addendum link as the title link.
     aliases = {"bid title": "title", "description": "title", "due date": "due",
-               "document": "file", "addendum": "addenda"}
+               "document": "file", "addendum": "addenda", "addendums": "addenda"}
     columns = {aliases.get(label, label): i for i, label in enumerate(headers)}
     columns = {role: i for role, i in columns.items() if role in {"title", "file", "due", "addenda", "status"}}
     if not {"title", "due", "addenda", "status"} <= columns.keys():
@@ -115,12 +115,12 @@ def bids(page: str) -> list[dict]:
 
 
 def hearings() -> list[dict]:
-    p = OUT / "meetings.json"
-    if not p.exists():
-        return []
+    data = json.loads((OUT / "meetings.json").read_text())
+    if not isinstance(data, dict) or not isinstance(data.get("meetings"), list):
+        raise ValueError("expected a meetings list")
     today = kannapolis_today().isoformat()  # Kannapolis's day, so tonight's hearings stay listed through the evening
     out = []
-    for m in json.loads(p.read_text()).get("meetings", []):
+    for m in data["meetings"]:
         if m.get("canceled") or not m.get("start") or m["start"][:10] < today:
             continue
         for sec in m.get("agenda_items") or []:
@@ -139,7 +139,23 @@ def main() -> None:
     except Exception as e:  # keep the last list
         b = old.get("bids", [])
         log(f"notices: couldn't read the bids page ({e}); keeping the last {len(b)}")
-    h = hearings()
+    try:
+        h = hearings()
+    except (OSError, ValueError) as e:
+        # Missing input is not confirmation that every hearing was withdrawn.
+        # A readable empty calendar or an explicit cancellation still clears it.
+        today = kannapolis_today()
+        h = []
+        saved = old.get("hearings")
+        for row in saved if isinstance(saved, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("start"), str) or not row.get("title"):
+                continue
+            try:
+                if dt.datetime.fromisoformat(row["start"]).date() >= today:
+                    h.append(row)
+            except ValueError:
+                continue
+        log(f"notices: couldn't read the meeting calendar ({e}); keeping the last {len(h)} unexpired hearings")
     log(f"notices: {sum(x['status'].lower() == 'open' for x in b)} open bids of {len(b)}; {len(h)} public hearing items")
     write_json("notices.json", {"bids_page": BIDS, "bids": b, "hearings": h})
 
