@@ -5,13 +5,15 @@ What each level means, conservation tips and earlier rules are machine-parsed in
 from __future__ import annotations
 
 import datetime as dt
-import html
+import io
 import json
 import re
 import time
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 
+from build_news import RELEASE as CITY_RELEASE
 from common import MANUAL, OUT, USER_AGENT, log, write_json
 
 CITY_PAGE = "https://www.kannapolisnc.gov/drought"
@@ -34,8 +36,42 @@ def get(url: str, accept: str = "*/*", retries: int = 3) -> bytes:
     raise RuntimeError(f"{url} failed: {last}")
 
 
-def text(s: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+class CityPage(HTMLParser):
+    """Visible text and offsets, so a dated link cannot inherit an earlier story's date."""
+
+    blocks = ("p", "br", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "td")
+
+    def __init__(self):
+        super().__init__()
+        self.body = io.StringIO()
+        self.links = []
+        self.link = None
+        self.hidden = None
+
+    def handle_starttag(self, tag, attrs):
+        if self.hidden:
+            return
+        if tag in ("script", "style", "title", "textarea"):
+            self.hidden = tag
+        elif tag in self.blocks:
+            self.body.write(" ")
+        elif tag == "a":
+            self.link = (self.body.tell(), dict(attrs).get("href") or "")
+
+    def handle_endtag(self, tag):
+        if self.hidden:
+            if tag == self.hidden:
+                self.hidden = None
+        elif tag in self.blocks:
+            self.body.write(" ")
+        elif tag == "a" and self.link is not None:
+            start, href = self.link
+            self.links.append((start, self.body.tell(), href))
+            self.link = None
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.body.write(data)
 
 
 def day(s: str) -> dt.date | None:
@@ -52,29 +88,47 @@ def day(s: str) -> dt.date | None:
 def city_status() -> dict:
     """The City's headline ("...moving to Level 1, Voluntary Water Conservation effective November 3, 2026")
     and its list of drought news posts."""
-    page = get(CITY_PAGE, "text/html").decode("utf-8", "replace")
-    body = page.split("Current Drought Conditions", 1)[-1]
-    head = text(body[:3000])
-    m = re.search(r"Level\s*(\d)\s*,?\s*(.+?)\s+effective\s+([A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4})", head)
+    page = CityPage()
+    page.feed(get(CITY_PAGE, "text/html").decode("utf-8", "replace"))
+    page.close()
+    body = page.body.getvalue()
+    current = re.search(r"\bCurrent\s+Drought\s+Conditions\b", body, re.I)
+    start = current.end() if current else 0
+    end = re.compile(r"\bWhat\s+Does\s+This\s+Mean\b", re.I).search(body, start)
+    stop = end.start() if end else len(body)
+    section = re.compile(r"\bDrought\s+News\b", re.I).search(body, start, stop)
+    # Even if the header is incomplete, never join its level to a date in archived news.
+    head = " ".join(body[start:section.start() if section else stop].split())[:3000]
+    m = re.search(r"Level\s*(\d)\b\s*,?\s*(.+?)\s+effective\s+([A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4})", head)
     if not m:
         raise RuntimeError("drought: couldn't find the City's current level on kannapolisnc.gov/drought; page layout may have changed")
     if not day(m.group(3)):
         raise RuntimeError(f"drought: couldn't read the date {m.group(3)!r} on kannapolisnc.gov/drought")
     effective = day(m.group(3)).isoformat()
-    # Drought news: each headline link, paired with the date that comes just before it.
-    sec = body.split("Drought News", 1)[-1].split("What Does This Mean", 1)[0]
     news, seen = [], set()
-    for link in re.finditer(r'<a[^>]*href="([^"]*/news/ID/[^"]+)"[^>]*>(.*?)</a>', sec, re.S):
-        title = text(link.group(2)).lstrip("| ").strip()
-        url = urllib.parse.urljoin(CITY_PAGE, html.unescape(link.group(1)))
-        if not title or title == "(read more)" or url in seen:
+    cursor = section.end() if section else stop
+    for left, right, href in page.links:
+        if left < cursor or left >= stop:
             continue
-        dates = re.findall(r"([A-Z][a-z]+\.? \d{1,2}, \d{4})", text(sec[:link.start()]))
-        if not dates or not day(dates[-1]):
+        title = " ".join(body[left:right].split()).lstrip("| ").strip()
+        if not title or title.lower() == "(read more)":
             continue
-        seen.add(url)
-        news.append({"date": day(dates[-1]).isoformat(), "title": title, "url": url})
-    return {"level": int(m.group(1)), "name": m.group(2).strip(" ,."), "effective": effective, "news": news[:8]}
+        try:
+            url = urllib.parse.urljoin(CITY_PAGE, href.strip())
+        except ValueError:
+            continue
+        release = CITY_RELEASE.match(url)
+        if not release:
+            continue
+        dates = re.findall(r"([A-Z][a-z]+\.?\s+\d{1,2},\s+\d{4})", body[cursor:left])
+        cursor = right
+        date = day(" ".join(dates[-1].split())) if dates else None
+        if date and release[1] not in seen:
+            seen.add(release[1])
+            news.append({"date": date.isoformat(), "title": title, "url": url})
+            if len(news) == 8:
+                break
+    return {"level": int(m.group(1)), "name": m.group(2).strip(" ,."), "effective": effective, "news": news}
 
 
 def county_weeks(rows, fips: str, *, saved=False) -> list[dict]:
