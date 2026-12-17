@@ -51,6 +51,19 @@ class CityReleaseCards(unittest.TestCase):
             self.assertEqual(collect(full + revised)[0]["snippet"], "Revised hours…")
             self.assertEqual(collect(card(3, body="") + teaser)[0]["snippet"], "This week the library announced…")
 
+    def test_editorial_examples_in_titles_or_textareas_leave_published_cards_visible(self):
+        for example in ("<title>Working with a <template> element</title>",
+                        '<textarea rows="3">About the <template> element</textarea>',
+                        "<TEXTAREA>About the <template> element</TEXTAREA>"):
+            with self.subTest(example=example):
+                rows = collect(card(1) + example + card(2))
+                self.assertEqual([r["title"] for r in rows], ["Update 2", "Update 1"])
+
+    def test_template_boundaries_come_from_markup_not_a_textarea_explanation(self):
+        hidden = "<template><textarea>Close the example with </template></textarea>" + card(3) + "</template>"
+        rows = collect(card(1) + hidden + card(2))
+        self.assertEqual([r["title"] for r in rows], ["Update 2", "Update 1"])
+
     def test_only_published_cards_are_included(self):
         for hidden in ["<!-- {} -->", "<template>{}</template>", '<template id="archive"><template>{}</template></template>']:
             with self.subTest(hidden=hidden):
