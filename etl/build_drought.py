@@ -77,26 +77,49 @@ def city_status() -> dict:
     return {"level": int(m.group(1)), "name": m.group(2).strip(" ,."), "effective": effective, "news": news[:8]}
 
 
+def county_weeks(rows, fips: str, *, saved=False) -> list[dict]:
+    """Count distinct release dates, not HTTP rows. The last entry supplies the current conditions."""
+    indexed = {}
+    for item in rows:
+        stamp = item["date"] if saved else item["mapDate"][:10]
+        if dt.date.fromisoformat(stamp).isoformat() != stamp:
+            raise ValueError(f"invalid USDM date for {fips}")
+        week = {"date": stamp, **{k: round(float(item[k]), 2) for k in ("none", "d0", "d1", "d2", "d3", "d4")}}
+        if not (0 <= week["none"] <= 100 and 100 >= week["d0"] >= week["d1"] >= week["d2"] >= week["d3"] >= week["d4"] >= 0):
+            raise ValueError(f"invalid cumulative USDM percentages for {fips} on {stamp}")
+        if stamp in indexed and indexed[stamp] != week:
+            raise ValueError(f"conflicting USDM values for {fips} on {stamp}")
+        indexed[stamp] = week
+    if len(indexed) < 50:
+        raise RuntimeError(f"drought: only {len(indexed)} USDM weeks for {fips}")
+    return [indexed[key] for key in sorted(indexed)]
+
+
 def usdm(fips: str) -> list[dict]:
-    """Weekly USDM statistics: percent of the county at each category OR WORSE (cumulative), newest first."""
+    """Weekly USDM statistics: percent of the county at each category OR WORSE (cumulative), oldest first."""
     end = dt.date.today()
     start = end - dt.timedelta(days=HISTORY_DAYS)
     q = urllib.parse.urlencode({"aoi": fips, "startdate": f"{start.month}/{start.day}/{start.year}",
                                 "enddate": f"{end.month}/{end.day}/{end.year}", "statisticsType": 1})
     rows = json.loads(get(f"{USDM_API}?{q}", "application/json"))
-    weeks = [{"date": r["mapDate"][:10], **{k: round(float(r[k]), 2) for k in ("none", "d0", "d1", "d2", "d3", "d4")}} for r in rows]
-    weeks.sort(key=lambda w: w["date"])
-    if len(weeks) < 50:
-        raise RuntimeError(f"drought: only {len(weeks)} USDM weeks for {fips}")
-    return weeks
+    return county_weeks(rows, fips)
 
 
 def main() -> None:
     info = json.loads((MANUAL / "drought.json").read_text())
-    try:  # the last USDM weeks, kept for a county the data service can't answer for today
-        prev = {c["fips"]: c.get("weeks") for c in json.loads((OUT / "drought.json").read_text()).get("counties", [])}
-    except Exception:  # noqa: BLE001
-        prev = {}
+    # One unreadable saved county must not erase the other county's fallback.
+    prev = {}
+    try:
+        saved = json.loads((OUT / "drought.json").read_text())
+    except (OSError, ValueError):
+        saved = {}
+    if isinstance(saved, dict) and isinstance(saved.get("counties"), list):
+        for county in saved["counties"]:
+            try:
+                code = county["fips"]
+                prev[code] = county_weeks(county["weeks"], code, saved=True)
+            except (KeyError, TypeError, ValueError, RuntimeError, OverflowError):
+                log("drought: couldn't read saved USDM county history")
     city = city_status()
     if str(city["level"]) not in info["levels"]:
         raise RuntimeError(f"drought: the City is at Level {city['level']}, which drought.json doesn't describe")
@@ -104,6 +127,8 @@ def main() -> None:
     for fips, name in COUNTIES:
         try:
             weeks = usdm(fips)
+            if fips in prev and weeks[-1]["date"] < prev[fips][-1]["date"]:
+                raise RuntimeError(f"older USDM release ending {weeks[-1]['date']}")
         except Exception as e:  # noqa: BLE001
             if not prev.get(fips):
                 raise
