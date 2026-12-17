@@ -133,13 +133,19 @@ def itunes(params: dict) -> list[dict]:
     return json.loads(get("https://itunes.apple.com/" + ("lookup?" if "id" in params else "search?") + urllib.parse.urlencode(params))).get("results", [])
 
 
+def pinned_song(song: dict | None, track_id: int | None) -> dict | None:
+    """A cached preview is usable only while the curator still selects that exact track."""
+    return song if track_id and isinstance(song, dict) and song.get("id") == track_id else None
+
+
 def songs(people: list[dict], tracks: dict, old: list[dict]) -> None:
     """p["song"] for each inductee on the hand-checked list (name -> Apple track id), in one lookup; nobody else gets one.
-    If Apple doesn't answer, last run's songs are kept."""
-    prev = {p["name"]: p.get("song") for p in old}
+    If Apple doesn't answer, keep only last run's still-selected songs."""
+    prev = {p["name"]: pinned_song(p.get("song"), tracks.get(p["name"])) for p in old}
     ids = [str(v) for k, v in tracks.items() if not k.startswith("_")]
     try:
-        found = {x["trackId"]: song_of(x) for x in itunes({"id": ",".join(ids), "country": "US"}) if x.get("previewUrl")}
+        results = itunes({"id": ",".join(ids), "country": "US"}) if ids else []
+        found = {x["trackId"]: song_of(x) for x in results if x.get("previewUrl")}
     except Exception as e:  # noqa: BLE001
         log(f"ncmhof: Apple lookup failed ({e}); keeping the last songs")
         found = None
@@ -205,14 +211,19 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         log(f"ncmhof: couldn't read the Hall's inductees ({e}); keeping the last copy")
         out["inductees"] = old.get("inductees", [])
+        # A directory outage must not undo a changed or removed selection.
+        for person in out["inductees"]:
+            if person.get("song"):
+                person["song"] = pinned_song(person["song"], info.get("apple", {}).get(person["name"]))
     sp = info.get("spotlight") or {}
     if sp.get("song_track"):
         try:
-            r = [x for x in itunes({"id": sp["song_track"], "country": "US"}) if x.get("previewUrl")]
-            sp["song"] = song_of(r[0]) if r else None
+            results = itunes({"id": sp["song_track"], "country": "US"})
+            chosen = next((x for x in results if x.get("trackId") == sp["song_track"] and x.get("previewUrl")), None)
+            sp["song"] = song_of(chosen) if chosen else None
         except Exception as e:  # noqa: BLE001
             log(f"ncmhof: Apple lookup for {sp['name']}'s song failed ({e})")
-            sp["song"] = (old.get("spotlight") or {}).get("song")
+            sp["song"] = pinned_song((old.get("spotlight") or {}).get("song"), sp["song_track"])
         out["spotlight"] = sp
     for key, fn in (("events", events), ("news", news)):
         try:
