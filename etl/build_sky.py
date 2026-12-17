@@ -252,6 +252,11 @@ def showers(page: str, today: dt.date) -> list[dict]:
             first = dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {yr}", "%b %d %Y").date()
         except ValueError:
             continue
+        # The calendar runs a year ahead from today, but a shower's block can carry another year's date in its text
+        # (the Quadrantids, read in December, came out as Jan. 3 of the year now ending and so dropped off the
+        # widget): a peak more than two months gone is next year's.
+        if (today - first).days > 60:
+            first = first.replace(year=first.year + 1)
         illum = next((block[i + 1] for i, x in enumerate(block) if x == "The Moon will be"), None)
         note = next((x for x in block if re.search(r"lunar conditions|moonlight|Moon is above", x, re.I) and len(x) < 200), None)
         out.append({"name": name, "peak": first.isoformat(), "peak_label": peak, "moon": f"{illum}%" if illum and illum.isdigit() else None, "moon_note": note})
