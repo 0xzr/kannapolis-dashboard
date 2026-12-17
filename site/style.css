@@ -4672,6 +4672,21 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 }
 
 
+/* Kameron Marlowe's guitar (sections/marlowe.js guitar(); Brad, Dec. 16, 2026): big, upright, behind the tile and the
+   window's top card, its six strings twanging in a strum every few seconds (low E first) */
+.km-gfx { container-type: size; }
+.km-guitar { position: absolute; left: 50%; top: 50%; translate: -50% -50.4%; width: max(80cqw, calc(142cqh * 140 / 152)); aspect-ratio: 140 / 232; opacity: .3; } /* the sound hole (x 100, y 415: 50% across, 50.4% down the drawing) at the widget's center; the drawing runs on past the bridge, so it fills top to bottom */ /* the top of the body, shoulders to sound hole, the height of the widget (wider ones: at least 62% of its width) */
+.km-guitar svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.km-gfx .km-str { position: absolute; top: 0; height: 90.1%; width: 1.4px; margin-left: -.7px; background: #f1e6cc; border-radius: 1px; animation: km-twang 7s linear infinite; transform-origin: 50% 50%; }
+.km-gfx .km-str { width: min(.6%, 2.6px); margin-left: max(-.3%, -1.3px); } /* thicker when zoomed in, but never a band */
+.km-gfx .s1 { width: min(.95%, 4px); margin-left: max(-.47%, -2px); animation-delay: 0s; } .km-gfx .s2 { width: min(.82%, 3.5px); margin-left: max(-.41%, -1.75px); animation-delay: .06s; } .km-gfx .s3 { width: min(.7%, 3px); margin-left: max(-.35%, -1.5px); animation-delay: .12s; }
+.km-gfx .s4 { animation-delay: .18s; } .km-gfx .s5 { width: min(.48%, 2.1px); margin-left: max(-.24%, -1px); animation-delay: .24s; } .km-gfx .s6 { width: min(.38%, 1.7px); margin-left: max(-.19%, -.85px); animation-delay: .3s; }
+@keyframes km-twang {
+  0%, 30%, 100% { transform: scaleX(1); }
+  1% { transform: scaleX(4.2); } 2% { transform: scaleX(1.3); } 3% { transform: scaleX(3.6); } 4% { transform: scaleX(1.4); }
+  5.5% { transform: scaleX(3); } 7% { transform: scaleX(1.5); } 9% { transform: scaleX(2.4); } 11% { transform: scaleX(1.3); }
+  14% { transform: scaleX(1.9); } 18% { transform: scaleX(1.15); } 23% { transform: scaleX(1.4); }
+}
 @media (prefers-reduced-motion: reduce) { .gc-fx i { animation: none; } }
 .card-mode .gc-fx i { animation: none !important; } /* the share picture: the lights caught mid-show */
 .gc-feature { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: center; }
