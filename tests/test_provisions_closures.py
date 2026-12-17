@@ -134,6 +134,59 @@ class ProvisionsRefreshTest(unittest.TestCase):
 class ProvisionsSectionTest(unittest.TestCase):
     saved = [{"date": "2026-12-25", "title": "CLOSED"}]
 
+    def test_only_dates_owned_by_the_events_section_apply(self):
+        listed = [{"date": "2026-12-19", "title": "Quartet"}]
+        for page in [
+            "<h2>Events</h2><p>12/19/26 Quartet</p><h3>Private parties</h3><p>12/27/26 CLOSED</p>",
+            "<section><h2>Events</h2><p>12/19/26 Quartet</p></section><section>12/27/26 CLOSED</section>",
+            "<div><p>EVENTS:</p><p>12/19/26 Quartet</p></div><div>12/27/26 CLOSED</div>",
+        ]:
+            with self.subTest(page=page):
+                result = refresh(page, previous=self.saved)
+                self.assertEqual(result["events"], listed)
+                self.assertEqual(result["special"], [])
+
+    def test_a_separate_dated_block_is_not_an_events_listing(self):
+        for page in ["<div><p>EVENTS:</p></div><div><p>12/27/26 CLOSED</p></div>",
+                     "<section><h2>Events</h2></section><section>12/27/26 CLOSED</section>",
+                     "<div><p>EVENTS:</p></div><div>No events scheduled</div>"]:
+            with self.subTest(page=page):
+                self.assertEqual(refresh(page, previous=self.saved)["events"], self.saved)
+
+    def test_paragraph_label_can_follow_an_unrelated_heading(self):
+        for label in ["<p>EVENTS:</p><p>12/19/26 Quartet</p>", "<p>EVENTS: 12/19/26 Quartet</p>",
+                      "<p><b>Upcoming Events:</b> 12/19/26 Quartet</p>"]:
+            with self.subTest(label=label):
+                result = refresh("<h3>Visit Us</h3>" + label, previous=self.saved)
+                self.assertEqual(result["events"], [{"date": "2026-12-19", "title": "Quartet"}])
+
+    def test_nested_events_and_inline_label_markup_are_still_readable(self):
+        for page in ["<h2>Events</h2><div><p>12/19/26 Quartet</p><p>12/20/26 Art</p></div>",
+                     "<div><b>EVENTS</b></div><p>12/19/26 Quartet</p><p>12/20/26 Art</p>",
+                     "<article><h4>Visit</h4><div><p>Events</p><p>12/19/26 Quartet</p><p>12/20/26 Art</p></div></article>"]:
+            with self.subTest(page=page):
+                got = refresh(page, previous=self.saved)["events"]
+                self.assertEqual([e["title"] for e in got], ["Quartet", "Art"])
+
+    def test_keep_every_row_inside_one_wrapped_calendar(self):
+        details = ("<h3>Events</h3><div class='schedule'><div>12/19/26 Quartet</div>"
+                   "<div>12/25/26 CLOSED</div></div><div>12/31/26 CLOSED</div>")
+        for lead in ["", "<nav><h4>Events</h4><a>Find out more</a></nav>"]:
+            with self.subTest(lead=lead):
+                got = refresh(lead + details)
+                self.assertEqual([e["date"] for e in got["events"]], ["2026-12-19", "2026-12-25"])
+                self.assertEqual(got["special"], [{"date": "2026-12-25", "closed": True}])
+
+    def test_exact_empty_calendar_sentence_not_adjacent_or_qualified_copy(self):
+        for page in ["No events scheduled at this time.", "EVENTS: No events scheduled at this time!",
+                     "<h2>Events</h2><p>No upcoming events scheduled at this time.</p>"]:
+            with self.subTest(page=page):
+                self.assertEqual(refresh(page, previous=self.saved)["events"], [])
+        for page in ["No events scheduled at this time for private parties",
+                     "<h2>Events</h2><p>Loading</p><h3>Reservations</h3><p>No events scheduled at this time</p>"]:
+            with self.subTest(page=page):
+                self.assertEqual(refresh(page, previous=self.saved)["events"], self.saved)
+
     def test_incidental_empty_phrases_cannot_clear_a_saved_calendar(self):
         for home in [
             "No upcoming events for private groups. Check the store calendar below.",

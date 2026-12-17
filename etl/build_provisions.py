@@ -42,7 +42,7 @@ def clock24(s: str) -> str | None:
 
 
 EVENTS = re.compile(r"(?:upcoming\s+)?events\b\s*:?\s*", re.I)
-NO_EVENTS = r"no (?:upcoming )?events(?: at this time| scheduled)?"
+NO_EVENTS = r"no (?:upcoming )?events(?: scheduled)?(?: at this time)?"
 EMPTY_CALENDAR = re.compile(rf"(?:{NO_EVENTS}|none|nothing scheduled)[.!]?", re.I)
 
 DATE_LABEL = re.compile(r"\d{1,2}/\d{1,2}\b")
@@ -52,15 +52,39 @@ FOOTER = re.compile(r"\b(?:We hope you|Made for Neighbors)\b", re.I)
 def event_section(page: str) -> str:
     """Keep the calendar separate from mentions of private events or dates in neighboring sections."""
     page = visible(page)
-    headings = list(re.finditer(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", page, re.I | re.S))
-    for i, heading in enumerate(headings):
-        if EVENTS.fullmatch(text(heading[2])):
-            stop = next((h.start() for h in headings[i + 1:] if h[1] <= heading[1]), len(page))
-            return FOOTER.split(text(page[heading.end():stop]), maxsplit=1)[0].strip()
-    # Some copies use paragraphs or plain text. A label must start its
-    # block, and a following heading starts a different section.
-    for section in re.split(r"<h[1-6]\b[^>]*>|</(?:section|nav|header|footer)\s*>", page, flags=re.I):
-        blocks = [text(b) for b in re.split(r"</(?:div|p|li)\s*>|<br\b[^>]*>", section, flags=re.I)]
+    # Every new heading (even a lower level) and every sibling section
+    # ends the calendar. A heading can introduce a list inside a wrapper.
+    frame = r"</?(?:section|article|nav|header|footer|aside|main)\b[^>]*>"
+    heading = r"<h[1-6]\b[^>]*>.*?</h[1-6]\s*>"
+    for label in re.finditer(heading, page, re.I | re.S):
+        if EVENTS.fullmatch(text(label[0])):
+            after = page[label.end():]
+            stop = re.search(rf"<h[1-6]\b|{frame}", after, re.I)
+            body = after[:stop.start()] if stop else after
+            # Read direct paragraphs or one complete wrapper. A wrapper may
+            # contain one div per occurrence; the next sibling isn't part of it.
+            level = 0
+            for tag in re.finditer(r"</?div\b[^>]*>", body, re.I):
+                if not level and (tag[0].startswith("</") or text(body[:tag.start()])):
+                    body = body[:tag.start()]
+                    break
+                level += -1 if tag[0].startswith("</") else 1
+                if not level:
+                    body = body[:tag.end()]
+                    break
+            body = FOOTER.split(text(body), maxsplit=1)[0].strip()
+            if DATE_LABEL.match(body) or EMPTY_CALENDAR.fullmatch(body):
+                return body
+
+    # A label alone in a div is also a heading for adjacent paragraphs.
+    # Do not let a label inside one container collect dates from the next.
+    def label_div(match: re.Match) -> str:
+        value = text(match[1])
+        return f"<p>{value}</p>" if EVENTS.fullmatch(value) else match[0]
+
+    page = re.sub(r"<div\b[^>]*>((?:(?!</?(?:p|li|div)\b).)*)</div\s*>", label_div, page, flags=re.I | re.S)
+    for section in re.split(rf"{heading}|{frame}|</?div\b[^>]*>", page, flags=re.I | re.S):
+        blocks = [text(b) for b in re.split(r"</(?:p|li)\s*>|<br\b[^>]*>", section, flags=re.I)]
         for i, block in enumerate(blocks):
             if label := EVENTS.match(block):
                 rest = " ".join([block[label.end():], *blocks[i + 1:]])
