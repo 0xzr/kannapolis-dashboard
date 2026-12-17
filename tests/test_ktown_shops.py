@@ -51,9 +51,13 @@ class ShopEpisodes(unittest.TestCase):
     def test_an_incomplete_sibling_cannot_mask_a_valid_video(self):
         ok = {"title": "Interview", "ep": 11, "published": "2026-12-11", "video": clip(11)}
         for other in (None, {}, {"video": "audio"}, {"video": {"id": "v13"}},
-                      {**ok, "published": None}, {**ok, "video": {"id": "v13"}}):
-            self.path.write_text(json.dumps({"episodes": [other, ok]}))
-            self.assertEqual([row["ep"] for row in shops.ktown_for(self.info)], [11])
+                      {**ok, "published": None}, {**ok, "video": {"id": "v13"}},
+                      {**ok, "published": "2026-12-12", "video": {"id": "v11", "url": None}}):
+            with self.subTest(other=other):
+                self.path.write_text(json.dumps({"episodes": [other, ok]}))
+                selected = shops.ktown_for(self.info)
+                self.assertEqual([(row["ep"], row["date"], row["url"]) for row in selected],
+                                 [(11, "2026-12-11", clip(11)["url"])])
 
     def test_missing_feed_or_no_hand_picked_links_returns_no_extras(self):
         self.assertEqual(shops.ktown_for(self.info), [])
