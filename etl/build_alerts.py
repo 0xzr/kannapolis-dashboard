@@ -128,7 +128,7 @@ def ordered_pages(rows) -> list[dict]:
 
 
 def hits(xml: bytes) -> list[dict]:
-    rows = []
+    copies, dated = [], {}
     skipped = 0
     feed = ET.fromstring(xml)
     if feed.tag != f"{A}feed":
@@ -139,7 +139,8 @@ def hits(xml: bytes) -> list[dict]:
                      if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
         title = SUFFIX.sub("", plain(e.findtext(f"{A}title")))
         updated = timestamp(e.findtext(f"{A}updated"))
-        when = timestamp(e.findtext(f"{A}published")) or updated
+        original = timestamp(e.findtext(f"{A}published"))
+        when = original or updated
         try:
             url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0].strip()
             valid = when and title and urllib.parse.urlparse(url).hostname
@@ -149,9 +150,21 @@ def hits(xml: bytes) -> list[dict]:
             skipped += 1
             continue
         note = plain(e.findtext(f"{A}content")).removesuffix("...").strip()
+        copies.append((url, title, note, original, updated))
+        if original and (url not in dated or original.timestamp() > dated[url].timestamp()):
+            dated[url] = original
+    rows = []
+    for url, title, note, original, updated in copies:
+        # An update-only correction may be paired with the original issue in
+        # either order. Never borrow another URL's day or override an explicit one.
+        when = original or updated
+        if not original and url in dated and dated[url].timestamp() <= updated.timestamp():
+            when = dated[url]
         # Compare actual instants even across the repeated hour in November.
-        rows.append((when.timestamp(), (updated or when).timestamp(), {
+        published, changed = when.timestamp(), (updated or when).timestamp()
+        rows.append((published, changed, {
             "title": title, "url": url, "date": when.date().isoformat(), "excerpt": note,
+            "source_time": max(published, changed), "edited": changed > published,
         }))
     # A genuinely empty feed is normal. Unreadable entries are not a
     # successful empty refresh; use the existing publisher search fallback.
@@ -366,14 +379,68 @@ def save_obit_hits(got: list[dict]) -> None:
     path = OUT / "obit_hits.json"
     saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
     cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=60)).isoformat()
-    by_url = {h["url"]: h for h in saved if h["date"] >= cutoff}
-    previous = len(by_url)
+    if not isinstance(saved, list):
+        raise ValueError("expected a list of obituary leads")
+
+    def valid(h):
+        if not isinstance(h, dict) or not all(isinstance(h.get(k), str) and h[k].strip() for k in ("url", "title", "date")):
+            return False
+        try:
+            return (bool(urllib.parse.urlsplit(h["url"]).hostname) and dt.date.fromisoformat(h["date"]).isoformat() == h["date"]
+                    and ("source_time" not in h or type(h["source_time"]) in (int, float)))
+        except ValueError:
+            return False
+
+    prior_rows = [h for h in saved if valid(h)]
+    by_url = {h["url"]: h for h in prior_rows if h["date"] >= cutoff}
+    previous, skipped = len(by_url), len(saved) - len(prior_rows)
     for h in got:
-        if h["date"] >= cutoff and OBIT.search(h["url"] + " " + h["title"]):
-            by_url.setdefault(h["url"], {k: h[k] for k in ("title", "url", "date")})
+        if not valid(h):
+            skipped += 1
+            continue
+        if h["date"] < cutoff or not OBIT.search(h["url"] + " " + h["title"]):
+            continue
+        prior = by_url.get(h["url"])
+        if prior and not newer_edition(prior.get("source_time"), prior["date"], h):
+            continue
+        by_url[h["url"]] = {k: h[k] for k in ("title", "url", "date", "source_time") if k in h}
+    if skipped:
+        log(f"alerts: couldn't read {skipped} obituary lead(s)")
+        if not prior_rows and not by_url:
+            return  # no valid replacement for an entirely unreadable cache
     write_json("obit_hits.json", {"hits": list(by_url.values())})
     if len(by_url) > previous:
         log(f"alerts: {len(by_url) - previous} obituary hit(s) saved for the Obituaries step")
+
+
+def edition_key(url: str) -> tuple:
+    """A correction needs stronger evidence than two articles covering the same story."""
+    u = urllib.parse.urlsplit(url)
+    query = tuple((key, value) for key, value in urllib.parse.parse_qsl(u.query, keep_blank_values=True)
+                  if not key.lower().startswith("utm_") and (key.lower(), value.lower()) != ("outputtype", "amp"))
+    return u.netloc.lower().removeprefix("www."), u.path.rstrip("/"), query
+
+
+def newer_edition(previous: float | None, date: str, hit: dict) -> bool:
+    version = hit.get("source_time")
+    if version is None:  # local seeds and fallback articles have no precise Atom timestamp
+        return False
+    if previous is None:
+        # Older snapshots only have the day, not a per-outlet timestamp.
+        return hit["date"] > date or (hit["date"] == date and bool(hit.get("edited")))
+    return version > previous
+
+
+def refresh_link(story: dict, link: dict, hit: dict) -> None:
+    """Accept only a newer source edition. Never re-date or re-order the outlets."""
+    if not newer_edition(link.get("source_time"), story["date"], hit):
+        return
+    link.update(title=hit["title"], source_time=hit["source_time"])
+    if link is story["links"][0]:
+        summary = excerpt(hit["excerpt"])
+        if summary or story["title"] != hit["title"]:
+            story["excerpt"] = summary  # never attach stale copy to a corrected headline
+        story["title"] = hit["title"]
 
 
 def main(seed: list[dict] | None = None) -> None:
@@ -410,20 +477,28 @@ def main(seed: list[dict] | None = None) -> None:
         else:
             new.append(h)
     new.sort(key=lambda h: h["date"])  # oldest first: a story's first outlet leads it
-    known = {l["url"] for s in stories for l in s["links"]}
+    known = {edition_key(l["url"]): (s, l) for s in stories for l in s["links"]}
     for h in new:
-        if h["date"] < cutoff or h["url"] in known:
+        if h["date"] < cutoff:
+            continue
+        key = edition_key(h["url"])
+        if key in known:
+            refresh_link(*known[key], h)
             continue
         link = {"outlet": outlet(h["url"]), "url": h["url"], "title": h["title"]}
+        if "source_time" in h:
+            link["source_time"] = h["source_time"]
         match = next((s for s in stories if same_story(s, h)), None)
         if match:
-            if all(l["outlet"] != link["outlet"] for l in match["links"]):
-                match["links"].append(link)
-                match.pop("image_checked", None)  # a new outlet can supply a picture
+            if any(l["outlet"] == link["outlet"] for l in match["links"]):
+                continue
+            match["links"].append(link)
+            match.pop("image_checked", None)  # a new outlet can supply a picture
             match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
         else:
-            stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
-        known.add(h["url"])
+            match = {"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]}
+            stories.append(match)
+        known[key] = match, link
     stories.sort(key=lambda s: s["date"], reverse=True)
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")

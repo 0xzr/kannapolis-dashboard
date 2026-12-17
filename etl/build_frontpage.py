@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 
-from build_alerts import same_story
+from build_alerts import edition_key, same_story
 from common import OUT, log, write_json, MANUAL
 
 TOPICS = [  # first match wins; the page shows it as the story's section label
@@ -261,7 +261,9 @@ def main() -> None:
     # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
     pf = MANUAL / "frontpage_pins.json"
     for pin in (json.loads(pf.read_text()).get("pins", []) if pf.exists() else []):
-        s = next((s for s in stories if any(x["url"] == pin["url"] for x in s["links"])), None)
+        # A tracking or AMP link still identifies this article, not a new copy of the pin.
+        key = edition_key(pin["url"])
+        s = next((s for s in stories if any(edition_key(x["url"]) == key for x in s["links"])), None)
         if not s:
             s = {"title": pin["title"], "date": pin["date"], "dek": "", "image": None, "byline": None, "kinds": ["press"], "kannapolis": True,
                  "column": False, "service": False, "links": [{"outlet": pin["outlet"], "url": pin["url"], "title": pin["title"], "widget": "alerts"}],
