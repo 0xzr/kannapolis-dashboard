@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from common import MANUAL, OUT, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, kannapolis_today, log, write_json
 
 WL = "https://docs.cabarruscounty.us/WebLink"
 AGENDA_FOLDERS = {  # folder id -> (meeting kind it holds, cover or full)
@@ -128,15 +128,17 @@ def videos(channel_id: str) -> dict[str, dict]:
 
 def main() -> None:
     info = json.loads((MANUAL / "commissioners.json").read_text())
-    today = dt.date.today()
-    cutoff = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
+    today = kannapolis_today()
+    cutoff_date = today - dt.timedelta(days=KEEP_DAYS)
+    cutoff = cutoff_date.isoformat()
     sched = {s["date"]: s for s in info["schedule"]}
     ag = agendas()
     prev_file = OUT / "commissioners.json"
     prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
     vids = {m["date"]: m["video"] for m in prev.get("meetings", []) if m.get("video")}
     vids.update(videos(info["channel_id"]))
-    mins = minutes({today.year - 1, today.year})
+    # A 400-day window still includes the end of the year before last each January.
+    mins = minutes(set(range(cutoff_date.year, today.year + 1)))
     meetings = []
     for date in sorted(set(sched) | set(ag) | set(vids), reverse=True):
         if date < cutoff:
@@ -152,7 +154,7 @@ def main() -> None:
     log(f"commissioners: {len(meetings)} meetings, {sum(bool(m['agenda']) for m in meetings)} agendas, {sum(bool(m['video']) for m in meetings)} videos, "
         f"{sum(bool(m['minutes']) for m in meetings)} minutes; next {nxt['date'] + ' ' + nxt['kind'] if nxt else 'none'}")
     write_json("commissioners.json", {**{k: v for k, v in info.items() if k not in ("schedule",) and not k.startswith("_")}, "meetings": meetings,
-                                      "videos_page": info["channel"] + "/videos", "generated": dt.datetime.now().strftime("%Y-%m-%d")})
+                                      "videos_page": info["channel"] + "/videos", "generated": today.isoformat()})
 
 
 if __name__ == "__main__":
