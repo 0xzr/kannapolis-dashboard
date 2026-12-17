@@ -51,6 +51,34 @@ export function playBtn(s) {
 const songRow = (s, now) => h("li", { class: "km-song" }, playBtn(s), h("span", { class: "km-song-t" }, s.title),
   s.date && daysTo(s.date, now) > -8 ? h("span", { class: "km-new" }, "New") : null);
 
+/** A big acoustic guitar standing behind the tile and the window's top card, its strings twanging now and then (Brad,
+ *  Dec. 16, 2026, from a photo of Kameron on stage with his sunburst dreadnought), zoomed in on the top of its body,
+ *  filling the whole widget (his follow-up asks: zoomed, then less wide, true to a dreadnought's shape). Drawn here, not his photo. The
+ *  strings are HTML lines over the drawing so only their transforms animate (compositor-only); still for reduced
+ *  motion and in the share picture. */
+const GUITAR_SVG = `<svg viewBox="30 298 140 232" aria-hidden="true">
+  <defs><radialGradient id="kmBurst" cx="100" cy="440" r="125" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e3a848"/><stop offset=".45" stop-color="#bf6a1f"/><stop offset=".8" stop-color="#4a1d09"/><stop offset="1" stop-color="#150804"/></radialGradient></defs>
+  <g transform="translate(100 0) scale(1.06 1) translate(-100 0)">
+    <path d="M100 316 C82 316 56 317 46 327 C39 334 37 352 38 375 C39 408 52 425 50 445 C48 465 18 485 18 530 C18 575 60 597 100 597 C140 597 182 575 182 530 C182 485 152 465 150 445 C148 425 161 408 162 375 C163 352 161 334 154 327 C144 317 118 316 100 316 Z" fill="url(#kmBurst)" stroke="#eadcbc" stroke-width="1.6"/>
+    <path d="M117 398 C138 402 148 428 144 454 C140 476 124 484 112 471 C123 452 125 424 117 398 Z" fill="#2a1009" opacity=".85"/>
+  </g>
+  <circle cx="100" cy="415" r="29" fill="none" stroke="#eadcbc" stroke-width="1.4" opacity=".8"/>
+  <circle cx="100" cy="415" r="25.5" fill="none" stroke="#eadcbc" stroke-width=".8" opacity=".6"/>
+  <circle cx="100" cy="415" r="22" fill="#0b0604"/>
+  <rect x="86" y="250" width="28" height="82" rx="2" fill="#241510"/>
+  <rect x="74" y="503" width="52" height="12" rx="4" fill="#1a0c06"/>
+  <rect x="82" y="506" width="36" height="2.2" rx="1" fill="#efe6d2"/>
+  <g stroke="#cfc6b2" stroke-width="1.1">${[258, 272, 285, 297, 308].map((y) => `<line x1="86" x2="114" y1="${y}" y2="${y}"/>`).join("")}</g>
+</svg>`;
+const STRINGS = [90, 94, 98, 102, 106, 110]; // x in the drawing, low E to high E, from the top of the view down to the saddle (y 507)
+export const guitar = () => {
+  const box = h("div", { class: "km-guitar" });
+  box.innerHTML = GUITAR_SVG;
+  STRINGS.forEach((x, i) => box.append(h("i", { class: `km-str s${i + 1}`, style: `left:${(((x - 30) / 140) * 100).toFixed(1)}%` }))); // the view starts at x 30, 140 wide
+  return h("div", { class: "gc-fx km-gfx", "aria-hidden": "true" }, box);
+};
+
 export function marloweTile(M, size, head) {
   const A = M.album, now = new Date(), st = albumState(A, now), songs = outNow(A), near = nearShow(M, now);
   const top = head("guitar", M.color, "Kameron Marlowe");
@@ -58,18 +86,23 @@ export function marloweTile(M, size, head) {
   const lead = h("div", { class: "km-lead" }, cover, h("div", {},
     h("div", { class: `bb-next-label${st.days === 0 ? " cm-live" : ""}` }, st.label),
     h("div", { class: "km-title" }, A.title),
-    h("div", { class: "km-when" }, st.text),
-    size !== "s" ? ext(A.url, "▶ Listen on Apple Music ↗", "km-apple") : null));
-  if (size === "s") return h("div", { class: "tile-body" }, top, lead);
+    h("div", { class: "km-when" }, st.text)));
+  // No Listen on Apple Music button on the tile (Brad, Dec. 16, 2026: a tap should open the widget, not send people off
+  // to Apple Music right away); it's in the window, like George Clinton's.
+  if (size === "s") return h("div", { class: "tile-body gc-body" }, guitar(), top, lead);
   const list = (n) => h("ul", { class: "km-songs", role: "list" }, songs.slice(0, n).map((s) => songRow(s, now)));
   const show = near ? h("p", { class: "tile-meta km-near" }, "🎸 Nearest show: ", h("b", {}, `${near.city.replace(/, (NC|SC)$/, " $1")}`), ` · ${near.venue} · ${day(near.date)}`) : null;
   const outHead = h("div", { class: "mini-head" }, st.out ? "From the album" : `Out now from the album · ${songs.length} of ${A.songs.length}`);
-  if (size === "m") return h("div", { class: "tile-body" }, top, lead, list(2));
-  if (size === "l") return h("div", { class: "tile-body" }, top, lead, outHead, list(4), show);
+  if (size === "m") return h("div", { class: "tile-body gc-body" }, guitar(), top, lead, list(2));
+  const v = M.videos?.[0];
+  // Large: his newest video beside the album and songs where the tile is wide enough (Brad, Dec. 16, 2026: "plenty of
+  // room on right side"); it plays right on the tile, so people stay. A narrow Large tile (phones) hides it.
+  if (size === "l") return h("div", { class: "tile-body gc-body km-lwrap" }, guitar(), top, h("div", { class: "km-l" },
+    h("div", { class: "km-col" }, lead, outHead, list(4), show),
+    v ? h("div", { class: "km-col km-l-vid" }, h("div", { class: "mini-head" }, "Newest video"), video(v)) : null));
   // XL: three columns: the album and his Carolina shows, the songs out now, his newest video (plays right here)
   const carolina = upcomingShows(M, now).filter((x) => NEAR.test(x.city));
-  const v = M.videos?.[0];
-  return h("div", { class: "tile-body" }, top, h("div", { class: "km-xl" },
+  return h("div", { class: "tile-body gc-body" }, guitar(), top, h("div", { class: "km-xl" },
     h("div", { class: "km-col" }, lead,
       carolina.length ? [h("div", { class: "mini-head km-gap" }, `In the Carolinas · ${carolina.length} show${carolina.length > 1 ? "s" : ""}`),
         h("ul", { class: "km-cshows", role: "list" }, carolina.map((x) => h("li", {}, h("b", {}, day(x.date, { month: "short", day: "numeric" })),
@@ -101,7 +134,7 @@ export function renderMarlowe(M) {
   const A = M.album, now = new Date(), st = albumState(A, now), shows = upcomingShows(M, now);
   const albums = (M.albums || []).filter((a) => !a.single && a.id !== A.id);
   fill(document.getElementById("marlowe-body"),
-    h("section", { class: "card el-hero km-hero" }, h("img", { class: "km-art lg", src: A.art, alt: `${A.title} album cover` }),
+    h("section", { class: "card el-hero km-hero gc-hero" }, guitar(), h("img", { class: "km-art lg", src: A.art, alt: `${A.title} album cover` }),
       h("div", { class: "el-hero-text" }, h("div", { class: `bb-next-label${st.days === 0 ? " cm-live" : ""}` }, `${st.label} · ${day(A.date, { month: "long", day: "numeric", year: "numeric" })}`),
         h("h3", {}, A.title), h("p", { class: "km-when big" }, st.out ? st.text : `${st.days} days to go`),
         h("p", {}, `${M.album_note} ${A.songs.length} songs.`)),
