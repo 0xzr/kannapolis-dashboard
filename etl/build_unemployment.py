@@ -67,11 +67,44 @@ def has_city_rate(previous: dict, month: str) -> bool:
     )
 
 
+def bridge_history(areas: list[dict], previous: dict, latest: str, start_year: int) -> None:
+    """Keep only the comparison months that January moves outside the request.
+
+    Releases lag the calendar. Until a new-year release arrives, the chart
+    and the two-year fallback can still need the end of the dropped year.
+    A missing month inside the requested years stays missing.
+    """
+    saved = previous.get("areas")
+    if not isinstance(saved, list) or not latest.startswith(f"{start_year + 1}-"):
+        return
+    months = {f"{start_year - 1}-{m:02d}" for m in range(int(latest[5:]), 13)}
+    for area in areas:
+        if not area["rates"]:
+            continue  # old data cannot stand in for a missing series
+        first = area["rates"][0]["month"]
+        values = {}
+        for old in saved:
+            if not isinstance(old, dict) or old.get("id") != area["id"] or old.get("series") != area["series"]:
+                continue
+            if not isinstance(old.get("rates"), list):
+                continue
+            for row in old["rates"]:
+                if not isinstance(row, dict):
+                    continue
+                month, rate = row.get("month"), row.get("rate")
+                if not isinstance(month, str) or month not in months or month >= first:
+                    continue
+                if type(rate) in (float, int) and 0 <= rate <= 100:
+                    values.setdefault(month, set()).add(float(rate))
+        area["rates"][:0] = [{"month": m, "rate": next(iter(v))} for m, v in sorted(values.items()) if len(v) == 1]
+
+
 def main() -> None:
     now = common.kannapolis_today()
     current = now.strftime("%Y-%m")
+    start_year = now.year - 2
     body = json.dumps({"seriesid": [s for _, s in AREAS.values()] + list(COUNTS.values()),
-                       "startyear": str(now.year - 2), "endyear": str(now.year)}).encode()
+                       "startyear": str(start_year), "endyear": str(now.year)}).encode()
     req = urllib.request.Request(API, data=body, headers={"User-Agent": USER_AGENT, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         res = json.load(r)
@@ -95,11 +128,13 @@ def main() -> None:
         raise RuntimeError(f"BLS: delayed city figures for {latest}; keeping the last release for {previous}")
     released = prev.get("released") if previous == latest else now.isoformat()
     counts = {k: next((int(x["value"]) for x in got.get(s, []) if x["month"] == latest), None) for k, s in COUNTS.items()}
+    areas = [{"id": k, "name": name, "series": sid, "rates": [{"month": x["month"], "rate": x["value"]} for x in got.get(sid, [])]}
+             for k, (name, sid) in AREAS.items()]
+    bridge_history(areas, prev, latest, start_year)
     write_json("unemployment.json", {
         "source": PAGE, "fetched": now.isoformat(), "latest": latest, "released": released, "preliminary": bool(city[-1].get("preliminary")),
         "counts": counts,
-        "areas": [{"id": k, "name": name, "series": sid, "rates": [{"month": x["month"], "rate": x["value"]} for x in got.get(sid, [])]}
-                  for k, (name, sid) in AREAS.items()],
+        "areas": areas,
     })
     detail = ""
     if counts["unemployed"] is not None and counts["labor_force"] is not None:
