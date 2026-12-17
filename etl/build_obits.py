@@ -264,11 +264,12 @@ def life_tie(page_text: str) -> str | None:
 ROOTS = MANUAL / "obits_roots.json"
 
 
-def read_roots(url: str, entry: dict) -> dict | None:
+def read_roots(url: str, entry: dict, *, page: str | None = None) -> dict | None:
     """An obituary of someone with Kannapolis roots, from another funeral home's page: its schema.org data (a Person with
     name, birth and death dates and picture; an Event for each service). Town and the Kannapolis connection come from
     the hand-kept entry, as the obituary states them."""
-    page = fetch(url)
+    if page is None:  # Hand-kept entries do not have a page yet.
+        page = fetch(url)
     person, events = None, []
     dec = json.JSONDecoder()
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
@@ -439,7 +440,8 @@ def main() -> None:
         entry = {"home_name": html.unescape(site.group(1)) if site else host, "home_site": f"https://{urllib.parse.urlparse(u).netloc}",
                  "town": None, "roots": conn, "tie": kind}
         try:
-            o = read_roots(u, entry)
+            # Read the record from the very version that established a local tie.
+            o = read_roots(u, entry, page=page)
         except Exception:  # noqa: BLE001
             o = None
         if o:
