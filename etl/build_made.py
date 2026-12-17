@@ -18,6 +18,7 @@ from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_j
 HHMM = re.compile(r"^([01]\d|2[0-4]):[0-5]\d$")
 NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 KEEP = 40  # upcoming shows kept per maker
+MUSIC_TYPES = {"MusicEvent", "https://schema.org/MusicEvent", "http://schema.org/MusicEvent"}
 
 
 def get(url: str, retries: int = 3) -> str:
@@ -40,7 +41,13 @@ def local(ts: str) -> str:
 
 
 def live_music(feed: str, today: str | None = None) -> list[dict]:
+    """Read a single feed without a prior snapshot."""
     page = get(feed)
+    return music_rows(page, today or kannapolis_today().isoformat(), {})[0]
+
+
+def music_rows(page: str, today: str, previous: dict) -> tuple[list[dict], str | None]:
+    """Return the current shows and the last complete read date."""
     m = NEXT_DATA.search(page)
     if not m:
         raise RuntimeError("no __NEXT_DATA__ on the calendar page; its layout may have changed")
@@ -52,24 +59,25 @@ def live_music(feed: str, today: str | None = None) -> list[dict]:
     events = json.loads(payload)
     if not isinstance(events, list):
         raise RuntimeError("expected a list of calendar bookings")
-    today = today or kannapolis_today().isoformat()
     out = []
     skipped = 0
+    # The source can advertise a screening and a performance at the same
+    # time, or the same act on different dates. A time alone is not an ID.
+    covered = set()
     for e in events:
-        if not isinstance(e, dict) or not e.get("@type"):
+        kind = e.get("@type") if isinstance(e, dict) else None
+        types = kind if isinstance(kind, list) else [kind]
+        if not types or not all(isinstance(t, str) and t.strip() for t in types):
             skipped += 1
             continue
-        if e["@type"] != "MusicEvent" or str(e.get("eventStatus") or "").endswith("Cancelled"):
-            continue
+        if not any(t.strip() in MUSIC_TYPES for t in types):
+            continue  # a valid non-music listing is not a read failure
         try:
             start = local(e["startDate"])
-            end = local(e["endDate"]) if e.get("endDate") else None
+            canceled = str(e.get("eventStatus") or "").endswith("Cancelled")
+            end = local(e["endDate"]) if e.get("endDate") and not canceled else None
         except (AttributeError, KeyError, TypeError, ValueError):
             skipped += 1
-            continue
-        # The consumer checks the exact end time. Keep overnight sets until
-        # at least the venue's end date, not just the day the show begins.
-        if (end or start)[:10] < today:
             continue
         perf = e.get("performer") or {}
         if not isinstance(perf, dict):
@@ -78,14 +86,40 @@ def live_music(feed: str, today: str | None = None) -> list[dict]:
         if not isinstance(name, str) or not name.strip():
             skipped += 1
             continue
-        out.append({"name": re.sub(r"\s+", " ", name).strip(), "start": start, "end": end,
+        name = " ".join(name.split())
+        covered.add((start, name.casefold()))
+        if e.get("previousStartDate"):
+            try:
+                covered.add((local(e["previousStartDate"]), name.casefold()))
+            except (AttributeError, TypeError, ValueError):
+                pass  # the current booking is still usable
+        # The consumer checks exact end times; include overnight sets.
+        if canceled or (end or start)[:10] < today:
+            continue
+        out.append({"name": name, "start": start, "end": end,
                     "free": e.get("isAccessibleForFree"), "genre": perf.get("genre")})
-    if skipped:
-        if not out:
-            raise RuntimeError("no usable upcoming shows in an incomplete calendar")
-        log(f"made: couldn't read {skipped} of {len(events)} bookings")
     out.sort(key=lambda x: x["start"])
-    return out[:KEEP]
+    if not skipped:
+        return out[:KEEP], today
+    if not covered:
+        raise RuntimeError("no usable upcoming shows in an incomplete calendar")
+    log(f"made: couldn't read {skipped} of {len(events)} bookings")
+    # A mixed response can add bookings without proving an unrelated show
+    # disappeared. Never bring back a canceled or replaced slot, or let
+    # older cached entries push a fresh booking out of the bounded list.
+    saved = []
+    for row in previous.get("events") or []:
+        if not isinstance(row, dict) or not isinstance(row.get("name"), str):
+            continue
+        try:
+            start = local(row["start"])
+            end = local(row.get("end") or row["start"])
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        if (start, " ".join(row["name"].split()).casefold()) not in covered and end[:10] >= today:
+            saved.append(row)
+    saved.sort(key=lambda x: x["start"])
+    return sorted((out + saved)[:KEEP], key=lambda x: x["start"]), previous.get("events_read")
 
 
 def main() -> None:
@@ -97,7 +131,6 @@ def main() -> None:
         previous = {m["id"]: m for m in json.loads((OUT / "made.json").read_text())["makers"]}
     except Exception:  # noqa: BLE001
         previous = {}
-    today = kannapolis_today().isoformat()
     for m in info["makers"]:
         days = [d for row in m["hours"] for d in row["days"]]
         if sorted(days) != sorted(set(days)) or not all(0 <= d <= 6 for d in days):
@@ -108,12 +141,14 @@ def main() -> None:
         if m.get("image") and not (SITE / m["image"]).exists():
             raise ValueError(f"made.json: missing image site/{m['image']}")
         if m.get("events_feed"):
+            old = previous.get(m["id"], {})
             try:
-                m["events"] = live_music(m["events_feed"], today)
-                m["events_read"] = today
+                page = get(m["events_feed"])
+                # Retries can cross venue midnight. Use one post-read date
+                # for the selection and the snapshot's completeness stamp.
+                m["events"], m["events_read"] = music_rows(page, kannapolis_today().isoformat(), old)
                 log(f"made: {m['name']}: {len(m['events'])} upcoming shows")
             except Exception as e:  # noqa: BLE001 - keep the last good list rather than drop the shows
-                old = previous.get(m["id"], {})
                 m["events"], m["events_read"] = old.get("events", []), old.get("events_read")
                 log(f"made: {m['name']}: calendar failed ({e}); keeping {len(m['events'])} shows from {m['events_read']}")
     write_json("made.json", info)
