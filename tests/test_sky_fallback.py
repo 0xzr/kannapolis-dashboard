@@ -1,5 +1,5 @@
 """Tonight's Sky when the weather or space-weather feed is down: the last reading stays only while it still holds.
-Offline: every source fails, and sky.json is written to memory."""
+Offline: no real inputs, and sky.json is written to memory."""
 import datetime as dt
 import json
 import sys
@@ -11,13 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "etl"))
 import build_sky  # noqa: E402
 
 
-def run(old: dict) -> dict:
-    """build_sky.main() over a previous sky.json, with every source down; returns the sky.json it writes."""
+def run(old: dict, coverage=None) -> dict:
+    """build_sky.main() over a previous sky.json, with only optional grid data; returns the sky.json it writes."""
     wrote, saved = {}, (build_sky.OUT, build_sky.get, build_sky.write_json, build_sky.log)
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "sky.json").write_text(json.dumps(old))
 
         def down(url, accept="application/json"):
+            if url == build_sky.GRID and coverage is not None:
+                return json.dumps({"properties": {"skyCover": {"values": coverage}}})
             raise OSError("503 Service Unavailable")
         build_sky.OUT, build_sky.get, build_sky.log = Path(d), down, lambda *a: None
         build_sky.write_json = lambda name, data: wrote.__setitem__(name, data)
@@ -45,6 +47,15 @@ class SkyFallbackTest(unittest.TestCase):
         self.assertIsNone(run({"date": self.yesterday, "clouds": self.clouds, "clouds_read": self.yesterday})["clouds"])
         # the sun and moon read today, the clouds not: still another night's forecast
         self.assertIsNone(run({"date": self.today, "clouds": self.clouds, "clouds_read": self.yesterday})["clouds"])
+
+    def test_no_usable_cloud_intervals_only_preserves_the_same_night(self):
+        for coverage in ([], [{"validTime": self.today + "T18:00:00-05:00/PT2H", "value": None}]):
+            for day, expected in ((self.today, self.clouds), (self.yesterday, None)):
+                with self.subTest(coverage=coverage, day=day):
+                    old = {"date": day, "clouds_read": day, "clouds": self.clouds, "dark": "18:00"}
+                    result = run(old, coverage)
+                    self.assertEqual(result["clouds"], expected)
+                    self.assertEqual(result["clouds_read"], day)
 
     def test_a_storm_still_ahead_stays(self):
         storm = {"kp": 8.33, "at": self.kp_at(6), "scale": "G4"}
