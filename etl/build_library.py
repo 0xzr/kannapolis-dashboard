@@ -71,19 +71,20 @@ def branch_of(ev: dict, branches: dict) -> str | None:
             return code
     # No branch suffix or venue: a notice like "KAN closes at 5 PM"
     # still applies to that branch alone, not the whole county.
-    prefix, _, rest = title.partition(" ")
-    if prefix in branches and CLOSURE.match(rest):
-        return prefix
+    for code, branch in branches.items():
+        for label in (code, branch.get("short"), branch.get("name")):
+            if label and title.casefold().startswith(label.casefold() + " ") and CLOSURE.match(title[len(label) + 1:]):
+                return code
     return None
 
 
-def calendar_start(today: dt.date) -> dt.date:
-    """Recheck a known long closure without carrying a withdrawn notice forward."""
-    start = today - dt.timedelta(days=7)
+def old_closure_days(today: dt.date, start: dt.date) -> list[dt.date]:
+    """Recheck the dates of ongoing notices, not every intervening program."""
+    days = set()
     try:
         saved = json.loads((common.OUT / "library.json").read_text())
     except (OSError, ValueError):
-        return start
+        return []
     rows = saved.get("events") if isinstance(saved, dict) else None
     for row in rows if isinstance(rows, list) else []:
         if not isinstance(row, dict) or row.get("closure") is not True:
@@ -94,13 +95,12 @@ def calendar_start(today: dt.date) -> dt.date:
         except (KeyError, TypeError, ValueError):
             continue
         if first < start and last >= today:
-            start = first
-    return start
+            days.add(first)
+    return sorted(days)
 
 
-def calendar_events(today: dt.date) -> list[dict]:
-    q = urllib.parse.urlencode({"start_date": calendar_start(today).isoformat(),
-                                "end_date": (today + dt.timedelta(days=DAYS)).isoformat(),
+def calendar_range(start: dt.date, end: dt.date, budget: int, *, historical: bool = False) -> tuple[list[dict], int]:
+    q = urllib.parse.urlencode({"start_date": start.isoformat(), "end_date": end.isoformat(),
                                 "per_page": PER_PAGE, "status": "publish"})
     url, raw = f"{API}?{q}", []
     seen, occurrences = set(), set()
@@ -109,6 +109,11 @@ def calendar_events(today: dt.date) -> list[dict]:
         seen.add(url)
         page = get(url)
         rows = page.get("events") if isinstance(page, dict) else None
+        # An old notice can be withdrawn, leaving that whole date empty.
+        # Only a confirmed zero on the first page establishes that.
+        if historical and not raw and rows == [] and str(page.get("total")) == "0" and not page.get("next_rest_url"):
+            if str(page.get("total_pages", 0)) in {"0", "1"}:
+                return [], 1
         if not isinstance(rows, list) or not rows:
             raise RuntimeError("library: incomplete calendar page")
         for field in ("total", "total_pages"):
@@ -130,11 +135,33 @@ def calendar_events(today: dt.date) -> list[dict]:
                 raise RuntimeError("library: repeated calendar page")
             if "total_pages" in totals and len(seen) >= totals["total_pages"]:
                 raise RuntimeError("library: unexpected extra calendar page")
-            if len(seen) >= MAX_PAGES:
+            if len(seen) >= budget:
                 raise RuntimeError("library: calendar exceeds the page limit")
             time.sleep(2)  # be polite between pages
     if totals.get("total_pages", len(seen)) != len(seen) or totals.get("total", len(raw)) != len(raw):
         raise RuntimeError("library: incomplete calendar results")
+    return raw, len(seen)
+
+
+def calendar_events(today: dt.date) -> list[dict]:
+    start = today - dt.timedelta(days=7)
+    raw, pages = calendar_range(start, today + dt.timedelta(days=DAYS), MAX_PAGES)
+    # Some calendars return events spanning the first day, some only
+    # events starting within the range. Never publish a duplicate.
+    present = {(ev.get("id", ev.get("url")), ev.get("start_date")) for ev in raw}
+    for day in old_closure_days(today, start):
+        if pages >= MAX_PAGES:
+            raise RuntimeError("library: calendar exceeds the page limit")
+        time.sleep(2)
+        old, count = calendar_range(day, day + dt.timedelta(days=1), MAX_PAGES - pages, historical=True)
+        pages += count
+        for ev in old:
+            if ev["start_date"][:10] != day.isoformat():
+                continue
+            key = ev.get("id", ev.get("url")), ev["start_date"]
+            if key not in present:
+                raw.append(ev)
+                present.add(key)
     return raw
 
 
