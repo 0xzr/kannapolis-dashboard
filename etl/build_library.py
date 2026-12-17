@@ -175,9 +175,14 @@ def matching_notice(hint: dict, candidates: list[dict]) -> dict | None:
         matches = [e for e in candidates if occurrence(e)[1] == start]
     exact = [e for e in matches if occurrence(e)[1] == start]
     choices = exact or matches
+    # Series IDs and titles can both repeat. For a shifted start, require
+    # the other endpoint to identify the same interval. Preserve the older
+    # URL/time-only compatibility path when there was no saved source ID.
+    if not exact and hint.get("source_id") is not None:
+        end = hint["end"][:16].replace(" ", "T")
+        choices = [e for e in choices if str(e.get("end_date") or "")[:16].replace(" ", "T") == end]
     if hint.get("title") and (not exact or hint.get("source_id") is None):
-        # A series ID can itself recur. A shifted occurrence needs the same notice.
-        choices = [e for e in choices if event_details(e)[0] == hint["title"]]
+        choices = [e for e in choices if e.get("title") and event_details(e)[0] == hint["title"]]
     return choices[0] if len(choices) == 1 else None
 
 
@@ -204,29 +209,54 @@ def calendar_events(today: dt.date) -> list[dict]:
         time.sleep(2)
         old, count = calendar_range(day, day + dt.timedelta(days=1), MAX_PAGES - pages, historical=True)
         pages += count
-        candidates = []
+        candidates, incomplete = [], []
         for ev in old:
-            if not ev.get("start_date") and (ev.get("hide_from_listings") or ev.get("status") != "publish"):
+            visible = not ev.get("hide_from_listings") and ev.get("status") == "publish"
+            try:
+                first = dt.datetime.fromisoformat(ev["start_date"][:16]).date()
+                if first >= start:
+                    continue
+                key = occurrence(ev)
+                if visible:
+                    last = dt.datetime.fromisoformat(ev["end_date"][:16]).date()
+            except (KeyError, TypeError, ValueError):
+                if visible:
+                    incomplete.append(ev)
                 continue
-            if ev["start_date"][:10] >= start.isoformat():
-                continue
-            # A later revision can also explicitly shorten or withdraw
-            # a closure already returned by the normal query.
-            if occurrence(ev) in present or (
-                not ev.get("hide_from_listings") and ev.get("status") == "publish"
-                and ev["end_date"][:10] >= today.isoformat() and event_details(ev)[2]
-            ):
+            # Keep exact withdrawals in the comparison, even if the current
+            # query omitted them. They outrank other uses of a shared link.
+            if not visible or key in present or (last >= today and event_details(ev)[2]):
                 candidates.append(ev)
+        if incomplete:
+            log(f"library: couldn't read {len(incomplete)} older calendar record(s)")
         for hint in hints:
             ev = matching_notice(hint, candidates)
             if ev is None:
+                # A partial copy of the only matching notice isn't evidence it was withdrawn.
+                source_id = hint.get("source_id")
+                if source_id is not None:
+                    suspect = any(str(e.get("id")) == str(source_id) for e in incomplete)
+                else:
+                    suspect = any(e.get("url") == hint.get("url") for e in incomplete)
+                if suspect and matching_notice(hint, [raw[i] for i in present.values()]) is None:
+                    raise RuntimeError("library: incomplete historical notice")
                 continue
             key = occurrence(ev)
-            # A time correction can supersede the original occurrence
-            # only when the saved record identifies that original by ID.
-            before = (str(hint.get("source_id")), hint["start"][:16].replace(" ", "T"))
-            prior = before if key not in present and before[0] == key[0] else key
+            prior = key
+            if key not in present and hint.get("source_id") is not None:
+                # Either query, not just the historical one, can have the
+                # corrected start. Keep the normal result on ambiguous ties.
+                series = [raw[i] for k, i in present.items() if k[0] == key[0]]
+                current = matching_notice(hint, series)
+                if current is not None:
+                    prior = occurrence(current)
+                elif hint.get("title") and any(r.get("title") and event_details(r)[0] == hint["title"] for r in series):
+                    # Both endpoints differ: do not attach a second, possibly
+                    # superseded interval from the older lookup.
+                    continue
             if prior not in present:
+                if ev.get("hide_from_listings") or ev.get("status") != "publish":
+                    continue
                 present[key] = len(raw)
                 raw.append(ev)
             elif newer_revision(ev, raw[present[prior]]):

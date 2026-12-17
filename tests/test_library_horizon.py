@@ -34,6 +34,95 @@ class LibraryHorizon(unittest.TestCase):
         self.writer.assert_called_once()
         return self.writer.call_args.args[1]["events"]
 
+    def test_a_revised_withdrawal_can_move_the_old_notice_before_it_disappears(self):
+        active = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+                  "end_date": "2027-01-02 12:00:00", "modified_utc": "2026-12-25 10:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [active]}))
+        for change in ({"status": "draft"}, {"hide_from_listings": True}):
+            for version, count in (("2026-12-26 07:30:00", 0), ("2026-12-24 10:00:00", 1), (None, 1)):
+                withdrawn = {**active, **change, "start_date": "2026-11-25 12:00:00", "modified_utc": version}
+                feed = Mock(side_effect=[{"events": [program(1), active]}, {"events": [withdrawn]}])
+                with self.subTest(change=change, version=version):
+                    rows = self.collect(saved, feed)
+                    self.assertEqual(sum(r["closure"] for r in rows), count)
+
+    def test_a_series_id_and_title_do_not_authorize_another_entire_interval(self):
+        first = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+                 "end_date": "2027-01-02 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [first]}))
+        other = {**first, "start_date": "2026-12-01 12:00:00", "end_date": "2027-01-09 12:00:00"}
+        for old in ([other], [other, first], [first, other]):
+            with self.subTest(old=old):
+                feed = Mock(side_effect=[{"events": [program(1)]}, {"events": old}])
+                rows = self.collect(saved, feed)
+                self.assertEqual([r["start"] for r in rows if r["closure"]],
+                                 ["2026-11-24T12:00"] if first in old else [])
+
+    def test_a_legacy_shared_url_cannot_substitute_another_notice_for_an_exact_withdrawal(self):
+        saved = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True,
+                 "url": program(2)["url"]}
+        other = {**program(2), "title": "AFT CLOSED", "start_date": "2026-11-25 12:00:00",
+                 "end_date": "2027-01-01 12:00:00"}
+        withdrawn = {**other, "id": 3, "status": "draft", "start_date": "2026-11-24 12:00:00"}
+        for old in ([withdrawn, other], [other, withdrawn]):
+            with self.subTest(order=old[0]["status"]):
+                feed = Mock(side_effect=[{"events": [program(1)]}, {"events": old}])
+                self.assertEqual([r["title"] for r in self.collect([saved], feed)], ["Story time"])
+
+    def test_the_current_query_already_has_the_moved_closure(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00", "modified_utc": "2026-12-25 10:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        for version, start in (("2026-12-26 07:30:00", "2026-11-25T11:30"),
+                               ("2026-12-24 10:00:00", "2026-11-24T12:00"),
+                               (None, "2026-11-25T11:30")):
+            moved = {**old, "start_date": "2026-11-25 11:30:00", "modified_utc": version}
+            feed = Mock(side_effect=[{"events": [program(1), moved]}, {"events": [old]}])
+            with self.subTest(version=version):
+                self.assertEqual([r["start"] for r in self.collect(saved, feed) if r["closure"]], [start])
+
+    def test_a_partial_historical_sibling_does_not_hide_a_verified_notice(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        for start in (None, "", "not posted"):
+            partial = {**program(3), "start_date": start}
+            with self.subTest(start=start):
+                feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [partial, old]}])
+                self.assertEqual([r["title"] for r in self.collect(saved, feed)], ["KAN CLOSED", "Story time"])
+                self.assertTrue(any("couldn't read" in call.args[0] for call in self.log.call_args_list))
+
+    def test_an_incomplete_only_copy_of_the_saved_notice_cannot_confirm_withdrawal(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        for missing in ("start_date", "end_date"):
+            incomplete = {k: v for k, v in old.items() if k != missing}
+            feed = Mock(side_effect=[{"events": [program(1)]}, {"events": [incomplete]}])
+            with self.subTest(missing=missing), self.assertRaisesRegex(RuntimeError, "historical notice"):
+                self.collect(saved, feed)
+            self.writer.assert_not_called()
+
+    def test_an_ambiguous_interval_cannot_duplicate_a_current_notice_or_mask_an_unrelated_branch(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00", "modified_utc": "2026-12-25 10:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        newer = {**old, "start_date": "2026-11-25 12:00:00", "end_date": "2027-01-03 12:00:00",
+                 "modified_utc": "2026-12-26 07:00:00"}
+        for current, expected in ((newer, ["KAN CLOSED"]), ({**newer, "title": "AFT CLOSED"}, ["KAN CLOSED", "AFT CLOSED"])):
+            with self.subTest(current=current["title"]):
+                feed = Mock(side_effect=[{"events": [program(1), current]}, {"events": [old]}])
+                rows = self.collect(saved, feed)
+                self.assertEqual([r["title"] for r in rows if r["closure"]], expected)
+                self.assertEqual(rows[-2]["start"], "2026-11-25T12:00")
+
+    def test_an_incomplete_second_copy_does_not_suppress_the_normal_result(self):
+        old = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+               "end_date": "2027-01-02 12:00:00"}
+        saved = self.collect([], Mock(return_value={"events": [old]}))
+        feed = Mock(side_effect=[{"events": [program(1), old]}, {"events": [{**old, "start_date": None}]}])
+        self.assertEqual([r for r in self.collect(saved, feed) if r["closure"]], saved)
+
     def test_shared_archive_permalink_does_not_supply_an_unrelated_performance(self):
         source = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
                   "end_date": "2027-01-01 12:00:00"}
