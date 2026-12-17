@@ -1,9 +1,11 @@
 """County calendar refreshes: distinguish an unreadable page from a genuine change of venue."""
 import datetime as dt
+import io
 import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -49,6 +51,95 @@ def refresh(previous, primary, secondary, pages):
 class CountyRefreshTest(unittest.TestCase):
     def setUp(self):
         self.old = {"events": [explore.event(A, page())], "checked": {A: [OLD, True]}}
+
+    def test_only_complete_maps_can_retire_an_unlisted_upcoming_event(self):
+        archive = sitemap((explore.SITE + "/events/", OLD))
+        current = sitemap((B, NEW))
+        result, park, reads, _, _ = refresh(self.old, current, archive, {B: page("Hall")})
+        self.assertEqual(reads, [B])
+        self.assertEqual([e["url"] for e in result["events"]], [B])
+        self.assertNotIn(A, result["checked"])
+        self.assertEqual(park, [])
+        for missing in ("<html>Unavailable</html>", sitemap(), sitemap((A, "unknown"))):
+            with self.subTest(missing=missing):
+                retained, park, _, _, _ = refresh(self.old, current, missing, {B: page("Hall")})
+                self.assertEqual(park, self.old["events"])
+                self.assertIn(A, retained["checked"])
+
+    def test_a_gone_detail_is_not_the_same_as_a_temporary_read_failure(self):
+        for status, expected_tries in ((410, 1), (404, 1), (503, 3)):
+            reads = []
+
+            def open_fixture(request, timeout):
+                if request.full_url == A:
+                    reads.append(request.full_url)
+                    raise urllib.error.HTTPError(A, status, "Unavailable", {}, None)
+                return io.BytesIO(sitemap((A, NEW)).encode())
+
+            files = {}
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "explore.json").write_text(json.dumps(self.old))
+                with patch.multiple(explore, OUT=Path(tmp), log=lambda _: None, write_json=files.__setitem__), \
+                        patch.object(explore.urllib.request, "urlopen", open_fixture), patch.object(explore.time, "sleep"):
+                    explore.main()
+                self.assertEqual(reads, [A] * expected_tries)
+                expected = [] if status == 410 else self.old["events"]
+                self.assertEqual(files["explore.json"]["events"], expected)
+                self.assertEqual(files["ballpark.json"]["events"], expected)
+
+    def test_street_and_venue_names_do_not_override_a_concord_address(self):
+        street = "100 Kannapolis Highway, Concord, NC 28025"
+        for where, address in (("Hall", street), ("Kannapolis Highway Hall", street),
+                               ("Hall", "100 <span>Kannapolis</span> Highway, Concord, NC 28025")):
+            with self.subTest(where=where, address=address):
+                self.assertFalse(explore.event(A, page(where, address))["kannapolis"])
+        for address in ("100 Main Street Kannapolis, North Carolina 28081",
+                        "100 Main Street <span>Kannapolis</span>, <span>NC</span> 28081", "Kannapolis"):
+            self.assertTrue(explore.event(A, page("Hall", address))["kannapolis"])
+
+    def test_a_missing_address_and_details_cannot_prove_the_event_moved(self):
+        for fragment in ("", "<p>More information will follow</p>", "<p>Visit Website</p>"):
+            with self.subTest(fragment=fragment):
+                truncated = page("Kannapolis Arts Center", "Concord").split("<p>Concord")[0] + fragment
+                saved, park, _, logs, _ = refresh(self.old, sitemap((A, NEW)), sitemap((B, OLD)),
+                                                 {A: truncated, B: page("Hall", "Concord")})
+                self.assertEqual(park, self.old["events"])
+                self.assertEqual(saved["checked"][A], self.old["checked"][A])
+                self.assertTrue(any(PROBLEM_RE.search(msg) for msg in logs))
+
+    def test_a_truncated_map_keeps_complete_rows_without_pruning_or_claiming_an_open_row(self):
+        first = sitemap((B, NEW)).split("</urlset>")[0] + f"<url><loc>{A}</loc><lastmod>{NEW}</lastmod>"
+        second = sitemap((explore.SITE + "/events/", OLD))
+        saved, park, reads, logs, _ = refresh(self.old, first, second, {B: page("Market")})
+        self.assertEqual(reads, [B])
+        self.assertEqual(saved["checked"], {A: [OLD, True], B: [NEW, True]})
+        self.assertEqual(park, self.old["events"])
+        self.assertTrue(any(PROBLEM_RE.search(msg) for msg in logs))
+
+    def test_optional_missing_map_is_not_evidence_a_specific_listing_is_gone(self):
+        def get(url):
+            if url == explore.SITEMAPS[0]:
+                return sitemap((B, NEW))
+            if url == explore.SITEMAPS[1]:
+                raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+            self.assertEqual(url, B)
+            return page("New hall", "Concord")
+
+        files = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "explore.json").write_text(json.dumps(self.old))
+            with patch.multiple(explore, OUT=Path(tmp), get=get, log=lambda _: None, write_json=files.__setitem__):
+                explore.main()
+        self.assertEqual(files["ballpark.json"]["events"], self.old["events"])
+        self.assertEqual(files["explore.json"]["events"], self.old["events"])
+
+    def test_the_title_can_also_be_a_venue_or_a_later_description(self):
+        same = page("Market", title="Market")
+        for markup in (same, same + "<p>Market</p>"):
+            with self.subTest(markup=markup):
+                event = explore.event(A, markup)
+                self.assertEqual((event["title"], event["venue"], event["address"]), ("Market", "Market", "Kannapolis"))
+                self.assertTrue(event["kannapolis"])
 
     def test_changed_unreadable_page_is_not_a_change_of_city_and_can_recover(self):
         first, second = sitemap((A, NEW)), sitemap((B, OLD))

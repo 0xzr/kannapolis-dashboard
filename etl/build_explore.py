@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import io
 import json
 import re
 import time
@@ -33,7 +34,7 @@ def get(path: str, retries: int = 3) -> str:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
-            if getattr(e, "code", None) == 404:
+            if getattr(e, "code", None) in (404, 410):
                 raise  # not there: trying again won't help
             last = e
     raise RuntimeError(f"{path} after {retries} tries: {last}")
@@ -58,26 +59,32 @@ def clock(s: str) -> str | None:
 def event(url: str, page: str) -> dict | None:
     """The event block: '<date>' (or '<date> - <date>'), the title, the venue and its address, Admission, the
     description, Time, 'Visit Website'. None when the page isn't laid out that way."""
-    L = lines(page)
-    title = html.unescape((re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S) or [None, ""])[1])
-    title = re.sub(r"<[^>]+>|\s+", " ", title).strip()
-    at = [i for i, x in enumerate(L) if title and x == title]
-    if not at:
+    heading = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", page, re.I | re.S)
+    if not heading:
         return None
-    i = at[-1]
-    dates = re.findall(r"[A-Z][a-z]{2,8}\.? \d{1,2},? \d{4}", " ".join(L[max(0, i - 2):i]))
+    # A venue or the description may repeat the headline verbatim.
+    # Anchor the block to its heading, not the last line matching the title.
+    title = " ".join(lines(heading[1]))
+    if not title:
+        return None
+    dates = re.findall(r"[A-Z][a-z]{2,8}\.? \d{1,2},? \d{4}", " ".join(lines(page[:heading.start()])[-2:]))
     start = day(dates[0]) if dates else None
     if not start:
         return None
     end = day(dates[-1]) if len(dates) > 1 else start
-    venue = L[i + 1] if i + 1 < len(L) else ""
-    rest = L[i + 2:i + 60]
-    addr = rest[:next((k for k, x in enumerate(rest) if x in ("Admission", "Time")), 8)]  # "1", "Cannon Baller Way", "Kannapolis", ",", "North Carolina", "28081"
-    if not venue or venue in ("Admission", "Time", "Visit Website") or (not addr and "Kannapolis" not in venue):
-        return None  # an absent venue/address is not reliable evidence of a move out of town
-    address = re.sub(r"\s+,", ",", " ".join(addr)).strip()
-    local = "Kannapolis" in venue or "Kannapolis" in addr or bool(
-        re.search(r"\bKannapolis,?\s+(?:NC|North Carolina|28\d{3})\b", address, re.I))
+    tail = lines(page[heading.end():])
+    venue = tail[0] if tail else ""
+    rest = tail[1:59]
+    stop = next((k for k, x in enumerate(rest) if x in ("Admission", "Time")), None)
+    if not venue or venue in ("Admission", "Time", "Visit Website") or not stop:
+        return None  # a venue alone or an unfinished block is not evidence of a move
+    address = re.sub(r"\s+,", ",", " ".join(rest[:stop])).strip()
+    # The municipality, not the venue or a street name, determines locality.
+    # A tag around Kannapolis in "Kannapolis Highway, Concord" can split the
+    # street into several lines, so compare the reconstructed address.
+    local = bool(re.search(r"\bKannapolis(?:,?\s+(?:NC|North Carolina|28\d{3})\b|[,.]?$)", address, re.I))
+    if not local and re.search(r"\d", address) and not re.search(r"\b(?:NC|North Carolina|28\d{3})\b", address, re.I):
+        return None  # a partial street without a clear town is not a confirmed move
     adm = rest[rest.index("Admission") + 1] if "Admission" in rest else None
     k = rest.index("Time") if "Time" in rest else len(rest)
     a = rest.index("Admission") + 2 if "Admission" in rest else 0
@@ -98,12 +105,29 @@ def revision(value: str) -> dt.datetime:
 
 def add_sitemap(text: str, pages: dict[str, str]) -> bool:
     """Read complete rows even when a sibling is missing; flag incomplete maps before cache pruning."""
-    root = ET.fromstring(text)
-    kind = root.tag.rsplit("}", 1)[-1]
-    if kind not in ("url", "urlset"):
-        raise ValueError("expected an events sitemap")
-    rows = [root] if kind == "url" else root.findall("{*}url")
-    partial = not rows
+    # Stream complete URL elements: a truncated final row must not hide
+    # the complete ones, or authorize deletion of events not seen yet.
+    rows, depth, partial = [], 0, False
+    try:
+        for phase, node in ET.iterparse(io.StringIO(text), events=("start", "end")):
+            kind = node.tag.rsplit("}", 1)[-1]
+            if phase == "start":
+                depth += 1
+                if depth == 1:
+                    if kind not in ("url", "urlset"):
+                        raise ValueError("expected an events sitemap")
+                    row_depth = 1 if kind == "url" else 2
+                continue
+            if depth == row_depth:
+                if kind == "url":
+                    rows.append(node)
+                else:
+                    partial = True
+            depth -= 1
+    except ET.ParseError:
+        if not rows:
+            raise
+        partial = True
     for row in rows:
         url = (row.findtext("{*}loc") or "").strip()
         modified = (row.findtext("{*}lastmod") or "").strip()
@@ -118,7 +142,7 @@ def add_sitemap(text: str, pages: dict[str, str]) -> bool:
         # An event can straddle two maps during an update. Compare instants, not local clocks.
         if url not in pages or (stamp, modified) > (revision(pages[url]), pages[url]):
             pages[url] = modified
-    return not partial
+    return bool(rows) and not partial
 
 
 def main() -> None:
@@ -128,12 +152,14 @@ def main() -> None:
     kept = {e["url"]: e for e in old.get("events", [])}
     today = kannapolis_today()
     since = (today - dt.timedelta(days=120)).isoformat()
-    pages, unread = {}, False
+    pages, unread, complete = {}, False, 0
     for sm in SITEMAPS:
         try:
             if not add_sitemap(get(sm), pages):
                 log(f"explore: couldn't read all entries in {sm}")
                 unread = True
+            else:
+                complete += 1
         except Exception as e:  # noqa: BLE001
             if getattr(e, "code", None) == 404 and sm != SITEMAPS[0]:
                 continue  # the second sitemap may not exist
@@ -159,6 +185,10 @@ def main() -> None:
             if e is None:
                 raise ValueError("incomplete event listing")
         except Exception as ex:  # noqa: BLE001 - try that page again tomorrow
+            if getattr(ex, "code", None) == 410:  # Gone, unlike a transient read failure
+                kept.pop(u, None)
+                checked.pop(u, None)
+                continue
             log(f"explore: couldn't read {u}: {ex}")
             continue
         here = e["kannapolis"]
@@ -167,6 +197,10 @@ def main() -> None:
             kept[u] = e
         else:
             kept.pop(u, None)
+    # A missing optional second map is normal, but not confirmation
+    # that an event formerly listed there was withdrawn.
+    if complete == len(SITEMAPS):
+        kept = {u: e for u, e in kept.items() if u in pages}
     yesterday = (today - dt.timedelta(days=1)).isoformat()
     events = sorted((e for e in kept.values() if e["end"] >= yesterday), key=lambda e: (e["start"], e["from"] or "", e["url"]))
     if not unread:  # a sitemap that couldn't be read still has its pages: keep what's known of them
