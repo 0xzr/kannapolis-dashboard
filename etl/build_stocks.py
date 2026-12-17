@@ -68,27 +68,30 @@ def main() -> None:
     # Trading days every company has a close for (a day one is missing is skipped for all, as kandex.py would
     # have had no quote that day).
     dates = sorted(set.intersection(*(set(q["days"]) for q in quotes.values())))
-    if len(dates) < 2:
-        raise RuntimeError("stocks: not enough trading days")
+    if len(dates) < 2 or dates[-1] < info["index_start"]:
+        raise RuntimeError("stocks: not enough trading days for the index window")
     first = next(i for i, d in enumerate(dates) if d >= info["index_start"])
     base = k["BASELINE_INDEX"]
-    index = [{"date": dates[first], "value": round(base, 2)}]
-    for prev, d in zip(dates[first:], dates[first + 1:]):
+    window = dates[first:]
+    index = [{"date": window[0], "value": round(base, 2)}]
+    for prev, d in zip(window, window[1:]):
         avg = sum((q["days"][d] / q["days"][prev] - 1) * 100 for q in quotes.values()) / len(quotes)
         index.append({"date": d, "value": round(index[-1]["value"] * (1 + avg / 100), 2)})
-    keep = set(dates[first - 1:])  # the day before the start, so the first day has a change too
+    # The preceding shared close is optional. It can supply a daily/weekly change,
+    # but is never the reference for the since-start change or part of the plotted series.
+    changes = dates[max(0, first - 1):]
     companies = []
     for sym, short in k["COMPANIES"]:
         q = quotes[sym]
-        series = [[d, q["days"][d]] for d in dates if d in keep]
-        last, prev = series[-1][1], series[-2][1]
+        prices = q["days"]
+        last, prev = prices[changes[-1]], prices[changes[-2]]
         companies.append({"symbol": sym, "name": short, "long_name": q["name"], "exchange": q["exchange"],
                           "close": last, "prev_close": prev, "change_pct": round((last / prev - 1) * 100, 3),
-                          "week_pct": round((last / series[-6][1] - 1) * 100, 3) if len(series) > 5 else None,
-                          "start_pct": round((last / series[1][1] - 1) * 100, 3) if len(series) > 1 else None,
+                          "week_pct": round((last / prices[changes[-6]] - 1) * 100, 3) if len(changes) > 5 else None,
+                          "start_pct": round((last / prices[window[0]] - 1) * 100, 3),
                           "high52": q["high52"], "low52": q["low52"],
                           "about": info["about"].get(sym), "url": f"https://finance.yahoo.com/quote/{urllib.parse.quote(sym)}",
-                          "closes": [round(c, 2) for _, c in series[1:]]})
+                          "closes": [round(prices[d], 2) for d in window]})
     day_pct = (index[-1]["value"] / index[-2]["value"] - 1) * 100 if len(index) > 1 else 0.0
     log(f"stocks: KANDEX {index[-1]['value']:,.2f} ({day_pct:+.2f}%) on {index[-1]['date']}; {len(index)} trading days since {index[0]['date']}")
     write_json("stocks.json", {**info, "baseline": base, "as_of": index[-1]["date"], "dates": [x["date"] for x in index],
