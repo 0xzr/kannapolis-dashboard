@@ -49,6 +49,52 @@ class YearlyTotals(unittest.TestCase):
             self.assertEqual(name, "homeless.json")
             return out
 
+    def test_a_late_start_cannot_relabel_other_districts_results(self):
+        self.lea.pop(1)  # B first reports in the second year
+        result = self.collect()
+        a, b = result["districts"]
+        self.assertEqual([y["year"] for y in a["years"]], ["2021-2022", "2022-2023"])
+        self.assertEqual([y["year"] for y in b["years"]], [y["year"] for y in a["years"]])
+        self.assertEqual([y["students"] for y in b["years"]], [None, 7])
+        self.assertIsNone(b["years"][0]["per_1000_enrolled"])
+        self.assertEqual(b["years"][1]["per_1000_enrolled"], 7.0)
+
+    def test_missing_year_in_first_district_does_not_hide_the_others(self):
+        self.lea.pop(-2)  # A has not yet reported its second year
+        self.lea[-1]["homeless_enrolled"] = "0"
+        self.lea.reverse()
+        result = self.collect()
+        a, b = result["districts"]
+        self.assertEqual(result["latest"], "2021-2022")  # latest actual first-district input
+        self.assertEqual([y["students"] for y in a["years"]], [12, None])
+        self.assertEqual([y["students"] for y in b["years"]], [7, 0])
+        self.assertEqual([y["year"] for y in a["years"]], [y["year"] for y in b["years"]])
+        self.assertEqual([y["start"] for y in a["years"]], [2021, 2022])
+        self.assertEqual(b["years"][1]["per_1000_enrolled"], 0)
+
+    def test_an_internal_gap_is_not_a_zero_or_a_shifted_observation(self):
+        for rows in self.files.values():
+            for raw in rows[:2]:
+                rows.append({**raw, "school_year_start": "2023", "school_year": "2023-2024"})
+        self.lea.pop(3)
+        self.lea[-1]["homeless_enrolled"] = "9"
+        self.lea.reverse()
+        result = self.collect()
+        a, b = result["districts"]
+        self.assertEqual([y["students"] for y in a["years"]], [12, 12, 12])
+        self.assertEqual([y["students"] for y in b["years"]], [7, None, 9])
+        self.assertEqual([y["per_1000_enrolled"] for y in b["years"]], [7, None, 9])
+        self.assertEqual([y["year"] for y in a["years"]], [y["year"] for y in b["years"]])
+        self.assertEqual(b["years"][0].keys(), b["years"][1].keys())
+        self.assertIsNone(b["years"][1]["status"])
+        self.assertEqual(b["years"][2]["status"], "reported")
+
+    def test_misaligned_year_and_chart_coordinates_do_not_replace_the_last_copy(self):
+        self.lea[1]["school_year_start"] = "2022"
+        with self.assertRaises(ValueError):
+            self.collect()
+        self.put.assert_not_called()
+
     def test_exact_repeat_rows_leave_state_total_and_rates_intact(self):
         expected = self.collect()
         self.assertEqual(expected["state"][-1]["students"], 19)

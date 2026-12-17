@@ -44,6 +44,31 @@ def num(v: str | None) -> float | None:
         return None
 
 
+def chart_start(row: dict) -> int:
+    """The table label and the chart's x coordinate refer to the same school year."""
+    start = int(row["school_year_start"])
+    if row["school_year"] != f"{start}-{start + 1}":
+        raise ValueError("inconsistent school year and start")
+    return start
+
+
+def align_years(districts: list[dict], covid_years) -> None:
+    # The comparison table takes its labels from district zero and reads
+    # the same index for every district. Leave a gap, not a shifted count.
+    # State history is matched separately by label and may start later.
+    timeline = sorted({(y["start"], y["year"]) for d in districts for y in d["years"]})
+    for district in districts:
+        by_year = {y["year"]: y for y in district["years"]}
+        aligned = []
+        for start, year in timeline:
+            row = by_year.get(year)
+            if row is None:
+                row = {key: None for key in district["years"][0]}
+                row.update(year=year, start=start, covid=year in covid_years)
+            aligned.append(row)
+        district["years"] = aligned
+
+
 def main() -> None:
     cfg = repo_constants(REPO, "mckinney_vento/config.py", {"DISTRICTS", "COVID_YEARS"})
     lea, enr, pop, res = rows("lea_homeless"), rows("lea_enrollment"), rows("lea_population"), rows("state_residence")
@@ -58,7 +83,7 @@ def main() -> None:
             n, e = num(r["homeless_enrolled"]), enroll.get((leaid, sy))
             pt, p517 = popn.get((leaid, sy), (None, None))
             poor = num(r["children_5_17_poverty"])
-            years.append({"year": sy, "start": int(r["school_year_start"]), "students": n, "status": r["homeless_status"],
+            years.append({"year": sy, "start": chart_start(r), "students": n, "status": r["homeless_status"],
                           "enrollment": e, "per_1000_enrolled": rate(n, e, 1000), "per_1000_children": rate(n, p517, 1000),
                           "per_100_poor": rate(n, poor, 100), "children_in_poverty": poor, "poverty_rate": num(r["saipe_poverty_rate_pct"]),
                           "population": pt, "children_5_17": p517, "subgrantee": r.get("mv_subgrantee") == "True",
@@ -71,7 +96,7 @@ def main() -> None:
             state_enr[r["school_year"]] = state_enr.get(r["school_year"], 0) + v
     by_year: dict[str, dict] = {}
     for r in res:
-        y = by_year.setdefault(r["school_year"], {"year": r["school_year"], "start": int(r["school_year_start"]), "students": None, "residence": {}})
+        y = by_year.setdefault(r["school_year"], {"year": r["school_year"], "start": chart_start(r), "students": None, "residence": {}})
         v = num(r["students"])
         group = r["residence"]
         previous = y["residence"].setdefault(group, None)
@@ -95,6 +120,7 @@ def main() -> None:
         total = f"{y['students']:,.0f}" if y["students"] is not None else "unreported"
         counts.append(f"{d['short']} {total} ({y['year']})")
     log("homeless: " + ", ".join(counts))
+    align_years(districts, cfg["COVID_YEARS"])
     contacts = json.loads((MANUAL / "homeless.json").read_text())
     for d in districts:  # who families call: each district's McKinney-Vento liaison (data/manual/homeless.json)
         d["liaison"] = contacts["liaisons"].get(d["leaid"])
