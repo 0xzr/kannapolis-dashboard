@@ -18,7 +18,7 @@
                space weather scales say has been seen as far south as Alabama
 
 The orbit file (about 3 MB, 15 days) and the daily sources are read once a day; clouds and the aurora forecast at every
-run (the daily refresh and the news refresh, every two hours).
+run (the daily refresh and the half-hourly news refresh).
 """
 from __future__ import annotations
 
@@ -326,24 +326,60 @@ def phase_et(p: dict) -> dict:
     return {"phase": p["phase"], "date": t.date().isoformat(), "time": t.strftime("%H:%M")}
 
 
+def clock(value) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value))
+
+
+def usable_almanac(entry: dict) -> bool:
+    """Reuse complete daily USNO data only; a moonrise or moonset can legitimately be absent."""
+    try:
+        moon, phases = entry["moon"], entry["phases"]
+        return (all(clock(entry[k]) for k in ("sunset", "dark", "dawn"))
+                and all(isinstance(moon[k], str) and moon[k] for k in ("phase", "lit"))
+                and all(moon[k] is None or clock(moon[k]) for k in ("rise", "set"))
+                and isinstance(phases, list) and len(phases) == 4
+                and all(p["phase"] and clock(p["time"]) and dt.date.fromisoformat(p["date"]).isoformat() == p["date"] for p in phases))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def almanac(now: dt.datetime, old: dict) -> dict:
+    today = now.date()
+    offset = now.strftime("%z")[:3] + ":" + now.strftime("%z")[3:]
+    previous = {k: old[k] for k in ("date", "tz", "sunset", "dark", "dawn", "moon", "phases") if k in old}
+    if previous.get("date") == today.isoformat() and previous.get("tz") == offset and usable_almanac(previous):
+        return previous
+    try:
+        off = now.utcoffset().total_seconds() / 3600  # -5, or -4 in daylight saving time
+        d = json.loads(get(f"{USNO}/rstt/oneday?date={today}&coords={LAT},{LON}&tz={off:g}"))["properties"]["data"]
+        ph = json.loads(get(f"{USNO}/moon/phases/date?date={today}&nump=4"))
+        for report in (d, ph):
+            fields = ("year", "month", "day")
+            if any(k in report for k in fields) and dt.date(*(int(report[k]) for k in fields)) != today:
+                raise ValueError("wrong almanac day")
+        ev = {x["phen"]: x["time"] for x in d["sundata"]}
+        moon = {x["phen"]: x["time"] for x in d["moondata"]}
+        current = {
+            "tz": offset, "date": today.isoformat(), "sunset": ev.get("Set"),
+            "dark": ev.get("End Civil Twilight"), "dawn": ev.get("Begin Civil Twilight"),
+            "moon": {"phase": d["curphase"], "lit": d["fracillum"], "rise": moon.get("Rise"), "set": moon.get("Set")},
+            "phases": [phase_et(p) for p in ph.get("phasedata", [])],
+        }
+        if not usable_almanac(current):
+            raise ValueError("incomplete daily sun or moon data")
+        return current
+    except Exception as e:
+        log(f"sky: couldn't read the Naval Observatory ({e})")
+        return {k: v for k, v in previous.items() if k not in ("sunset", "dark", "dawn") or clock(v)}
+
+
 def main() -> None:
     now = dt.datetime.now(ET)
     today = now.date()
     prev = OUT / "sky.json"
     old = json.loads(prev.read_text()) if prev.exists() else {}
-    out = {k: old[k] for k in ("passes", "orbit_read", "showers", "clouds_read") if k in old}
-    try:  # sun & moon: USNO, today
-        off = now.utcoffset().total_seconds() / 3600  # -5, or -4 in daylight saving time
-        d = json.loads(get(f"{USNO}/rstt/oneday?date={today}&coords={LAT},{LON}&tz={off:g}"))["properties"]["data"]
-        ph = json.loads(get(f"{USNO}/moon/phases/date?date={today}&nump=4"))
-        ev = {x["phen"]: x["time"] for x in d["sundata"]}
-        moon = {x["phen"]: x["time"] for x in d["moondata"]}
-        out.update(tz=now.strftime("%z")[:3] + ":" + now.strftime("%z")[3:], date=today.isoformat(), sunset=ev.get("Set"), dark=ev.get("End Civil Twilight"), dawn=ev.get("Begin Civil Twilight"),
-                   moon={"phase": d["curphase"], "lit": d["fracillum"], "rise": moon.get("Rise"), "set": moon.get("Set")},
-                   phases=[phase_et(p) for p in ph.get("phasedata", [])])
-    except Exception as e:
-        log(f"sky: couldn't read the Naval Observatory ({e})")
-        out.update({k: old[k] for k in ("date", "sunset", "dark", "dawn", "moon", "phases") if k in old})
+    out = {k: old[k] for k in ("passes", "orbit_read", "showers", "showers_read", "clouds_read") if k in old}
+    out.update(almanac(now, old))
     dark = dt.datetime.combine(today, dt.time.fromisoformat(out.get("dark") or "17:40"), ET)
     dawn = dt.datetime.combine(today + dt.timedelta(days=1), dt.time.fromisoformat(out.get("dawn") or "06:50"), ET)
     out["evening_planets"] = planets(dark + dt.timedelta(hours=1))
@@ -356,9 +392,13 @@ def main() -> None:
         except Exception as e:
             log(f"sky: couldn't read the station's orbit file ({e}); keeping the last passes")
     out["passes"] = [p for p in out.get("passes", []) if p["start"] >= (now - dt.timedelta(minutes=10)).isoformat(timespec="seconds")]
-    if not out.get("showers") or old.get("date") != today.isoformat() or not any("radiant" in s for s in out["showers"]):  # radiants added Dec. 11, 2026
+    if not out.get("showers") or old.get("showers_read") != today.isoformat() or not any("radiant" in s for s in out["showers"]):  # radiants added Dec. 11, 2026
         try:
-            out["showers"] = showers(get(AMS, "text/html"), today)
+            fresh = showers(get(AMS, "text/html"), today)
+            if not fresh:
+                raise ValueError("no meteor showers found")
+            out["showers"] = fresh
+            out["showers_read"] = today.isoformat()
         except Exception as e:
             log(f"sky: couldn't read the AMS calendar ({e})")
     for name, fn in (("clouds", lambda: clouds_tonight(dark)), ("aurora", aurora)):
