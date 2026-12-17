@@ -134,6 +134,69 @@ class ProvisionsRefreshTest(unittest.TestCase):
 class ProvisionsSectionTest(unittest.TestCase):
     saved = [{"date": "2026-12-25", "title": "CLOSED"}]
 
+    def test_a_neighboring_paragraph_section_is_not_another_holiday(self):
+        for heading in ["<h2>Events</h2>", "<p>Events:</p>"]:
+            for divider in ["<p>Private parties</p>", "<p><strong>OUR HISTORY</strong></p>"]:
+                with self.subTest(heading=heading, divider=divider):
+                    page = heading + "<p>12/24 CLOSED</p>" + divider + "<p>12/29 CLOSED</p>"
+                    got = refresh(page, previous=self.saved)
+                    self.assertEqual(got["events"], [{"date": "2026-12-24", "title": "CLOSED"}])
+                    self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+
+    def test_an_event_can_use_separate_date_and_description_lines(self):
+        for label in ["<h2>Events</h2>", "<p>EVENTS</p>"]:
+            with self.subTest(label=label):
+                page = label + "<p>12/19 Quartet</p><p>7 pm</p><p>12/24</p><p>CLOSED</p>"
+                got = refresh(page, previous=self.saved)
+                self.assertEqual(got["events"], [
+                    {"date": "2026-12-19", "title": "Quartet", "time": "19:00"},
+                    {"date": "2026-12-24", "title": "CLOSED"},
+                ])
+
+    def test_consecutive_individually_wrapped_rows_belong_to_the_calendar(self):
+        for heading in ["<h2>EVENTS</h2>", "<div><h2>EVENTS</h2></div>"]:
+            with self.subTest(heading=heading):
+                source = (heading + "<div><p>12/19 Contest</p></div><div><p>12/24 CLOSED</p></div>"
+                          "<div><p>Reservations</p></div><div><p>12/30 CLOSED</p></div>")
+                got = refresh(source, previous=self.saved)
+                self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Contest"},
+                                                  {"date": "2026-12-24", "title": "CLOSED"}])
+                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+
+    def test_nested_heading_only_wrappers_can_label_structured_rows(self):
+        head = "<div><div><h5><span>EVENTS</span></h5></div></div>"
+        body = "<div><div><p>12/19 Contest<br>12/24 CLOSED</p></div></div>"
+        got = refresh(head + body, previous=self.saved)
+        self.assertEqual([event["date"] for event in got["events"]], ["2026-12-19", "2026-12-24"])
+        self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+        for unrelated in [head + "<div>12/31 CLOSED</div>", head + "<section>" + body + "</section>",
+                          "<div><p>Elsewhere</p>" + head[5:] + body]:
+            with self.subTest(unrelated=unrelated):
+                self.assertEqual(refresh(unrelated, previous=self.saved)["events"], self.saved)
+
+    def test_a_calendar_in_one_paragraph_cannot_absorb_a_dated_neighbor(self):
+        for first in ["<p>12/19 Choir<br>12/20 Combo</p>", "<p>12/19 Choir</p><p>12/20 Combo</p>"]:
+            with self.subTest(first=first):
+                got = refresh("<h2>Events</h2><div>" + first + "</div><div><p>12/29 CLOSED</p></div>")
+                self.assertEqual([row["title"] for row in got["events"]], ["Choir", "Combo"])
+                self.assertEqual(got["special"], [])
+        source = ("<h2>Events</h2><div class='calendar'><p>12/19 Choir</p></div>"
+                  "<div class='reservations'><p>12/29 CLOSED</p></div>")
+        self.assertEqual(refresh(source)["special"], [])
+
+    def test_a_date_heading_may_introduce_a_title_that_looks_like_a_section(self):
+        page = "<h2>Events</h2><h3>12/19</h3><p>History</p><p>12/24 CLOSED</p>"
+        self.assertEqual([x["title"] for x in refresh(page)["events"]], ["History", "CLOSED"])
+        page = "<p>Events</p><p>12/19</p><p>History</p><p>12/24 CLOSED</p>"
+        self.assertEqual([x["title"] for x in refresh(page)["events"]], ["History", "CLOSED"])
+
+    def test_an_empty_notice_stops_at_an_unrelated_paragraph_section(self):
+        for heading in ["<h2>Events</h2>", "<p>Upcoming Events</p>"]:
+            with self.subTest(heading=heading):
+                page = heading + "<p>No events scheduled.</p><p>Reservations:</p><p>12/30 CLOSED</p>"
+                got = refresh(page, previous=self.saved)
+                self.assertEqual((got["events"], got["special"]), ([], []))
+
     def test_heading_in_its_own_wrapper_can_label_the_next_body(self):
         source = ("<div><h5><span><span>EVENTS</span></span></h5></div><!--/$--><!--$-->"
                   "<div><p><span><span>12/11 Andy Vaught Live Music<br>"
