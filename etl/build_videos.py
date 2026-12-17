@@ -69,7 +69,7 @@ def older_council_meetings(dates: list[str], known: dict) -> dict[str, dict]:
     return out
 
 
-def main() -> None:
+def main(*, confirmed_agendas: dict | None = None) -> None:
     root = ET.fromstring(get(FEED))
     cal = council_meetings()
     try:
@@ -134,7 +134,11 @@ def main() -> None:
             v.update({k: old[k] for k in ("start", "agenda", "minutes", "meeting_url") if old.get(k)})
         if v["agenda"] and old.get("agenda") not in (None, v["agenda"]):
             old = {}  # The recording now links to a replacement agenda.
-        if v["agenda"] and old.get("agenda_items") and v["date"] < today:
+        key = bm.agenda_key(m) if confirmed_agendas and m.get("id") and m.get("agenda") else None
+        if confirmed_agendas and key in confirmed_agendas:
+            # Explicit None is a successful withdrawal, not a cache miss.
+            v["agenda_items"] = confirmed_agendas[key]
+        elif v["agenda"] and old.get("agenda_items") and v["date"] < today:
             v["agenda_items"] = old["agenda_items"]
         elif m.get("id") and v["agenda"]:
             try:

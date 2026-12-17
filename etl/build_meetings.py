@@ -70,7 +70,7 @@ def event_pages(fetch, params: dict, limit: int = 2000) -> list[dict]:
         events.extend(page)
 
 
-def file_url(file_id: int) -> str:
+def file_url(file_id: int | str) -> str:
     return f"{API}/Meetings/GetMeetingFileStream(fileId={file_id},plainText=false)"
 
 
@@ -86,14 +86,38 @@ def clean_title(name: str) -> tuple[str, bool]:
     return rest or name, True
 
 
+def documents(rows, id_key: str, order_key: str) -> list[dict]:
+    """Keep readable documents in portal order. A broken optional link
+    must not discard the hearing text or an entire meeting calendar."""
+    if not isinstance(rows, list):
+        return []
+
+    def order(row):
+        value = row.get(order_key)
+        if type(value) in (int, float):
+            return value
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            return 0
+
+    def usable_id(value):
+        # Portal links use positive file numbers, sometimes delivered as strings.
+        if type(value) is int:
+            return value > 0
+        return isinstance(value, str) and bool(re.fullmatch(r"0*[1-9][0-9]*", value))
+
+    return sorted((row for row in rows if isinstance(row, dict) and usable_id(row.get(id_key))), key=order)
+
+
 def meeting(ev: dict) -> dict:
     title, canceled = clean_title(ev.get("eventName", ""))
     start = (ev.get("startDateTime") or "").rstrip("Z")[:16]  # local wall time, "YYYY-MM-DDTHH:MM"
     loc = ev.get("eventLocation") or {}
     files = [
-        {"type": f.get("type") or "File", "name": (f.get("name") or "").strip(), "url": file_url(f["fileId"])}
-        for f in sorted(ev.get("publishedFiles") or [], key=lambda f: f.get("sort") or 0)
-        if f.get("fileId")
+        {"type": f["type"] if isinstance(f.get("type"), str) and f["type"] else "File",
+         "name": f["name"].strip() if isinstance(f.get("name"), str) else "", "url": file_url(f["fileId"])}
+        for f in documents(ev.get("publishedFiles"), "fileId", "sort")
     ]
     agenda = next((f for f in files if "agenda" in f["type"].lower()), None)
     minutes = next((f for f in files if "minutes" in f["type"].lower()), None)
@@ -128,10 +152,11 @@ def plain(s: str) -> str:
 def first_file(event_id: int, item: dict) -> str | None:
     """An agenda item's first file on the portal, as the portal lists it: its Staff Report, else its first attachment
     (Brad, Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
-    reports = sorted(item.get("reportsList") or [], key=lambda r: r.get("id") or 0)
+    reports = documents(item.get("reportsList"), "id", "id")
     if reports:
         return f"{PORTAL}/event/{event_id}/files/report/{reports[0]['id']}"
-    att = sorted([a for a in item.get("attachmentsList") or [] if a.get("isPublished", True) and not a.get("isDeleted")], key=lambda a: a.get("sortOrder") or 0)
+    att = [a for a in documents(item.get("attachmentsList"), "id", "sortOrder")
+           if a.get("isPublished", True) and not a.get("isDeleted")]
     return f"{PORTAL}/event/{event_id}/files/attachment/{att[0]['id']}" if att else None
 
 
@@ -160,7 +185,14 @@ def agenda_items(event_id: int) -> list[dict] | None:
     return sections or None
 
 
-def main() -> None:
+def agenda_key(meeting: dict) -> tuple[str, str, str]:
+    return str(meeting["id"]), meeting["start"], meeting["agenda"]["url"]
+
+
+def main() -> dict:
+    # Only successful reads in this pass, including an explicit withdrawal.
+    # A retained copy must not prevent the recording step from retrying.
+    confirmed = {}
     today = kannapolis_today()  # Kannapolis's day: on a UTC runner, tonight's meeting would be "yesterday" by 7 PM
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
@@ -196,12 +228,15 @@ def main() -> None:
             kept = {k: old[k] for k in ("agenda_items", "speakers") if k in old}
             m.update(kept)
             log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e}){'; keeping the last' if kept else ''}")
+        else:
+            confirmed[agenda_key(m)] = m["agenda_items"]
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
     write_json("meetings.json", {
         "source": PORTAL,
         "timezone": "America/New_York",
         "meetings": meetings,
     })
+    return confirmed
 
 
 if __name__ == "__main__":

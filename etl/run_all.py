@@ -11,10 +11,10 @@ from importlib import import_module
 from common import log
 
 
-def _step(module: str) -> Callable[[], None]:
+def _step(module: str) -> Callable[..., object]:
     """Keep the registry callable, but load each builder inside its own failure boundary."""
-    def run() -> None:
-        import_module(module).main()
+    def run(**kwargs):
+        return import_module(module).main(**kwargs)
 
     return run
 
@@ -103,13 +103,21 @@ def main(only: list[str]) -> int:
     failed = [name for name in only if name not in dict(STEPS)]  # a misspelled step would otherwise run nothing and pass
     for name in failed:
         log(f"=== {name} FAILED: no such step")
+    # Keep a successful agenda read scoped to this run; a separate videos
+    # refresh should still look up its own copy.
+    confirmed_agendas = None
     for name, fn in STEPS:
         if (only and name not in only) or (not only and name in OWN_WORKFLOW):
             continue
         t0 = time.time()
         log(f"=== {name}")
         try:
-            fn()
+            if name == "meetings":
+                confirmed_agendas = fn()
+            elif name == "videos" and confirmed_agendas:
+                fn(confirmed_agendas=confirmed_agendas)
+            else:
+                fn()
             log(f"=== {name} done in {time.time() - t0:.0f}s")
         except (Exception, SystemExit) as e:  # a failed step should not swallow an operator interrupt
             traceback.print_exc()
