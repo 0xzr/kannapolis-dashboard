@@ -26,8 +26,8 @@ def refresh(pages, *, pins=(), previous=False):
         for name, body in pages.items():
             (folder / (name + ".json")).write_text(body, encoding="utf-8")
         (folder / "frontpage_pins.json").write_text(json.dumps({"pins": pins}))
-        if previous:
-            (folder / "frontpage.json").write_text(json.dumps({"stories": [ALERT]}))
+        if previous is not False:
+            (folder / "frontpage.json").write_text(json.dumps({"stories": [ALERT] if previous is True else previous}))
         logs = []
         with patch.multiple(front, OUT=folder, MANUAL=folder, log=logs.append), patch.object(front, "write_json") as save:
             front.main()
@@ -57,6 +57,32 @@ class FrontPageSources(unittest.TestCase):
                 rows, logs = refresh(pages, previous=True)
                 self.assertIsNone(rows)
                 self.assertTrue(any(PROBLEM_RE.search(msg) for msg in logs))
+
+    def test_a_restored_pin_cannot_replace_a_saved_page_during_a_reporting_outage(self):
+        pin = {**COMPASS, "outlet": "Compass"}
+        undated = json.dumps({"items": [{**CITY, "date": None}]})
+        for pages in ({}, {**EMPTY, "news": "{}"}, {**EMPTY, "news": undated},
+                      {**EMPTY, "alerts": json.dumps({"stories": [None]})}):
+            with self.subTest(keys=list(pages)):
+                rows, logs = refresh(pages, pins=[pin], previous=True)
+                self.assertIsNone(rows)
+                self.assertTrue(any(PROBLEM_RE.search(msg) for msg in logs))
+
+    def test_pins_still_publish_on_cold_start_and_confirmed_empty_feeds(self):
+        pin = {**COMPASS, "outlet": "Compass"}
+        for pages, previous in [({}, False), ({}, []), ({}, [None]), (EMPTY, True)]:
+            with self.subTest(previous=previous):
+                rows, _ = refresh(pages, pins=[pin], previous=previous)
+                self.assertEqual([(s["title"], s["pinned"]) for s in rows], [(COMPASS["title"], True)])
+
+    def test_any_usable_story_releases_the_hold_and_updates_the_pin(self):
+        pin = {**COMPASS, "outlet": "Compass", "title": "Earlier text"}
+        for key in SOURCES:
+            with self.subTest(source=key):
+                rows, _ = refresh({key: PUBLISHED[key]}, pins=[pin], previous=True)
+                self.assertEqual([r["title"] for r in rows if r.get("pinned")],
+                                 [COMPASS["title"] if key == "compass" else pin["title"]])
+                self.assertEqual(len(rows), 1 if key == "compass" else 2)
 
     def test_three_confirmed_empty_lists_can_clear_the_saved_page(self):
         rows, logs = refresh(EMPTY, previous=True)

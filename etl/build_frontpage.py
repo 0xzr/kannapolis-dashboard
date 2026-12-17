@@ -330,6 +330,7 @@ def main() -> None:
     superseded(stories)
     # Pinned stories (data/manual/frontpage_pins.json; Brad, Dec. 15, 2026): marked, and brought back from the pin's own
     # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
+    reporting_failed = not stories and bool(unavailable or skipped or undated)
     pf = MANUAL / "frontpage_pins.json"
     indexed = {}
     for story in stories:
@@ -352,11 +353,21 @@ def main() -> None:
             stories.append(s)
             indexed[key] = s
         s["pinned"] = pin.get("pinned") or True
+    previous = OUT / "frontpage.json"
+    hold = not stories and bool(unavailable or skipped or undated)
+    if reporting_failed and stories and previous.exists():
+        # A manual backup is not a successful feed refresh. Preserve a saved
+        # edition with reporting rather than publishing only the pins. An empty
+        # or unreadable archive should not prevent the pins themselves appearing.
+        saved = load("frontpage.json", "stories").get("stories", [])
+        hold = any(not row.get("pinned") and isinstance(row.get("links"), list)
+                   and any(isinstance(link, dict) and pin_key(link.get("url")) for link in row["links"])
+                   for row in records(saved))
     if unavailable:
         log(f"frontpage: couldn't read source data in {', '.join(unavailable)}")
     if skipped:
         log(f"frontpage: couldn't read {skipped} source record(s), field(s) or pin(s)")
-    if not stories and (unavailable or skipped or undated) and (OUT / "frontpage.json").exists():
+    if hold and previous.exists():
         log("frontpage: no usable stories; keeping the last page")
         return
     stories.sort(key=lambda s: s["updated"], reverse=True)
