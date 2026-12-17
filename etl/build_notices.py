@@ -84,7 +84,7 @@ def bids(page: str) -> list[dict]:
     # Some versions link the title itself; others provide a dedicated file
     # column. Never use a calendar, status or addendum link as the title link.
     aliases = {"bid title": "title", "description": "title", "due date": "due",
-               "document": "file", "addendum": "addenda"}
+               "document": "file", "addendum": "addenda", "addendums": "addenda"}
     columns = {aliases.get(label, label): i for i, label in enumerate(headers)}
     columns = {role: i for role, i in columns.items() if role in {"title", "file", "due", "addenda", "status"}}
     if not {"title", "due", "addenda", "status"} <= columns.keys():

@@ -58,6 +58,19 @@ class BidDocumentTests(unittest.TestCase):
         [bid] = notices.bids(page)
         self.assertEqual([a["label"] for a in bid["addenda"]], ["Answer"])
 
+    def test_spacers_before_addendums_do_not_hide_them_or_promote_them_to_document(self):
+        header = ("<tr><th>Bid#</th><th>Title</th><th></th><th>Due Date</th>"
+                  "<th></th><th>Status</th><th></th><th>Addendums</th></tr>")
+        linked = '<a href="/bid">Library roof</a>'
+        for title, doc in (("Library roof", None), (linked, {"url": notices.SITE + "/bid", "label": "Library roof"})):
+            with self.subTest(title=title):
+                row = (f"<tr><td>A1</td><td>{title}</td><td></td><td>May 1, 2027 3 pm</td>"
+                       '<td></td><td>Open</td><td></td><td><a href="/one">First</a> <a href="/two">Second</a></td></tr>')
+                [bid] = notices.bids("<table>" + header + row + "</table>")
+                self.assertEqual(bid["document"], doc)
+                self.assertEqual([a["url"] for a in bid["addenda"]], [notices.SITE + "/one", notices.SITE + "/two"])
+                self.assertEqual((bid["due"], bid["status"]), ("2027-05-01T15:00", "Open"))
+
     def test_legacy_and_title_only_layouts_preserve_separate_documents(self):
         expected = notices.bids(table(FIELDS))
         self.assertEqual(notices.bids(table(FIELDS).replace("Due</th>", "Deadline</th>")), expected)
