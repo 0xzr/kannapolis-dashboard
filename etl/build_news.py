@@ -75,6 +75,8 @@ class NewsParser(HTMLParser):
             self.heading = (tag, self.heading[1] + 1)
         elif not self.heading and "articleHeadline" in classes:
             self.heading = (tag, 1)
+            if self.link and tag != "a":  # a link can wrap the headline, too
+                self.link = (self.link[0], True)
         if tag == "div":
             self.depth += 1
             if "articleAuthor" in classes or "articleEntry" in classes:
@@ -136,12 +138,14 @@ def published_markup(page: str) -> str:
     """Ignore editorial comments and inert templates before splitting cards."""
     parts = []
     start = depth = 0
-    for marker in re.finditer(r"<!--.*?-->|</?template\b[^>]*>", page, re.I | re.S):
+    # Template-like text inside a raw-text block is not an opening tag.
+    markers = r"<!--.*?-->|<(?P<raw>script|style)\b[^>]*>.*?</(?P=raw)\s*>|</?template\b[^>]*>"
+    for marker in re.finditer(markers, page, re.I | re.S):
         if not depth:
             parts.append(page[start:marker.start()])
         if marker[0].startswith("</"):
             depth = max(0, depth - 1)
-        elif not marker[0].startswith("<!--"):
+        elif not marker["raw"] and not marker[0].startswith("<!--"):
             depth += 1
         start = marker.end()
     if not depth:
@@ -169,7 +173,8 @@ def main():
     # use different slugs. Prefer a dated, complete copy before the item cap.
     def edition(row):
         snippet = row["snippet"] or ""
-        return row["date"] or "", len(snippet), row["title"], snippet, row["url"]
+        complete = bool(snippet) and not snippet.endswith("…")
+        return row["date"] or "", complete, len(snippet), row["title"], snippet, row["url"]
 
     releases = {}
     for it in parse(fetch()):
