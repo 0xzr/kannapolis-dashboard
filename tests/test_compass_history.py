@@ -52,6 +52,46 @@ class CompassHistory(unittest.TestCase):
             compass.main()
         return [p["title"] for p in json.loads(self.file.read_text())["posts"]]
 
+    def test_unreadable_saved_post_does_not_stop_valid_and_fresh_siblings(self):
+        self.refresh(item("Stored", 16))
+        stored = json.loads(self.file.read_text())["posts"][0]
+        for damaged in (None, {}, dict(stored, date="2026-12-44"), dict(stored, date=None),
+                        dict(stored, title=None), dict(stored, url=None)):
+            with self.subTest(damaged=damaged):
+                self.file.write_text(json.dumps({"posts": [damaged, stored]}))
+                with patch.object(compass, "log") as log:
+                    self.assertEqual(self.refresh(item("Current", 19, path="other")), ["Current", "Stored"])
+                    self.assertTrue(any(common.PROBLEM_RE.search(c.args[0]) for c in log.call_args_list))
+
+    def test_invalid_existing_archive_is_not_replaced_with_an_empty_result(self):
+        for invalid in ({"posts": [None]}, {"posts": [{}]}, {}):
+            with self.subTest(invalid=invalid):
+                self.file.write_text(json.dumps(invalid))
+                before = self.file.read_bytes()
+                with patch.object(compass, "Thumbs") as thumbs:
+                    with self.assertRaises((RuntimeError, ValueError)):
+                        self.refresh()
+                    thumbs.assert_not_called()
+                self.assertEqual(self.file.read_bytes(), before)
+
+    def test_missing_optional_locality_and_summary_can_be_recovered(self):
+        self.refresh(item("Kannapolis news", 16))
+        saved = json.loads(self.file.read_text())
+        del saved["posts"][0]["kannapolis"]
+        saved["posts"][0]["subtitle"] = None
+        self.file.write_text(json.dumps(saved))
+        self.assertEqual(self.refresh(), ["Kannapolis news"])
+        restored = json.loads(self.file.read_text())["posts"][0]
+        self.assertTrue(restored["kannapolis"])
+        self.assertEqual(restored["subtitle"], "")
+
+    def test_a_revision_timestamp_on_a_different_day_cannot_block_a_correction(self):
+        self.refresh(item("First", 16))
+        saved = json.loads(self.file.read_text())
+        saved["posts"][0]["source_time"] += 86400
+        self.file.write_text(json.dumps(saved))
+        self.assertEqual(self.refresh(item("Revised", 19)), ["Revised"])
+
     def test_an_earlier_response_cannot_undo_a_later_announcement(self):
         self.refresh(item("New date", 19))
         original = self.file.read_bytes()

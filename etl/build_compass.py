@@ -85,10 +85,46 @@ def parse(xml: bytes) -> list[dict]:
     return [p for _, p in sorted(posts, key=rank, reverse=True)]
 
 
+def saved_posts(data: dict) -> list[dict]:
+    """Salvage in-window candidates one at a time. A bad row must not claim a URL."""
+    if not isinstance(data, dict) or not isinstance(data.get("posts"), list):
+        raise ValueError("expected a Compass posts list")
+    rows = []
+    for p in data["posts"]:
+        if not isinstance(p, dict) or not all(isinstance(p.get(k), str) and p[k].strip() for k in ("url", "title", "date")):
+            continue
+        try:
+            if dt.datetime.fromisoformat(p["date"]).date().isoformat() != p["date"]:
+                continue
+        except ValueError:
+            continue
+        # Only use a sub-day ordering key consistent with this post's local
+        # publication day. Otherwise apply the existing date-only fallback.
+        stamp = p.get("source_time")
+        if "source_time" in p:
+            try:
+                exact = type(stamp) is int and dt.datetime.fromtimestamp(stamp, ET_ZONE).date().isoformat() == p["date"]
+            except (OSError, ValueError, OverflowError):
+                exact = False
+            if not exact:
+                p.pop("source_time")
+        for key in ("subtitle", "byline"):
+            if not isinstance(p.get(key), str):
+                p[key] = ""
+        if not isinstance(p.get("kannapolis"), bool):
+            p["kannapolis"] = bool(re.search(r"\bKannapolis\b", f"{p['title']} {p['subtitle']}", re.I))
+        if not isinstance(p.get("image"), str):
+            p["image"] = None
+        rows.append(p)
+    if len(rows) != len(data["posts"]):
+        log(f"compass: couldn't read {len(data['posts']) - len(rows)} of {len(data['posts'])} saved posts")
+    return rows
+
+
 def main() -> None:
     info = json.loads((MANUAL / "compass.json").read_text())
     prev = OUT / "compass.json"
-    old = json.loads(prev.read_text()).get("posts", []) if prev.exists() else []
+    old = saved_posts(json.loads(prev.read_text())) if prev.exists() else []
     try:
         new = parse(fetch(info["feed"]))
     except Exception as e:  # keep the last list
