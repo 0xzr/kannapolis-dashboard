@@ -73,20 +73,27 @@ def branch_of(ev: dict, branches: dict) -> str | None:
     # still applies to that branch alone, not the whole county.
     for code, branch in branches.items():
         for label in (code, branch.get("short"), branch.get("name")):
-            if label and title.casefold().startswith(label.casefold() + " ") and CLOSURE.match(title[len(label) + 1:]):
-                return code
+            if label and title.casefold().startswith(label.casefold() + " "):
+                predicate = re.sub(r"^will (?:be )?", "", title[len(label) + 1:], flags=re.I)
+                if CLOSURE.match(predicate):
+                    return code
     return None
 
 
-def old_closure_days(today: dt.date, start: dt.date) -> list[dt.date]:
-    """Recheck the dates of ongoing notices, not every intervening program."""
-    days = set()
+def old_notices(today: dt.date, start: dt.date) -> dict[dt.date, set[str]]:
+    """Use old dates and permalinks as lookup hints, never as current closure evidence."""
+    days = {}
     try:
         saved = json.loads((common.OUT / "library.json").read_text())
+    except FileNotFoundError:
+        return {}
     except (OSError, ValueError):
-        return []
+        saved = None
     rows = saved.get("events") if isinstance(saved, dict) else None
-    for row in rows if isinstance(rows, list) else []:
+    if not isinstance(rows, list):
+        log("library: cannot recheck older closures because the saved calendar is unreadable")
+        return {}
+    for row in rows:
         if not isinstance(row, dict) or row.get("closure") is not True:
             continue
         try:
@@ -95,8 +102,17 @@ def old_closure_days(today: dt.date, start: dt.date) -> list[dt.date]:
         except (KeyError, TypeError, ValueError):
             continue
         if first < start and last >= today:
-            days.add(first)
-    return sorted(days)
+            links = days.setdefault(first, set())
+            if isinstance(row.get("url"), str) and row["url"]:
+                links.add(row["url"])
+    return days
+
+
+def event_details(ev: dict) -> tuple[str, set[str], bool]:
+    title = CODE.sub("", text(ev["title"]))
+    cats = {html.unescape(c["name"]) for c in ev.get("categories", [])}
+    # "ALL LIBRARIES CLOSED", "ALL LIBRARIES CLOSE AT 5PM": notices, not programs.
+    return title, cats, bool(CLOSURE.search(title)) and not cats - {"Special Events"}
 
 
 def calendar_range(start: dt.date, end: dt.date, budget: int, *, historical: bool = False) -> tuple[list[dict], int]:
@@ -149,14 +165,22 @@ def calendar_events(today: dt.date) -> list[dict]:
     # Some calendars return events spanning the first day, some only
     # events starting within the range. Never publish a duplicate.
     present = {(ev.get("id", ev.get("url")), ev.get("start_date")) for ev in raw}
-    for day in old_closure_days(today, start):
+    for day, links in sorted(old_notices(today, start).items()):
         if pages >= MAX_PAGES:
             raise RuntimeError("library: calendar exceeds the page limit")
         time.sleep(2)
         old, count = calendar_range(day, day + dt.timedelta(days=1), MAX_PAGES - pages, historical=True)
         pages += count
         for ev in old:
-            if ev["start_date"][:10] != day.isoformat():
+            if ev.get("hide_from_listings") or ev.get("status") != "publish":
+                continue
+            first = ev["start_date"][:10]
+            # A shifted notice can still appear on this bounded response.
+            # Do not import other days' listings or duplicate the regular window.
+            if first != day.isoformat() and (first >= start.isoformat() or ev.get("url") not in links):
+                continue
+            _, _, closure = event_details(ev)
+            if not closure:
                 continue
             key = ev.get("id", ev.get("url")), ev["start_date"]
             if key not in present:
@@ -183,10 +207,9 @@ def main() -> None:
             raise RuntimeError("library: program ends before it starts")
         if end.date() < today:
             continue
-        cats = {html.unescape(c["name"]) for c in ev.get("categories", [])}
+        title, cats, closure = event_details(ev)
         venue = ev.get("venue") if isinstance(ev.get("venue"), dict) else {}
         code = branch_of(ev, branches)
-        title = CODE.sub("", text(ev["title"]))
         events.append({
             "title": title,
             "branch": code,
@@ -196,8 +219,7 @@ def main() -> None:
             "all_day": bool(ev.get("all_day")),
             "audience": [k for k, _, names in AUDIENCES if cats & names],
             "special": bool({"Special Events", "Special Presenter"} & cats) or bool(ev.get("featured")),
-            # "ALL LIBRARIES CLOSED", "ALL LIBRARIES CLOSE AT 5PM": shown as notices, not programs.
-            "closure": bool(CLOSURE.search(title)) and not cats - {"Special Events"},
+            "closure": closure,
             "summary": text(ev.get("excerpt") or ev.get("description"))[:220],
             "url": ev["url"],
         })

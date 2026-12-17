@@ -22,17 +22,64 @@ def program(n):
 
 
 class LibraryHorizon(unittest.TestCase):
-    def collect(self, saved, reply):
-        self.writer = Mock()
+    def collect(self, saved, reply, *, snapshot=None):
+        self.log, self.writer = Mock(), Mock()
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)
-            (dest / "library.json").write_text(json.dumps({"events": saved}))
+            (dest / "library.json").write_text(json.dumps({"events": saved}) if snapshot is None else snapshot)
             with patch.object(common, "OUT", dest), patch.multiple(
-                lib, time=Mock(), get=reply, kannapolis_today=lambda: TODAY, write_json=self.writer, log=Mock()
+                lib, time=Mock(), get=reply, kannapolis_today=lambda: TODAY, write_json=self.writer, log=self.log
             ):
                 lib.main()
         self.writer.assert_called_once()
         return self.writer.call_args.args[1]["events"]
+
+    def test_historical_lookup_only_supplies_open_closure_notices(self):
+        saved = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True}
+        notice = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-24 12:00:00",
+                  "end_date": "2027-01-01 12:00:00"}
+        old = [notice, {**notice, "id": 3, "title": "Art show", "url": program(3)["url"]},
+               {**notice, "id": 4, "title": "CON CLOSED", "end_date": "2026-12-01 12:00:00"},
+               {**notice, "id": 5, "title": "Closed exhibit", "categories": [{"name": "Kids"}]}]
+        reply = Mock(side_effect=[{"events": [program(1)]}, {"events": old}])
+        rows = self.collect([saved], reply)
+        self.assertEqual([r["title"] for r in rows], ["KAN CLOSED", "Story time"])
+        self.assertEqual(reply.call_count, 2)
+        self.assertEqual(parse_qs(urlsplit(reply.call_args.args[0]).query)["start_date"], ["2026-11-24"])
+
+    def test_moved_older_closure_requires_the_same_link_and_a_fresh_record(self):
+        saved = {"start": "2026-11-24T12:00", "end": "2027-01-02T12:00", "closure": True,
+                 "url": program(2)["url"]}
+        moved = {**program(2), "title": "KAN CLOSED", "start_date": "2026-11-25 12:00:00",
+                 "end_date": "2027-01-01 12:00:00"}
+        unrelated = {**moved, "id": 3, "url": program(3)["url"], "title": "CON CLOSED"}
+        for changes, expected in [({}, ["2026-11-25T12:00"]), ({"status": "draft"}, []),
+                                  ({"hide_from_listings": True}, []), ({"title": "Book club"}, []),
+                                  ({"end_date": "2026-12-01 12:00:00"}, [])]:
+            with self.subTest(changes=changes):
+                reply = Mock(side_effect=[{"events": [program(1)]}, {"events": [{**moved, **changes}, unrelated]}])
+                rows = self.collect([saved], reply)
+                self.assertEqual([r["start"] for r in rows if r["closure"]], expected)
+                self.assertEqual([r["title"] for r in rows if not r["closure"]], ["Story time"])
+
+    def test_planned_notices_stay_local_but_branch_lists_remain_unscoped(self):
+        titles = ["Kannapolis will close at 5 PM", "Kannapolis Library will be closed",
+                  "Afton Ridge will be closing early at 4 PM", "All libraries will be closed",
+                  "Kannapolis Library and Midland Library will be closed", "Kannapolis will close at 5 PM (AFT)",
+                  "Kannapolis Library will be closed captioning the show"]
+        rows = [{**program(i), "title": title} for i, title in enumerate(titles)]
+        result = self.collect([], lambda _: {"events": rows})
+        self.assertEqual({r["url"]: (r["branch"], r["closure"]) for r in result}, {
+            row["url"]: (code, i != 6) for i, (row, code) in enumerate(
+                zip(rows, ["KAN", "KAN", "AFT", None, None, "AFT", None]))})
+
+    def test_unreadable_old_calendar_is_reported_without_guessing_a_closure(self):
+        for snapshot in ["{", "[]", '{"events": null}']:
+            with self.subTest(snapshot=snapshot):
+                reply = Mock(return_value={"events": [program(1)]})
+                self.assertEqual([r["title"] for r in self.collect([], reply, snapshot=snapshot)], ["Story time"])
+                self.assertEqual(reply.call_count, 1)
+                self.assertTrue(any("cannot recheck older closures" in c.args[0] for c in self.log.call_args_list))
 
     def test_running_closure_is_queried_at_the_source_even_after_seven_days(self):
         before = {"start": "2026-12-04T12:00", "end": "2027-01-02T12:00", "closure": True}
