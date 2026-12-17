@@ -13,7 +13,7 @@ import re
 import time
 import urllib.request
 
-from common import MANUAL, OUT, SITE, USER_AGENT, log, write_json
+from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_json
 
 HHMM = re.compile(r"^([01]\d|2[0-4]):[0-5]\d$")
 NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
@@ -39,25 +39,51 @@ def local(ts: str) -> str:
     return dt.datetime.fromisoformat(ts.rstrip("Z")).strftime("%Y-%m-%dT%H:%M")
 
 
-def live_music(feed: str) -> list[dict]:
+def live_music(feed: str, today: str | None = None) -> list[dict]:
     page = get(feed)
     m = NEXT_DATA.search(page)
     if not m:
         raise RuntimeError("no __NEXT_DATA__ on the calendar page; its layout may have changed")
     props = json.loads(m.group(1))["props"]["pageProps"]
-    events = json.loads(props.get("bookingsJsonLdString") or "[]")
-    today = dt.date.today().isoformat()
+    # A layout change must not be reported as a successful empty calendar.
+    payload = props.get("bookingsJsonLdString")
+    if not isinstance(payload, str) or not payload.strip():
+        raise RuntimeError("no booking list on the calendar page")
+    events = json.loads(payload)
+    if not isinstance(events, list):
+        raise RuntimeError("expected a list of calendar bookings")
+    today = today or kannapolis_today().isoformat()
     out = []
+    skipped = 0
     for e in events:
-        if e.get("@type") != "MusicEvent" or not e.get("startDate") or e.get("eventStatus", "").endswith("Cancelled"):
+        if not isinstance(e, dict) or not e.get("@type"):
+            skipped += 1
             continue
-        start = local(e["startDate"])
-        if start[:10] < today:
+        if e["@type"] != "MusicEvent" or str(e.get("eventStatus") or "").endswith("Cancelled"):
+            continue
+        try:
+            start = local(e["startDate"])
+            end = local(e["endDate"]) if e.get("endDate") else None
+        except (AttributeError, KeyError, TypeError, ValueError):
+            skipped += 1
+            continue
+        # The consumer checks the exact end time. Keep overnight sets until
+        # at least the venue's end date, not just the day the show begins.
+        if (end or start)[:10] < today:
             continue
         perf = e.get("performer") or {}
-        out.append({"name": re.sub(r"\s+", " ", e.get("name") or perf.get("name") or "").strip(),
-                    "start": start, "end": local(e["endDate"]) if e.get("endDate") else None,
+        if not isinstance(perf, dict):
+            perf = {}
+        name = e.get("name") or perf.get("name")
+        if not isinstance(name, str) or not name.strip():
+            skipped += 1
+            continue
+        out.append({"name": re.sub(r"\s+", " ", name).strip(), "start": start, "end": end,
                     "free": e.get("isAccessibleForFree"), "genre": perf.get("genre")})
+    if skipped:
+        if not out:
+            raise RuntimeError("no usable upcoming shows in an incomplete calendar")
+        log(f"made: couldn't read {skipped} of {len(events)} bookings")
     out.sort(key=lambda x: x["start"])
     return out[:KEEP]
 
@@ -71,6 +97,7 @@ def main() -> None:
         previous = {m["id"]: m for m in json.loads((OUT / "made.json").read_text())["makers"]}
     except Exception:  # noqa: BLE001
         previous = {}
+    today = kannapolis_today().isoformat()
     for m in info["makers"]:
         days = [d for row in m["hours"] for d in row["days"]]
         if sorted(days) != sorted(set(days)) or not all(0 <= d <= 6 for d in days):
@@ -82,8 +109,8 @@ def main() -> None:
             raise ValueError(f"made.json: missing image site/{m['image']}")
         if m.get("events_feed"):
             try:
-                m["events"] = live_music(m["events_feed"])
-                m["events_read"] = dt.date.today().isoformat()
+                m["events"] = live_music(m["events_feed"], today)
+                m["events_read"] = today
                 log(f"made: {m['name']}: {len(m['events'])} upcoming shows")
             except Exception as e:  # noqa: BLE001 - keep the last good list rather than drop the shows
                 old = previous.get(m["id"], {})
