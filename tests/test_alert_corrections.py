@@ -44,6 +44,24 @@ class AlertCorrectionsTest(unittest.TestCase):
                 self.assertEqual([(h["title"], h["date"]) for h in read(*batch)],
                                  [("New schedule", "2026-12-10"), ("Other outlet", "2026-12-11")])
 
+    def test_a_late_update_without_a_publication_cannot_choose_between_distinct_issues(self):
+        url = "https://www.wbtv.com/news/weekly/"
+        first = edition(url, "First issue", published="2026-12-10T20:00:00Z")
+        second = edition(url, "New issue", published="2026-12-12T20:00:00Z")
+        unknown = edition(url, "Update with no issue date", updated="2026-12-13T20:00:00Z")
+        for batch in ((first, second, unknown), (unknown, first, second), (second, unknown, first)):
+            with self.subTest(batch=batch):
+                row, = read(*batch)
+                self.assertEqual((row["title"], row["date"]), ("New issue", "2026-12-12"))
+
+    def test_a_repeated_copy_of_one_publication_can_still_supply_the_day(self):
+        url = self.saved["url"]
+        first = edition(url, "Reported", published="2026-12-11T15:00:00Z")
+        repeat = edition(url, "Reported", published="2026-12-11T10:00:00-05:00")
+        edited = edition(url, "Corrected", updated="2026-12-12T15:00:00Z")
+        row, = read(edited, repeat, first)
+        self.assertEqual((row["title"], row["date"]), ("Corrected", "2026-12-11"))
+
     def test_different_page_and_explicit_new_publication_are_not_backdated(self):
         url = "https://www.wbtv.com/news/winter/"
         original = edition(url, "First", "2026-12-11T01:00:00Z")
@@ -162,7 +180,12 @@ class AlertCorrectionsTest(unittest.TestCase):
         url = self.saved["url"]
         first = edition(url, "First", updated="2026-12-11T01:00:00Z")
         second = edition(url, "Second", published="2026-12-12T19:00:00Z")
-        self.assertEqual([(h["title"], h["date"]) for h in read(first, second)], [("Second", "2026-12-12")])
+        with patch.object(alerts, "ordered_pages", wraps=alerts.ordered_pages) as ranked:
+            result = read(first, second)
+        before_ranking = [hit for _, _, hit in ranked.call_args.args[0]]
+        self.assertEqual([(h["title"], h["date"]) for h in before_ranking],
+                         [("First", "2026-12-10"), ("Second", "2026-12-12")])
+        self.assertEqual([(h["title"], h["date"]) for h in result], [("Second", "2026-12-12")])
 
 
 if __name__ == "__main__":

@@ -156,6 +156,28 @@ class AlertReplayTest(unittest.TestCase):
         self.assertEqual([l["url"] for l in story["links"]], [self.lead, self.other])
         self.assertEqual(story["links"][1]["title"], "Kannapolis winter concert: Sunday")
 
+    def test_a_legacy_secondary_cannot_be_rewound_by_comparing_it_to_the_lead_date(self):
+        story, = self.refresh(self.item(self.lead), self.item(self.other, "Wednesday", day=2))
+        del story["links"][1]["source_time"]
+        self.path.write_text(json.dumps({"stories": [story]}))
+        saved, = self.refresh(self.item(self.other, "Tuesday", day=1))
+        self.assertEqual(saved, story)
+
+    def test_reordered_query_finds_the_stored_edition_without_rewriting_the_original_address(self):
+        url = self.lead + "?id=7&amp;edition=local"
+        self.refresh(self.item(url))
+        changed = self.lead + "?edition=local&amp;utm_source=feed&amp;id=7&amp;outputType=amp"
+        result, = self.refresh(self.item(changed, "Sunday", edited=2))
+        self.assertEqual(result["title"], "Kannapolis winter concert: Sunday")
+        self.assertEqual(result["links"][0]["url"], self.lead + "?id=7&edition=local")
+
+    def test_meaningful_query_changes_and_ordered_repeated_values_are_distinct(self):
+        url = self.lead + "?id=1&amp;id=2&amp;edition=local"
+        old, = self.refresh(self.item(url))
+        for suffix in ("?edition=local&amp;id=2&amp;id=1", "?edition=state&amp;id=1&amp;id=2"):
+            saved, = self.refresh(self.item(self.lead + suffix, "Sunday", edited=2))
+            self.assertEqual(saved, old)
+
     def test_distinct_query_is_not_evidence_for_overwriting_a_stored_edition(self):
         self.refresh(self.item(self.lead + "?id=1"))
         story = self.refresh(self.item(self.lead + "?id=2", "Sunday", edited=2))[0]

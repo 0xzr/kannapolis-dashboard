@@ -153,15 +153,22 @@ def hits(xml: bytes) -> list[dict]:
             continue
         note = plain(e.findtext(f"{A}content")).removesuffix("...").strip()
         copies.append((url, title, note, original, updated))
-        if original and (url not in dated or original.timestamp() > dated[url].timestamp()):
-            dated[url] = original
+        if original:
+            dated.setdefault(url, {})[original.timestamp()] = original
     rows = []
     for url, title, note, original, updated in copies:
         # An update-only correction may be paired with the original issue in
         # either order. Never borrow another URL's day or override an explicit one.
         publication = original
-        if not original and url in dated and dated[url].timestamp() <= updated.timestamp():
-            publication = dated[url]
+        if not publication and url in dated:
+            # A repeating edition URL can have more than one original. An
+            # edit stamp alone does not identify which issue it corrects.
+            if len(dated[url]) > 1:
+                skipped += 1
+                continue
+            stamp, original_day = next(iter(dated[url].items()))
+            if stamp <= updated.timestamp():
+                publication = original_day
         when = publication or updated
         # Compare actual instants even across the repeated hour in November.
         published, changed = when.timestamp(), (updated or when).timestamp()
@@ -446,7 +453,9 @@ def edition_key(url: str) -> tuple:
     u = urllib.parse.urlsplit(url)
     query = tuple((key, value) for key, value in urllib.parse.parse_qsl(u.query, keep_blank_values=True)
                   if not key.lower().startswith("utm_") and (key.lower(), value.lower()) != ("outputtype", "amp"))
-    return u.netloc.lower().removeprefix("www."), u.path.rstrip("/"), query
+    # The feed may reorder independent fields. Keep meaningful values,
+    # including the relative order of multiple values for the same field.
+    return u.netloc.lower().removeprefix("www."), u.path.rstrip("/"), tuple(sorted(query, key=lambda pair: pair[0]))
 
 
 def newer_edition(previous: float | None, date: str, hit: dict) -> bool:
@@ -461,6 +470,10 @@ def newer_edition(previous: float | None, date: str, hit: dict) -> bool:
 
 def refresh_link(story: dict, link: dict, hit: dict) -> None:
     """Accept only a newer source edition. Never re-date or re-order the outlets."""
+    if link is not story["links"][0] and link.get("source_time") is None:
+        # The lead can predate this outlet by days. Without a per-outlet
+        # version a replay from the intervening days may undo newer copy.
+        return
     if not newer_edition(link.get("source_time"), story["date"], hit):
         return
     link.update(title=hit["title"], source_time=hit["source_time"])
