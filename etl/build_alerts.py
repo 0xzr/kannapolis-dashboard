@@ -494,10 +494,17 @@ def refresh_link(story: dict, link: dict, hit: dict) -> None:
                 and dt.datetime.fromtimestamp(stamp, ZONE).date().isoformat() > day):
             return
     link.update(title=hit["title"], source_time=stamp)
-    if lead:
+    source = story.get("excerpt_source")
+    if lead or (source and source["outlet"] == link["outlet"]):
         summary = excerpt(hit["excerpt"])
-        if summary or story["title"] != hit["title"]:
+        changed = story["title"] != hit["title"] if lead else not same_title
+        if summary or changed:
             story["excerpt"] = summary  # never attach stale copy to a corrected headline
+            if lead or not summary:
+                story.pop("excerpt_source", None)
+            elif not hit.get("date_from_update"):
+                source["date"] = hit["date"]
+    if lead:
         story["title"] = hit["title"]
 
 
@@ -548,6 +555,12 @@ def read_stories(saved: dict, cutoff: str) -> tuple[list[dict], int]:
             s.update(title=links[0]["title"], excerpt="")
             for key in ("image", "image_from", "focus", "image_checked"):
                 s.pop(key, None)
+        if "excerpt_source" in s:
+            source = s["excerpt_source"]
+            if (not isinstance(source, dict) or not dated(source.get("date"))
+                    or not any(l["outlet"] == source.get("outlet") for l in links[1:]) or not s.get("excerpt")):
+                s.pop("excerpt_source")
+                s["excerpt"], partial = "", True
         if not text(s.get("title")):
             s["title"], partial = links[0]["title"], True
         if "updated" in s and not dated(s["updated"]):
@@ -612,7 +625,10 @@ def main(seed: list[dict] | None = None) -> None:
                 continue
             match["links"].append(link)
             match.pop("image_checked", None)  # a new outlet can supply a picture
-            match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
+            if not match.get("excerpt") and (summary := excerpt(h["excerpt"])):
+                # The other outlet's "tonight" may be days after the first headline.
+                match["excerpt"] = summary
+                match["excerpt_source"] = {"outlet": link["outlet"], "date": h["date"]}
         else:
             if h.get("date_from_update"):
                 link["date_from_update"] = True  # day is provisional until a publication is supplied

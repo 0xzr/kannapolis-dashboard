@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "etl"))
 import build_alerts as alerts
+import build_frontpage as front
 import common
 
 
@@ -255,6 +256,76 @@ class AlertReplayTest(unittest.TestCase):
                 patch.object(alerts, "wp_hits", return_value=[fallback]), patch.object(alerts, "add_pictures"):
             alerts.main()
         self.assertEqual(json.loads(self.path.read_bytes())["stories"], saved)
+
+    def syndicate(self, *, compass=False):
+        first = self.item(self.lead, "Program").replace("Doors open Program.", "Most Read")
+        second = self.item(self.other, "Program", day=2).replace("Doors open Program.", "Join us tonight.")
+        self.refresh(second, first)
+        reporting = [{"title": "Kannapolis winter concert", "date": self.day.isoformat(),
+                      "url": "https://example.org/concert"}] if compass else []
+        (self.out / "compass.json").write_text(json.dumps({"posts": reporting}))
+        (self.out / "news.json").write_text('{"items":[]}')
+        return first, second
+
+    def front_story(self):
+        with patch.multiple(front, OUT=self.out, MANUAL=self.out), patch.object(front, "write_json") as write:
+            front.main()
+        row, = write.call_args.args[1]["stories"]
+        self.assertEqual(row["date"], self.day.isoformat())
+        self.assertFalse(any(key.startswith("_") or key == "excerpt_source" for key in row))
+        return row
+
+    def test_relative_words_survive_two_newsroom_merges_and_replay(self):
+        for compass in (False, True):
+            self.path.write_text('{"stories":[]}')
+            self.syndicate(compass=compass)
+            self.refresh()
+            row = self.front_story()
+            self.assertEqual(row["dek"], "Join us tonight.")
+            self.assertEqual(row["event_date"], (self.day + dt.timedelta(days=2)).isoformat())
+
+    def test_only_the_excerpt_provider_can_revise_its_words_until_the_lead_takes_over(self):
+        first, second = self.syndicate()
+        other_edit = self.item(self.other, "Program", day=2, edited=3).replace("Doors open Program.", "Join us today.")
+        self.refresh(other_edit)
+        self.assertEqual(self.front_story()["dek"], "Join us today.")
+        lead_edit = self.item(self.lead, "Program", edited=4).replace("Doors open Program.", "Doors open tonight.")
+        self.refresh(lead_edit, first, second)
+        self.refresh(self.item(self.other, "Update", day=2, edited=5))
+        row = self.front_story()
+        self.assertEqual(row["dek"], "Doors open tonight.")
+        self.assertEqual(row["event_date"], self.day.isoformat())
+
+    def test_losing_the_supplier_does_not_reattribute_a_dated_excerpt(self):
+        self.syndicate()
+        row, = self.refresh()
+        row["links"] = row["links"][:1]
+        self.path.write_text(json.dumps({"stories": [row]}))
+        self.refresh()
+        story = self.front_story()
+        self.assertEqual(story["dek"], "")
+        self.assertNotIn("event_date", story)
+
+    def test_borrowed_summary_ignores_an_unreliable_edit_day_or_a_broken_source(self):
+        self.syndicate()
+        edit = self.item(self.other, "Program", day=2, edited=4).replace("Doors open Program.", "Join us today.")
+        edit = edit.replace(f"<published>{self.day + dt.timedelta(days=2)}T15:00:00Z</published>", "")
+        story, = self.refresh(edit)
+        self.assertEqual(self.front_story()["event_date"], (self.day + dt.timedelta(days=2)).isoformat())
+        story["excerpt_source"]["date"] = "2026-02-30"
+        self.path.write_text(json.dumps({"stories": [story]}))
+        self.assertNotIn("event_date", self.front_story())
+        self.refresh()
+        self.assertEqual(self.front_story()["dek"], "")
+
+    def test_a_changed_secondary_headline_clears_its_own_obsolete_summary(self):
+        self.syndicate()
+        revised = self.item(self.other, "Update", day=2, edited=4).replace("Doors open Update.", "Most Read")
+        self.refresh(revised)
+        row = self.front_story()
+        self.assertEqual(row["title"], "Kannapolis winter concert: Program")
+        self.assertEqual(row["dek"], "")
+        self.assertNotIn("event_date", row)
 
 
 if __name__ == "__main__":

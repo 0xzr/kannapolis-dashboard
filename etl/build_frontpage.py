@@ -466,7 +466,7 @@ def main() -> None:
                 continue
             yield row
 
-    def add(item: dict, sources: list[dict]) -> None:
+    def add(item: dict, sources: list[dict], *, excerpt_source=None) -> None:
         nonlocal skipped
         valid = []
         for i, source in enumerate(sources):
@@ -487,6 +487,13 @@ def main() -> None:
             item["dek"] = ""
             skipped += 1
         sources = valid
+        if item["dek"] and excerpt_source is not None:
+            if (isinstance(excerpt_source, dict) and readable_day(excerpt_source.get("date"))
+                    and any(link["outlet"] == excerpt_source.get("outlet") for link in sources[1:])):
+                item["_summary_day"] = excerpt_source["date"]
+            else:
+                item["dek"] = ""  # don't treat unattributed words as the lead's
+                skipped += 1
         match = next((s for s in stories if same_story(s, {**item, "links": sources})), None)
         if match:
             have = {x["outlet"] for x in match["links"]}
@@ -497,7 +504,7 @@ def main() -> None:
             match["service"] = match["service"] or item["service"]
             if not match["dek"] and item["dek"]:
                 match["dek"] = item["dek"]
-                match["_summary_day"] = item["date"]
+                match["_summary_day"] = item.get("_summary_day", item["date"])
             if not match.get("image") and item.get("image"):
                 match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from"))
             elif item.get("image") and not match.get("image2") and not alike(match.get("image"), item["image"]):
@@ -518,7 +525,8 @@ def main() -> None:
             continue
         add({"title": s.get("title"), "date": s["date"], "dek": s.get("excerpt") or "", "image": s.get("image"), "focus": s.get("focus"), "image_from": s.get("image_from"), "byline": None,
              "kinds": ["press"], "kannapolis": True, "column": False, "service": False},
-            [{**l, "widget": "alerts"} if isinstance(l, dict) else {} for l in s["links"]])
+            [{**l, "widget": "alerts"} if isinstance(l, dict) else {} for l in s["links"]],
+            excerpt_source=s.get("excerpt_source"))
     for n in records(city.get("items", []), city_dates=True):
         add({"title": n["title"], "date": n["date"], "dek": n.get("snippet") or "", "image": None, "byline": None,
              "kinds": ["city"], "kannapolis": True, "column": False, "service": bool(SERVICE.search(n["title"]))},
