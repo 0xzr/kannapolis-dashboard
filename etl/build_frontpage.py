@@ -62,7 +62,7 @@ AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend
 
 # Narrow retrospective cue. A completed civic action attached to the date
 # is not evidence of a repeat next year, even if another sentence looks ahead.
-CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|commission(?:ers?)?|officials?|voters?)"
+CIVIC_PAST = (r"\b(?:city(?: council)?|county|school board|board|council|committee|commission(?:ers?)?|officials?|voters?)"
               r"(?:\s+(?:had|has|have))?"
               r"(?:\s+(?:[a-z]+ly|already|also|just|then)){0,2}\s+(?:met|voted|approved|adopted|rejected|decided)\b")
 
@@ -73,16 +73,26 @@ AT_TIME = re.compile(r"\s*,?\s*at\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?(?=\s|[
 PREVIOUS = re.compile(r"\s*[.;,]?\s*(?:the\s+)?(?:previous|prior|last|original)\s+(?:public\s+)?"
                       r"(?:meeting|hearing|session|event|vote)\s+(?:was|had been)\s+(?:held\s+)?then\b", re.I)
 CHOICE = re.compile(r"\s+as\s+(?:the\s+)?(?:date|day|start|deadline)\b", re.I)
-FOR_EVENT = re.compile(r"\s+for\s+(?:(?:a|an|the|its|our)\s+)?(?:upcoming|next|"
-                       r"(?:(?:special|regular)\s+)?(?:public\s+)?(?:hearing|meeting|session))\b", re.I)
+PAST_CHOICE = re.compile(r"\s+(?:for|of)\s+(?:(?:a|an|its|our|the)\s+)?(?:last|previous|prior|past)\b", re.I)
+FOR_EVENT = re.compile(
+    r"\s+(?:for|of)\s+(?:(?:a|an|the|its|our)\s+)?(?:(?:upcoming|next)\s+)?"
+    r"(?:(?:special|regular|public)\s+){0,2}(?:hearing|meeting|session|event)\b", re.I)
+# A completion or withdrawal must belong to this event, not to some
+# unrelated proposal, workshop, or sentence mentioned afterwards.
+FINISHED = re.compile(
+    r"\s*,?\s*(?:(?:but|though|and|although)\s+)?"
+    r"(?:(?:which|that|it|the (?:hearing|meeting|session|event))\s+)?"
+    r"(?:(?:(?:was|had|has|been|already|later|previously|subsequently|since|then)\s+){0,5}"
+    r"(?:cancelled|canceled|called off|took place|taken place)|"
+    r"(?:(?:was|had|has|been|previously|already)\s+){1,4}held|held\s+(?:earlier|previously|last))\b", re.I)
 # Only the immediate continuation can explicitly schedule something for
 # the chosen date. "The festival will return." alone is not a reference.
 SCHEDULED_THEN = re.compile(
-    r"\s*[.;!?]\s*(?:(?:a|an|the|its|our)\s+)?(?:(?:next|special|public|regular)\s+){0,2}"
-    r"(?:meeting|hearing|event|session|council|board|commission|it)\s+"
-    r"(?:(?:is|has been)\s+(?:scheduled|set|planned)\s+for|will\s+(?:be held|meet|take place|begin|start))"
+    r"\s*[.;!?]\s*(?:(?:a|an|the|its|our)\s+)?(?P<future>(?:next|upcoming)\s+)?"
+    r"(?:(?:special|public|regular)\s+){0,2}"
+    r"(?:meeting|hearing|event|session|council|board|committee|commission|it)\s+"
+    r"(?:(?:is|has been|(?P<past>was))\s+(?:scheduled|set|planned)\s+for|will\s+(?:be held|meet|take place|begin|start))"
     r"\s+(?:then|(?:on\s+)?that\s+(?:date|day))\b", re.I)
-
 
 
 def time_continues_clause(rest):
@@ -91,9 +101,12 @@ def time_continues_clause(rest):
         return True
     # Proper names and capitalized subjects also introduce schedules.
     # Don't detach a bare date merely because an unrelated sentence follows.
-    if re.match(r"(?:[a-z-]+\s+){0,4}(?:convenes?|meets?|votes?|reopens?|takes? place|"
+    subject = r"(?:[a-z'-]+\s+){0,10}"
+    if re.match(subject + r"(?:convenes?|meets?|votes?|reopens?|takes? place|"
                 r"will (?:hold|meet|host|convene|reopen|take place)|can attend|"
                 r"(?:is|remains|marks) the next)\b", rest, re.I):
+        return True
+    if re.match(subject + r"(?:meeting|hearing|event|session)\s+(?:begins?|starts?|opens?|ends?)\b", rest, re.I):
         return True
     if not rest or not rest[0].islower():
         return False  # e.g. "...at 6 p.m. Repairs will follow."
@@ -114,14 +127,22 @@ def reported_date(text, date) -> bool:
         choice = " " + tail if stamp else after
         selected = CHOICE.match(choice)
         if selected:
-            rest = choice[selected.end():]
-            if SCHEDULED_THEN.match(rest):
-                return False
-            # A bare "as the date." has no event to justify renewing an
-            # expired date. Don't borrow "will return" from the next sentence.
-            return bool(re.match(r"\s*(?:[.;!?]|$)", rest) or PREVIOUS.match(rest) or re.match(
-                r"\s+(?:for|of)\s+(?:(?:a|an|its|our|the)\s+)?(?:last|previous|prior|past)\b", rest, re.I))
-        if FOR_EVENT.match(choice):
+            choice = choice[selected.end():]
+            scheduled = SCHEDULED_THEN.match(choice)
+            if scheduled:
+                # "The next hearing was scheduled" dates the scheduling,
+                # not the hearing. Past tense alone gives no future cue.
+                if scheduled["past"] and not scheduled["future"]:
+                    return True
+                return bool(FINISHED.match(choice[scheduled.end():]))
+            if re.match(r"\s*(?:[.;!?]|$)", choice) or PREVIOUS.match(choice):
+                return True
+        if PAST_CHOICE.match(choice):
+            return True
+        event = FOR_EVENT.match(choice)
+        if event:
+            return bool(FINISHED.match(choice[event.end():]))
+        if selected or re.match(r"\s+for\s+(?:(?:a|an|the|its|our)\s+)?(?:upcoming|next)\b", choice, re.I):
             return False
     # In "May 16, the commission had decided, will be ...", the
     # parenthesis isn't reporting the day the commission decided.

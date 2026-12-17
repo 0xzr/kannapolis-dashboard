@@ -18,6 +18,57 @@ def article(number, date, opening='<div class="article">'):
 
 
 class EventDatesTest(unittest.TestCase):
+    def test_selected_event_can_have_an_explicit_past_or_cancelled_continuation(self):
+        start = "The board approved May 16 for "
+        for event in ("a special hearing that was already held.",
+                      "its regular public meeting, which had already taken place.",
+                      "an upcoming special hearing that was later cancelled.",
+                      "a regular session held earlier this year."):
+            self.assertIsNone(frontpage.event_date(start + event, "2026-12-16"), event)
+            self.assertEqual(frontpage.event_date(start + event + " Join us Friday.", "2026-12-16"),
+                             "2026-12-18", event)
+        for event in ("a regular meeting to be held downtown.", "the next public hearing held in City Hall.",
+                      "a special hearing on a proposal that was later canceled.",
+                      "a special hearing. Another meeting was canceled."):
+            self.assertEqual(frontpage.event_date(start + event, "2026-12-16"), "2027-05-16", event)
+
+    def test_scheduling_is_local_to_the_event_it_describes(self):
+        start = "The board approved May 16 as the date. The next hearing will be held then"
+        for ending in (", but it was later canceled.", ", though the hearing was called off.",
+                       ", and was subsequently cancelled."):
+            self.assertIsNone(frontpage.event_date(start + ending, "2026-12-16"), ending)
+        for ending in (". A workshop was canceled.", ", but a workshop was canceled.",
+                       ", but it was not canceled."):
+            self.assertEqual(frontpage.event_date(start + ending, "2026-12-16"), "2027-05-16", ending)
+
+    def test_prior_and_upcoming_choices_are_distinct_for_committees_too(self):
+        for who in ("The board", "The planning committee"):
+            for day in ("May 16", "May 16 at 6 p.m."):
+                prefix = f"{who} approved {day} for "
+                for event in ("a prior meeting", "the previous regular meeting", "its past public hearing"):
+                    self.assertIsNone(frontpage.event_date(prefix + event, "2026-12-16"), prefix + event)
+                for event in ("the next special hearing", "the upcoming regular public meeting"):
+                    self.assertEqual(frontpage.event_date(prefix + event, "2026-12-16"), "2027-05-16", event)
+                self.assertIsNone(frontpage.event_date(f"{who} approved on {day} for a meeting.", "2026-12-16"))
+
+    def test_an_explicit_next_schedule_can_be_announced_in_the_past_tense(self):
+        start = "The board approved May 16 as the date. "
+        for ending in ("The committee will meet on that date.", "The next hearing was scheduled for then.",
+                       "The upcoming regular meeting was set for that day."):
+            self.assertEqual(frontpage.event_date(start + ending, "2026-12-16"), "2027-05-16", ending)
+        for ending in ("The committee met on that date.", "The previous hearing was scheduled for then.",
+                       "The next hearing was scheduled for then but later canceled."):
+            self.assertIsNone(frontpage.event_date(start + ending, "2026-12-16"), ending)
+
+    def test_a_new_timed_sentence_can_have_a_long_or_capitalized_subject(self):
+        start = "The board met Saturday. On May 16 at 6 p.m. "
+        for clause in ("The City of Kannapolis Parks Board meets.", "The Special Session begins.",
+                       "The annual public budget hearing starts.", "The Parks Committee will convene."):
+            self.assertEqual(frontpage.event_date(start + clause, "2026-12-16"), "2027-05-16", clause)
+        for clause in ("Repairs will follow.", "Local time.", "At City Hall."):
+            self.assertIsNone(frontpage.event_date("Will close Saturday. May 16 at 6 p.m. " + clause,
+                                                   "2026-12-16"), clause)
+
     def test_scheduled_subject_after_a_clock_can_start_with_a_proper_name(self):
         for clause in ("City Council convenes for its next meeting.", "the next hearing takes place.",
                        "The Board will hold a public hearing.", "the library reopens."):
