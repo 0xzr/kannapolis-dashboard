@@ -258,15 +258,28 @@ def dated_weekday(text, weekday, dates):
     return False
 
 
-def event_date(text: str, published: str) -> str | None:
+def event_date(text: str, published: str, *, summary: tuple[str, str] | None = None) -> str | None:
     import datetime as dt
-    pub = dt.date.fromisoformat(published)
+    # Keep the full wording together for cancellation and weekday matching.
+    # "Tonight" belongs to the source whose words we are reading, not
+    # necessarily the first or last newsroom to cover the event.
+    lead = dt.date.fromisoformat(published)
+    boundary = len(text)
+    summary_day = lead
+    if summary:
+        text += " " + summary[0]
+        summary_day = dt.date.fromisoformat(summary[1])
+
+    def day_of(token):
+        return summary_day if token.start() > boundary else lead
+
     found = []
-    cutoff = pub - dt.timedelta(days=60)
-    ahead = pub + dt.timedelta(days=305)
     dates = list(DATED.finditer(text))
     weekdays = list(WEEKDAY.finditer(text))
     for m in dates:
+        pub = day_of(m)
+        cutoff = pub - dt.timedelta(days=60)
+        ahead = pub + dt.timedelta(days=305)
         mon = MONTH_NUM[m.group(1)[:3].lower()]
         day = int(m.group(2))
         # Only infer a year when the publisher didn't specify one. Decide before
@@ -294,11 +307,13 @@ def event_date(text: str, published: str) -> str | None:
         for relative in re.finditer(r"\b(?:tonight|today|this weekend)\b", text, re.I):
             if not reported_date(text, relative, check_history=False):
                 # A weekend listing stays current through Sunday.
+                pub = day_of(relative)
                 days = (6 - pub.weekday()) % 7 if relative[0].lower() == "this weekend" else 0
                 found.append(pub + dt.timedelta(days=days))
         for w in weekdays:
             if reported_date(text, w) or dated_weekday(text, w, dates):
                 continue  # "Saturday, May 16" isn't necessarily this coming Saturday
+            pub = day_of(w)
             found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.group(1).lower()) - pub.weekday()) % 7))
     return max(found).isoformat() if found else None
 
@@ -480,7 +495,9 @@ def main() -> None:
             match["updated"] = max(match["updated"], item["date"])
             match["kinds"] = sorted(set(match["kinds"]) | set(item["kinds"]))
             match["service"] = match["service"] or item["service"]
-            match["dek"] = match["dek"] or item["dek"]
+            if not match["dek"] and item["dek"]:
+                match["dek"] = item["dek"]
+                match["_summary_day"] = item["date"]
             if not match.get("image") and item.get("image"):
                 match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from"))
             elif item.get("image") and not match.get("image2") and not alike(match.get("image"), item["image"]):
@@ -488,7 +505,7 @@ def main() -> None:
                 # 2026: the Compass's story of two appointments pictured Tracy Winecoff, the Salisbury Post's Betsy Barnette)
                 match.update(image2=item["image"], focus2=item.get("focus"), image2_url=sources[0]["url"])
             return
-        stories.append({**item, "links": sources, "updated": item["date"]})
+        stories.append({**item, "links": sources, "updated": item["date"], "_lead_day": item["date"]})
 
     # Original reporting first: its headline, summary, picture and byline lead a merged story.
     for p in records(compass.get("posts", [])):
@@ -517,7 +534,9 @@ def main() -> None:
         gov = GOVERNS.search(text) and not (s["elsewhere"] and not re.search(r"\b(Cabarrus|Rowan)\b", s["title"]))
         honor = re.search(r"\b(of the year|award\w*|honor\w*|hall of fame)\b", s["title"], re.I)  # "named Principal of the Year": an honor
         s["civic"] = (2 if LEADERSHIP.search(text) and not honor else 1) if gov else 0  # another town's council isn't ours
-        ev = None if s["column"] else event_date(f"{s['title']} {s['dek'][:300]}", s["date"])  # "Friday Five" isn't an event
+        lead_day = s.pop("_lead_day")
+        summary_day = s.pop("_summary_day", lead_day)
+        ev = None if s["column"] else event_date(s["title"], lead_day, summary=(s["dek"][:300], summary_day))
         if ev:
             s["event_date"] = ev
         # the headline's own topic first; the summary only when the headline names none ("names new assistant city
@@ -526,6 +545,7 @@ def main() -> None:
     superseded(stories)
     # Pinned stories (data/manual/frontpage_pins.json; Brad, Dec. 15, 2026): marked, and brought back from the pin's own
     # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
+    reporting_failed = not stories and bool(unavailable or skipped or undated)
     pf = MANUAL / "frontpage_pins.json"
     indexed = {}
     for story in stories:
@@ -548,11 +568,21 @@ def main() -> None:
             stories.append(s)
             indexed[key] = s
         s["pinned"] = pin.get("pinned") or True
+    previous = OUT / "frontpage.json"
+    hold = not stories and bool(unavailable or skipped or undated)
+    if reporting_failed and stories and previous.exists():
+        # A manual backup is not a successful feed refresh. Preserve a saved
+        # edition with reporting rather than publishing only the pins. An empty
+        # or unreadable archive should not prevent the pins themselves appearing.
+        saved = load("frontpage.json", "stories").get("stories", [])
+        hold = any(not row.get("pinned") and isinstance(row.get("links"), list)
+                   and any(isinstance(link, dict) and pin_key(link.get("url")) for link in row["links"])
+                   for row in records(saved))
     if unavailable:
         log(f"frontpage: couldn't read source data in {', '.join(unavailable)}")
     if skipped:
         log(f"frontpage: couldn't read {skipped} source record(s), field(s) or pin(s)")
-    if not stories and (unavailable or skipped or undated) and (OUT / "frontpage.json").exists():
+    if hold and previous.exists():
         log("frontpage: no usable stories; keeping the last page")
         return
     stories.sort(key=lambda s: s["updated"], reverse=True)
