@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import time
 import urllib.request
@@ -33,6 +34,17 @@ def get(url: str, retries: int = 3) -> dict:
     raise RuntimeError(f"NWS request failed ({url}): {last}")
 
 
+def nws_time(value: object) -> dt.datetime | None:
+    """A dated NWS instant, not a clock in the build machine's time zone."""
+    stamp = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:[0-5]\d)"
+    if not isinstance(value, str) or not re.fullmatch(stamp, value, re.I):
+        return None
+    try:
+        return dt.datetime.fromisoformat(value.upper().replace("Z", "+00:00"))
+    except (ValueError, OverflowError):
+        return None
+
+
 def expiry(a: dict) -> dt.datetime | None:
     """Match weather.js: a CAP message needs a real event and a zoned validity limit."""
     if not (isinstance(a, dict) and isinstance(a.get("event"), str) and a["event"].strip()):
@@ -41,14 +53,8 @@ def expiry(a: dict) -> dt.datetime | None:
         return None
     if a.get("messageType") not in (None, "Alert", "Update", "Cancel", "Ack", "Error"):
         return None
-    times = [a[k] for k in ("expires", "ends") if a.get(k) is not None]
-    stamp = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:[0-5]\d)"
-    if not times or not all(isinstance(t, str) and re.fullmatch(stamp, t, re.I) for t in times):
-        return None
-    try:
-        return min(dt.datetime.fromisoformat(t.upper().replace("Z", "+00:00")) for t in times)
-    except (ValueError, OverflowError):
-        return None
+    times = [nws_time(a[k]) for k in ("expires", "ends") if a.get(k) is not None]
+    return min(times) if times and all(times) else None
 
 
 def alert_snapshot(previous: list) -> list:
@@ -86,6 +92,23 @@ def alert_snapshot(previous: list) -> list:
     return fresh
 
 
+def forecast_periods(url: str) -> list[dict]:
+    """Keep usable NWS periods before limiting the horizon, as weather.js does."""
+    rows = get(url)["properties"]["periods"]
+    if not isinstance(rows, list):
+        raise ValueError("missing forecast periods")
+    good = []
+    for row in rows:
+        temp = row.get("temperature") if isinstance(row, dict) else None
+        if type(temp) not in (int, float) or not math.isfinite(temp):
+            continue
+        if nws_time(row.get("startTime")) is not None:
+            good.append(row)
+    if not good:
+        raise ValueError("no usable forecast periods")
+    return good
+
+
 def forecast_snapshot() -> dict:
     pt = get(f"{API}/points/{LAT},{LON}")["properties"]
     station = get(pt["observationStations"])["features"][0]["properties"]
@@ -96,10 +119,8 @@ def forecast_snapshot() -> dict:
         "observation": f"{API}/stations/{station['stationIdentifier']}/observations/latest",
         "page": f"https://forecast.weather.gov/MapClick.php?lat={LAT}&lon={LON}",
     }
-    forecast = get(urls["forecast"])["properties"]["periods"]
-    hourly = get(urls["hourly"])["properties"]["periods"][:48]
-    if not all(isinstance(rows, list) and rows for rows in (forecast, hourly)):
-        raise ValueError("missing forecast periods")
+    forecast = forecast_periods(urls["forecast"])
+    hourly = forecast_periods(urls["hourly"])[:48]
     try:
         observation = get(urls["observation"])["properties"]
     except (RuntimeError, KeyError, TypeError):
