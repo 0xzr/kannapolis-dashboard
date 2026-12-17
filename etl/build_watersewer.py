@@ -11,6 +11,7 @@ violations North Carolina (DEQ's Public Water Supply Section, enforcing the fede
 with the State's actions on each. If ECHO can't be read, the last record read is kept."""
 from __future__ import annotations
 
+import datetime as dt
 import html
 import json
 import re
@@ -57,26 +58,66 @@ ECHO_PAGE = f"https://echo.epa.gov/detailed-facility-report?fid={PWSID}"
 
 def mdy(s: str | None) -> str | None:
     """ECHO's "04/28/2026" -> "2026-04-28"."""
-    m = re.match(r"(\d\d)/(\d\d)/(\d{4})$", s or "")
-    return f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m else None
+    try:
+        return dt.datetime.strptime(s.strip(), "%m/%d/%Y").date().isoformat() if isinstance(s, str) else None
+    except ValueError:
+        return None
 
 
 def epa_record() -> dict:
     """Drinking water violations on record (SDWIS through ECHO), newest first, each with the State's actions."""
     with urllib.request.urlopen(urllib.request.Request(ECHO_API, headers={"User-Agent": USER_AGENT}), timeout=90) as r:
         res = json.loads(r.read())["Results"]
+    # A missing response section is not an explicitly empty violations list.
+    sources = res.get("ViolationsEnforcementActions", {}).get("Sources")
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("no ECHO source records")
     viols = []
-    for src in res.get("ViolationsEnforcementActions", {}).get("Sources", []) or []:
-        for v in src.get("Violations") or []:
+    for src in sources:
+        if not isinstance(src.get("Violations"), list):
+            raise ValueError("no ECHO violations list")
+        for v in src["Violations"]:
+            if not v:
+                raise ValueError("empty ECHO violation row")
             if not v.get("ViolationID"):
                 continue  # enforcement rows with no violation attached (old orders)
-            viols.append({"id": v["ViolationID"], "begin": mdy(v.get("CompliancePeriodBeginDate")), "end": mdy(v.get("CompliancePeriodEndDate")),
-                          "rule": v.get("FederalRule"), "category": v.get("ViolationCategoryDesc"), "status": v.get("Status"),
+            begin = mdy(v.get("CompliancePeriodBeginDate"))
+            category = v.get("ViolationCategoryDesc")
+            if not begin or not isinstance(category, str) or not category.strip():
+                raise ValueError("missing ECHO violation date or category")
+            viols.append({"id": v["ViolationID"], "begin": begin, "end": mdy(v.get("CompliancePeriodEndDate")),
+                          "rule": v.get("FederalRule"), "category": category, "status": v.get("Status"),
                           "resolved": mdy(v.get("ResolvedDate")),
                           "actions": sorted(({"date": mdy(e.get("EnforcementDate")), "what": e.get("EnforcementActionTypeDesc"), "agency": e.get("Agency")}
                                              for e in v.get("EnforcementActions") or []), key=lambda e: e["date"] or "")})
     extract = next((mdy(x.get("SystemExtractDate")) for x in (res.get("SystemExtractDates") or {}).get("Dates", []) if x.get("EPASystem") == "SDWIS"), None)
+    if not extract:
+        raise ValueError("missing SDWIS extract date")
     return {"pwsid": PWSID, "url": ECHO_PAGE, "data_as_of": extract, "violations": sorted(viols, key=lambda v: v["begin"] or "", reverse=True)}
+
+
+def saved_record() -> dict | None:
+    """Only a dated record from this same system is a usable fallback."""
+    prev = OUT / "watersewer.json"
+    if not prev.exists():
+        return None
+    try:
+        record = json.loads(prev.read_text())["epa"]
+        if record is None:
+            return None
+        if record["pwsid"] != PWSID or not isinstance(record["violations"], list):
+            raise ValueError
+        if dt.date.fromisoformat(record["data_as_of"]).isoformat() != record["data_as_of"]:
+            raise ValueError
+        for row in record["violations"]:
+            if dt.date.fromisoformat(row["begin"]).isoformat() != row["begin"]:
+                raise ValueError
+            if not isinstance(row["category"], str) or not row["category"].strip() or not isinstance(row["actions"], list):
+                raise ValueError
+        return record
+    except (KeyError, OSError, TypeError, ValueError):
+        log("watersewer: couldn't read saved EPA record")
+        return None
 
 
 def main() -> None:
@@ -89,12 +130,14 @@ def main() -> None:
     except Exception as e:  # keep the snapshot
         newer = []
         log(f"watersewer: couldn't read the City page ({e}); publishing the snapshot")
+    previous = saved_record()
     try:
         epa = epa_record()
+        if previous and epa["data_as_of"] < previous["data_as_of"]:
+            raise ValueError(f"older SDWIS extract from {epa['data_as_of']}")
         log(f"watersewer: EPA record (data as of {epa['data_as_of']}): {len(epa['violations'])} violations on record")
     except Exception as e:  # keep the last record read
-        prev = OUT / "watersewer.json"
-        epa = json.loads(prev.read_text()).get("epa") if prev.exists() else None
+        epa = previous
         log(f"watersewer: couldn't read EPA's record ({e}); {'keeping the last one' if epa else 'none published'}")
     write_json("watersewer.json", {**info, "newer": newer, "epa": epa})
 
