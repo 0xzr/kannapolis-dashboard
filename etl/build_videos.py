@@ -83,16 +83,25 @@ def main() -> None:
         d = DATE_RE.search(title)
         if not (vid and d):
             continue
-        date = dt.datetime.strptime(f"{d.group(1)} {d.group(2)} {d.group(3)}", "%B %d %Y").date().isoformat()
+        try:
+            date = dt.datetime.strptime(f"{d.group(1)} {d.group(2)} {d.group(3)}", "%B %d %Y").date().isoformat()
+        except ValueError:
+            # An impossible date in one title is no more usable than a missing date.
+            log("videos: skipping a recording with an invalid calendar date")
+            continue
         g = e.find("media:group", NS)
         stats = g.find("media:community/media:statistics", NS) if g is not None else None
+        try:
+            views = max(0, int(stats.get("views", "0"))) if stats is not None else 0
+        except ValueError:
+            views = 0  # View counts are optional; keep the recording and agenda.
         m = cal.get(date) or {}
         videos.append({"_m": m,
             "id": vid, "title": title, "date": date,
             "start": m.get("start") or f"{date}T18:00",  # Council meets at 6 p.m.; the calendar has the real time
             "url": f"https://www.youtube.com/watch?v={vid}",
             "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-            "views": int(stats.get("views")) if stats is not None and stats.get("views") else 0,
+            "views": views,
             "posted": e.findtext("a:published", "", NS)[:10],
             "agenda": (m.get("agenda") or {}).get("url"),
             "minutes": (m.get("minutes") or {}).get("url") if isinstance(m.get("minutes"), dict) else m.get("minutes"),
