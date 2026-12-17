@@ -116,13 +116,19 @@ def epa_record() -> dict:
         for v in src["Violations"]:
             if not v:
                 raise ValueError("empty ECHO violation row")
-            if not v.get("ViolationID"):
-                continue  # enforcement rows with no violation attached (old orders)
+            ident = v.get("ViolationID")
+            if not ((isinstance(ident, str) and ident.strip()) or (type(ident) is int and ident > 0)):
+                # Older enforcement orders need not be tied to a violation.
+                # Do not mistake a partial violation for an order-only row.
+                detail = ("CompliancePeriodBeginDate", "CompliancePeriodEndDate", "ViolationCategoryDesc")
+                if isinstance(v.get("EnforcementActions"), list) and not any(str(v.get(k) or "").strip() for k in detail):
+                    continue
+                raise ValueError("missing ECHO violation identifier")
             begin = mdy(v.get("CompliancePeriodBeginDate"))
             category = v.get("ViolationCategoryDesc")
             if not begin or not isinstance(category, str) or not category.strip():
                 raise ValueError("missing ECHO violation date or category")
-            viols.append({"id": v["ViolationID"], "begin": begin, "end": mdy(v.get("CompliancePeriodEndDate")),
+            viols.append({"id": ident, "begin": begin, "end": mdy(v.get("CompliancePeriodEndDate")),
                           "rule": v.get("FederalRule"), "category": category, "status": v.get("Status"),
                           "resolved": mdy(v.get("ResolvedDate")),
                           "actions": sorted(({"date": mdy(e.get("EnforcementDate")), "what": e.get("EnforcementActionTypeDesc"), "agency": e.get("Agency")}

@@ -70,6 +70,32 @@ class EchoRetentionTest(unittest.TestCase):
         self.assertEqual(output["epa"]["violations"], [])
         self.assertEqual(output["epa"]["data_as_of"], "2026-11-01")
 
+    def test_a_dated_violation_missing_its_id_cannot_be_silently_removed(self):
+        partial = {key: value for key, value in ENTRY.items() if key != "ViolationID"}
+        second = dict(ENTRY, ViolationID="other")
+        for row in (partial, dict(partial, ViolationID="  "), dict(partial, ViolationID=None, EnforcementActions=[])):
+            for batch in ([row], [row, second], [second, row]):
+                with self.subTest(row=row, batch=batch):
+                    output, logs = publish(report(batch))
+                    self.assertEqual(output["epa"], SAVED)
+                    self.assertTrue(any(PROBLEM_RE.search(line) for line in logs))
+                    self.assertEqual(output["newer"][0]["what"], "2026 Water Quality Report")
+        self.assertIsNone(publish(report([partial]), previous=None)[0]["epa"])
+
+    def test_an_unrecognized_row_is_not_an_explicit_empty_list(self):
+        for row in ({"Status": "Unknown"}, {"EnforcementActions": None}, dict(ENTRY, ViolationID=False)):
+            with self.subTest(row=row):
+                self.assertEqual(publish(report([row]))[0]["epa"], SAVED)
+
+    def test_unlinked_orders_are_not_partial_violations(self):
+        order = {"ViolationID": None, "ViolationCategoryDesc": "", "CompliancePeriodBeginDate": None,
+                 "EnforcementActions": [{"EnforcementActionTypeDesc": "Example order"}]}
+        for rows in ([order], [order, ENTRY], [ENTRY, order]):
+            with self.subTest(rows=rows):
+                output, _ = publish(report(rows))
+                self.assertEqual(output["epa"]["data_as_of"], "2026-11-01")
+                self.assertEqual(output["epa"]["violations"], SAVED["violations"] if ENTRY in rows else [])
+
     def test_a_legacy_order_without_a_violation_id_is_not_a_violation(self):
         output, _ = publish(report([{"EnforcementActions": []}, ENTRY]))
         self.assertEqual(output["epa"]["violations"], SAVED["violations"])
