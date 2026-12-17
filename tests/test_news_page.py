@@ -24,6 +24,33 @@ def collect(page):
 
 
 class CityReleaseCards(unittest.TestCase):
+    def test_headline_inside_the_link_outranks_an_earlier_archive_link(self):
+        for tag in ("span", "h3", "div"):
+            with self.subTest(tag=tag):
+                sample = ('<div class="article"><a href="/news/ID/1/photo">Photo archive</a>'
+                          f'<a href="/news/ID/8/current"><{tag} class="articleHeadline">Library <em>hours</em></{tag}></a>'
+                          '<div class="articleAuthor">12/16/2026</div></div>')
+                row, = collect(sample)
+                self.assertEqual(row["title"], "Library hours")
+                self.assertTrue(row["url"].endswith("/8/current"))
+
+    def test_raw_text_mentioning_a_template_does_not_hide_later_cards(self):
+        for text in ('<script type="text/plain">About the <template> element</script>',
+                     '<style>/* Notes on the <template> element */</style>'):
+            with self.subTest(text=text):
+                page = card(1) + text + "<template>" + card(3) + "</template>" + card(2)
+                self.assertEqual([r["title"] for r in collect(page)], ["Update 2", "Update 1"])
+
+    def test_complete_duplicate_beats_longer_ellipsis_but_not_a_later_date(self):
+        full = card(3, body="The library reopened.")
+        for ending in ("...", "…"):
+            teaser = card(3, body="This week the library announced" + ending)
+            for page in (full + teaser, teaser + full):
+                self.assertEqual(collect(page)[0]["snippet"], "The library reopened.")
+            revised = card(3, date="12/17/2026", body="Revised hours" + ending)
+            self.assertEqual(collect(full + revised)[0]["snippet"], "Revised hours…")
+            self.assertEqual(collect(card(3, body="") + teaser)[0]["snippet"], "This week the library announced…")
+
     def test_only_published_cards_are_included(self):
         for hidden in ["<!-- {} -->", "<template>{}</template>", '<template id="archive"><template>{}</template></template>']:
             with self.subTest(hidden=hidden):
