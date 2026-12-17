@@ -132,13 +132,62 @@ class FeedTest(unittest.TestCase):
             self.assertEqual(first, path.read_bytes())
             self.assertEqual([p["subtitle"] for p in json.loads(first)["posts"]], ["All welcome"])
 
+    def test_unreadable_primary_uses_search_without_supplying_obituary_leads(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        fallback = {"title": "Kannapolis arts fair", "excerpt": "Open to all.",
+                    "date": now.astimezone(alerts.ZONE).date().isoformat(),
+                    "url": "https://www.wbtv.com/news/fair/"}
+        for payload in (rss(), atom([entry("wbtv.com", "unknown")])):
+            with self.subTest(payload=payload), patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": "https://example.org/feed"}), \
+                    patch.object(alerts, "fetch", return_value=payload), patch.object(alerts, "add_pictures"), \
+                    patch.object(alerts, "wp_hits", return_value=[fallback]) as search, patch.object(alerts, "save_obit_hits") as leads:
+                path = self.out / "alerts.json"
+                path.write_text('{"stories":[]}')
+                alerts.main()
+                search.assert_called_once_with()
+                leads.assert_not_called()
+                self.assertEqual([s["title"] for s in json.loads(path.read_bytes())["stories"]], [fallback["title"]])
+
+    def test_valid_empty_unrelated_and_partial_atom_do_not_trigger_search(self):
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        good = entry("wbtv.com", now)
+        cases = [([], []), ([entry("wbtv.com", now, "Other town")], []),
+                 ([entry("wcnc.com", "unknown"), good], ["Kannapolis holiday concert"])]
+        for items, titles in cases:
+            with self.subTest(items=items), patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": "https://example.org/feed"}), \
+                    patch.object(alerts, "fetch", return_value=atom(items)), patch.object(alerts, "add_pictures"), \
+                    patch.object(alerts, "wp_hits", return_value=[]) as search, patch.object(alerts, "save_obit_hits") as leads:
+                path = self.out / "alerts.json"
+                path.write_text('{"stories":[]}')
+                alerts.main()
+                search.assert_not_called()
+                leads.assert_called_once()
+                self.assertEqual([s["title"] for s in json.loads(path.read_bytes())["stories"]], titles)
+
+    def test_obituary_cache_error_does_not_discard_the_primary_news_feed(self):
+        body = atom([entry("wbtv.com", dt.datetime.now(dt.timezone.utc).isoformat())])
+        path = self.out / "alerts.json"
+        path.write_text('{"stories":[]}')
+        cache = self.out / "obit_hits.json"
+        cache.write_text('{"hits":[{}]}')
+        with patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": "https://example.org/feed"}), \
+                patch.object(alerts, "fetch", return_value=body), patch.object(alerts, "add_pictures"), \
+                patch.object(alerts, "wp_hits", return_value=[]) as search, patch.object(common, "PROBLEMS", []) as problems:
+            alerts.main()
+            search.assert_not_called()
+            self.assertEqual([s["title"] for s in json.loads(path.read_bytes())["stories"]], ["Kannapolis holiday concert"])
+            self.assertEqual(cache.read_text(), '{"hits":[{}]}')
+            self.assertTrue(any("obituary" in line for line in problems))
+            self.assertFalse(any("couldn't read the alert feed" in line for line in problems))
+
     def test_feed_errors_distinguish_status_timeout_and_bad_xml_without_echoing_the_feed(self):
         feed = "https://example.org/feed"
         path = self.out / "alerts.json"
         path.write_text('{"stories":[]}')
         errors = [(urllib.error.HTTPError(feed, 429, "raw error", {}, None), "HTTP 429"),
                   (urllib.error.URLError(TimeoutError("raw error")), "TimeoutError")]
-        with patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": feed}), patch.object(alerts.time, "sleep"):
+        with patch.dict(os.environ, {"GOOGLE_ALERTS_FEED": feed}), patch.object(alerts.time, "sleep"), \
+                patch.object(alerts, "wp_hits", return_value=[]) as search:
             for err, reason in errors:
                 with self.subTest(reason=reason), patch.object(alerts.urllib.request, "urlopen", side_effect=err), \
                         patch.object(alerts, "log") as log:
@@ -150,6 +199,7 @@ class FeedTest(unittest.TestCase):
             with patch.object(alerts, "fetch", return_value=b"<feed>"), patch.object(alerts, "log") as log:
                 alerts.main()
                 self.assertIn("ParseError", str(log.call_args_list))
+            self.assertEqual(search.call_count, len(errors) + 1)
 
     def test_obituary_leads_are_unique_within_a_batch_and_across_replays(self):
         one = {"title": "Obituary", "url": "https://example.org/obituary", "date": dt.date.today().isoformat()}
