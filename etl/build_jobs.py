@@ -125,6 +125,15 @@ def stamp(jobs: list[dict], old_jobs: list[dict], today: str, baseline: bool) ->
         j["first_seen"] = before[k] if k in before else (None if baseline else today)
 
 
+def recent_read(old: dict, today: str) -> bool:
+    """Use the same grace period whether a failed source is retried or skipped."""
+    try:
+        age = dt.date.fromisoformat(today) - dt.date.fromisoformat(old.get("fetched"))
+    except (TypeError, ValueError):
+        return False
+    return 0 <= age.days <= STALE_DAYS
+
+
 def main(only: list[str] | None = None, daily: bool = False) -> None:
     if not (KJ / "scrapers" / "base.py").exists():
         raise SystemExit(f"jobs: no kannapolis-jobs checkout at {KJ} (git clone https://github.com/bradspry/kannapolis-jobs {KJ})")
@@ -143,7 +152,14 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             continue
         if (only and slug not in only) or (daily and emp.get("weekly")):
             if slug in prev:
-                out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error") if k in prev[slug]}})
+                old = prev[slug]
+                saved = {**emp, **{k: old[k] for k in ("jobs", "fetched", "error") if k in old}}
+                # A failed weekly check may be exactly seven days from the last good one.
+                # Don't repeat those stale openings until the following week's attempt.
+                if saved.get("error") and saved.get("jobs") and not recent_read(saved, today):
+                    saved["jobs"] = []
+                    log(f"jobs: {emp['name']}: expired last-known openings from {old.get('fetched')}")
+                out.append(saved)
             continue
         t0 = time.time()
         had = len(prev.get(slug, {}).get("jobs", []))
@@ -169,12 +185,11 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             old = prev.get(slug, {})
             # A week of failed reads: its old openings are dropped rather than shown as current (Brad, Dec. 8, 2026); the
             # widget then links the careers site, and the next good read brings it back.
-            age = (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["fetched"])).days if old.get("fetched") else None
-            fresh = age is not None and age <= STALE_DAYS
+            fresh = recent_read(old, today)
             keep = old.get("jobs", []) if fresh else []
             out.append({**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]})
             log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); "
-                + (f"keeping results from {old['fetched']} ({len(keep)} openings)" if fresh else f"last good read {old.get('fetched') or 'never'}, over {STALE_DAYS} days ago: its openings are dropped, the careers site is linked"))
+                + (f"keeping results from {old['fetched']} ({len(keep)} openings)" if fresh else f"last good read {old.get('fetched') or 'never'}, outside the {STALE_DAYS}-day window: its openings are dropped, the careers site is linked"))
     for e in out:
         e.pop("scraper", None)
     total = sum(len(e["jobs"]) for e in out)

@@ -58,29 +58,56 @@ def due(s: str) -> str | None:
     return d.strftime("%Y-%m-%dT%H:%M")
 
 
-def bid_rows(page: str) -> list[str]:
+def bid_cells(row: str) -> list[str]:
+    return re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]\s*>", row, re.I | re.S)
+
+
+def bid_table(page: str) -> tuple[list[str], list[str]]:
     # Locate the table by its own header, not the first table within a character
     # window (which may be a layout table, or start at the end of a long page).
     for table in re.findall(r"<table\b[^>]*>(.*?)</table\s*>", page, re.I | re.S):
         rows = re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", table, re.I | re.S)
         for i, row in enumerate(rows):
-            first = re.search(r"<t[hd]\b[^>]*>(.*?)</t[hd]\s*>", row, re.I | re.S)
-            if first and re.fullmatch(r"bid\s*#", text(first[1]), re.I):
-                return rows[i + 1:]
+            cells = bid_cells(row)
+            if cells and re.fullmatch(r"bid\s*#", text(cells[0]), re.I):
+                return [text(cell).lower() for cell in cells], rows[i + 1:]
     raise RuntimeError("no bids table on the page (did it change?)")
 
 
+def bid_links(cell: str) -> list[dict]:
+    links = re.findall(r"""<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>(.*?)</a\s*>""", cell, re.I | re.S)
+    return [{"label": text(l), "url": urllib.parse.urljoin(SITE, html.unescape(u))} for _, u, l in links]
+
+
 def bids(page: str) -> list[dict]:
-    rows = bid_rows(page)
+    headers, rows = bid_table(page)
+    # Some versions link the title itself; others provide a dedicated file
+    # column. Never use a calendar, status or addendum link as the title link.
+    aliases = {"bid title": "title", "description": "title", "due date": "due",
+               "document": "file", "addendum": "addenda", "addendums": "addenda"}
+    columns = {aliases.get(label, label): i for i, label in enumerate(headers)}
+    columns = {role: i for role, i in columns.items() if role in {"title", "file", "due", "addenda", "status"}}
+    if not {"title", "due", "addenda", "status"} <= columns.keys():
+        # Keep the original six-column layout for older, less specific headings.
+        columns = {"title": 1, "file": 2, "due": 3, "addenda": 4, "status": 5}
     out = []
     for row in rows:
-        cells = re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]\s*>", row, re.I | re.S)
-        if len(cells) < 6 or not text(cells[1]):
+        cells = bid_cells(row)
+        if len(cells) <= max(columns.values()) or re.fullmatch(r"bid\s*#", text(cells[0]), re.I):
             continue
-        links = re.findall(r"""<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>(.*?)</a\s*>""", row, re.I | re.S)
-        docs = [{"label": text(l), "url": urllib.parse.urljoin(SITE, html.unescape(u))} for _, u, l in links]
-        out.append({"number": text(cells[0]), "title": text(cells[1]), "due_text": text(cells[3]), "due": due(text(cells[3])),
-                    "status": text(cells[5]), "document": docs[0] if docs else None, "addenda": docs[1:]})
+        title = cells[columns["title"]]
+        if not text(title):
+            continue
+        docs = bid_links(title)
+        if "file" in columns:
+            docs.extend(bid_links(cells[columns["file"]]))
+        addenda = docs[1:] + bid_links(cells[columns["addenda"]])
+        if docs:
+            addenda = [a for a in addenda if a["url"] != docs[0]["url"]]
+        deadline = text(cells[columns["due"]])
+        out.append({"number": text(cells[0]), "title": text(title), "due_text": deadline, "due": due(deadline),
+                    "status": text(cells[columns["status"]]), "document": docs[0] if docs else None,
+                    "addenda": addenda})
     if not out and any(text(row) and not re.search(r"\bno\s+(?:(?:open|current|active)\s+)?(?:bids?|rfps?)\b", text(row), re.I)
                        for row in rows):
         raise RuntimeError("no readable rows in the bids table")
@@ -88,12 +115,12 @@ def bids(page: str) -> list[dict]:
 
 
 def hearings() -> list[dict]:
-    p = OUT / "meetings.json"
-    if not p.exists():
-        return []
+    data = json.loads((OUT / "meetings.json").read_text())
+    if not isinstance(data, dict) or not isinstance(data.get("meetings"), list):
+        raise ValueError("expected a meetings list")
     today = kannapolis_today().isoformat()  # Kannapolis's day, so tonight's hearings stay listed through the evening
     out = []
-    for m in json.loads(p.read_text()).get("meetings", []):
+    for m in data["meetings"]:
         if m.get("canceled") or not m.get("start") or m["start"][:10] < today:
             continue
         for sec in m.get("agenda_items") or []:
@@ -112,7 +139,23 @@ def main() -> None:
     except Exception as e:  # keep the last list
         b = old.get("bids", [])
         log(f"notices: couldn't read the bids page ({e}); keeping the last {len(b)}")
-    h = hearings()
+    try:
+        h = hearings()
+    except (OSError, ValueError) as e:
+        # Missing input is not confirmation that every hearing was withdrawn.
+        # A readable empty calendar or an explicit cancellation still clears it.
+        today = kannapolis_today()
+        h = []
+        saved = old.get("hearings")
+        for row in saved if isinstance(saved, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("start"), str) or not row.get("title"):
+                continue
+            try:
+                if dt.datetime.fromisoformat(row["start"]).date() >= today:
+                    h.append(row)
+            except ValueError:
+                continue
+        log(f"notices: couldn't read the meeting calendar ({e}); keeping the last {len(h)} unexpired hearings")
     log(f"notices: {sum(x['status'].lower() == 'open' for x in b)} open bids of {len(b)}; {len(h)} public hearing items")
     write_json("notices.json", {"bids_page": BIDS, "bids": b, "hearings": h})
 
