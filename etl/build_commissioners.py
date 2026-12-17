@@ -102,8 +102,23 @@ def minutes(years: set[int]) -> dict[str, str]:
             continue
         for title, link in rss_items(int(fid.group(1))):
             m = re.search(r"(\d{4})\s+(\d{2})\s+(\d{2})", title)
-            if m:
+            if m and link:
                 out.setdefault(f"{m.group(1)}-{m.group(2)}-{m.group(3)}", urllib.parse.urljoin(WL + "/", link))
+    return out
+
+
+def retained_minutes(records: dict[str, str], cutoff: dt.date, today: dt.date) -> dict[str, str]:
+    """An approved record can establish a past meeting, never a future one."""
+    out = {}
+    for key, link in records.items():
+        if not isinstance(key, str) or not isinstance(link, str) or not link.strip():
+            continue
+        try:
+            day = dt.date.fromisoformat(key)
+        except ValueError:
+            continue
+        if key == day.isoformat() and cutoff <= day <= today:
+            out[key] = link
     return out
 
 
@@ -168,12 +183,18 @@ def main() -> None:
             ag[d] = {"kind": row.get("kind"), "full": row["agenda"], "cover": row.get("agenda_cover")}
     if mins is None:
         mins = {d: m["minutes"] for d, m in old.items() if m.get("minutes")}
+    mins = retained_minutes(mins, cutoff_date, today)
+    # The annual resolution can roll off before the 400-day archive does.
+    # Today's minutes may annotate a known meeting, not advertise a new one.
+    past_minutes = {d for d in mins if d < today.isoformat()}
     meetings = []
-    for date in sorted(set(sched) | set(ag) | set(vids), reverse=True):
+    for date in sorted(set(sched) | set(ag) | set(vids) | past_minutes, reverse=True):
         if date < cutoff:
             continue
         s, a, v = sched.get(date, {}), ag.get(date, {}), vids.get(date)
-        kind = s.get("kind") or (v or {}).get("kind") or a.get("kind") or "Meeting"
+        saved = old.get(date, {})
+        archived_kind = saved.get("kind") if date in past_minutes and saved.get("minutes") == mins[date] else None
+        kind = s.get("kind") or (v or {}).get("kind") or a.get("kind") or archived_kind or "Meeting"
         meetings.append({"date": date, "time": s.get("time"), "kind": kind, "room": s.get("room"), "note": s.get("note"),
                          "agenda": a.get("full") or a.get("cover"), "agenda_cover": a.get("cover") if a.get("full") else None,
                          "minutes": mins.get(date), "video": v})
