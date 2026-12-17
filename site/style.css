@@ -4833,6 +4833,11 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cw-car.on { stroke: #c0392b; stroke-dasharray: none; }
 .cw-car-name { font: 700 15px system-ui, sans-serif; fill: var(--text, #eee); text-anchor: middle; paint-order: stroke; stroke: var(--page, #111); stroke-width: 3px; }
 .cw-road-name { font: 600 13px system-ui, sans-serif; fill: var(--text-muted, #999); }
+.cw-us { width: 100%; height: auto; display: block; margin: 0 auto; }
+.cw-st { fill: rgba(127,127,127,.12); stroke: rgba(127,127,127,.5); stroke-width: .8; stroke-linejoin: round; transition: fill .4s; }
+.cw-st.on { fill: #c0392b; stroke: var(--page, #111); }
+.cw-us-star { font: 700 15px system-ui, sans-serif; fill: #f5c542; text-anchor: middle; paint-order: stroke; stroke: var(--page, #111); stroke-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .cw-st { transition: none; } }
 @media (max-width: 900px) { .cw-play { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .cw-grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: none; width: 100%; } .cw-sq { aspect-ratio: 1; } .cw-sq input { font-size: 16px; line-height: normal; } .cw-clue-cols { grid-template-columns: 1fr; } .cw-board { align-items: stretch; } }
 .fp-puzzle-btn { background: none; border: 0; padding: 0; margin: 0; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; width: 100%; }
@@ -4847,6 +4852,12 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .tile-split.top.cw-tile-xl { flex: 1; min-height: 0; align-items: stretch; }
 .cw-tile-xl .cw-mini-wrap { position: relative; min-height: 0; }
 .cw-tile-xl .cw-mini { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; } /* fits the space the clues leave, whichever is smaller */
+.cw-tile-left { min-height: 0; overflow: hidden; } /* the clues never stretch the tile, so the grid beside them fits */
+.cw-many .cw-tile-cols { gap: 12px; margin-top: 6px; }
+.cw-tile-xl.cw-many { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; } /* a tall grid needs less width, the clues more */
+.cw-many .cw-tile-clues { gap: 1px; }
+.cw-many .cw-tile-clues li { font-size: 10px; line-height: 1.16; grid-template-columns: 14px minmax(0, 1fr); gap: 4px; }
+.cw-many .cw-tile-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
 .cw-more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .cw-more button { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface, rgba(127,127,127,.06)); }
 .cw-more button:hover, .cw-more button:focus-visible { border-color: #c0392b; }
