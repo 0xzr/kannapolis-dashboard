@@ -22,6 +22,7 @@ marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026
 from __future__ import annotations
 
 import ast
+import contextlib
 import datetime as dt
 import html
 import importlib
@@ -38,6 +39,10 @@ from common import MANUAL, OUT, log, write_json  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 KJ = Path(os.environ.get("KANNAPOLIS_JOBS", ROOT / ".kannapolis-jobs"))
 STALE_DAYS = 7  # a failing employer's last good openings are shown this long, then dropped
+# Atrium, Food Lion and Chick-fil-A Supply catch their own request errors, print this line and hand back whatever they
+# had read, so a timeout looked like "no openings" (Dec. 17, 2026: Chick-fil-A Supply's 2 openings vanished from the
+# Jobs tab). kannapolis-jobs' page_ok() raises instead, "so it's never mistaken for no openings"; this does the same.
+REQUEST_FAILED_RE = re.compile(r"^\s*Request failed\b.*$", re.MULTILINE)
 
 # Same patterns as kannapolis-jobs' --part-time and --evening filters (run.py, which can't be imported
 # here because it also loads the Indeed modules). Keep in step with that file.
@@ -57,11 +62,30 @@ EVENING_RE = re.compile(
 )
 
 
+class _Echo:
+    """The scraper's console output, passed through to the run's log and kept to be read afterwards."""
+
+    def __init__(self, out):
+        self.out, self.text = out, []
+
+    def write(self, s: str) -> int:
+        self.text.append(s)
+        return self.out.write(s)
+
+    def flush(self) -> None:
+        self.out.flush()
+
+
 def harvest(scraper_path: str) -> list[dict]:
     module, cls = scraper_path.rsplit(".", 1)
     scraper = getattr(importlib.import_module(f"scrapers.{module}"), cls)()
+    echo = _Echo(sys.stdout)
+    with contextlib.redirect_stdout(echo):
+        found = list(scraper.fetch(""))
+    if failed := REQUEST_FAILED_RE.search("".join(echo.text)):  # a partial list is not the employer's whole list either
+        raise RuntimeError(f"{failed.group(0).strip()[:160]}: keeping the last list")
     seen, jobs = set(), []
-    for j in scraper.fetch(""):
+    for j in found:
         url = (j.url or "").strip()  # left as the scraper gives it: first_seen is matched by URL
         # Some scrapers hand back raw HTML text (Corning: "Health &amp; Safety"); decoded here so the tab and jobs.rss show "&".
         title = re.sub(r"\s+", " ", html.unescape(j.title or "")).strip()
