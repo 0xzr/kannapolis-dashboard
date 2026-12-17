@@ -42,6 +42,16 @@ def text(s: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
+def show_date(value: str, all_day: bool) -> dt.datetime:
+    # The consumer reads YYYY-MM-DD and an optional local HH:MM. Python
+    # silently fills midnight for a bare date; only an all-day event can
+    # omit the clock without inventing a performance time.
+    if not re.match(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", value):
+        if not all_day or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError("missing date or clock")
+    return dt.datetime.fromisoformat(value)
+
+
 def archive(url: str) -> list[dict]:
     """Accept complete Events Calendar pages only. An exception leaves the prior file intact."""
     seen, shows, totals = set(), {}, {}
@@ -59,6 +69,8 @@ def archive(url: str) -> list[dict]:
             if not str(raw).isdecimal() or totals.setdefault(field, int(raw)) != int(raw):
                 raise RuntimeError(f"Swanee archive has invalid or changing {field}")
         url = page.get("next_rest_url")
+        if url is not None and (not isinstance(url, str) or not url.strip()):
+            raise RuntimeError("Swanee archive has an invalid next page")
         if not page["events"]:
             if url or len(seen) > 1 or totals.get("total") != 0 or totals.get("total_pages", 0) > 1:
                 raise RuntimeError("Swanee archive returned an unconfirmed empty page")
@@ -67,8 +79,9 @@ def archive(url: str) -> list[dict]:
             if not isinstance(row, dict) or not isinstance(row.get("title"), str) or not text(row["title"]):
                 raise RuntimeError("Swanee archive has an incomplete event")
             try:
-                start = dt.datetime.fromisoformat(row["start_date"])
-                if row.get("end_date") and dt.datetime.fromisoformat(row["end_date"]) < start:
+                all_day = str(row.get("all_day")).lower() == "true"
+                start = show_date(row["start_date"], all_day)
+                if row.get("end_date") and show_date(row["end_date"], all_day) < start:
                     raise ValueError
             except (KeyError, TypeError, ValueError) as exc:
                 raise RuntimeError("Swanee archive has an invalid show date") from exc
