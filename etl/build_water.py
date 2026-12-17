@@ -130,11 +130,17 @@ def percentile(value: float | None, p: dict) -> float | None:
 def noaa(cfg: dict) -> dict:
     out = {}
     for lid, c in cfg["NOAA_LAKES"].items():
-        d = json.loads(get(f"{cfg['NOAA_GAUGE_URL']}/{lid}"))
-        obs = d["status"]["observed"]
-        pool = obs["primary"] if obs["primary"] != -999 else None
+        try:
+            d = json.loads(get(f"{cfg['NOAA_GAUGE_URL']}/{lid}"))
+            obs = d["status"]["observed"]
+            pool = obs["primary"] if obs["primary"] != -999 else None
+            below = round(c["full_pool"] - pool, 2) if pool is not None else None
+        except (RuntimeError, ValueError, KeyError, TypeError) as exc:
+            # main reconciles missing configured IDs individually with the saved snapshot.
+            log(f"water: NOAA {lid} unavailable ({exc})")
+            continue
         out[lid] = {"id": lid, "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
-                    "elevation_ft": pool, "full_pool": c["full_pool"], "ft_below_full": round(c["full_pool"] - pool, 2) if pool is not None else None,
+                    "elevation_ft": pool, "full_pool": c["full_pool"], "ft_below_full": below,
                     "at": obs.get("validTime"), "source": "NOAA", "url": f"https://water.noaa.gov/gauges/{lid.lower()}"}
     return out
 
@@ -157,9 +163,13 @@ def cube(cfg: dict) -> tuple[dict, str | None]:
     for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
         cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", row)]
         if len(cells) >= 3 and cells[0] in cfg["CUBE_LAKES"]:
+            try:
+                elevation, below = float(cells[1]), float(cells[2])
+            except ValueError:
+                continue  # A single unavailable row does not invalidate the rest of the table.
             c = cfg["CUBE_LAKES"][cells[0]]
             out[cells[0]] = {"id": cells[0], "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
-                             "elevation_ft": float(cells[1]), "ft_below_full": float(cells[2]), "source": "Cube Hydro Carolinas",
+                             "elevation_ft": elevation, "ft_below_full": below, "source": "Cube Hydro Carolinas",
                              "url": cfg["CUBE_HYDRO_URL"]}
     if not out:
         raise RuntimeError("no reservoirs in the Cube Hydro table")
@@ -192,8 +202,14 @@ def main() -> None:
             stale[name] = (prev.get("checked") or {}).get(name)
             return None
 
+    def incomplete(name, key):
+        if name not in stale:
+            log(f"water: {name} failed (missing reading for {key}); keeping the last reading if available")
+            stale[name] = (prev.get("checked") or {}).get(name)
+
     # City lakes, plus Kannapolis Lake's manual reading.
     got = keep("concord", lambda: city_lakes(cfg))
+    levels = {key.casefold(): level for key, level in got[0].items()} if got else {}
     lakes_prev = {x["key"]: x for x in prev.get("city_lakes", [])}
     city = []
     for key, c in cfg["LAKES"].items():
@@ -204,17 +220,34 @@ def main() -> None:
                          "level": level, "inches": inches(level) if level else None, "updated": kl.get("date"), "manual": True,
                          "status": kl.get("status"), "status_url": kl.get("status_url"), "source": kl.get("source")})
             continue
+        level = levels.get(key.casefold())
+        depth = inches(level) if level else None
+        if depth is None:
+            incomplete("concord", key)
+            if key in lakes_prev and lakes_prev[key].get("inches") is not None:
+                city.append({**lakes_prev[key], "stale": True})
+                continue
         if got:
-            level = got[0].get(key)
             city.append({"key": key, "name": f"Lake {key}" if "/" not in key else "Lake Howell (Coddle Creek)", "lat": c["lat"], "lon": c["lon"],
-                         "hidden": c.get("hidden", False), "level": level, "inches": inches(level) if level else None, "updated": got[1]})
-        elif key in lakes_prev:
-            city.append({**lakes_prev[key], "stale": True})
+                         "hidden": c.get("hidden", False), "level": level, "inches": depth, "updated": got[1] if depth is not None else None})
+
+    def pools(name, provider, configured, readings):
+        saved = {r["id"]: r for r in prev.get("reservoirs", []) if r.get("source") == provider}
+        for lid in configured:
+            row = readings.get(lid)
+            if not row or row.get("elevation_ft") is None:
+                incomplete(name, lid)
+                if lid in saved and saved[lid].get("elevation_ft") is not None:
+                    row = {**saved[lid], "stale": True}
+            if row:
+                yield row
+
     streams = keep("usgs", lambda: usgs(cfg, local_day)) or {k["name"]: {**k, "stale": True} for k in prev.get("streams", [])}
-    catawba = keep("noaa", lambda: noaa(cfg)) or {k["id"]: {**k, "stale": True} for k in prev.get("reservoirs", []) if k.get("source") == "NOAA"}
+    catawba = keep("noaa", lambda: noaa(cfg)) or {}
     cube_got = keep("cube", lambda: cube(cfg))
-    yadkin, cube_at = cube_got if cube_got else ({k["id"]: {**k, "stale": True} for k in prev.get("reservoirs", []) if k.get("source") != "NOAA"}, prev.get("cube_updated"))
-    reservoirs = list(catawba.values()) + list(yadkin.values())
+    yadkin, cube_at = cube_got if cube_got else ({}, prev.get("cube_updated"))
+    reservoirs = [*pools("noaa", "NOAA", cfg.get("NOAA_LAKES", catawba), catawba),
+                  *pools("cube", "Cube Hydro Carolinas", cfg.get("CUBE_LAKES", yadkin), yadkin)]
 
     # Daily history and day-over-day trends.
     # An afternoon retry may lose a source that responded in the morning. Keep
