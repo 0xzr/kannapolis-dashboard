@@ -89,3 +89,27 @@ class CivicPagesTest(unittest.TestCase):
                 calls, records = self.collect(source, [{"value": [FIRST]}, {"value": [SECOND]}, {"value": []}])
                 self.assertEqual(calls, [0, 1, 2])
                 self.assertEqual(len(records), 2)
+
+    def test_rowan_keeps_calendar_and_readable_files_beside_incomplete_ones(self):
+        files = [None, {"type": 3, "fileId": 8}, {"type": "Agenda", "fileId": "pending"},
+                 {"type": "Agenda", "fileId": 71, "sort": "10"},
+                 {"type": "Agenda", "fileId": "72", "sort": 2},
+                 {"type": "Agenda Packet", "fileId": 81}, {"type": "Minutes", "fileId": "82"},
+                 {"type": "Notice", "fileId": 83}]
+        pages = [{"value": [dict(FIRST, publishedFiles=files)]}, {"value": [SECOND]}, {"value": []}]
+        calls, (one, two) = self.collect("county", pages)
+        self.assertEqual(calls, [0, 1, 2])
+        self.assertEqual(one["agenda"], "https://example.org/event/17/files/agenda/72")
+        self.assertEqual((one["packet"], one["minutes"], one["notice"]),
+                         (county.file_url(81), county.file_url(82), county.file_url(83)))
+        self.assertEqual(two["page"], "https://example.org/event/18/files")
+
+    def test_rowan_does_not_link_placeholder_numbers_or_assume_a_list(self):
+        for files in ({"pending": True}, [{"type": "Agenda", "fileId": True},
+                                         {"type": "Agenda Packet", "fileId": -1},
+                                         {"type": "Minutes", "fileId": " "},
+                                         {"type": "Notice", "fileId": 0}]):
+            with self.subTest(files=files):
+                _, rows = self.collect("county", [{"value": [dict(FIRST, publishedFiles=files)]}, {"value": []}])
+                self.assertEqual(len(rows), 1)
+                self.assertTrue(all(rows[0][k] is None for k in ("agenda", "packet", "minutes", "notice")))
