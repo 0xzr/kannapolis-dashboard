@@ -414,19 +414,29 @@ def readable_day(value) -> bool:
 
 
 def main() -> None:
-    def load(name):
-        p = OUT / name
-        return json.loads(p.read_text()) if p.exists() else {}
-    compass, alerts, city = load("compass.json"), load("alerts.json"), load("news.json")
+    unavailable = []
+
+    def load(name, field):
+        # As with individual rows, a bad source must not stop the other newsrooms.
+        # A missing list is not an explicit report of zero stories.
+        try:
+            data = json.loads((OUT / name).read_text())
+        except (OSError, ValueError):
+            data = None
+        if not isinstance(data, dict) or not isinstance(data.get(field), list):
+            unavailable.append(name)
+            return {}
+        return data
+
+    compass = load("compass.json", "posts")
+    alerts = load("alerts.json", "stories")
+    city = load("news.json", "items")
     stories: list[dict] = []
     keys = {}
     skipped = undated = 0
 
     def records(rows, *, city_dates=False, link_title=False):
         nonlocal skipped, undated
-        if not isinstance(rows, list):
-            skipped += 1
-            return
         for row in rows:
             if not isinstance(row, dict):
                 skipped += 1
@@ -538,11 +548,13 @@ def main() -> None:
             stories.append(s)
             indexed[key] = s
         s["pinned"] = pin.get("pinned") or True
+    if unavailable:
+        log(f"frontpage: couldn't read source data in {', '.join(unavailable)}")
     if skipped:
         log(f"frontpage: couldn't read {skipped} source record(s), field(s) or pin(s)")
-        if not stories and (OUT / "frontpage.json").exists():
-            log("frontpage: no usable stories; keeping the last page")
-            return
+    if not stories and (unavailable or skipped or undated) and (OUT / "frontpage.json").exists():
+        log("frontpage: no usable stories; keeping the last page")
+        return
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)
     log(f"frontpage: {len(stories)} stories ({merged} told by more than one newsroom)")
