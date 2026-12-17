@@ -53,6 +53,48 @@ class BookstoreDates(unittest.TestCase):
             dates("February 30 | Incorrect")
         self.assertEqual(dates("December 1 | Finished"), [])
 
+    def test_missing_section_does_not_publish_a_fresh_empty_store_calendar(self):
+        books = "".join(f'<div class="featured-item"><h4><a href="/book/{i}">Book {i}</a></h4></div>'
+                        for i in range(4))
+        previous = {"generated": "2026-12-15", "events": [{"date": "2026-12-24", "closed": True}]}
+        output = {"editions.json": previous}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "editions.json").write_text("{}")
+            for page in ("", "<p>Check back soon</p>", card("December 24, 2026 | 12 pm"),
+                         '<div id="custom-page"></div><footer><p>No upcoming events.</p></footer>',
+                         '<div id="custom-page"><p>Dec. 24 | Christmas Eve Early Closure</p></div>'):
+                with self.subTest(page=page), patch.object(editions, "get", side_effect=[books, page, ""]), \
+                        patch.multiple(editions, MANUAL=folder, log=lambda *_: None,
+                                       write_json=output.__setitem__, kannapolis_today=lambda: dt.date(2026, 12, 16)):
+                    with self.assertRaisesRegex(ValueError, "calendar"):
+                        editions.main()
+                    self.assertIs(output["editions.json"], previous)
+
+    def test_an_explicit_empty_calendar_or_only_finished_events_is_readable(self):
+        today = dt.date(2026, 12, 16)
+        for phrase in ("No upcoming events.", "There are no events scheduled at this time."):
+            body = f'<div id="custom-page"><p><strong>{phrase}</strong></p></div>'
+            self.assertEqual(editions.parse_events(body, today), ([], None))
+        explicit = "<nav>Home</nav><div ID='custom-page'><h2>Events</h2><p>No events scheduled.</p></div>"
+        self.assertEqual(editions.parse_events(explicit, today), ([], None))
+        self.assertEqual(dates("December 15 | Completed"), [])
+        self.assertEqual(dates("Friday Evenings | Knitting"), [(None, None, "Knitting")])
+
+    def test_unrelated_empty_copy_cannot_clear_an_unreadable_or_real_listing(self):
+        today = dt.date(2026, 12, 16)
+        unrelated = ('<FOOTER><div id="custom-page">No upcoming events.</div></FOOTER>',
+                     '<p>Books unavailable</p><section data-id="custom-page">No upcoming events.</section>',
+                     '<p>No upcoming events.</p><div id="custom-page"><p>Calendar not posted.</p></div>',
+                     '<div id="custom-page"><p>No upcoming events at the library.</p></div>',
+                     '<div id="custom-page"><p>No upcoming events.</p>' + card("February 30 | Workshop") + '</div>')
+        for page in unrelated:
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                editions.parse_events(page, today)
+        listing = '<div id="custom-page"><p>No upcoming events.</p>' + card("December 24 | Early Closure | 12 pm") + '</div>'
+        events, _ = editions.parse_events(listing, today)
+        self.assertEqual([(e["date"], e["closed"], e["time"]) for e in events], [("2026-12-24", True, "12 pm")])
+
     def test_utc_midnight_does_not_end_the_day_in_kannapolis(self):
         instant = dt.datetime(2026, 12, 17, 0, 20, tzinfo=dt.timezone.utc)
 

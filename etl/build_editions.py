@@ -118,7 +118,8 @@ def event_span(match: re.Match, today: dt.date) -> tuple[dt.date, dt.date | None
 
 
 def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
-    body = page.split('id="custom-page"', 1)[-1].split("<footer", 1)[0]
+    page = re.split(r"<footer\b", page, maxsplit=1, flags=re.I)[0]
+    body = re.split(r"""<[^>]+\sid\s*=\s*["']custom-page["'][^>]*>""", page, maxsplit=1, flags=re.I)[-1]
     cal = re.search(r'<img[^>]*src="([^"]*calendar[^"]*)"', body, re.I)
     heads = list(re.finditer(r'<p[^>]*>\s*<span[^>]*font-size:\s*18pt[^>]*>(.*?)</span>\s*</p>', body, re.S))
     events = []
@@ -173,6 +174,13 @@ def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
         if not valid:
             raise ValueError("Editions calendar has no readable event dates")
         log(f"editions: couldn't read dates for {invalid} event(s); kept the other listings")
+    if not valid:
+        # Only a positive empty notice (or a calendar of completed events above)
+        # can retire the last closures. A missing section is not a fresh schedule.
+        notice = text(body)
+        if not re.fullmatch(r"(?:(?:upcoming |monthly )?events[:.]?\s+)?(?:there are )?no (?:upcoming )?events"
+                            r"(?: scheduled)?(?: at this time)?[.!]?", notice, re.I):
+            raise ValueError("Editions calendar has no readable events or explicit empty notice")
     events.sort(key=lambda e: (e["date"] is None, e["date"] or ""))
     return events, absurl(cal.group(1)) if cal else None
 
