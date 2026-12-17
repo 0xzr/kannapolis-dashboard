@@ -83,9 +83,14 @@ def date_span(match: re.Match, today: dt.date) -> tuple[dt.date, dt.date]:
 def closings(ls: list[str], today: dt.date) -> list[dict]:
     """ "Tuesday, December 15 – Staff Training" -> {start, end, reason, note}, still to come."""
     out = []
-    block = between(ls, "UPCOMING CLOSINGS", "PRE-ORDER FOOD")
-    # The section's lines can break mid-entry: join, then split at each weekday or month that starts an entry.
-    text = " ".join(re.sub(r"^.*?\bwill be closed on the following days\s*:?\s*", "", x, flags=re.I) for x in block)
+    # The site can put a date on either heading line. Bound the section
+    # before splitting entries, so a date elsewhere cannot become a closing.
+    section = re.search(r"^(?:CCM\s+)?UPCOMING CLOSINGS\b\s*:?\s*(.*?)\s*\b(?:PRE[- ]ORDER FOOD|PANTRY NEEDS)\b",
+                        "\n".join(ls), re.I | re.M | re.S)
+    if not section:
+        raise ValueError("missing pantry calendar section")
+    intro = re.compile(r"^.*?\bwill be closed on the following days\s*:?\s*", re.I)
+    text = " ".join(intro.sub("", line) for line in section[1].splitlines())
     valid = invalid = 0
     for part in re.split(r"(?=\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b(?:\s*-\s*\w+day)?\s*[,–-])|(?<=[a-z)])\s+(?=(?:" + "|".join(m.title() for m in MONTHS) + r")\s+\d)", text):
         m = DATE.search(part)
@@ -100,9 +105,12 @@ def closings(ls: list[str], today: dt.date) -> list[dict]:
         rest = [x.strip() for x in re.split(r"\s+[–-]\s+", part[m.end():].strip(" –-,")) if x.strip()]
         if end >= today:
             out.append({"start": start.isoformat(), "end": end.isoformat(), "reason": rest[0] if rest else "Closed", "note": " – ".join(rest[1:]) or None})
+    # All dated entries may have expired. Missing/unreadable dates are
+    # different: only an explicit empty notice can retire the last copy.
+    empty = r"(?:none|no (?:upcoming |scheduled )?(?:closings|closures)(?: scheduled)?)(?: at this time)?[.!]?"
+    if not valid and not re.fullmatch(empty, text.strip(), re.I):
+        raise ValueError("no readable pantry closure dates")
     if invalid:
-        if not valid:
-            raise ValueError("no readable pantry closure dates")
         log(f"ccm: couldn't read {invalid} closing date(s); kept other entries")
     return out
 
@@ -152,6 +160,7 @@ def main() -> None:
             if i:
                 time.sleep(3)
             pages[k] = lines(get(path))
+        calendar = closings(pages["home"], today)
     except Exception as e:  # keep yesterday's copy
         log(f"ccm: couldn't read cooperativeministry.com ({e}); keeping the last copy")
         prev = OUT / "ccm.json"
@@ -166,7 +175,7 @@ def main() -> None:
         if s["place"].split()[0] not in food_text:
             log(f"ccm: WARNING the Food page no longer lists Samaritan's Table at {s['place']}; check data/manual/ccm.json")
     out = {"generated": today.isoformat(), **manual,
-           "closings": closings(pages["home"], today), "needs": needs(pages["home"]),
+           "closings": calendar, "needs": needs(pages["home"]),
            "hours_text": hours_line(pages["home"]), "mobile_notice": mobile(pages["food"], today),
            "christmas": christmas(pages["home"], pages["christmas"], pages["shoebox"], today)}
     log(f"ccm: {len(out['closings'])} upcoming closings, {len(out['needs']['items'])} pantry needs"
