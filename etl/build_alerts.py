@@ -150,8 +150,10 @@ def hits(xml: bytes) -> list[dict]:
             continue
         note = plain(e.findtext(f"{A}content")).removesuffix("...").strip()
         # Compare actual instants even across the repeated hour in November.
-        rows.append((when.timestamp(), (updated or when).timestamp(), {
+        published, changed = when.timestamp(), (updated or when).timestamp()
+        rows.append((published, changed, {
             "title": title, "url": url, "date": when.date().isoformat(), "excerpt": note,
+            "source_time": max(published, changed), "edited": changed > published,
         }))
     # A genuinely empty feed is normal. Unreadable entries are not a
     # successful empty refresh; use the existing publisher search fallback.
@@ -376,6 +378,34 @@ def save_obit_hits(got: list[dict]) -> None:
         log(f"alerts: {len(by_url) - previous} obituary hit(s) saved for the Obituaries step")
 
 
+def edition_key(url: str) -> tuple:
+    """A correction needs stronger evidence than two articles covering the same story."""
+    u = urllib.parse.urlsplit(url)
+    query = tuple((key, value) for key, value in urllib.parse.parse_qsl(u.query, keep_blank_values=True)
+                  if not key.lower().startswith("utm_") and (key.lower(), value.lower()) != ("outputtype", "amp"))
+    return u.netloc.lower().removeprefix("www."), u.path.rstrip("/"), query
+
+
+def refresh_link(story: dict, link: dict, hit: dict) -> None:
+    """Accept only a newer source edition. Never re-date or re-order the outlets."""
+    version = hit.get("source_time")
+    if version is None:  # local seeds and fallback articles have no precise Atom timestamp
+        return
+    previous = link.get("source_time")
+    if previous is None:
+        # Older snapshots only have the story's day, not a per-outlet timestamp.
+        if hit["date"] < story["date"] or (hit["date"] == story["date"] and not hit.get("edited")):
+            return
+    elif version <= previous:
+        return
+    link.update(title=hit["title"], source_time=version)
+    if link is story["links"][0]:
+        summary = excerpt(hit["excerpt"])
+        if summary or story["title"] != hit["title"]:
+            story["excerpt"] = summary  # never attach stale copy to a corrected headline
+        story["title"] = hit["title"]
+
+
 def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
@@ -410,20 +440,28 @@ def main(seed: list[dict] | None = None) -> None:
         else:
             new.append(h)
     new.sort(key=lambda h: h["date"])  # oldest first: a story's first outlet leads it
-    known = {l["url"] for s in stories for l in s["links"]}
+    known = {edition_key(l["url"]): (s, l) for s in stories for l in s["links"]}
     for h in new:
-        if h["date"] < cutoff or h["url"] in known:
+        if h["date"] < cutoff:
+            continue
+        key = edition_key(h["url"])
+        if key in known:
+            refresh_link(*known[key], h)
             continue
         link = {"outlet": outlet(h["url"]), "url": h["url"], "title": h["title"]}
+        if "source_time" in h:
+            link["source_time"] = h["source_time"]
         match = next((s for s in stories if same_story(s, h)), None)
         if match:
-            if all(l["outlet"] != link["outlet"] for l in match["links"]):
-                match["links"].append(link)
-                match.pop("image_checked", None)  # a new outlet can supply a picture
+            if any(l["outlet"] == link["outlet"] for l in match["links"]):
+                continue
+            match["links"].append(link)
+            match.pop("image_checked", None)  # a new outlet can supply a picture
             match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
         else:
-            stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
-        known.add(h["url"])
+            match = {"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]}
+            stories.append(match)
+        known[key] = match, link
     stories.sort(key=lambda s: s["date"], reverse=True)
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")
