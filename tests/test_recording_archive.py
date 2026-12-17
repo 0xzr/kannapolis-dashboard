@@ -79,3 +79,66 @@ class RecordingArchiveTest(unittest.TestCase):
         current = {TODAY.isoformat(): {"id": 19, "start": "2026-12-14T18:00", "agenda": {"url": "agenda"}}}
         record = collect(TODAY, TODAY, calendar=current)
         self.assertEqual(record["agenda_items"], NEW)
+
+
+class RecordingHandoffTest(unittest.TestCase):
+    CURRENT = [{"section": "Public Hearings", "items": ["Revised hearing"], "files": [None]}]
+    SAVED = [{"section": "Public Hearings", "items": ["Previous hearing"], "files": [None]}]
+
+    def refresh(self, first, second, *, standalone=False, replacement=False):
+        import run_all
+
+        date = TODAY.isoformat()
+        event = {"id": 8, "eventName": "City Council", "startDateTime": date + "T18:00:00Z",
+                 "publishedFiles": [{"fileId": 42, "type": "Agenda"}]}
+        feed = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+            <entry><yt:videoId>example</yt:videoId><title>Council - December 14, 2026</title></entry></feed>"""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def save(name, data):
+                (root / name).write_text(json.dumps(data))
+
+            def calendar(path, params):
+                self.assertEqual(path, "Events")
+                return {"value": [] if params["$skip"] else [event]}
+
+            save("videos.json", {"videos": [{"id": "example", "date": date,
+                                            "agenda": city.file_url(42), "agenda_items": self.SAVED}]})
+            read_calendar = recordings.council_meetings
+
+            def recording_calendar():
+                rows = read_calendar()
+                if replacement:
+                    rows[date]["agenda"]["url"] = city.file_url(43)
+                return rows
+
+            with (patch.multiple(city, OUT=root, get=calendar, write_json=save, kannapolis_today=lambda: TODAY),
+                  patch.multiple(recordings, OUT=root, get=lambda _: feed, write_json=save,
+                                 council_meetings=recording_calendar),
+                  patch.object(city, "agenda_items", side_effect=[first, second]) as read):
+                self.assertEqual(run_all.main(["meetings", "videos"]), 0)
+                entry = json.loads((root / "meetings.json").read_text())["meetings"][0]
+                if not isinstance(first, Exception):
+                    self.assertIn("agenda_items", entry)
+                    self.assertEqual(entry["agenda_items"], first)
+                if standalone:
+                    with patch.object(city, "agenda_items", return_value=second) as read:
+                        self.assertEqual(run_all.main(["videos"]), 0)
+                clip = json.loads((root / "videos.json").read_text())["videos"][0]
+                return clip.get("agenda_items"), read.call_count
+
+    def test_confirmed_agenda_and_withdrawal_cannot_be_undone_by_a_second_lookup_failure(self):
+        for current in (self.CURRENT, None):
+            with self.subTest(current=current):
+                self.assertEqual(self.refresh(current, TimeoutError()), (current, 1))
+
+    def test_an_unsuccessful_calendar_read_still_allows_the_recording_to_retry(self):
+        self.assertEqual(self.refresh(TimeoutError(), self.CURRENT), (self.CURRENT, 2))
+
+    def test_other_refreshes_do_not_reuse_a_calendar_from_an_earlier_run(self):
+        self.assertEqual(self.refresh(self.CURRENT, None, standalone=True), (None, 1))
+
+    def test_changed_agenda_file_is_read_independently(self):
+        self.assertEqual(self.refresh(self.CURRENT, None, replacement=True), (None, 2))
