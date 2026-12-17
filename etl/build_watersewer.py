@@ -12,7 +12,7 @@ with the State's actions on each. If ECHO can't be read, the last record read is
 from __future__ import annotations
 
 import datetime as dt
-import html
+from html.parser import HTMLParser
 import json
 import re
 import urllib.parse
@@ -20,31 +20,68 @@ import urllib.request
 
 from common import MANUAL, OUT, USER_AGENT, log, write_json
 
-SITE = "https://www.kannapolisnc.gov"
+class ReportLinks(HTMLParser):
+    """Read anchor text, including nested labels and entity-escaped links."""
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+        self.links = []
+        self.href = ""
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.href = (dict(attrs).get("href") or "").strip()
+            self.parts = []
+        elif tag == "br" and self.href:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if self.href:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "a" or not self.href:
+            return
+        href, self.href = self.href, ""
+        if href.startswith("#"):
+            return
+        try:
+            target = urllib.parse.urljoin(self.url, href)
+            parsed = urllib.parse.urlsplit(target)
+        except ValueError:
+            return
+        if parsed.scheme in {"http", "https"} and parsed.netloc:
+            label = " ".join("".join(self.parts).split())
+            self.links.append((label, urllib.parse.quote(target, safe=":/?#[]@!$&'()*+,;=%")))
 
 
 def page_links(url: str) -> list[tuple[str, str]]:
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60) as r:
         page = r.read().decode("utf-8", "ignore")
-    out = []
-    for href, label in re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', page, re.S):
-        label = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", label))).strip()
-        href = html.unescape(href)
-        if href.startswith("/"):
-            href = SITE + urllib.parse.quote(urllib.parse.unquote(href), safe="/?=&.-_%")
-        out.append((label, href))
-    return out
+    links = ReportLinks(url)
+    links.feed(page)
+    links.close()
+    return links.links
 
 
 def newer_reports(info: dict, links: list[tuple[str, str]]) -> list[dict]:
     """Reports on the page newer than the snapshot's: a Water Quality Report for a later year, a Wastewater
     Collections Report for a later fiscal year."""
     found = []
-    q = [(int(m.group(1)), h) for l, h in links if (m := re.match(r"(20\d\d) Water Quality Report", l))]
+    q, ww = [], []
+    for label, href in links:
+        if m := re.match(r"(20\d\d) (?:Annual )?(?:Drinking )?Water Quality Report\b", label, re.I):
+            q.append((int(m[1]), href))
+        if m := re.search(r"\bWastewater (?:Annual Collections|Collections System Annual) Report FY "
+                          r"(20\d\d)\s*[-–—]\s*(\d{4}|\d{2})\b", label, re.I):
+            year = int(m[1])
+            if m[2] in (str(year + 1), str(year + 1)[-2:]):
+                ww.append((f"{year}-{str(year + 1)[-2:]}", href))
     if q and max(q)[0] > info["quality"]["year"]:
         y, h = max(q)
         found.append({"what": f"{y} Water Quality Report", "url": h})
-    ww = [(m.group(1), h) for l, h in links if (m := re.search(r"Wastewater Annual Collections Report FY (20\d\d-\d\d)", l))]
     if ww and max(ww)[0] > info["sewer"]["fy"]:
         fy, h = max(ww)
         found.append({"what": f"Wastewater Collections Report FY {fy}", "url": h})
