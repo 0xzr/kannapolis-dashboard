@@ -208,6 +208,15 @@ def pin_key(url: object) -> tuple | None:
     return host, path, tuple(sorted(fields, key=lambda field: field[0]))
 
 
+def readable_day(value) -> bool:
+    """Front-page ordering and event inference both require a real ISO calendar day."""
+    import datetime as dt
+    try:
+        return isinstance(value, str) and dt.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def main() -> None:
     def load(name):
         p = OUT / name
@@ -215,7 +224,26 @@ def main() -> None:
     compass, alerts, city = load("compass.json"), load("alerts.json"), load("news.json")
     stories: list[dict] = []
     keys = {}
-    skipped = 0
+    skipped = undated = 0
+
+    def records(rows, *, city_dates=False, link_title=False):
+        nonlocal skipped, undated
+        if not isinstance(rows, list):
+            skipped += 1
+            return
+        for row in rows:
+            if not isinstance(row, dict):
+                skipped += 1
+                continue
+            if city_dates and not row.get("date"):
+                # City News can show an undated item; ranking and merging cannot.
+                undated += 1
+                continue
+            title = row.get("title")
+            if not readable_day(row.get("date")) or (not link_title and not (isinstance(title, str) and title.strip())):
+                skipped += 1
+                continue
+            yield row
 
     def add(item: dict, sources: list[dict]) -> None:
         nonlocal skipped
@@ -231,9 +259,12 @@ def main() -> None:
             valid.append(source)
         if not valid:
             return
-        if valid[0] is not sources[0]:
+        if valid[0] is not sources[0] or not (isinstance(item["title"], str) and item["title"].strip()):
             # Never attribute a missing lead's headline or image to a surviving outlet.
             item.update(title=valid[0]["title"], dek="", image=None, focus=None, image_from=None, byline=None)
+        elif not isinstance(item["dek"], str):
+            item["dek"] = ""
+            skipped += 1
         sources = valid
         match = next((s for s in stories if same_story(s, {**item, "links": sources})), None)
         if match:
@@ -254,23 +285,18 @@ def main() -> None:
         stories.append({**item, "links": sources, "updated": item["date"]})
 
     # Original reporting first: its headline, summary, picture and byline lead a merged story.
-    for p in compass.get("posts", []):
+    for p in records(compass.get("posts", [])):
         add({"title": p["title"], "date": p["date"], "dek": p.get("subtitle") or "", "image": p.get("image"), "focus": p.get("focus"), "byline": p.get("byline"),
              "kinds": ["reporting"], "kannapolis": bool(p.get("kannapolis")), "column": p.get("column") or bool(COLUMN.match(p["title"])), "service": False},
             [{"outlet": compass.get("name", "The Cabarrus Compass"), "url": p.get("url"), "title": p["title"], "widget": "compass"}])
-    for s in alerts.get("stories", []):
+    for s in records(alerts.get("stories", []), link_title=True):
         if not isinstance(s.get("links"), list) or not s["links"]:
             skipped += 1
             continue
-        add({"title": s["title"], "date": s["date"], "dek": s.get("excerpt") or "", "image": s.get("image"), "focus": s.get("focus"), "image_from": s.get("image_from"), "byline": None,
+        add({"title": s.get("title"), "date": s["date"], "dek": s.get("excerpt") or "", "image": s.get("image"), "focus": s.get("focus"), "image_from": s.get("image_from"), "byline": None,
              "kinds": ["press"], "kannapolis": True, "column": False, "service": False},
             [{**l, "widget": "alerts"} if isinstance(l, dict) else {} for l in s["links"]])
-    undated = 0
-    for n in city.get("items", []):
-        if not n.get("date"):
-            # City News can show an undated item; ranking and merging cannot.
-            undated += 1
-            continue
+    for n in records(city.get("items", []), city_dates=True):
         add({"title": n["title"], "date": n["date"], "dek": n.get("snippet") or "", "image": None, "byline": None,
              "kinds": ["city"], "kannapolis": True, "column": False, "service": bool(SERVICE.search(n["title"]))},
             [{"outlet": "City of Kannapolis", "url": n.get("url"), "title": n["title"], "widget": "news"}])
@@ -307,7 +333,7 @@ def main() -> None:
             continue
         s = indexed.get(key)
         if not s:
-            if not all(isinstance(pin.get(k), str) and pin[k].strip() for k in ("title", "date", "outlet")):
+            if not readable_day(pin.get("date")) or not all(isinstance(pin.get(k), str) and pin[k].strip() for k in ("title", "outlet")):
                 skipped += 1
                 continue
             s = {"title": pin["title"], "date": pin["date"], "dek": "", "image": None, "byline": None, "kinds": ["press"], "kannapolis": True,
@@ -317,7 +343,10 @@ def main() -> None:
             indexed[key] = s
         s["pinned"] = pin.get("pinned") or True
     if skipped:
-        log(f"frontpage: couldn't read {skipped} source link(s) or pin(s)")
+        log(f"frontpage: couldn't read {skipped} source record(s), field(s) or pin(s)")
+        if not stories and (OUT / "frontpage.json").exists():
+            log("frontpage: no usable stories; keeping the last page")
+            return
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)
     log(f"frontpage: {len(stories)} stories ({merged} told by more than one newsroom)")
