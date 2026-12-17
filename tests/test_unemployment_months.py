@@ -31,7 +31,7 @@ def counts(month="M10"):
             (("unemployed", "34"), ("employed", "966"), ("labor_force", "1000"))]
 
 
-def run(batch, previous=PREV, reject=False):
+def run(batch, previous=PREV, reject=False, *, today=dt.date(2026, 12, 31)):
     reply = {"status": "REQUEST_SUCCEEDED", "Results": {"series": batch}}
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -39,7 +39,7 @@ def run(batch, previous=PREV, reject=False):
         path.write_text(json.dumps(previous))
         saved = path.read_bytes()
         logs = []
-        with (patch.multiple(common, OUT=folder, ROOT=folder, log=logs.append, kannapolis_today=lambda: dt.date(2026, 12, 31)),
+        with (patch.multiple(common, OUT=folder, ROOT=folder, log=logs.append, kannapolis_today=lambda: today),
               patch.multiple(labor, OUT=folder, log=logs.append),
               patch.object(labor.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(reply).encode())) as read):
             try:
@@ -50,6 +50,8 @@ def run(batch, previous=PREV, reject=False):
             else:
                 assert not reject, "unexpected publication"
             assert read.call_count == 1
+            body = json.loads(read.call_args.args[0].data)
+            assert body["startyear"] == str(today.year - 2) and body["endyear"] == str(today.year)
             if reject:
                 assert path.read_bytes() == saved, "last good snapshot changed"
             return json.loads(path.read_text()), logs
@@ -135,3 +137,51 @@ class LaborMonthTest(unittest.TestCase):
     def test_lagging_batch_still_detected_when_same_month_national_rate_arrives(self):
         us = labor.AREAS["us"][1]
         run([series([point(period="M09")]), series([point(period="M10")], us)] + counts("M09"), reject=True)
+
+
+class LaborYearBoundary(unittest.TestCase):
+    january = dt.date(2027, 1, 1)
+
+    def area(self, *pairs, key="kannapolis"):
+        return {"id": key, "series": labor.AREAS[key][1],
+                "rates": [{"month": month, "rate": rate} for month, rate in pairs]}
+
+    def test_same_release_keeps_the_comparison_when_the_query_year_changes(self):
+        # No October 2025 reading. October 2024 is still needed by yearChange.
+        archive = self.area(("2024-09", 3.1), ("2024-10", 3.2), ("2024-12", 3.0), ("2025-11", 3.6), ("2026-10", 3.4))
+        prev = {**PREV, "areas": [archive]}
+        batch = [series([point(), point("3.7", "M11", "2025")])]
+        result, _ = run(batch, prev, today=self.january)
+        self.assertEqual(result["areas"][0]["rates"], [
+            {"month": "2024-10", "rate": 3.2}, {"month": "2024-12", "rate": 3.0},
+            {"month": "2025-11", "rate": 3.7}, {"month": "2026-10", "rate": 3.4}])
+        self.assertEqual((result["latest"], result["released"]), ("2026-10", PREV["released"]))
+        repeated, _ = run(batch, result, today=self.january)
+        self.assertEqual(result, repeated)
+
+    def test_prune_by_release_month_and_never_fill_holes_inside_the_request(self):
+        prev = {**PREV, "areas": [self.area(("2024-10", 3.2), ("2024-11", 3.6), ("2025-11", 3.8))]}
+        moved, _ = run([series([point("4.2", "M11")])], prev, today=self.january)
+        self.assertEqual(moved["areas"][0]["rates"], [{"month": "2024-11", "rate": 3.6}, {"month": "2026-11", "rate": 4.2}])
+        latest, _ = run([series([point("4.1", "M01", "2027")])], moved, today=dt.date(2027, 2, 1))
+        self.assertEqual(latest["areas"][0]["rates"], [{"month": "2027-01", "rate": 4.1}])
+
+    def test_only_exact_matching_series_with_fresh_data_can_reuse_history(self):
+        rowan = self.area(("2024-10", 3.1), key="rowan")
+        missing = self.area(("2024-10", 3.2), key="nc")
+        mismatch = {**self.area(("2024-10", 3.3)), "series": "previous series"}
+        prev = {**PREV, "areas": [rowan, None, missing, mismatch]}
+        batch = [series([point()]), series([point("3.6")], rowan["series"])]
+        result, _ = run(batch, prev, today=self.january)
+        rates = {a["id"]: a["rates"] for a in result["areas"]}
+        self.assertEqual(rates["kannapolis"], [{"month": "2026-10", "rate": 3.4}])
+        self.assertEqual(rates["rowan"], [{"month": "2024-10", "rate": 3.1}, {"month": "2026-10", "rate": 3.6}])
+        self.assertEqual(rates["nc"], [])
+
+    def test_bad_history_neither_invents_comparisons_nor_blocks_a_good_read(self):
+        old = self.area(("2024-10", 3.2), ("2024-10", 3.8), ("2024-11", True), ("2024-12", -1), ("2024-13", 4.1))
+        old["rates"].append(None)
+        for prev in ({}, {"areas": None}, {"areas": [old]}, {"areas": [dict(old, rates=None)]}):
+            with self.subTest(prev=prev):
+                result, _ = run([series([point()])], prev, today=self.january)
+                self.assertEqual(result["areas"][0]["rates"], [{"month": "2026-10", "rate": 3.4}])
