@@ -54,19 +54,32 @@ def month(name: str) -> int | None:
 
 
 def parse_range(raw: str, today: dt.date) -> tuple[str | None, str | None]:
-    """'November 19 - December 2' / 'December 3-16' / 'Dec. 17- Jan. 6' -> ISO dates, choosing the year nearest today."""
-    m = re.match(r"\s*([A-Za-z]+)\.?\s+(\d{1,2})\s*[-–]\s*(?:([A-Za-z]+)\.?\s+)?(\d{1,2})", raw)
-    if not m or not month(m.group(1)):
+    """Resolve a listing's printed year first, otherwise infer the nearest start."""
+    m = re.fullmatch(
+        r"\s*([A-Za-z]+)\.?\s+(\d{1,2})(?:(?:\s*,\s*|\s+)(\d{4}))?\s*[-–—]\s*"
+        r"(?:([A-Za-z]+)\.?\s+)?(\d{1,2})(?:(?:\s*,\s*|\s+)(\d{4}))?\s*", raw)
+    if not m:
         return None, None
-    m1, d1 = month(m.group(1)), int(m.group(2))
-    m2 = month(m.group(3) or m.group(1)) or m1
-    d2 = int(m.group(4))
-
-    def nearest(month: int, day: int) -> dt.date:
-        cands = [dt.date(today.year + k, month, day) for k in (-1, 0, 1)]
-        return min(cands, key=lambda d: abs((d - today).days))
-    start = nearest(m1, d1)
-    end = dt.date(start.year + (1 if m2 < m1 else 0), m2, d2)
+    first, d1, y1, last, d2, y2 = m.groups()
+    m1, m2 = month(first), month(last or first)
+    if not m1 or not m2:
+        return None, None
+    rollover = int(m2 < m1)
+    try:
+        if y1 or y2:
+            year = int(y1) if y1 else int(y2) - rollover
+        else:
+            # Rank the years before validating the actual day. A non-leap
+            # neighbor must neither break a leap year nor steal its listing.
+            day = 28 if m1 == 2 and int(d1) == 29 else int(d1)
+            years = range(max(1, today.year - 1), min(9999, today.year + 1) + 1)
+            year = min(years, key=lambda y: abs((dt.date(y, m1, day) - today).days))
+        start = dt.date(year, m1, int(d1))
+        end = dt.date(int(y2) if y2 else year + rollover, m2, int(d2))
+    except ValueError:
+        return None, None
+    if end < start:
+        return None, None
     return start.isoformat(), end.isoformat()
 
 
