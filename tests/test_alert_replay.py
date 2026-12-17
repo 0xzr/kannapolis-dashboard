@@ -193,6 +193,46 @@ class AlertReplayTest(unittest.TestCase):
         self.assertEqual(corrected["title"], "Kannapolis winter concert: Sunday")
         self.assertEqual(corrected["excerpt"], "")
 
+    def test_publication_can_be_recovered_without_replacing_fresher_words(self):
+        provisional = self.item(self.lead, "Sunday", edited=2).replace(
+            f"<published>{self.day}T15:00:00Z</published>", "")
+        for revised in (None, 1, 2):
+            with self.subTest(revised=revised):
+                self.path.write_text('{"stories":[]}')
+                guessed, = self.refresh(provisional)
+                self.assertEqual(guessed["date"], (self.day + dt.timedelta(days=2)).isoformat())
+                earlier = self.item(self.lead, "Sunday", edited=revised).replace("Doors open Sunday.", "Earlier report")
+                restored, = self.refresh(earlier)
+                self.assertEqual(restored["date"], self.day.isoformat())
+                self.assertEqual(restored["excerpt"], "Doors open Sunday.")
+                self.assertEqual(restored["links"][0]["source_time"], guessed["links"][0]["source_time"])
+                self.assertEqual(self.refresh(provisional), [restored])
+
+    def test_an_explicit_date_is_not_backdated_by_an_older_copy_or_another_outlet(self):
+        current, = self.refresh(self.item(self.lead, "Sunday", day=2))
+        self.assertEqual(self.refresh(self.item(self.lead, "Sunday", day=1)), [current])
+        other, = self.refresh(self.item(self.other, "Sunday"))
+        self.assertEqual(other["date"], current["date"])
+
+    def test_an_older_unrelated_issue_cannot_supply_a_provisional_publication_day(self):
+        provisional = self.item(self.lead, "Sunday", edited=2).replace(
+            f"<published>{self.day}T15:00:00Z</published>", "")
+        current, = self.refresh(provisional)
+        self.assertEqual(self.refresh(self.item(self.lead, "Earlier edition")), [current])
+
+    def test_legacy_lead_can_take_a_provably_later_edit_without_guessing_publication(self):
+        story, = self.refresh(self.item(self.lead, "Sunday", day=2))
+        del story["links"][0]["source_time"]
+        self.path.write_text(json.dumps({"stories": [story]}))
+        for change in (self.item(self.lead, "Another issue", day=0, edited=3),
+                       self.item(self.lead, "Sunday", day=0, edited=2)):
+            self.assertEqual(self.refresh(change), [story])
+        edit = self.item(self.lead, "Sunday", day=0, edited=3).replace("Doors open Sunday.", "New arrival times.")
+        revised, = self.refresh(edit)
+        self.assertEqual(revised["date"], story["date"])
+        self.assertEqual(revised["excerpt"], "New arrival times.")
+        self.assertEqual(self.refresh(self.item(self.lead, "Sunday", edited=1)), [revised])
+
     def test_legacy_row_can_accept_a_dated_correction(self):
         story, = self.refresh(self.item(self.lead))
         story["links"][0] = {k: story["links"][0][k] for k in ("title", "url", "outlet")}

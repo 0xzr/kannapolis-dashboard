@@ -469,15 +469,32 @@ def newer_edition(previous: float | None, date: str, hit: dict) -> bool:
 
 
 def refresh_link(story: dict, link: dict, hit: dict) -> None:
-    """Accept only a newer source edition. Never re-date or re-order the outlets."""
-    if link is not story["links"][0] and link.get("source_time") is None:
+    """Update copy and publication evidence separately, without changing the lead outlet."""
+    lead = link is story["links"][0]
+    previous, stamp = link.get("source_time"), hit.get("source_time")
+    if not lead and previous is None:
         # The lead can predate this outlet by days. Without a per-outlet
         # version a replay from the intervening days may undo newer copy.
         return
-    if not newer_edition(link.get("source_time"), story["date"], hit):
-        return
-    link.update(title=hit["title"], source_time=hit["source_time"])
-    if link is story["links"][0]:
+    day = story["date"]
+    same_title = link["title"] == hit["title"]
+    # A dated copy can fill a gap without replacing a newer headline
+    # or summary. Do not backdate a confirmed issue or borrow a secondary's day.
+    if (lead and link.get("date_from_update") is True and not hit.get("date_from_update")
+            and stamp is not None and hit["date"] <= day
+            and (same_title or (previous is not None and stamp >= previous))):
+        story["date"] = hit["date"]
+        link.pop("date_from_update")
+    if not newer_edition(previous, day, hit):
+        # An unversioned lead might have been saved on the edit day.
+        # Only repair matching copy if the edit is provably later than
+        # the entire saved day; its original date remains unverified.
+        if not (lead and previous is None and same_title and hit.get("edited")
+                and hit["date"] < day and stamp is not None
+                and dt.datetime.fromtimestamp(stamp, ZONE).date().isoformat() > day):
+            return
+    link.update(title=hit["title"], source_time=stamp)
+    if lead:
         summary = excerpt(hit["excerpt"])
         if summary or story["title"] != hit["title"]:
             story["excerpt"] = summary  # never attach stale copy to a corrected headline
@@ -597,6 +614,8 @@ def main(seed: list[dict] | None = None) -> None:
             match.pop("image_checked", None)  # a new outlet can supply a picture
             match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
         else:
+            if h.get("date_from_update"):
+                link["date_from_update"] = True  # day is provisional until a publication is supplied
             match = {"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]}
             stories.append(match)
         known[key] = match, link
