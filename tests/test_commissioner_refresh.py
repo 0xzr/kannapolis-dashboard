@@ -109,3 +109,48 @@ class CountyRefreshTest(unittest.TestCase):
     def test_complete_outage_does_not_relabel_the_whole_archive_as_fresh(self):
         with self.assertRaisesRegex(RuntimeError, "no readable external source"):
             build(packets=TimeoutError(), notes=TimeoutError(), clips=TimeoutError())
+
+    def test_a_new_resolution_does_not_drop_minutes_without_packets_or_recordings(self):
+        rows, _ = build(schedule=SCHEDULE[1:], packets={}, clips={}, saved=None)
+        self.assertEqual(list(rows), [FUTURE, PAST])
+        self.assertEqual(rows[PAST]["minutes"], "approved minutes")
+        self.assertEqual(rows[PAST]["kind"], "Meeting")
+        self.assertIsNone(rows[PAST]["time"])
+        self.assertEqual(rows[FUTURE]["time"], "17:30")
+
+    def test_only_reuse_archived_kind_for_the_same_minutes(self):
+        saved = [{"date": PAST, "kind": "Summit", "minutes": "prior minutes", "time": "10:00"}]
+
+        def collect(notes):
+            return build(schedule=SCHEDULE[1:], packets={}, clips={}, saved=saved, notes=notes)[0]
+
+        timed_out = collect(TimeoutError())
+        self.assertEqual(timed_out[PAST]["minutes"], "prior minutes")
+        self.assertEqual(timed_out[PAST]["kind"], "Summit")
+        self.assertIsNone(timed_out[PAST]["time"])
+        self.assertEqual(collect({PAST: "prior minutes"})[PAST]["kind"], "Summit")
+        self.assertEqual(collect(NOTES)[PAST]["kind"], "Meeting")
+        self.assertNotIn(PAST, collect({}))
+
+    def test_archival_minutes_cannot_invent_upcoming_dates_or_extend_retention(self):
+        first = DAY - dt.timedelta(days=county.KEEP_DAYS)
+        notes = {first.isoformat(): "at cutoff", (first - dt.timedelta(days=1)).isoformat(): "too old",
+                 "2026-02-30": "impossible", "2026-10-07": " ", "2026-07-01": None,
+                 DAY.isoformat(): "today", "2026-12-26": "unknown", FUTURE: "not yet approved"}
+        rows, _ = build(schedule=SCHEDULE[1:], packets={}, clips={}, saved=None, notes=notes)
+        self.assertEqual(list(rows), [FUTURE, first.isoformat()])
+        self.assertEqual(rows[first.isoformat()]["minutes"], "at cutoff")
+        self.assertIsNone(rows[FUTURE]["minutes"])
+
+    def test_today_can_still_link_minutes_on_a_known_meeting(self):
+        today = DAY.isoformat()
+        rows, _ = build(schedule=[{"date": today}], packets={}, clips={}, saved=None, notes={today: "today"})
+        self.assertEqual(rows[today]["minutes"], "today")
+
+    def test_empty_rss_links_do_not_turn_into_the_folder_url(self):
+        def feed(folder):
+            if folder == county.MINUTES_ROOT:
+                return [("2026", "index?startid=42")]
+            return [("BC 2026 10 07 Summit", ""), ("BC 2026 07 01 Summit", "july.pdf")]
+        with patch.object(county, "rss_items", feed):
+            self.assertEqual(county.minutes({2026}), {"2026-07-01": county.WL + "/july.pdf"})
