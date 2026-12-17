@@ -45,8 +45,26 @@ EVENTS = re.compile(r"(?:upcoming\s+)?events\b\s*:?\s*", re.I)
 NO_EVENTS = r"no (?:upcoming )?events(?: scheduled)?(?: at this time)?"
 EMPTY_CALENDAR = re.compile(rf"(?:{NO_EVENTS}|none|nothing scheduled)[.!]?", re.I)
 
-DATE_LABEL = re.compile(r"\d{1,2}/\d{1,2}\b")
+DATE_LABEL = re.compile(r"\d{1,2}/\d{1,2}(?:/\d{2}(?:\d{2})?)?\b")
 FOOTER = re.compile(r"\b(?:We hope you|Made for Neighbors)\b", re.I)
+
+# Some pages use plain paragraphs instead of section headings. Only
+# recognize standalone section labels, not words inside a dated title.
+SECTION_LABEL = re.compile(
+    r"(?:private (?:events|parties)|reservations|(?:our )?history|(?:store |holiday )?hours|"
+    r"contact(?: us)?|visit us(?: soon)?|(?:deli )?menu)\s*:?", re.I
+)
+ROW_END = re.compile(r"</(?:p|li)\s*>|<br\b[^>]*>", re.I)
+
+
+def calendar_text(blocks: list[str]) -> str:
+    rows = []
+    for block in blocks:
+        if SECTION_LABEL.fullmatch(block) and not (rows and DATE_LABEL.fullmatch(rows[-1])):
+            break
+        if block:
+            rows.append(block)
+    return FOOTER.split(" ".join(rows), maxsplit=1)[0].strip()
 
 
 def event_section(page: str) -> str:
@@ -62,19 +80,39 @@ def event_section(page: str) -> str:
             # A semantic heading can have its own wrapper immediately before
             # a block of paragraphs or list items. Do not cross to bare date
             # text in an adjacent div or from an incidental paragraph label.
-            if re.search(r"<div\b[^>]*>\s*$", page[:label.start()], re.I):
-                structured = r"(?=(?:<div\b[^>]*>\s*)+<(?:p|ul|ol|li|h[1-6])\b)"
-                after = re.sub(r"^\s*</div\s*>\s*" + structured, "", after, count=1, flags=re.I)
+            structured = r"(?=(?:<div\b[^>]*>\s*)+<(?:p|ul|ol|li|h[1-6])\b)"
+            wraps = re.match(r"(?:\s*</div\s*>)+\s*" + structured, after, re.I)
+            if wraps:
+                count = wraps[0].count("<")
+                before = re.split(r"<div\b[^>]*>", page[:label.start()], flags=re.I)
+                if len(before) > count and not any(s.strip() for s in before[-count:]):
+                    after = after[wraps.end():]
             body = after
             for boundary in re.finditer(rf"{heading}|{frame}", after, re.I | re.S):
                 subheading = re.match(r"<h([1-6])\b", boundary[0], re.I)
                 if (subheading and subheading[1] > label[0][2]
-                        and re.fullmatch(r"\d{1,2}/\d{1,2}(?:/\d{2}(?:\d{2})?)?", text(boundary[0]))):
+                        and DATE_LABEL.fullmatch(text(boundary[0]))):
                     continue
                 body = after[:boundary.start()]
                 break
-            # Read direct paragraphs or one complete wrapper. A wrapper may
-            # contain one div per occurrence; the next sibling isn't part of it.
+            # Repeated single-row blocks are siblings. Don't cross from
+            # a whole calendar wrapper into a neighboring section.
+            single = re.compile(
+                r"\s*(<div\b[^>]*>)\s*<p\b[^>]*>((?:(?!</?(?:p|div)\b).)*)</p\s*>\s*</div\s*>",
+                re.I | re.S,
+            )
+            rows, pos, wrapper = [], 0, ""
+            while row := single.match(body, pos):
+                value = text(row[2])
+                if not DATE_LABEL.match(value) or len(DATE_LABEL.findall(value)) != 1 or ROW_END.search(row[2]):
+                    break
+                if rows and row[1] != wrapper:
+                    break
+                rows.append(value)
+                wrapper, pos = row[1], row.end()
+            if rows:
+                return calendar_text(rows)
+
             level = 0
             for tag in re.finditer(r"</?div\b[^>]*>", body, re.I):
                 if not level and (tag[0].startswith("</") or text(body[:tag.start()])):
@@ -84,7 +122,7 @@ def event_section(page: str) -> str:
                 if not level:
                     body = body[:tag.end()]
                     break
-            body = FOOTER.split(text(body), maxsplit=1)[0].strip()
+            body = calendar_text([text(b) for b in ROW_END.split(body)])
             if DATE_LABEL.match(body) or EMPTY_CALENDAR.fullmatch(body):
                 return body
 
@@ -96,11 +134,10 @@ def event_section(page: str) -> str:
 
     page = re.sub(r"<div\b[^>]*>((?:(?!</?(?:p|li|div)\b).)*)</div\s*>", label_div, page, flags=re.I | re.S)
     for section in re.split(rf"{heading}|{frame}|</?div\b[^>]*>", page, flags=re.I | re.S):
-        blocks = [text(b) for b in re.split(r"</(?:p|li)\s*>|<br\b[^>]*>", section, flags=re.I)]
+        blocks = [text(b) for b in ROW_END.split(section)]
         for i, block in enumerate(blocks):
             if label := EVENTS.match(block):
-                rest = " ".join([block[label.end():], *blocks[i + 1:]])
-                body = FOOTER.split(rest, maxsplit=1)[0].strip()
+                body = calendar_text([block[label.end():], *blocks[i + 1:]])
                 if DATE_LABEL.match(body) or EMPTY_CALENDAR.fullmatch(body):
                     return body
     standalone = text(page)
