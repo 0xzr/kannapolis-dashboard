@@ -237,7 +237,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-550 sources, generated from `data/manual/sources.csv`.
+552 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -791,6 +791,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Cabarrus County GIS: Street Centerlines (State Town's streets and map)](https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Cabarrus_County_Centerlines/MapServer/1) | Cabarrus County | ArcGIS REST service | State Town's street names (the official spellings) and the lines on its map; read Dec. 16, 2026 |
 | [Wikipedia: the states' articles (one per clue, linked by clue in the window)](https://en.wikipedia.org/wiki/U.S._state) | Wikipedia | Web page | State Town's clues, each from its state's article introduction; read Dec. 16, 2026 |
 | [U.S. Census Bureau TIGERweb: States (State Town's map of the states)](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0) | U.S. Census Bureau | ArcGIS REST service | The 48 contiguous states' outlines, simplified; read Dec. 16, 2026 |
+| [Lamb Funeral Home: obituary of Ulysses "Chad" Coleman Jr. (died Dec. 12, 2026)](https://www.lambfh.com/obituary/ulysses-chad-coleman-jr) | Lamb Funeral Home (Concord, N.C.) | Web page | A Kannapolis-roots obituary (he worked at Pillowtex until its closing): name, dates, age, photo and services entered by hand from Brad's saved copy of the page (Dec. 17, 2026); the connection quoted from it |
+| [Lamb Funeral Home: obituary of Terrence Donnell Garland (died Dec. 13, 2026)](https://www.lambfh.com/obituary/terrence-garland) | Lamb Funeral Home (Concord, N.C.) | Web page | A Kannapolis-family obituary (a sister of Kannapolis named in the survivors): name, dates, age, photo and balloon release entered by hand from Brad's saved copy of the page (Dec. 17, 2026); the connection quoted from it |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
