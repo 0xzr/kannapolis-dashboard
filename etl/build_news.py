@@ -138,8 +138,9 @@ def published_markup(page: str) -> str:
     """Ignore editorial comments and inert templates before splitting cards."""
     parts = []
     start = depth = 0
-    # Template-like text inside a raw-text block is not an opening tag.
-    markers = r"<!--.*?-->|<(?P<raw>script|style)\b[^>]*>.*?</(?P=raw)\s*>|</?template\b[^>]*>"
+    # Title and textarea content is text too: an example mentioning a
+    # template element there does not open or close a real template.
+    markers = r"<!--.*?-->|<(?P<raw>script|style|title|textarea)(?=[\s>])[^>]*>.*?</(?P=raw)\s*>|</?template\b[^>]*>"
     for marker in re.finditer(markers, page, re.I | re.S):
         if not depth:
             parts.append(page[start:marker.start()])
