@@ -134,6 +134,49 @@ class ProvisionsRefreshTest(unittest.TestCase):
 class ProvisionsSectionTest(unittest.TestCase):
     saved = [{"date": "2026-12-25", "title": "CLOSED"}]
 
+    def test_heading_in_its_own_wrapper_can_label_the_next_body(self):
+        source = ("<div><h5><span><span>EVENTS</span></span></h5></div><!--/$--><!--$-->"
+                  "<div><p><span><span>12/11 Andy Vaught Live Music<br>"
+                  "12/12 Grinch &amp; Santa Photos</span></span></p></div>")
+        result = refresh(source, previous=self.saved)
+        self.assertEqual(result["events"], [
+            {"date": "2026-12-11", "title": "Andy Vaught Live Music"},
+            {"date": "2026-12-12", "title": "Grinch & Santa Photos"},
+        ])
+        self.assertEqual(result["special"], [])
+
+    def test_one_adjacent_body_can_hold_multiple_wrapped_rows(self):
+        source = ("<div class='title'><h2>EVENTS</h2></div> <div>"
+                  "<div><p>12/19 Contest</p></div><div><p>12/24 CLOSED</p></div></div>")
+        for tail in ["", "<div><p>12/30 CLOSED</p></div>", "<section>12/30 CLOSED</section>"]:
+            with self.subTest(tail=tail):
+                result = refresh(source + tail, previous=self.saved)
+                self.assertEqual(result["events"], [{"date": "2026-12-19", "title": "Contest"},
+                                                    {"date": "2026-12-24", "title": "CLOSED"}])
+                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True}])
+
+    def test_subordinate_date_headings_belong_to_the_calendar(self):
+        source = "<h2>Events</h2><h3>12/24</h3><p>CLOSED</p>"
+        for tail in ["", "<h3>Private parties</h3><p>12/30 CLOSED</p>", "<h2>12/30</h2><p>CLOSED</p>"]:
+            with self.subTest(tail=tail):
+                result = refresh(source + tail, previous=self.saved)
+                self.assertEqual(result["events"], [{"date": "2026-12-24", "title": "CLOSED"}])
+        result = refresh(source + "<h3><span>12/26/26</span></h3><p>Art Fair</p>", previous=self.saved)
+        self.assertEqual([e["title"] for e in result["events"]], ["CLOSED", "Art Fair"])
+
+    def test_an_unrelated_wrapper_cannot_claim_a_date(self):
+        for source in [
+            "<div><h2>EVENTS</h2></div><div>12/30 CLOSED</div>",
+            "<div><h2>EVENTS</h2></div><div>No events scheduled</div>",
+            "<div><p>Other dates</p><h2>EVENTS</h2></div><div>12/30 CLOSED</div>",
+            "<div><h2>EVENTS</h2></div><div>Loading</div><div>12/30 CLOSED</div>",
+            "<div><h2>EVENTS</h2></div><div><h3>Reservations</h3>12/30 CLOSED</div>",
+            "<div><h2>EVENTS</h2></div><section>12/30 CLOSED</section>",
+            "<div><h2>EVENTS</h2></div><p>Loading</p><div>12/30 CLOSED</div>",
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(refresh(source, previous=self.saved)["events"], self.saved)
+
     def test_only_dates_owned_by_the_events_section_apply(self):
         listed = [{"date": "2026-12-19", "title": "Quartet"}]
         for page in [
