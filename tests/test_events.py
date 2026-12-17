@@ -38,10 +38,11 @@ def county(start, end, title="New Year's Eve", earlier="19:00", later="01:00"):
             "venue": "Studio", "from": earlier, "to": later}
 
 
-def build(items, county_events=(), closures=()):
+def build(items, county_events=(), closures=(), holidays=()):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "parks.json").write_text(json.dumps({"holiday": {"weather_closed": closures}}))
+        holiday = {"weather_closed": closures, "closed": holidays, "place": "Village Park, 100 Main Street"}
+        (path / "parks.json").write_text(json.dumps({"holiday": holiday}))
         (path / "explore.json").write_text(json.dumps({"events": county_events}))
         with patch.multiple(events, MANUAL=path, OUT=path, fetch=lambda: rss(items)), \
                 patch.object(events, "write_json") as save:
@@ -109,6 +110,35 @@ class EventTest(unittest.TestCase):
         result = build([cancel], [county("2026-12-17", "2026-12-17", "Craft Night")])
         self.assertEqual(result["explore_count"], 0)
         self.assertTrue(result["events"][0]["canceled"])
+
+    def test_matching_city_dates_do_not_remove_other_county_days(self):
+        craft = county("2026-12-17", "2026-12-19", "Kannapolis Craft Night", "17:30", "19:30")
+        for overlap in (17, 18, 19):
+            for canceled in (True, False):
+                with self.subTest(overlap=overlap, canceled=canceled):
+                    data = build([entry(f"2026-12-{overlap}", "Craft Night", canceled=canceled)], [craft])
+                    rest = [f"2026-12-{day}" for day in (17, 18, 19) if day != overlap]
+                    self.assertEqual(data["explore_count"], 1)
+                    row = next(r for r in data["events"] if r.get("source") == "explore")
+                    self.assertEqual((row["dates"], row["count"]), (rest, 2))
+                    self.assertEqual((row["start"], row["end"]), (rest[0] + "T17:30", rest[-1] + "T17:30"))
+                    self.assertEqual(row["duration_min"], 120)
+                    self.assertEqual(row["recurrence"], events.summarize([dt.date.fromisoformat(d) for d in rest], True))
+
+    def test_supplementary_listing_cannot_reopen_the_citys_light_show(self):
+        lights = dict(county("2026-12-23", "2026-12-26", "Kannapolis Celebration of Lights", "17:30", "21:00"),
+                      venue="Village Park")
+        studio = dict(lights, venue="Art Studio")
+        for city in ([entry("2026-12-22", "Open studio")], [entry("2026-12-23")]):
+            with self.subTest(city_lists_first=city[0]["day"]):
+                data = build(city, [lights], closures=[{"date": "2026-12-26", "why": "rain"}],
+                             holidays=["2026-12-24", "2026-12-25"])
+                expected = ["2026-12-23"] if city[0]["day"] != "2026-12-23" else []
+                rows = [r for r in data["events"] if r.get("source") == "explore"]
+                self.assertEqual([d for row in rows for d in row["dates"]], expected)
+        independent = build([entry("2026-12-22", "Open studio")], [studio],
+                            closures=[{"date": "2026-12-26", "why": "rain"}], holidays=["2026-12-24"])
+        self.assertEqual(independent["events"][-1]["count"], 4)
 
     def test_weather_closures_recompute_counts_and_recurrence_including_the_last_date(self):
         result = build([entry(f"2026-12-{n}") for n in (17, 18, 19)],
