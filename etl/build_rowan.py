@@ -18,7 +18,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from build_meetings import clean_title  # canceled-meeting titles, as CivicClerk writes them
+from build_meetings import clean_title, event_pages  # canceled-meeting titles, as CivicClerk writes them
 from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
 
 API = "https://rowancountync.api.civicclerk.com/v1"
@@ -112,14 +112,10 @@ def main() -> None:
     portal = info["portal"]
     today = dt.date.today()
     lo, hi = (today - dt.timedelta(days=PAST_DAYS)).isoformat(), (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
-    events, skip = [], 0
-    while skip < 1000:  # CivicClerk sends 15 events a page, whatever $top asks
-        page = get("Events", {"$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z and categoryName eq '{CATEGORY}'",
-                              "$orderby": "startDateTime desc", "$skip": skip}).get("value", [])
-        if not page:
-            break
-        events += page
-        skip += len(page)
+    events = event_pages(get, {
+        "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z and categoryName eq '{CATEGORY}'",
+        "$orderby": "startDateTime desc",
+    }, limit=1000)
     meetings = []
     for ev in events:
         if not ev.get("isPublished", True) or ev.get("isDeleted"):
