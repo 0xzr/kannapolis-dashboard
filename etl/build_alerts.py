@@ -24,6 +24,7 @@ import xml.etree.ElementTree as ET
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from build_news import RELEASE as CITY_RELEASE
 from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
 
 # Approved by Brad, 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added);
@@ -234,6 +235,10 @@ def page_key(url: str) -> tuple[str, str]:
     """An outlet's story by its own address, without the section path: Queen City News files one story under two
     sections (/news/heartwarming-news/<slug>/ and /news/u-s/north-carolina/kannapolis/<slug>/), each headlined
     differently."""
+    # A City release slug may change or be reused. Keep the
+    # numeric identity already used by the City News collector.
+    if release := CITY_RELEASE.match(url):
+        return "kannapolisnc.gov", f"news/ID/{int(release[1])}"
     u = urllib.parse.urlparse(url)
     parts = [p for p in u.path.split("/") if p]
     return (u.netloc.lower().removeprefix("www."), parts[-1] if parts else url)

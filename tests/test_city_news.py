@@ -53,6 +53,34 @@ class CityNewsTest(unittest.TestCase):
         expected = ["Kannapolis park 1", "Kannapolis park 2", "Kannapolis park 3"]
         self.assertEqual([a["title"] for a in news.parse(raw)], expected)
 
+    def test_two_dated_releases_keep_their_own_links_despite_identical_slugs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def write(name, data):
+                (root / name).write_text(json.dumps(data))
+
+            raw = article(1, "12/03/2026") + article(2, "12/04/2026")
+            with patch.object(news, "fetch", return_value=raw), patch.object(news, "write_json", write):
+                news.main()
+            with patch.multiple(frontpage, OUT=root, MANUAL=root, write_json=write):
+                frontpage.main()
+            releases = json.loads((root / "news.json").read_text())["items"]
+            self.assertEqual(len(releases), 2)
+            stories = json.loads((root / "frontpage.json").read_text())["stories"]
+            self.assertEqual([(s["title"], s["date"], s["links"][0]["url"]) for s in stories],
+                             [(n["title"], n["date"], n["url"]) for n in releases])
+
+    def test_a_slug_change_cannot_split_the_same_numbered_release(self):
+        def link(path):
+            return {"title": "City update", "outlet": "City of Kannapolis",
+                    "url": "https://www.kannapolisnc.gov/news/ID/" + path}
+
+        story = {"title": "City update", "date": "2026-12-01", "links": [link("7/notice")]}
+        for path, expected in [("7/revised-notice", True), ("007?archive=1", True), ("8/notice", False)]:
+            with self.subTest(path=path):
+                other = {"title": "City update", "date": "2026-12-02", "links": [link(path)]}
+                self.assertEqual(frontpage.same_story(story, other), expected)
+
     def test_an_undated_city_release_does_not_block_other_stories(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
