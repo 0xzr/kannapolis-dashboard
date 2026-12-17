@@ -29,6 +29,11 @@ CODE = re.compile(r"\s*\((KAN|AFT|CON|HAR|MID|MTP)\)\s*$")
 CLOSURE = re.compile(
     r"\b(?:CLOSED(?![\s-]+CAPTION(?:S|ING|ED)?\b)|CLOSURE|CLOS(?:ES?|ING)(?=\s+(?:AT|EARLY|FOR|TODAY|TOMORROW)\b|$))\b", re.I
 )
+# A signup deadline can use the same words as a change to public hours.
+REGISTRATION_SUBJECT = re.compile(
+    r"\b(?:registrations?|sign[- ]?ups?)(?:\s*[:–—-])?"
+    r"(?:\s+(?:is|are|has|have|will|be|been|already|now))*\s*$", re.I
+)
 # Audience, from the calendar's categories (an event can be for several).
 AUDIENCES = [
     ("kids", "Kids", {"Children", "Babies (Ages 0-Walking)", "Toddlers (Walking to 3 years)", "Preschool", "Ages 3-5",
@@ -110,7 +115,11 @@ def event_details(ev: dict) -> tuple[str, set[str], bool]:
     title = CODE.sub("", text(ev["title"]))
     cats = {html.unescape(c["name"]) for c in ev.get("categories", [])}
     # "ALL LIBRARIES CLOSED", "ALL LIBRARIES CLOSE AT 5PM": notices, not programs.
-    return title, cats, bool(CLOSURE.search(title)) and not cats - {"Special Events"}
+    # Check each predicate separately: a real closure in the same title still counts.
+    closure = not (cats - {"Special Events"}) and any(
+        not REGISTRATION_SUBJECT.search(title, 0, m.start()) for m in CLOSURE.finditer(title)
+    )
+    return title, cats, closure
 
 
 def calendar_range(start: dt.date, end: dt.date, budget: int, *, historical: bool = False) -> tuple[list[dict], int]:
