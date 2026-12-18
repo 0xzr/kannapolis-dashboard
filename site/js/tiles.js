@@ -421,7 +421,7 @@ export function tileDefs(data, COLORS) {
         const rows = (evs, n, o = {}) => h("ul", { class: "lib-evs mini", role: "list" }, evs.slice(0, n).map((e) => libRow(library, e, { compact: true, ...o })));
         const search = libSearch(library, { compact: true, id: `lib-q-${size}` });
         const label = (t) => h("div", { class: "mini-head" }, t);
-        if (size === "s") return h("div", { class: "tile-body" }, top, search, rows(local, 1));
+        if (size === "s") return h("div", { class: "tile-body" }, top, search, rows(local, 2)); // the second shows on a phone, in place of the search box
         if (size === "m") return h("div", { class: "tile-body" }, top, search, libStatus(library), rows(local, 1));
         if (size === "l") return h("div", { class: "tile-body" }, top, search, libStatus(library), libClosed(library, { compact: true }), label("Next in Kannapolis"), rows(local, 5));
         const col = (code) => h("div", {}, label(`${library.branches[code].short} (${code})`), rows(libUpcoming(library, { branch: code }), 5, { badge: false }));

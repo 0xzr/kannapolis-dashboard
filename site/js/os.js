@@ -1028,7 +1028,11 @@ export function openFromHash() {
   // at the address a shared link gives (/#events), so closing it leaves Home at /
   const own = document.querySelector('meta[name="kdash-open"]')?.content;
   if (own && windows.has(own) && !location.hash) { history.replaceState(null, "", `/${location.search}#${own}`); }
-  const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
+  let [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
+  // A window that comes and goes: a shared link to it opens its standing neighbor while it's gone (Dec. 18, 2026: the
+  // Council Meeting window exists only while an agenda is posted, and most of its opens come from shared links)
+  const STAND_IN = { councilmeeting: "council" };
+  if (!windows.has(id) && windows.has(STAND_IN[id])) { id = STAND_IN[id]; part = null; }
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
     if (part) windows.get(id).part?.(decodeURIComponent(part));
