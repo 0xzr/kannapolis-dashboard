@@ -150,7 +150,10 @@ export function buildGemTile(gem, size, top) {
     // Arm first: if midnight passes during construction, either the
     // lineup already reflects it or the pending check will redraw it.
     if (size === "s") watchOpening(gem, tile, draw);
-    const { now, next } = gemLineup(gem);
+    const { now, next: films, specials } = gemLineup(gem);
+    // Coming soon: the next films and the special screenings (Christmas matinees) by start date; no heading when empty
+    const next = [...films, ...specials.filter((f) => f.start)].sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+    const soonHead = (cls) => (next.length ? h("div", { class: cls }, "Coming soon") : null);
     const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, poster(now, ps),
       h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", rating(now), " ", tomato(now.rt)),
         h("div", { class: "tile-meta" }, whenText(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
@@ -161,12 +164,12 @@ export function buildGemTile(gem, size, top) {
     }
     if (size === "m") {
       return fill(tile, top,
-        h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
+        h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [soonHead("mini-head bb-mh"), next.length ? nextList(2) : null]), ticketsButton(gem, "Tickets"))));
     }
     if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
       const nb = nowBlock("md");
       (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
-      return fill(tile, top, nb, timer, h("div", { class: "mini-head" }, "Coming soon"), nextList(3));
+      return fill(tile, top, nb, timer, soonHead("mini-head"), next.length ? nextList(3) : null);
     }
     return fill(tile, top,
       h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
