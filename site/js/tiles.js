@@ -708,8 +708,19 @@ export function tileDefs(data, COLORS) {
         const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, gemPoster(now, ps),
           h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", gemRating(now), " ", tomato(now.rt)),
             h("div", { class: "tile-meta" }, gemWhen(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
-        const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
-          h("li", {}, h("span", { class: "mini-date" }, f.start ? new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : f.dates || ""), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
+        // A special with a schedule ("12 p.m. Dec. 21 - Elf", from the Gem's listing) becomes one row per screening, with
+        // that film's Rotten Tomatoes score (its extras); anything else is one row on its start date.
+        const md = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const rows = next.flatMap((f) => {
+          const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
+          if (!shows.length) return [{ date: f.start ? md(f.start) : f.dates || "", label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+          return shows.map(([, time, mon, day, film]) => {
+            const x = (f.extras || []).find((e) => film.includes(e.film));
+            return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
+          });
+        });
+        const nextList = (n) => h("ul", { class: "mini-list" }, rows.slice(0, n).map((r) =>
+          h("li", {}, h("span", { class: "mini-date" }, r.date), h("span", {}, r.label, r.time ? h("small", { class: "tile-meta" }, ` · ${r.time}`) : null, r.rt ? [" ", tomato(r.rt)] : null))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
         if (size === "m") {
           const timer = gemCountdown(gem, { mini: true });
@@ -719,7 +730,7 @@ export function tileDefs(data, COLORS) {
         if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
           const nb = nowBlock("md");
           (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
-          return h("div", { class: "tile-body" }, ...top, nb, gemCountdown(gem, { compact: true }), soonHead("mini-head"), next.length ? nextList(3) : null);
+          return h("div", { class: "tile-body" }, ...top, nb, gemCountdown(gem, { compact: true }), soonHead("mini-head"), next.length ? nextList(5) : null);
         }
         return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
