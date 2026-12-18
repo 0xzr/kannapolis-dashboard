@@ -7,6 +7,7 @@ import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse,
 import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startReloadCheck } from "./reload.js";
+import { initHomeScreen } from "./homescreen.js";
 import { renderWeather } from "./sections/weather.js";
 import { renderPolice } from "./sections/police.js";
 import { renderFire } from "./sections/fire.js";
@@ -34,6 +35,7 @@ import { renderCrossword, shownPuzzle } from "./sections/crossword.js";
 import { renderSlide, shownSlide } from "./sections/slide.js";
 import { oldArmor, renderOldArmor } from "./sections/oldarmor.js";
 import { renderGirlGrind } from "./sections/girlgrind.js";
+import { renderEatCakes } from "./sections/eatcakes.js";
 import { renderVv } from "./sections/venividivici.js";
 import { renderDouglas } from "./sections/douglas.js";
 import { renderGaelic } from "./sections/gaelic.js";
@@ -127,7 +129,7 @@ function main() {
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
-    swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), made: load("made.json", { optional: true }),
+    swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), eatcakes: load("eatcakes.json", { optional: true }), made: load("made.json", { optional: true }),
     editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
@@ -203,6 +205,7 @@ function main() {
   if (D.stocks?.companies?.length) win("stocks", { title: "KANDEX", icon: "growth", color: "var(--icon-3)", render: () => renderStocks(D.stocks) });
   if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads) });
   if (D.gaelicalley) win("gaelicalley", { title: "Gaelic Alley Irish Pub", icon: "mug", color: D.gaelicalley.color, render: () => renderGaelic(D.gaelicalley) });
+  if (D.eatcakes) win("eatcakes", { title: "Eat Cakes Bakery", icon: "cake", color: D.eatcakes.color, render: () => renderEatCakes(D.eatcakes) });
   if (D.girlgrind) win("girlgrind", { title: "Girl Grind Beverage Co.", icon: "cup", color: D.girlgrind.color, render: () => renderGirlGrind(D.girlgrind) });
   if (D.douglas) win("douglas", { title: "Douglas Vineyards", icon: "wine", color: D.douglas.color, render: () => renderDouglas(D.douglas) });
   if (D.venividivici) win("venividivici", { title: "Veni Vidi Vici Cafe", icon: "cup", color: D.venividivici.color, render: () => renderVv(D.venividivici) });
@@ -288,6 +291,7 @@ function main() {
   renderHome();
   openFromHash();
   startReloadCheck(); // a tab left open picks up a newer build when you come back to it
+  initHomeScreen(); // iPhone and iPad: how to put the site on the Home Screen (homescreen.js)
 
   // Rider Transit: live bus positions and alerts (every 30 s while the page is visible).
   if (D.transit) startTransitLive(D.transit);
