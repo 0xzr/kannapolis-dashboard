@@ -120,6 +120,7 @@ function eventExtras(e, inc) {
           h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(cam.n))),
         h("figcaption", {}, `Camera ${cam.n} · ${cameraLabel(cam.cam)} · ${near(cam.mi)}`)) : null,
       sg.map((m) => h("figure", { class: "led-fig ic-ex-sign" }, ledSign(m), h("figcaption", {}, `Sign · ${cameraLabel(m)}`)))) : null,
+    e.detour_how?.length ? h("div", { class: "ic-detour" }, h("b", {}, "Detour: "), e.detour_how.join(" ")) : null,
     e.url ? ext(e.url, "Details on DriveNC ↗", "ic-ex-link") : null);
 }
 
@@ -192,12 +193,36 @@ export function areaRoads(map, bbox) {
 }
 
 /** A map of the Kannapolis area with a pin per event (and its stretch of road, when DriveNC gives one). */
+/** Each event's stretch of road lit in its color (red crash, orange closure, yellow roadwork), over a dark casing, and
+ *  its detour, when NCDOT gives one, dashed in the accent color. */
+export function eventLines(map, events) {
+  const t = tokens();
+  const feats = (k) => events.filter((e) => e[k]?.length > 1).map((e) => ({ type: "Feature", properties: { color: KIND[e.kind].color },
+    geometry: { type: "LineString", coordinates: e[k] } }));
+  const lines = feats("line"), detours = feats("detour");
+  try {
+    if (detours.length) {
+      map.addSource("ic-detours", { type: "geojson", data: { type: "FeatureCollection", features: detours } });
+      map.addLayer({ id: "ic-detours", type: "line", source: "ic-detours", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": t.accent, "line-width": 3.5, "line-dasharray": [1.5, 1.2], "line-opacity": 0.95 } });
+    }
+    if (lines.length) {
+      map.addSource("ic-lines", { type: "geojson", data: { type: "FeatureCollection", features: lines } });
+      map.addLayer({ id: "ic-lines-case", type: "line", source: "ic-lines", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": t.dark ? "#000" : "#fff", "line-width": 10, "line-opacity": 0.75 } });
+      map.addLayer({ id: "ic-lines", type: "line", source: "ic-lines", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": 6 } });
+    }
+  } catch { /* the pins alone */ }
+}
+
 export function incidentMap(box, inc, events, { interactive = true } = {}) {
   const [la0, la1, lo0, lo1] = inc.bbox;
   makeMap(box, { interactive, attribution: interactive, bounds: [[lo0, la0], [lo1, la1]] }).then((map) => {
     if (typeof ResizeObserver === "function") new ResizeObserver(() => map.resize()).observe(box);
     map.resize();
     areaRoads(map, inc.bbox);
+    eventLines(map, events);
     for (const e of events) {
       if (typeof e.lat !== "number" || typeof e.lon !== "number") continue;
       const el = h("div", { class: `ic-pin ${e.kind}`, style: { background: KIND[e.kind].color } }, KIND[e.kind].icon);
@@ -217,8 +242,9 @@ export function tileMap(inc, events, id) {
   return box;
 }
 
-export const legend = () => h("div", { class: "ic-legend", "aria-hidden": "true" },
-  Object.values(KIND).map((k) => h("span", {}, h("i", { style: { background: k.color } }), k.short)));
+export const legend = (events = []) => h("div", { class: "ic-legend", "aria-hidden": "true" },
+  Object.values(KIND).map((k) => h("span", {}, h("i", { style: { background: k.color } }), k.short)),
+  events.some((e) => e.detour?.length > 1) ? h("span", {}, h("i", { class: "ic-leg-detour" }), "Detour") : null);
 
 /** NCDOT's logo on a white badge: top-right on tiles, beside the status in the window. */
 export const logo = (inc, cls = "ic-logo") => (inc?.logo ? h("span", { class: cls }, h("img", { src: inc.logo, alt: "NCDOT logo" })) : null);
@@ -406,7 +432,7 @@ export function renderIncidents(inc) {
     conditionsCard(inc, now),
     h("section", { class: "card" }, h("h3", {}, "Right now"),
       on.length ? list(on, on.length, { now, inc }) : h("p", { class: "tile-meta" }, "No crashes, closures or work zones reported around Kannapolis.")),
-    h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend(),
+    h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend([...on, ...soon]),
       h("p", { class: "tile-meta" }, "I-85 from Kannapolis Parkway (exit 54) to Old Beatty Ford Road (exit 65), and the streets in and around the city.")),
     signsCard(inc),
     cameraCard(inc),

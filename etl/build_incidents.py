@@ -56,6 +56,35 @@ BBOX = (35.415, 35.570, -80.720, -80.540)  # lat_min, lat_max, lon_min, lon_max 
 EASTERN = dt.timezone(dt.timedelta(hours=-5))  # labels only; the site shows times in the viewer's zone
 
 
+def decode_polyline(enc: str, most: int = 200) -> list:
+    """DriveNC's EncodedPolyline / DetourPolyline (Google's encoding, 5 decimals) as [[lon, lat], ...]: the stretch of
+    road an event covers. Long ones are thinned to about `most` points, keeping both ends; one point isn't a line."""
+    pts, i, lat, lon = [], 0, 0, 0
+    try:
+        while i < len(enc):
+            for which in (0, 1):
+                shift = result = 0
+                while True:
+                    b = ord(enc[i]) - 63
+                    i += 1
+                    result |= (b & 0x1F) << shift
+                    shift += 5
+                    if b < 0x20:
+                        break
+                delta = ~(result >> 1) if result & 1 else result >> 1
+                if which == 0:
+                    lat += delta
+                else:
+                    lon += delta
+            pts.append([round(lon / 1e5, 5), round(lat / 1e5, 5)])
+    except IndexError:  # a cut-off string: what decoded so far
+        pass
+    if len(pts) > most:
+        step = -(-len(pts) // most)
+        pts = pts[::step] + ([pts[-1]] if (len(pts) - 1) % step else [])
+    return pts if len(pts) > 1 else []
+
+
 def in_area(ev: dict) -> bool:
     lat, lon = ev.get("Latitude"), ev.get("Longitude")
     if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
@@ -226,6 +255,10 @@ def main() -> None:
             "end": iso(ev.get("PlannedEndDate")),
             "updated": iso(ev.get("LastUpdated")),
             "lat": ev.get("Latitude"), "lon": ev.get("Longitude"),
+            "line": decode_polyline(ev.get("EncodedPolyline") or ""),   # the stretch it covers, lit on the map
+            "detour": decode_polyline(ev.get("DetourPolyline") or ""),
+            "detour_how": [" ".join(str(x).split()) for x in (ev.get("DetourInstructions") or []) if str(x).strip()][:12]
+                          if isinstance(ev.get("DetourInstructions"), list) else [],
             "url": f"https://www.drivenc.gov/Event/Incidents/{ev.get('ID')}?lang=en" if ev.get("ID") else "https://www.drivenc.gov/",
         })
     out.sort(key=lambda e: (rank[e["kind"]], not e["full_closure"], -(dt.datetime.fromisoformat(e["start"]).timestamp() if e["start"] else 0)))

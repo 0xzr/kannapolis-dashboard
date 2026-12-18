@@ -2875,6 +2875,8 @@ body::before {
 .ic-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); }
 .ic-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .ic-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.ic-legend i.ic-leg-detour { width: 16px; height: 0; border-radius: 0; border-top: 3px dashed var(--accent); }
+.ic-detour { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.45; }
 .ic-hero { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
 .ic-hero .ic-status { font-size: 20px; }
 @media (max-width: 720px) { .ic-tilemap { height: 120px; } .ic-live { height: 300px; } }
