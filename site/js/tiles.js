@@ -53,7 +53,7 @@ import { districtsOf as sbDistricts, total as sbTotal, districtRows as sbRows, t
 import { routeMap as flMap, airlineLegend as flLegend, newLine as flNew, destList as flDests } from "./sections/flights.js";
 import { serviceStatus as trSvc, shuttleStatus as shStatus, statusLine as trStatusLine, systemMap, shuttleMap, routeLegend, liveCount, alertList as trAlerts, callButton as trCall, upcomingHoliday as trHoliday, clock as trClock } from "./sections/transit.js";
 import { levelGauge as drGauge, countyLine as drCounty, strip as drStrip } from "./sections/drought.js";
-import { sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
+import { leadEvent as icLead, liveMedia as icMedia, conditionsMini as icCond, activeConditions as icActive, sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { SHOPS, shopTile } from "./sections/shop.js";
 import { foodTile } from "./sections/food.js";
 import { ccmTile } from "./sections/ccm.js";
@@ -72,6 +72,7 @@ import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
+import { eatCakesTile } from "./sections/eatcakes.js";
 import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
 import { douglasTile } from "./sections/douglas.js";
@@ -628,6 +629,7 @@ export function tileDefs(data, COLORS) {
     pickersFresh(data.pickers) && { id: "pickers", opens: "pickers", size: "xl", label: "Kannapolis Pickers", build: (size) => pickersTile(data.pickers, size, head) },
     ...SHOPS.filter((id) => data[id]).map((id) => ({ id, opens: id, size: "m", label: data[id].short || data[id].name, build: (size) => shopTile(data[id], size, head) })),
     data.gaelicalley && { id: "gaelicalley", opens: "gaelicalley", size: "l", label: "Gaelic Alley", build: (size) => gaelicTile(data.gaelicalley, size, head) },
+    data.eatcakes && { id: "eatcakes", opens: "eatcakes", size: "l", label: "Eat Cakes", build: (size) => eatCakesTile(data.eatcakes, size, head) },
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.marlowe?.album?.songs?.length && { id: "marlowe", opens: "marlowe", size: "xl", label: "Kameron Marlowe", build: (size) => marloweTile(data.marlowe, size, head) },
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
@@ -1202,10 +1204,19 @@ export function tileDefs(data, COLORS) {
         if (size === "s") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), meta);
         if (size === "m") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), rows(2), meta);
         const all = [...on, ...soon];
+        // Something happening now (a crash, a closure, snow or ice: Home makes the tile full width, pulse.js `xl`):
+        // as much as fits about it: the lead event's nearest camera and nearby signs, winter conditions, the map, the list
+        const lead = icLead(incidents, now), live = lead || icActive(incidents, now).length;
+        if (live && size === "l") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), icCond(incidents, now),
+          icMedia(lead, incidents, { signs: 1, cams: 1 }) || h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend(all)), meta);
+        if (live && size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "ic-xl-live" }, // status | map | camera (Brad: map in the middle)
+          h("div", {}, icStatus(incidents, now), icCond(incidents, now), rows(4), meta),
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend(all)),
+          icMedia(lead, incidents, { cams: 1 })));
         if (size === "l") return h("div", { class: "tile-body" }, top, icStatus(incidents, now),
-          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend()), rows(4), meta);
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend(all)), rows(4), meta);
         return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top ic-xl" },
-          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend()),
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend(all)),
           h("div", {}, icStatus(incidents, now), rows(6), meta)));
       },
     },

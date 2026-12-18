@@ -443,7 +443,7 @@ def main() -> None:
                                       + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
                                       + "</urlset>\n")
     jobs_rss()
-    import readme_sources  # keep the README's sources table in step with data/manual/sources.csv
+    import readme_sources  # keep SOURCES.md in step with data/manual/sources.csv
     readme_sources.main()
 
 
