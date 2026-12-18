@@ -2875,6 +2875,8 @@ body::before {
 .ic-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); }
 .ic-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .ic-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.ic-legend i.ic-leg-detour { width: 16px; height: 0; border-radius: 0; border-top: 3px dashed var(--accent); }
+.ic-detour { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.45; }
 .ic-hero { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
 .ic-hero .ic-status { font-size: 20px; }
 @media (max-width: 720px) { .ic-tilemap { height: 120px; } .ic-live { height: 300px; } }
@@ -2889,6 +2891,67 @@ body::before {
 .ic-hero-text { flex: 1 1 220px; min-width: 0; }
 @media (max-width: 400px) { .tile-w.size-s .ic-logo { display: none; } .tile-w.size-s .lib-tile-head:has(.ic-logo) .tile-head { padding-right: 0; } }
 .tile-w .ic-tile-map { flex: none; margin-bottom: 4px; } /* never squeezed: the legend would slide under the list */
+.ic-cam-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; margin: 8px 0; }
+.ic-cam-map { min-height: 300px; border-radius: 12px; overflow: hidden; }
+.ic-cams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ic-cam { margin: 0; }
+.ic-cam a { position: relative; display: block; border-radius: 10px; overflow: hidden; background: var(--surface-2, #222); aspect-ratio: 16 / 9; }
+.ic-cam img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ic-cam figcaption { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+.ic-cam.off a::after { content: "Camera unavailable"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--text-muted); background: var(--surface-2, #222); }
+.ic-cam-n, .ic-cam-pin { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 700; border: 2px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .4); }
+.ic-cam-n { position: absolute; top: 6px; left: 6px; }
+.ic-cam-pin-wrap { width: 24px; height: 24px; } /* no position here: the map places markers absolutely (relative stacked them) */
+.ic-cam-pin-label.left { right: calc(100% + 6px); }
+.ic-far .ic-cam-pin-label { display: none; }
+.ic-cam-pin-label.right { left: calc(100% + 6px); }
+.ic-cam-pin-label { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgb(0 0 0 / .72); color: #fff; pointer-events: none; }
+@media (max-width: 720px) { .ic-cam-wrap { grid-template-columns: 1fr; } .ic-cam-map { min-height: 220px; } }
+/* Overhead message signs: NCDOT's amber LED boards. The letters are drawn through a dot mask, over a grid of unlit dots. */
+.led-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 10px 0; }
+.led-fig { margin: 0; }
+.led-fig figcaption { font-size: 12.5px; color: var(--text-secondary); margin-top: 5px; }
+.led { position: relative; padding: 10px 12px; border-radius: 6px; background: #0b0b0b; border: 3px solid #3a3a3a; box-shadow: inset 0 0 0 2px #000, 0 2px 8px rgb(0 0 0 / .35);
+  background-image: radial-gradient(circle, #2a1d05 1.1px, transparent 1.4px); background-size: 3px 3px; }
+.led-face { filter: drop-shadow(0 0 2px rgb(255 170 0 / .9)) drop-shadow(0 0 6px rgb(255 150 0 / .45)); }
+.led-line { font: 900 25px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; text-align: center; text-transform: uppercase; white-space: pre; overflow: hidden;
+  color: #ffc23a; -webkit-mask-image: radial-gradient(circle, #000 1.35px, transparent 1.6px); mask-image: radial-gradient(circle, #000 1.35px, transparent 1.6px); -webkit-mask-size: 3px 3px; mask-size: 3px 3px; }
+.led.big .led-line { font-size: 32px; }
+.led:not(.lit) .led-face { filter: none; }
+/* Under an event: nearest camera, nearby lit signs, DriveNC link */
+.ic-extras { margin-top: 8px; }
+.ic-ex-media { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.ic-ex-cam { width: min(320px, 100%); }
+.ic-ex-sign { width: min(260px, 100%); }
+.ic-ex-link { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 600; }
+/* Home tile while something is happening: map | status, conditions, list | camera and signs */
+.ic-xl-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; min-height: 0; height: 100%; }
+.ic-xl-live > .ic-tile-map { height: 100%; }
+.ic-xl-live > .ic-tile-map > .ic-tilemap { flex: 1; height: auto; }
+.ic-live-media { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ic-cam-box { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--surface-2, #222); }
+.ic-cam-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ic-tile-cam figcaption, .ic-tile-sign figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.ic-tile-sign .led { padding: 6px 8px; }
+.ic-tile-sign .led-line { font-size: 17px; }
+.ic-cond-mini { font-size: 13.5px; margin: 6px 0; display: grid; gap: 2px; }
+.ic-cond-mini .mini-head { margin: 0 0 2px; }
+/* Winter road conditions */
+.cond-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+.cond-table th, .cond-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--grid); }
+.cond-table thead th { border-top: 0; color: var(--text-muted); font-weight: 600; font-size: 12px; }
+.cond.ok { color: var(--good-text); } .cond.warn { color: #ca8a04; font-weight: 650; } .cond.bad { color: var(--bad-text); font-weight: 700; }
+/* Rest area */
+.rest-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 10px 0; }
+.rest-side { display: flex; gap: 14px; align-items: center; }
+.rest-side img { flex: none; width: 140px; height: auto; aspect-ratio: 233 / 181; object-fit: cover; border-radius: 10px; display: block; background: var(--surface-2, #222); }
+.rest-dir { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.rest-park { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+.rest-park b { color: var(--text); font-size: 17px; }
+.rest-amen { font-size: 15px; line-height: 1.5; color: var(--text); margin: 6px 0; }
+.rest-amen + .tile-meta { font-size: 14px; }
+@media (max-width: 720px) { .rest-side img { width: 120px; } }
+@media (max-width: 720px) { .cond-table { font-size: 12.5px; } .cond-table th, .cond-table td { padding: 5px 4px; } }
 
 /* ---------- Elle's Tique (Shopping) ---------- */
 .el-logo { position: absolute; top: -6px; right: 14px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; padding: 2px; box-shadow: 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; overflow: hidden; }
