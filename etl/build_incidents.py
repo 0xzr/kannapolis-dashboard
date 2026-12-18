@@ -5,7 +5,16 @@ GitHub Actions secret. The key is a query parameter, so it never goes in a log l
 The feed is statewide; this keeps events inside a box around the city limits (the same box as kannapolis-spider:
 I-85 from Kannapolis Pkwy, exit 54, to Old Beatty Ford Rd, exit 65, and the Rowan County side of the city), plus
 any that name Kannapolis. Incidents change by the minute: the Deploy workflow runs this step on every build
-(about every half hour while timer/refresh_timer.py runs; GitHub's own schedule alone is hours apart)."""
+(about every half hour while timer/refresh_timer.py runs; GitHub's own schedule alone is hours apart).
+
+Also from DriveNC (four more calls a run; the API allows ten a minute), each keeping its last copy if a call fails:
+- NCDOT's traffic cameras in the same box.
+- The overhead electronic message signs on I-85 from about mile 51 to 70 (a slightly bigger box: the signs a driver
+  passes on the way into Kannapolis), with what each says right now.
+- Winter road conditions for Cabarrus and Rowan (NCDOT fills these in during snow and ice; "No Report" otherwise).
+- The I-85 rest areas at mile 59, both directions: parking, facilities, status (a closure shows here).
+Each camera's view URL is its current frame, a JPEG DriveNC refreshes about once a minute; the site shows that
+frame straight from DriveNC (nothing copied here) and links to DriveNC's camera page for the live video."""
 from __future__ import annotations
 
 import datetime as dt
@@ -14,9 +23,35 @@ import os
 import urllib.parse
 import urllib.request
 
-from common import USER_AGENT, log, write_json
+from common import OUT, USER_AGENT, log, write_json
 
 URL = "https://www.drivenc.gov/api/v2/get/event"
+CAMERAS_URL = "https://www.drivenc.gov/api/v2/get/cameras"
+SIGNS_URL = "https://www.drivenc.gov/api/v2/get/messagesigns"
+CONDITIONS_URL = "https://www.drivenc.gov/api/v2/get/roadconditions"
+REST_URL = "https://www.drivenc.gov/api/v2/get/restareas"
+SIGN_BOX = (35.39, 35.60, -80.72, -80.50)  # I-85 about mile 51 to 70
+COUNTIES = ("Cabarrus", "Rowan")
+CAMERAS_PAGE = "https://www.drivenc.gov/cctv"  # DriveNC's camera list, with live video
+# Places in NCDOT's camera names ("CCTV09-I85-66S_PINERIDGE"), written out; a new one shows as mile marker only
+CAMERA_PLACES = {"OLDBEATTYFORD": "Old Beatty Ford", "PINERIDGE": "Pine Ridge"}
+# I-85's exits from Concord Mills to Salisbury: (mile, exit, road), from Wikipedia's exit list for Interstate 85 in
+# North Carolina (https://en.wikipedia.org/wiki/Interstate_85_in_North_Carolina#Exit_list), read Dec. 17, 2026.
+# Each camera and sign is named for the nearest one.
+EXITS = [(49.0, "49", "Bruton Smith Blvd"), (51.8, "52", "Poplar Tent Rd"), (53.6, "54", "Kannapolis Pkwy / George W. Liles Pkwy"),
+         (55.0, "55", "NC 73"), (58.0, "58", "US 29 / US 601"), (59.9, "60", "Dale Earnhardt Blvd / Copperfield Blvd"),
+         (62.5, "63", "Lane St"), (65.0, "65", "Old Beatty Ford Rd"), (68.0, "68", "NC 152"), (70.4, "70", "Webb Rd"),
+         (71.5, "71", "Peeler Rd"), (72.3, "72", "Peach Orchard Rd")]
+
+
+def nearest_exit(mile: str) -> dict | None:
+    """{"exit": "55", "road": "NC 73", "off": 0.15} for a mile marker within 1.5 miles of an exit."""
+    try:
+        m = float(mile)
+    except (TypeError, ValueError):
+        return None
+    at, n, road = min(EXITS, key=lambda e: abs(e[0] - m))
+    return {"exit": n, "road": road, "off": round(abs(at - m), 2)} if abs(at - m) <= 1.5 else None
 BBOX = (35.415, 35.570, -80.720, -80.540)  # lat_min, lat_max, lon_min, lon_max (kannapolis-spider's)
 EASTERN = dt.timezone(dt.timedelta(hours=-5))  # labels only; the site shows times in the viewer's zone
 
@@ -44,8 +79,8 @@ def kind(ev: dict) -> str:
     return "closure" if t == "closures" else "roadwork"
 
 
-def fetch(key: str) -> list:
-    url = f"{URL}?{urllib.parse.urlencode({'key': key, 'format': 'json'})}"
+def fetch(key: str, url: str = URL) -> list:
+    url = f"{url}?{urllib.parse.urlencode({'key': key, 'format': 'json'})}"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -59,6 +94,112 @@ def fetch(key: str) -> list:
     if not isinstance(data, list):
         raise RuntimeError("DriveNC: unexpected response")
     return data
+
+
+def camera_label(location: str) -> tuple[str, str]:
+    """"CCTV09-I85-65N_OLDBEATTYFORD" → ("65", "Old Beatty Ford"); ("", "") if it doesn't parse."""
+    import re
+    m = re.search(r"-(\d+(?:\.\d+)?)[NSEWIOM]?(?:_([A-Z0-9]+))?$", location or "")
+    return (m.group(1), CAMERA_PLACES.get(m.group(2) or "", "")) if m else ("", "")
+
+
+def last(field: str, empty):
+    """The previous run's copy of one part of incidents.json (when a DriveNC call fails)."""
+    try:
+        return json.loads((OUT / "incidents.json").read_text()).get(field, empty)
+    except (OSError, ValueError):
+        return empty
+
+
+def get_or_last(key: str, url: str, field: str, what: str, empty):
+    try:
+        return fetch(key, url), None
+    except RuntimeError as e:
+        log(f"incidents: couldn't read DriveNC {what} ({e}); keeping the last copy")
+        return None, last(field, empty)
+
+
+def inside(box, lat, lon) -> bool:
+    return isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
+
+
+def cameras(key: str) -> list:
+    """Working DriveNC cameras inside BBOX, north to south along I-85."""
+    data, kept = get_or_last(key, CAMERAS_URL, "cameras", "cameras", [])
+    if data is None:
+        return kept
+    out = []
+    for c in data:
+        lat, lon = c.get("Latitude"), c.get("Longitude")
+        if not inside(BBOX, lat, lon):
+            continue
+        for v in c.get("Views") or []:
+            img = v.get("Url") or ""
+            if v.get("Status") != "Enabled" or not img.startswith("https://www.drivenc.gov/"):
+                continue
+            mile, near = camera_label(c.get("Location") or "")
+            out.append({"id": v.get("Id"), "road": (c.get("Roadway") or "").strip(), "direction": (c.get("Direction") or "").strip(),
+                        "mile": mile, "near": near, "exit": nearest_exit(mile), "lat": lat, "lon": lon, "img": img})
+    out.sort(key=lambda c: -float(c["mile"] or 0))  # north to south: camera 1 is the northernmost (Brad, Dec. 17, 2026)
+    return out
+
+
+def signs(key: str) -> list:
+    """Overhead message signs on I-85 around Kannapolis, south to north, with what each shows now: a list of phases
+    (a sign flips between them), each a list of lines. A blank sign has no phases."""
+    data, kept = get_or_last(key, SIGNS_URL, "signs", "message signs", [])
+    if data is None:
+        return kept
+    out = []
+    for m in data:
+        lat, lon = m.get("Latitude"), m.get("Longitude")
+        if not inside(SIGN_BOX, lat, lon) or (m.get("Roadway") or "").strip() != "I-85":
+            continue
+        mile, _ = camera_label(m.get("Name") or "")
+        phases = [[ln.strip() for ln in str(x).split("\n")] for x in (m.get("Messages") or []) if x and x != "NO_MESSAGE"]
+        name = m.get("Name") or ""
+        direction = (m.get("DirectionOfTravel") or "").strip()
+        if direction in ("", "Unknown"):  # the name says it: "DMS10-I85-54.7S"
+            direction = {"N": "Northbound", "S": "Southbound"}.get(name[-1:], "")
+        out.append({"id": m.get("Id"), "road": "I-85", "direction": direction, "mile": mile, "exit": nearest_exit(mile), "lat": lat, "lon": lon,
+                    "phases": [[ln for ln in ph if ln] for ph in phases if any(ph)], "updated": iso(m.get("LastUpdated"))})
+    out.sort(key=lambda m: float(m["mile"] or 0))
+    return out
+
+
+def conditions(key: str) -> list:
+    """NCDOT's winter road conditions for Cabarrus and Rowan."""
+    data, kept = get_or_last(key, CONDITIONS_URL, "conditions", "road conditions", [])
+    if data is None:
+        return kept
+    out = []
+    for c in data:
+        if (c.get("County") or c.get("AreaName")) in COUNTIES:
+            out.append({"county": c.get("County") or c.get("AreaName"), "overall": c.get("Overall for Public Display") or "",
+                        "interstates": c.get("Interstates") or "", "routes": c.get("US/NC Routes") or "",
+                        "secondary": c.get("Secondary Roads") or "", "updated": iso(c.get("LastUpdated"))})
+    out.sort(key=lambda c: COUNTIES.index(c["county"]))
+    return out
+
+
+def rest_areas(key: str) -> list:
+    """The I-85 rest areas inside BBOX (mile 59, both directions)."""
+    data, kept = get_or_last(key, REST_URL, "rest_areas", "rest areas", [])
+    if data is None:
+        return kept
+    out = []
+    for r in data:
+        if not inside(BBOX, r.get("Latitude"), r.get("Longitude")):
+            continue
+        num = lambda k: int(r[k]) if str(r.get(k) or "").isdigit() else None
+        out.append({"id": r.get("Id"), "name": (r.get("Name") or "").strip(), "where": (r.get("Description") or "").strip(),
+                    "status": (r.get("Status") or "").strip(), "phone": (r.get("Phone") or "").strip(),
+                    "cars": num("CarParking"), "trailers": num("CarTrailerParking"), "trucks": num("TruckParking"),
+                    "amenities": [a.strip() for a in (r.get("Accommodations") or "").split(",") if a.strip()],
+                    "info": (r.get("Information") or "").strip(), "more": (r.get("AdditionalInformation") or "").strip(),
+                    "img": (r.get("Image") or "").replace(" ", "%20"), "lat": r.get("Latitude"), "lon": r.get("Longitude")})
+    out.sort(key=lambda r: r["name"])
+    return out
 
 
 def main() -> None:
@@ -90,12 +231,21 @@ def main() -> None:
     out.sort(key=lambda e: (rank[e["kind"]], not e["full_closure"], -(dt.datetime.fromisoformat(e["start"]).timestamp() if e["start"] else 0)))
     counts = {k: sum(e["kind"] == k for e in out) for k in rank}
     log(f"incidents: {len(out)} of {len(events)} statewide events near Kannapolis ({counts})")
+    cams = cameras(key)
+    sgn, cond, rest = signs(key), conditions(key), rest_areas(key)
+    log(f"incidents: {len(cams)} cameras, {len(sgn)} message signs ({sum(bool(m['phases']) for m in sgn)} showing a message), "
+        f"road conditions {[(c['county'], c['overall']) for c in cond]}, {len(rest)} rest areas")
     write_json("incidents.json", {
         "fetched": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "bbox": BBOX,
         "source": "https://www.drivenc.gov/",
         "logo": "photos/local/ncdot-logo.svg",  # public domain (Wikimedia Commons); embedded by the site build
         "events": out,
+        "cameras": cams,
+        "cameras_page": CAMERAS_PAGE,
+        "signs": sgn,
+        "conditions": cond,
+        "rest_areas": rest,
     })
 
 

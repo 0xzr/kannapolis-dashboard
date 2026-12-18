@@ -324,7 +324,7 @@ function rank(defs) {
     const isNew = fresh.has(t.id);
     const reason = p?.score >= 30 ? p.reason : isNew ? "New on Kannapolis Talk" : used >= 14 ? "You open this often" : null;
     // a new widget leans toward a bigger slot (+15), not enough to lead the page on its own
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
+    return { t, reason, timely: p?.score || 0, xlNow: !!p?.xl, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -502,6 +502,9 @@ function story(list, blanks = []) {
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
+    // A widget whose news is happening now (pulse.js `xl`: a crash on I-85) opens its chapter full width (large on a phone)
+    const now1 = items.filter((r) => r.xlNow && !r.t.spacer);
+    if (now1.length) { now1.forEach((r) => out.push({ ...r, size: phone() ? "l" : "xl", chapter })); items = items.filter((r) => !now1.includes(r)); if (!items.length) return; }
     if (phone()) {
       // `phoneTall` as a list (Home's Sights & Sounds): just those get two rows, for their animations; the rest are sized as if alone
       const tall = Array.isArray(ch.c.phoneTall) ? ch.c.phoneTall : null;
