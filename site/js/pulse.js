@@ -755,7 +755,9 @@ export const STORIES = {
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
-    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury",
+      // opens Home on the last day before winter break (Brad, Dec. 18, 2026: early dismissal); Tonight's Night Sky takes the top 30 minutes before sunset, as every night
+      leads: { from: "2026-12-18", to: "2026-12-18" }, top: true, ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
       xl: ["winterbreak"], xlFirst: true, rises: 60, speaksFor: { winterbreak: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"] } }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026); Winter Break, full width at the top, speaks for the three calendars while it's on (Brad, Dec. 14, 2026), and for the boards and the district map: Winter Break alone (Brad, Dec. 16, 2026)
     // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
