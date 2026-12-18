@@ -61,6 +61,7 @@ STEPS = [
     ("development", _step("build_development")),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", _step("build_gaelicalley")),
     ("shops", _step("build_shops")),
+    ("eatcakes", _step("build_eatcakes")),  # Eat Cakes Bakery: its Bakesy page, read in a browser (Playwright: the "Refresh jobs" workflow)
     ("provisions", _step("build_provisions")),  # Provisions on Main: events and deli menu  # Shopping tab: Elle's Tique, Sweetest Beginnings
     ("incidents", _step("build_incidents")),  # needs DRIVENC_API_KEY; the Deploy workflow runs it at every build
     ("pickers", _step("build_pickers")),  # needs EBAY_CLIENT_ID/SECRET; the Deploy workflow runs it when its last copy is 30+ minutes old
@@ -96,7 +97,7 @@ STEPS = [
 # Steps with workflows of their own, left out of "everything" (no steps named): gas needs py-gasbuddy (Refresh gas),
 # incidents needs DRIVENC_API_KEY (Deploy, every build). Run in Refresh data's Monday "everything" run, they could only
 # fail and post a false alarm to the Harvester problems issue (Dec. 14, 2026). Named, they still run.
-OWN_WORKFLOW = {"gas", "incidents"}
+OWN_WORKFLOW = {"gas", "incidents", "eatcakes"}
 
 
 def main(only: list[str]) -> int:

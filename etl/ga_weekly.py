@@ -118,6 +118,88 @@ def change(now: float, before: float) -> str:
     return f"{'+' if pct > 0 else ''}{pct}%"
 
 
+REPO_RAW = "https://raw.githubusercontent.com/bradspry/kannapolis-dashboard/main/data/generated/"
+
+
+def site_data(name: str) -> dict:
+    """One of the site's data files: the repo's copy when run in it, else the public one on GitHub (the AWS server
+    keeps only this script)."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "generated", f"{name}.json")
+    if os.path.exists(here):
+        return json.load(open(here))
+    import urllib.request
+    req = urllib.request.Request(REPO_RAW + f"{name}.json", headers={"User-Agent": "kannapolis-talk-report/1.0 (+https://kannapolistalk.com)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def coming_up(today: dt.date, days: int = 14) -> list[str]:
+    """City Council meetings and one-time City calendar events in the next two weeks (long runs like a nightly light
+    show are left out: they aren't news on any one day)."""
+    end = today + dt.timedelta(days=days)
+    out = []
+    try:
+        for m in site_data("meetings").get("meetings", []):
+            d = dt.date.fromisoformat(m["start"][:10])
+            if today <= d < end and not m.get("canceled") and "Council" in m["title"]:
+                out.append((d, f"{m['title']} meeting"))
+        for ev in site_data("events").get("events", []):
+            d = dt.date.fromisoformat(ev["start"][:10])
+            if today <= d < end and len(ev.get("dates") or [1]) <= 3:
+                out.append((d, ev["title"]))
+    except Exception as ex:  # noqa: BLE001 - the calendar is a nice-to-have in the report
+        return [f"(couldn't read the calendar: {str(ex)[:80]})"]
+    return [f"{t} ({d:%a} {d:%b} {d.day})" for d, t in sorted(out)[:6]]
+
+
+def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g) -> list[str]:
+    """Suggestions for next week (Brad, Dec. 17, 2026), each from last week's numbers, and left out when those are too
+    small to mean anything. Rules, not judgment: they point at something to look at, Brad decides."""
+    tips = []
+    # 1. What worked from a post: the widgets most opened from shared links.
+    linked = sorted(((w, d.get("url", 0)) for w, d in how.items()), key=lambda x: -x[1])
+    linked = [(w, n) for w, n in linked if n >= FEW][:3]
+    if linked:
+        names = ", ".join(f"{(now.get(w) or {}).get('title', w)} ({n})" for w, n in linked)
+        tips.append(f"**What people opened from shared links:** {names}. That's what last week's posts and shares brought in.")
+    # 2. What's coming up to post about or build for.
+    soon = coming_up(today)
+    if soon:
+        tips.append("**Coming up in the next two weeks:** " + "; ".join(soon) + ".")
+    # 3. The best days to post.
+    days = report(c, s, e, ["dayOfWeekName"], ["totalUsers"])
+    if days and sum(n for _, n in days) >= 50:
+        top2 = sorted(days, key=lambda x: -x[1])[:2]
+        tips.append(f"**Busiest days last week:** {top2[0][0]} ({int(top2[0][1])} visitors) and {top2[1][0]} ({int(top2[1][1])}).")
+    # 4. Rising widgets: worth a bigger tile or a spot on Home.
+    rising = [(w, o["opens"], before.get(w, {}).get("opens", 0)) for w, o in now.items()]
+    rising = sorted((r for r in rising if r[1] >= 15 and r[1] >= 2 * max(r[2], 1)), key=lambda r: -r[1])[:3]
+    if rising:
+        tips.append("**Rising:** " + ", ".join(f"{now[w]['title']} ({b} → {n} opens)" for w, n, b in rising)
+                    + ". If it isn't over yet, worth a bigger tile or a spot on Home.")
+    # 5. Tiles shown a lot but rarely tapped: shrink, move, or leave (a tile that answers on its face, like Gas, is fine).
+    if shown:
+        quiet = sorted(((w, tapped(w) / n, n) for w, n in shown.items() if n >= 100), key=lambda x: x[1])
+        quiet = [q for q in quiet if q[1] < 0.15][:3]
+        if quiet:
+            tips.append("**Seen often, rarely opened:** " + ", ".join(f"{(now.get(w) or before.get(w) or {}).get('title', w)} "
+                        f"({r * 100:.0f} taps per 100 showings)" for w, r, n in quiet)
+                        + ". If the tile already answers the question that's fine; otherwise a smaller tile or a lower spot.")
+    # 6. Searches that showed the site but weren't clicked: a page that answers them.
+    if g and g.get("queries"):
+        missed = [r for r in g["queries"] if r["impressions"] >= 5 and not r["clicks"]][:3]
+        if missed:
+            tips.append("**Google showed the site for these but nobody clicked:** " + ", ".join(
+                f"“{r['keys'][0]}” (position {r['position']:.0f})" for r in missed) + ". A page that answers them, or a clearer title, could help.")
+    # 7. Coming back: returning visitors, week over week.
+    ret = lambda a, b: int(sum(n for k, n in report(c, a, b, ["newVsReturning"], ["totalUsers"]) if k == "returning"))  # noqa: E731
+    r_now, r_before = ret(s, e), ret(ps, pe)
+    if r_now >= FEW or r_before >= FEW:
+        tips.append(f"**Returning visitors:** {r_now} ({change(r_now, r_before) or 'no change'} from {r_before}). "
+                    + ("" if r_now >= r_before else "If this keeps falling, a Home Screen nudge or a reason to come back daily could help."))
+    return ["", "## Suggestions for next week", ""] + [f"- {t}" for t in tips] if tips else []
+
+
 def main() -> None:
     today = dt.datetime.now(ZoneInfo("America/New_York")).date()
     daily = "--daily" in sys.argv
@@ -213,6 +295,8 @@ def main() -> None:
         if g["pages"]:
             out += ["", "Pages shown:", ""] + [
                 f"- {r['keys'][0].replace(GSC_SITE, '/')}: {int(r['impressions'])} shown, {int(r['clicks'])} clicked" for r in g["pages"]]
+    if not daily:
+        out += suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g)
     if launches or hints:  # the iPhone "Add to Home Screen" banner (site/js/homescreen.js), from Dec. 16, 2026
         out += ["", "## Home Screen", "", f"{launches} visit{'s' if launches != 1 else ''} opened from a Home Screen icon; "
                 f"the iPhone banner was shown, or answered, {hints} time{'s' if hints != 1 else ''}."]
