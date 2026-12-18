@@ -72,6 +72,7 @@ import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
+import { eatCakesTile } from "./sections/eatcakes.js";
 import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
 import { douglasTile } from "./sections/douglas.js";
@@ -628,6 +629,7 @@ export function tileDefs(data, COLORS) {
     pickersFresh(data.pickers) && { id: "pickers", opens: "pickers", size: "xl", label: "Kannapolis Pickers", build: (size) => pickersTile(data.pickers, size, head) },
     ...SHOPS.filter((id) => data[id]).map((id) => ({ id, opens: id, size: "m", label: data[id].short || data[id].name, build: (size) => shopTile(data[id], size, head) })),
     data.gaelicalley && { id: "gaelicalley", opens: "gaelicalley", size: "l", label: "Gaelic Alley", build: (size) => gaelicTile(data.gaelicalley, size, head) },
+    data.eatcakes && { id: "eatcakes", opens: "eatcakes", size: "l", label: "Eat Cakes", build: (size) => eatCakesTile(data.eatcakes, size, head) },
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.marlowe?.album?.songs?.length && { id: "marlowe", opens: "marlowe", size: "xl", label: "Kameron Marlowe", build: (size) => marloweTile(data.marlowe, size, head) },
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },

@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-557 sources.
+563 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -567,3 +567,9 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [U.S. Census Bureau TIGERweb: States (State Town's map of the states)](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0) | U.S. Census Bureau | ArcGIS REST service | The 48 contiguous states' outlines, simplified; read Dec. 16, 2026 |
 | [Lamb Funeral Home: obituary of Ulysses "Chad" Coleman Jr. (died Dec. 12, 2026)](https://www.lambfh.com/obituary/ulysses-chad-coleman-jr) | Lamb Funeral Home (Concord, N.C.) | Web page | A Kannapolis-roots obituary (he worked at Pillowtex until its closing): name, dates, age, photo and services entered by hand from a saved copy of the page (Dec. 17, 2026); the connection quoted from it |
 | [Lamb Funeral Home: obituary of Terrence Donnell Garland (died Dec. 13, 2026)](https://www.lambfh.com/obituary/terrence-garland) | Lamb Funeral Home (Concord, N.C.) | Web page | A Kannapolis-family obituary (a sister of Kannapolis named in the survivors): name, dates, age, photo and balloon release entered by hand from a saved copy of the page (Dec. 17, 2026); the connection quoted from it |
+| [Eat Cakes Bakery on Bakesy (storefront: bio, policies, product information, featured product, gallery)](https://bakesy.shop/b/eat-cakes-bakery) | Eat Cakes Bakery / Bakesy | Web page | Online ordering link; the owner's bio; order minimum, deposit, lead time and rush fee; how to order; cake, cupcake, cheesecake and cookie cake sizes, starting prices and flavors; the cinnamon roll pan; the banner, logo and cake photos |
+| [Explore Cabarrus: Eat Cakes Bakery](https://www.explorecabarrus.com/businesses/eat-cakes-bakery/) | Explore Cabarrus | Web page | Address (141 West Ave) and phone; located in Downtown Kannapolis |
+| [Eat Cakes Bakery on Facebook (page About: hours; screenshot provided to the dashboard)](https://www.facebook.com/EatCakesBakery/) | Eat Cakes Bakery | Web page | Hours: Tuesday to Friday 9 AM to 6 PM, Saturday and Sunday 8 AM to 6 PM; no order requests through messages |
+| [Eat Cakes Bakery's Linktree](https://linktr.ee/eatcakesbakery) | Eat Cakes Bakery | Web page | Its Bakesy, Facebook and Instagram links; 'Your small-town bakery in Downtown Kannapolis, NC!' |
+| [Eat Cakes Bakery: "IMPORTANT! We are updating how we take order requests!" (Facebook, Sept. 8, 2025; post provided to the dashboard)](https://www.facebook.com/EatCakesBakery/) | Eat Cakes Bakery | Image | How to order: Bakesy or a phone call for cakes, cupcakes, full cheesecakes and cookie cakes; a phone call for everything else; no orders by text, Messenger, Instagram, email or Wix |
+| [Eat Cakes Bakery: Meet the Owner (photo provided to the dashboard)](https://www.instagram.com/eatcakesbakery/) | Eat Cakes Bakery | Image | Owner photo (Donna) |
