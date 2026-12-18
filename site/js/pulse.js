@@ -447,6 +447,8 @@ const RULES = {
     if (!inc?.fetched || now - new Date(inc.fetched) > 2 * 3600e3) return null; // stale: say nothing
     const on = (inc.events || []).filter((e) => (!e.start || new Date(e.start) <= now) && (!e.end || new Date(e.end) >= now));
     const where = (e) => [e.road, { Northbound: "NB", Southbound: "SB", Eastbound: "EB", Westbound: "WB" }[e.direction]].filter(Boolean).join(" ") || "near Kannapolis";
+    // Crashes and closures score 93: above everything but a weather watch or warning (98) and a live Council meeting
+    // (95) (Brad, Dec. 17, 2026: "raise crashes and closures to 93"; they were 80 and 64, a full closure 90).
     // `xl`: Home gives the tile the full width (os.js) while something is happening now: a crash, a closure, or snow
     // and ice on the roads (Brad, Dec. 17, 2026: "make the tile XL and show as much about what's happening right now")
     const winter = (inc.conditions || []).filter((c) => c.overall && c.overall !== "No Report" && c.updated && now - new Date(c.updated) < 48 * 3600e3);
@@ -454,13 +456,13 @@ const RULES = {
     const snow = winter.find((c) => /covered|snow|impassable|closed|\bice\b/i.test(says(c))); // "Partially Covered With Snow/Ice"
     const icy = winter.find((c) => /icy|slush|patch/i.test(says(c)));                      // "Clear With Possible Icy Spots"
     const full = on.find((e) => e.full_closure && e.kind !== "roadwork");
-    if (full) return { score: 90, xl: true, reason: `${where(full)}: all lanes closed` };
+    if (full) return { score: 93, xl: true, reason: `${where(full)}: all lanes closed` };
     if (snow) return { score: 86, xl: true, reason: `Snow and ice on ${snow.county} roads (NCDOT)` };
     const crash = on.find((e) => e.kind === "incident");
-    if (crash) return { score: 80, xl: true, reason: `Incident on ${where(crash)}` };
+    if (crash) return { score: 93, xl: true, reason: `Incident on ${where(crash)}` };
     if (icy) return { score: 70, xl: true, reason: `Possible icy spots on ${icy.county} roads (NCDOT)` };
     const closed = on.find((e) => e.kind === "closure");
-    if (closed) return { score: 64, xl: true, reason: `Road closure: ${where(closed)}` };
+    if (closed) return { score: 93, xl: true, reason: `Road closure: ${where(closed)}` };
     const work = on.find((e) => e.kind === "roadwork");
     if (work) return { score: 28, reason: `Roadwork on ${where(work)}` };
     return null;
