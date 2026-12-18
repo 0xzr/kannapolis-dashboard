@@ -50,16 +50,21 @@ jobs:
         run: |
           set -f; case "$EMPLOYERS" in *[!a-z0-9\ -]*) echo "Employers are slugs separated by spaces, or --daily: $EMPLOYERS"; exit 1;; esac
           python etl/build_jobs.py $EMPLOYERS
+      - name: Eat Cakes Bakery (its Bakesy page needs a browser, so it rides along here)
+        if: always()
+        env:
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
+        run: python etl/build_eatcakes.py
       - name: Commit changed data
         if: always()
         run: |
           git config user.name "kdash-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/generated/jobs.json
+          git add data/generated/jobs.json data/generated/eatcakes.json
           if git diff --cached --quiet; then
             echo "No job changes."
           else
-            git commit -m "Refresh jobs ($(date -u +%Y-%m-%d))"
+            git commit -m "Refresh jobs and Eat Cakes Bakery ($(date -u +%Y-%m-%d))"
             # the maintainer may push in the second between pull and push: retry, as Refresh data does
             for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi

@@ -42,6 +42,7 @@ export function datasets(D) {
     ["B&K Tea Cafe menu", "bktea", D.bktea, "Machine-parsed", null],
     ["Putthaus rates & hours", "putthaus", D.putthaus, "Machine-parsed", null],
     ["Girl Grind menu & monthly drinks", "girlgrind", D.girlgrind, "Machine-parsed", null],
+    ["Eat Cakes Bakery prices, flavors & hours", "eatcakes", D.eatcakes, "Machine-parsed", null],
     ["K-Town Connection episodes", "ktown", D.ktown, DAILY, 2],
     ["Library events", "library", D.library, DAILY, 2],
     ["NC By Train schedule", "train", D.train, DAILY, 2],

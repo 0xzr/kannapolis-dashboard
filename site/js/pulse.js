@@ -651,7 +651,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10,
 };
 
@@ -675,6 +675,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  eatcakes: "2026-12-18",
   crossword: "2026-12-15",
   slide: "2026-12-15",
   ncmhof: "2026-12-14",
@@ -715,17 +716,17 @@ export const STORIES = {
     { id: "home", name: "At Home", blurb: "Weather, trash, water, bills, safety and public notices", ids: ["weather", "waste", "utility", "drought", "water", "stormwater", "police", "fire", "notices"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Sights & Sounds until it's over (`during`, below).
-    { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
+    { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "eatcakes", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 },
       weekday: { ...WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "surcee", "falls", "ktownmerch", "oldarmormerch"], big: ["surcee"], always: ["surcee"], weekend: 3 }),
         // Marketing Monday (Brad, Dec. 7, 2026): every Monday local businesses lead Home, shops and places to eat and
         // drink together, a dozen of them taking turns week to week (Surcee always). Cyber Monday keeps its own list.
         1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
           ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch",
-            "bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
+            "bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
     // Weekends only: the Food & Drink tab's places, after Sights & Sounds (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
-      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
+      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["parade-roads", "incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Brad, Dec. 8, 2026)
       // Getting Around Thursday (Brad, Dec. 7, 2026): every Thursday how Kannapolis gets around leads Home, Commuting first
       weekday: { 4: { name: "Getting Around Thursday", blurb: "Where Kannapolis commutes, and the trains, buses, gas and roads that get it there", leads: true,
@@ -824,7 +825,7 @@ export const STORIES = {
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
     { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, a cozy cafe on North Main, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "venividivici", "editions"], noSmall: true },
-    { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions", "southerntea"], big: ["provisions"], noSmall: true },
+    { id: "eat", name: "Eat", blurb: "A hometown drive-in, a deli market and a downtown bakery", ids: ["whataburger", "provisions", "eatcakes", "southerntea"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Winery, Brewery & Pub", blurb: "Wine and beer made in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley", "douglas"], big: ["made", "gaelicalley", "douglas"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
     { id: "grades", name: "Restaurant Grades", blurb: "Health inspections at Kannapolis restaurants: the newest, and every place's latest grade", ids: ["inspections"], big: ["inspections"] },
@@ -833,7 +834,7 @@ export const STORIES = {
   // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [
     { id: "fashion", name: "Fashion", blurb: "Three women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "lennon", "sweetest"], noSmall: true },
-    { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, jewelry, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "falls", "spicetea", "editions", "bktea"], noSmall: true },
+    { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, jewelry, cakes, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "falls", "eatcakes", "spicetea", "editions", "bktea"], noSmall: true },
     { id: "around", name: "Around the Area", blurb: "In Midway, a market, a drive-thru and a candle studio, and a family farm a short drive away", ids: ["provisions", "girlgrind", "surcee", "cookcattle"], noSmall: true },
     { id: "pickers", name: "Kannapolis Antiquing", blurb: "A vintage mall on Main Street, and Kannapolis finds for sale on eBay", ids: ["marketplace", "pickers"], big: ["marketplace", "pickers"], allLarge: true, fixed: true },
     { id: "merch", name: "Local Merch", blurb: "Shirts, hats and cups from Old Armor Beer Company and K-Town Connection, the Kannapolis brewery and podcast", ids: ["oldarmormerch", "ktownmerch"], big: ["oldarmormerch", "ktownmerch"], allLarge: true, fixed: true },
