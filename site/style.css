@@ -2533,7 +2533,8 @@ body::before {
 .kt-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
 .size-s .kt-title { -webkit-line-clamp: 4; }
 .kt-m { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
-.kt-m > .kt-thumb { align-self: start; max-height: 100%; }
+.kt-m > .kt-thumb { align-self: stretch; aspect-ratio: auto; min-height: 0; } /* the picture fills the room the tile has, cropped, instead of running past its bottom */
+.tile-split.top.kt-m { min-height: 0; }
 .kt-m-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .kt-m-side .tile-meta { margin: 0; }
 .kt-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; position: relative; z-index: 2; }
@@ -3102,6 +3103,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .pom-events.compact li { grid-template-columns: 38px minmax(0, 1fr); } .pom-events.compact .pom-date { height: 38px; }
 .pom-next { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pom-next b { color: var(--text-primary); }
+.tile-w.size-m .pom-tile .el-m .pom-next { -webkit-line-clamp: 1; } /* medium: one line, so the Call button stays inside the tile */
 /* the deli board: a sage chalkboard, cream lettering, dotted leaders to the price */
 .pom-board { background: linear-gradient(160deg, #2c3d32, #22302a); color: #f3ecd8; border-radius: 14px; padding: 12px 14px 10px; box-shadow: inset 0 0 0 2px rgb(243 236 216 / .12), 0 6px 18px -10px rgb(0 0 0 / .6); }
 .pom-board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; border-bottom: 1px dashed rgb(243 236 216 / .35); padding-bottom: 5px; }
@@ -4242,7 +4244,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 /* The "Below an A" inset: beside the newest on a large tile, above them on a small one. */
 .ig-main { flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; }
 .ig-main.l, .ig-main.xl { flex-direction: row; align-items: flex-start; }
-.ig-main > .ig-list { width: 100%; height: 100%; container-type: size; }
+.ig-main > .ig-list { width: 100%; height: 100%; container-type: size; margin-top: 0; } /* its height is the room left; a top margin would push the last row into the tile's padding */
 @container (max-height: 45px) { .ig-main > .ig-list > .ig-row { visibility: hidden; } } /* no room for one whole row: none */
 .ig-main.l > .ig-list, .ig-main.xl > .ig-list { flex: 1; min-width: 0; }
 .ig-inset { flex: none; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in oklab, #b7791f 55%, transparent);
@@ -4624,6 +4626,14 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   .tile-w.size-s .km-lead .gc-photo small { display: none; }
   .tile-w.size-s .km-title { font-size: 15px; }
   .tile-w.size-s .km-when { font-size: 12.5px; }
+  /* George Clinton's Medium tile on a phone: a smaller picture and one classic to play, so the song isn't cut off */
+  .tile-w.size-m .gc-body .km-art { width: 64px; height: 64px; }
+  .tile-w.size-m .gc-body .km-title { font-size: 16px; }
+  .tile-w.size-m .gc-body .km-when { font-size: 13px; margin-bottom: 0; }
+  .tile-w.size-m .gc-body > .mini-head { display: none; }
+  .tile-w.size-m .gc-body .km-songs { margin-top: 10px; }
+  .tile-w.size-m .gc-body .km-songs > li:nth-child(n+2) { display: none; }
+  .tile-w.size-m .gc-body .gc-photo small { white-space: nowrap; right: 3px; bottom: 3px; padding: 1px 4px; font-size: 9px; }
 }
 .km-art { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .km-lwrap { container-type: inline-size; }
