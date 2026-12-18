@@ -461,7 +461,11 @@ function story(list, blanks = []) {
   const today = new Date().toLocaleDateString("en-CA");
   // An `event` chapter (Parade Tomorrow) opens above the day's theme, which follows it, and above the night sky.
   const event = chs.find((ch) => ch.c.event);
-  const featured = chs.find((ch) => !ch.c.event && ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
+  const on = (ch) => !ch.c.event && ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to));
+  // `top` with its `leads` dates (Home's Schools on the last day before winter break) outranks the day's theme
+  // (Friday Night Out), and Friday Fill-Up doesn't go above it in the morning.
+  const dated = chs.find((ch) => ch.c.top && on(ch));
+  const featured = dated || chs.find(on);
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
   const urgent = chs.find((ch) => ch.items.some((r) => r.urgent));
@@ -480,7 +484,7 @@ function story(list, blanks = []) {
   // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Brad, Dec. 7, 2026)
   if (second) {
     const rest = chs.filter((ch) => ch !== second), anchor = rest.indexOf(featured || lead);
-    const at = second.c.morning && new Date().getHours() < 12 && featured && anchor >= 0 ? anchor : anchor + 1;
+    const at = second.c.morning && new Date().getHours() < 12 && featured && !dated && anchor >= 0 ? anchor : anchor + 1;
     chs = [...rest.slice(0, at), second, ...rest.slice(at)];
   }
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
