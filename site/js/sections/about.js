@@ -42,6 +42,7 @@ export function datasets(D) {
     ["B&K Tea Cafe menu", "bktea", D.bktea, "Machine-parsed", null],
     ["Putthaus rates & hours", "putthaus", D.putthaus, "Machine-parsed", null],
     ["Girl Grind menu & monthly drinks", "girlgrind", D.girlgrind, "Machine-parsed", null],
+    ["Eat Cakes Bakery prices, flavors & hours", "eatcakes", D.eatcakes, "Machine-parsed", null],
     ["K-Town Connection episodes", "ktown", D.ktown, DAILY, 2],
     ["Library events", "library", D.library, DAILY, 2],
     ["NC By Train schedule", "train", D.train, DAILY, 2],
@@ -214,5 +215,7 @@ export function renderAbout(D) {
       h("div", {}, h("b", {}, "Spot a problem?"),
         h("p", {}, "Every chart has a “Show data” table, and budget figures link to the exact PDF page they came from. If something looks wrong, email ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), ".")),
       h("a", { class: "btn-primary", href: `mailto:${CONTACT}?subject=${encodeURIComponent("Kannapolis Talk dashboard: data problem")}&body=${encodeURIComponent("What looks wrong (widget, number, and where you saw it):\n\n")}` }, "Email a correction")),
+    h("p", { class: "about-sub" }, "What this site collects, and what it doesn't: ", h("a", { href: "/privacy/" }, "Privacy"),
+      ". Something about you, your family or your business you'd like corrected or taken down: ", h("a", { href: "/privacy/#corrections" }, "Corrections and removal"), "."),
   );
 }

@@ -7,7 +7,7 @@
 import { fitSoon } from "./fit.js";
 import { h, fixedDates, fixDatesIn } from "./ui.js";
 import { shareBar } from "./share.js";
-import { trackWidget, trackTab } from "./analytics.js";
+import { trackWidget, trackTab, watchSeen } from "./analytics.js";
 import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
 import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
@@ -276,6 +276,7 @@ function makeTile(t, size, note = null, lit = false, isNew = false) {
     h("button", { class: "tile-remove", type: "button", "aria-label": t.spacer ? "Delete this blank space" : `Remove the ${name} widget from ${tabById(tab).name}`,
       onclick: () => (t.spacer ? removeSpacer(t.id) : removeTile(t.id, name)) }, icon("minus", 14)));
   for (const [k, v] of Object.entries(t.vars || {})) tile.style.setProperty(k, v); // e.g. an employer's --brand color
+  if (!t.spacer) watchSeen(tile, { id: t.opens, tab, size, timely: !!(note || lit) }); // a showing, to measure opens against
   return watchOffscreen(tile);
 }
 
@@ -323,7 +324,7 @@ function rank(defs) {
     const isNew = fresh.has(t.id);
     const reason = p?.score >= 30 ? p.reason : isNew ? "New on Kannapolis Talk" : used >= 14 ? "You open this often" : null;
     // a new widget leans toward a bigger slot (+15), not enough to lead the page on its own
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
+    return { t, reason, timely: p?.score || 0, xlNow: !!p?.xl, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -501,6 +502,9 @@ function story(list, blanks = []) {
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
+    // A widget whose news is happening now (pulse.js `xl`: a crash on I-85) opens its chapter full width (large on a phone)
+    const now1 = items.filter((r) => r.xlNow && !r.t.spacer);
+    if (now1.length) { now1.forEach((r) => out.push({ ...r, size: phone() ? "l" : "xl", chapter })); items = items.filter((r) => !now1.includes(r)); if (!items.length) return; }
     if (phone()) {
       // `phoneTall` as a list (Home's Sights & Sounds): just those get two rows, for their animations; the rest are sized as if alone
       const tall = Array.isArray(ch.c.phoneTall) ? ch.c.phoneTall : null;
@@ -560,6 +564,8 @@ function story(list, blanks = []) {
 }
 
 let homeKey = "";
+let nowItems = [];            // what Right now lists, kept for the "More in Kannapolis" footer (moreFooter)
+let fromLink = false;         // this visit began at a shared link or bookmark (#widget)
 const keyOf = (ranked) => (smart() ? "S" : "M") + ranked.map((r) => `${r.t.id}:${r.size}:${r.reason || ""}`).join("|");
 /** Re-render Home when the moment has moved on (a new reason, or a new order in Smart). */
 export function refreshNow() {
@@ -591,6 +597,7 @@ function renderBrief(ranked) {
   const cap = phone() ? 3 : 5, helps = items.filter((r) => r.help).slice(0, phone() ? 1 : 2);
   const rest = items.filter((r) => !helps.includes(r)).slice(0, cap - helps.length);
   items = items.filter((r) => rest.includes(r) || helps.includes(r));
+  nowItems = items;
   const hr = new Date().getHours(), part = hr < 5 ? "tonight" : hr < 12 ? "this morning" : hr < 17 ? "this afternoon" : "this evening";
   const seg = (mode, label) => h("button", { type: "button", class: "now-seg", "aria-pressed": String((mode === "mine") === mineMode()),
     onclick: () => setMode(mode) }, label);
@@ -803,7 +810,9 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   const ic = chip(w.icon, w.color);
   if (w.ink) ic.style.color = w.ink; // icon color on a light chip (e.g. a yellow brand color)
   winIcon.replaceChildren(ic);
-  winBody.replaceChildren(section);
+  if (via === "url") fromLink = true;
+  const more = moreFooter(id);
+  winBody.replaceChildren(...[section, more].filter(Boolean));
   winBody.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
   dialog.append(document.getElementById("tooltip")); // the modal's top layer would cover a page-level tooltip
@@ -815,6 +824,28 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
     history.pushState({ win: id }, "", `${location.pathname}${location.search}#${id}`); // a full address: the page's base is the site root
     pushed = true;
   }
+}
+
+/** Under a window, for a visit that began at a shared link or bookmark (Brad, Dec. 16, 2026): what else is timely,
+ *  from Right now, and a way to the whole site. In the site's first three weeks 63% of widget opens came from shared
+ *  links and only 12% of visitors came back: someone who opened the Parade from Facebook saw the Parade and left.
+ *  Opens from here are sent with via "more", so the reports can tell whether it works. */
+function moreFooter(id) {
+  if (!fromLink || !storied()) return null;
+  const items = nowItems.filter((r) => r.t.opens !== id && (r.goTab || windows.has(r.t.opens))).slice(0, 3);
+  // out of the windows altogether (the close button steps back, which can reopen the window before this one)
+  const leave = () => { closeWindow({ pop: false }); pushed = false; history.replaceState(null, "", location.pathname + location.search); };
+  const go = (r) => {
+    if (r.goTab) { leave(); setTab(r.goTab); return; }
+    openWindow(r.t.opens, null, { via: "more" });
+  };
+  return h("aside", { class: "win-more", "aria-label": "More in Kannapolis" },
+    h("h2", { class: "win-more-title" }, items.length ? "More in Kannapolis right now" : "There's more on Kannapolis Talk"),
+    items.length ? h("ul", { class: "now-items", role: "list" }, items.map((r) => h("li", {},
+      h("button", { type: "button", class: "now-item", onclick: () => go(r) },
+        h("span", { class: `now-dot ear-${categoryOf(r.t.id)}`, "aria-hidden": "true" }), r.reason)))) : null,
+    h("button", { type: "button", class: "win-more-all", onclick: () => { leave(); if (tab !== "home") setTab("home"); } },
+      "See everything on Kannapolis Talk →"));
 }
 
 /** A window always opens at its top. Phones (Safari especially) can land lower: focus jumping to a link inside,
@@ -993,6 +1024,10 @@ export function initOS({ defaultLayout = null } = {}) {
 
 /** Open the window named in the URL (#budget etc.), e.g. from a shared link. */
 export function openFromHash() {
+  // A widget's own page (/events/, build_site.py WIDGET_PAGES) names its window: open it as a shared link would,
+  // at the address a shared link gives (/#events), so closing it leaves Home at /
+  const own = document.querySelector('meta[name="kdash-open"]')?.content;
+  if (own && windows.has(own) && !location.hash) { history.replaceState(null, "", `/${location.search}#${own}`); }
   const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);

@@ -38,6 +38,19 @@ def get(url: str, tries: int = 3) -> str:
     return ""
 
 
+def get_json(url: str):
+    """A JSON answer, tried again after longer pauses (about 2 minutes in all) when something else comes back: on Dec. 15,
+    2026 every one of the Hall's feeds answered empty in the same run, and fine the next day."""
+    last: Exception | None = None
+    for wait in (0, 15, 40, 60):
+        time.sleep(wait)
+        try:
+            return json.loads(get(url))
+        except ValueError as e:
+            last = e
+    raise RuntimeError(f"not JSON after 4 tries ({last})")
+
+
 def plain(s: str) -> str:
     s = re.sub(r"\S*\{[^}]*\}", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)))  # tags, and the page builder's inline CSS
     return re.sub(r"\s+", " ", s).strip()
@@ -65,7 +78,7 @@ def years() -> dict[str, int]:
 def inductees() -> list[dict]:
     items, page = [], 1
     while True:
-        j = json.loads(get(f"{B}/wp-json/wp/v2/portfolio?per_page=25&page={page}&_fields=slug,title,link,featured_media,content"))
+        j = get_json(f"{B}/wp-json/wp/v2/portfolio?per_page=25&page={page}&_fields=slug,title,link,featured_media,content")
         items += j
         if len(j) < 25:
             return items
@@ -77,7 +90,7 @@ def photos(ids: list[int]) -> dict[int, str]:
     out = {}
     for i in range(0, len(ids), 50):
         chunk = ",".join(map(str, ids[i:i + 50]))
-        for m in json.loads(get(f"{B}/wp-json/wp/v2/media?include={chunk}&per_page=50&_fields=id,source_url,media_details")):
+        for m in get_json(f"{B}/wp-json/wp/v2/media?include={chunk}&per_page=50&_fields=id,source_url,media_details"):
             sizes = (m.get("media_details") or {}).get("sizes") or {}
             pick = next((sizes[k]["source_url"] for k in ("medium", "medium_large", "thumbnail") if k in sizes), m.get("source_url"))
             out[m["id"]] = pick
@@ -113,14 +126,14 @@ def songs(people: list[dict], tracks: dict, old: list[dict]) -> None:
 
 
 def events() -> list[dict]:
-    j = json.loads(get(f"{B}/wp-json/tribe/events/v1/events?per_page=20&start_date={date.today().isoformat()}"))
+    j = get_json(f"{B}/wp-json/tribe/events/v1/events?per_page=20&start_date={date.today().isoformat()}")
     return [{"date": e["start_date"][:10], "time": e["start_date"][11:16], "title": html.unescape(e["title"]), "url": e.get("url"),
              "venue": html.unescape((e.get("venue") or {}).get("venue") or "") if isinstance(e.get("venue"), dict) else "",
              "cost": e.get("cost") or None} for e in j.get("events", [])]
 
 
 def news() -> list[dict]:
-    j = json.loads(get(f"{B}/wp-json/wp/v2/posts?per_page=6&_fields=date,title,link"))
+    j = get_json(f"{B}/wp-json/wp/v2/posts?per_page=6&_fields=date,title,link")
     return [{"date": p["date"][:10], "title": html.unescape(plain(p["title"]["rendered"])), "url": p["link"]} for p in j]
 
 

@@ -63,6 +63,128 @@
       "photo": "https://cdn.tukioswebsites.com/dd94ba81-bb0e-47bb-abc6-6558f071f554/lg",
       "services": [],
       "added": "2026-12-13"
+    },
+    {
+      "url": "https://www.hayworth-miller.com/obituaries/anthoula-sklapanis",
+      "home_name": "Hayworth-Miller Funeral Homes & Crematory",
+      "home_site": "https://www.hayworth-miller.com",
+      "town": null,
+      "tie": "family",
+      "roots": "Survivors include her three daughters, Maria Labrakis of Kannapolis…",
+      "added": "2026-12-16"
+    },
+    {
+      "url": "https://www.harrisburgfc.com/obituaries/kasandra-hernandez",
+      "home_name": "Harrisburg Funeral & Cremation",
+      "home_site": "https://www.harrisburgfc.com",
+      "town": "Kannapolis",
+      "roots": null,
+      "added": "2026-12-16",
+      "_why": "Of Kannapolis (the page's place line under her dates: \"Kannapolis, NC\"), served by a Harrisburg funeral home; no Kannapolis sentence to quote, so town only (Brad sent the link, Dec. 16, 2026)"
+    },
+    {
+      "url": "https://www.lambfh.com/obituary/ulysses-chad-coleman-jr",
+      "home_name": "Lamb Funeral Home",
+      "home_site": "https://www.lambfh.com",
+      "town": null,
+      "tie": "roots",
+      "roots": "Chad was employed with Pillowtex until its closing.",
+      "name": "Ulysses \"Chad\" Coleman Jr.",
+      "born": "1956-04-03",
+      "died": "2026-12-12",
+      "age": 70,
+      "photo": "https://cdn.tukioswebsites.com/116fee4f-181b-4f0f-ba57-51c3ea202d9d/lg",
+      "services": [
+        {
+          "kind": "Visitation",
+          "date": "2026-12-19",
+          "time": "12 PM",
+          "place": "New Life Baptist Church, 1281 Biscayne Drive, Concord"
+        },
+        {
+          "kind": "Funeral",
+          "date": "2026-12-19",
+          "time": "1 PM",
+          "place": "New Life Baptist Church, 1281 Biscayne Drive, Concord"
+        }
+      ],
+      "source": "Brad's saved copy of the funeral home's page (webarchive), Dec. 17, 2026: the site refuses this reader (Cloudflare)",
+      "added": "2026-12-17"
+    },
+    {
+      "url": "https://www.lambfh.com/obituary/terrence-garland",
+      "home_name": "Lamb Funeral Home",
+      "home_site": "https://www.lambfh.com",
+      "town": "Concord",
+      "tie": "family",
+      "roots": "Terry leaves to cherish his precious memories two sisters, Marsha Blackwell (Nate) of Kannapolis, North Carolina…",
+      "name": "Terrence Donnell Garland",
+      "born": "1986-03-16",
+      "died": "2026-12-13",
+      "age": 40,
+      "photo": "https://cdn.tukioswebsites.com/149d8163-eee7-441c-a3ce-173c22c33d2f/lg",
+      "services": [
+        {
+          "kind": "Balloon release",
+          "date": "2026-12-20",
+          "time": "3 PM",
+          "place": "Marvin Caldwell Park, 362 Georgia Street SW, Concord"
+        }
+      ],
+      "source": "Brad's saved copy of the funeral home's page (webarchive), Dec. 17, 2026: the site refuses this reader (Cloudflare)",
+      "added": "2026-12-17"
+    },
+    {
+      "url": "https://www.lambfh.com/obituary/ulysses-chad-coleman-jr",
+      "home_name": "Lamb Funeral Home",
+      "home_site": "https://www.lambfh.com",
+      "town": null,
+      "tie": "roots",
+      "roots": "Chad was employed with Pillowtex until its closing.",
+      "name": "Ulysses \"Chad\" Coleman Jr.",
+      "born": "1956-04-03",
+      "died": "2026-12-12",
+      "age": 70,
+      "photo": "https://cdn.tukioswebsites.com/116fee4f-181b-4f0f-ba57-51c3ea202d9d/lg",
+      "services": [
+        {
+          "kind": "Visitation",
+          "date": "2026-12-19",
+          "time": "12 PM",
+          "place": "New Life Baptist Church, 1281 Biscayne Drive, Concord"
+        },
+        {
+          "kind": "Funeral",
+          "date": "2026-12-19",
+          "time": "1 PM",
+          "place": "New Life Baptist Church, 1281 Biscayne Drive, Concord"
+        }
+      ],
+      "source": "Brad's saved copy of the funeral home's page (webarchive), Dec. 17, 2026: the site refuses this reader (Cloudflare)",
+      "added": "2026-12-17"
+    },
+    {
+      "url": "https://www.lambfh.com/obituary/terrence-garland",
+      "home_name": "Lamb Funeral Home",
+      "home_site": "https://www.lambfh.com",
+      "town": "Concord",
+      "tie": "family",
+      "roots": "Terry leaves to cherish his precious memories two sisters, Marsha Blackwell (Nate) of Kannapolis, North Carolina…",
+      "name": "Terrence Donnell Garland",
+      "born": "1986-03-16",
+      "died": "2026-12-13",
+      "age": 40,
+      "photo": "https://cdn.tukioswebsites.com/149d8163-eee7-441c-a3ce-173c22c33d2f/lg",
+      "services": [
+        {
+          "kind": "Balloon release",
+          "date": "2026-12-20",
+          "time": "3 PM",
+          "place": "Marvin Caldwell Park, 362 Georgia Street SW, Concord"
+        }
+      ],
+      "source": "Brad's saved copy of the funeral home's page (webarchive), Dec. 17, 2026: the site refuses this reader (Cloudflare)",
+      "added": "2026-12-17"
     }
   ]
 }
