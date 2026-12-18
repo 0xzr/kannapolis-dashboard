@@ -50,12 +50,13 @@ class CommitStepTest(unittest.TestCase):
     def git(self, *args, cwd=None):
         return subprocess.run([self.env["REAL_GIT"], *args], cwd=cwd or self.dir, env=self.env, capture_output=True, text=True, check=True).stdout
 
-    def repos(self, data_file):
+    def repos(self, data_file, tracked=()):
         self.git("init", "-q", "--bare", "-b", "main", "origin.git")
         self.git("clone", "-q", "origin.git", "seed")
         seed = self.dir / "seed"
-        (seed / data_file).parent.mkdir(parents=True)
-        (seed / data_file).write_text("{}\n")
+        for f in (data_file, *tracked):  # every file the step names is already in the repo, as on main
+            (seed / f).parent.mkdir(parents=True, exist_ok=True)
+            (seed / f).write_text("{}\n")
         (seed / "README.md").write_text("# Kannapolis\n")
         self.git("add", "-A", cwd=seed)
         self.git("commit", "-qm", "start", cwd=seed)
@@ -73,7 +74,9 @@ class CommitStepTest(unittest.TestCase):
         for workflow, name, data_file in COMMIT_STEPS:
             with self.subTest(workflow=workflow):
                 self.sandbox()
-                bot = self.repos(data_file)
+                named = [w for line in step_script(workflow, name).splitlines() if line.strip().startswith("git add ")
+                         for w in line.split()[2:] if w.endswith(".json")]  # refresh-jobs also commits eatcakes.json
+                bot = self.repos(data_file, [f for f in named if f != data_file])
                 r = self.run_step(workflow, name, bot)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 log = self.git("--git-dir", str(self.dir / "origin.git"), "log", "--format=%s", "main")
