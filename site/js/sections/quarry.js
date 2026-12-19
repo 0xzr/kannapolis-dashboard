@@ -90,6 +90,18 @@ export function quarryTile(Q, size, head) {
     h("blockquote", { class: "qb-quote qb-quote-s" }, h("p", {}, `“${Q.confirm}”`), h("cite", {}, "Martin Marietta, by email, Dec. 19, 2026")));
 }
 
+/** The News tab's front page (Brad, Dec. 19, 2026: "I expected the quarry blast to also show in News tab"): our own story,
+ *  at the top of the right column for its first week, above the Crossword. */
+export const QUARRY_FRONT_DAYS = 7;
+export function quarryBox(Q, read) {
+  return h("section", { class: "fp-box fp-puzzle qb-fp" }, h("h3", { class: "fp-section" }, "Dug Up Here"),
+    h("button", { type: "button", class: "fp-puzzle-btn", onclick: read, "aria-label": `Read the story: ${Q.headline}` },
+      h("div", { class: "fp-kicker" }, "Kannapolis Quarry"), h("span", { class: "fp-h4" }, Q.headline),
+      trace(Q, "closeup", { from: 6, to: 30, bands: ["p", "s"], height: 56, hover: false, label: "The blast's two shakes on the Gilead seismometer" }),
+      h("p", { class: "qb-confirmed small" }, "✓ Confirmed by Martin Marietta")),
+    h("button", { type: "button", class: "fp-section-link", onclick: read }, "Read the story", " ›"));
+}
+
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 
 /** The map: the quarry, and the six stations that were listening, each with a line back to the quarry. */

@@ -5234,3 +5234,6 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .qb-pin.stack { flex-direction: column-reverse; gap: 3px; text-align: center; }
 .qb-pin.stack.down { flex-direction: column; }
 .qb-pin.stack span { line-height: 1.2; padding: 2px 5px; }
+/* the Kannapolis Quarry on the News front page */
+.fp-rail > .qb-fp { margin-bottom: 28px; }
+.qb-fp .qb-trace { margin: 6px 0 2px; }
