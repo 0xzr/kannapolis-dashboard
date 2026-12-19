@@ -127,6 +127,12 @@ const RULES = {
     const days = (now - new Date(`${g.date}T12:00`)) / 864e5;
     return days <= 4 ? { score: days <= 2 ? 34 : 26, reason: `New photos: ${g.title}` } : null;
   },
+  quarry(D, now) {
+    // Kannapolis Quarry (Dec. 19, 2026): a story, news for its first three days, then a quiet widget on the News tab.
+    const q = D.quarry; if (!q) return null;
+    const days = daysAgo(q.published, now);
+    return days <= 3 ? { score: days <= 1 ? 38 : 30, reason: "The Dec. 17 quarry blast, caught on a seismometer 42 miles away" } : null;
+  },
   skateland(D, now) {
     // A notice from the rink first (a closing), then a public session still to come today.
     const s = D.skateland; if (!s) return null;
@@ -662,7 +668,7 @@ export const BASE = {
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
   roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
-  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10,
+  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10, quarry: 10,
 };
 
 /** Smart mode's stories, one per tab that has one: chapters in reading order. The chapter holding the most
@@ -675,6 +681,8 @@ export const BASE = {
 const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 /** Home opens with RomanDA Photography's Christmas Parade gallery the days after the parade (Brad, Dec. 13, 2026). */
 const PARADE_PHOTOS = { from: "2026-12-13", to: "2026-12-16" };
+/** Then his Snow Flurries gallery, Saturday through Monday (Brad, Dec. 19, 2026: "update Kannapolis Lens … using his new Snow Flurries gallery"). */
+const SNOW_PHOTOS = { from: "2026-12-19", to: "2026-12-21" };
 
 /** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
  *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
@@ -685,6 +693,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  quarry: "2026-12-19",
   eatcakes: "2026-12-18",
   crossword: "2026-12-15",
   slide: "2026-12-15",
@@ -751,7 +760,8 @@ export const STORIES = {
     // Kannapolis Lens (Brad, Dec. 13, 2026: "I want him to have his own chapter"): RomanDA Photography, full width
     // the 2026 Christmas Parade's photos open Home for the days after it (Brad, Dec. 13, 2026: "for the next few days")
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"], tab: "fun",
-      leads: PARADE_PHOTOS, during: { ...PARADE_PHOTOS, weekend: 0, name: "Kannapolis Lens: The Christmas Parade", blurb: "Saturday's Christmas Parade in pictures, by David of RomanDA Photography" } },
+      // then Snow Flurries (Dec. 19–21): his newest gallery, so the widget already leads with it
+      leads: SNOW_PHOTOS, during: { ...SNOW_PHOTOS, weekend: 0, name: "Kannapolis Lens: Snow Flurries", blurb: "Saturday's snow flurries around Kannapolis, by David of RomanDA Photography" } },
     // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
     // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
     { id: "parade", name: "Christmas Parade", blurb: "", ids: [], tab: "fun", claims: true, dated: (now) => {
@@ -763,7 +773,7 @@ export const STORIES = {
     } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
-    { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
+    { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "quarry", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
     { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury",
       // opens Home on the last day before winter break (Brad, Dec. 18, 2026: early dismissal); Tonight's Night Sky takes the top 30 minutes before sunset, as every night
@@ -819,6 +829,7 @@ export const STORIES = {
   // News: local reporting first, then what the City announces.
   news: [
     { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
+    { id: "ours", name: "Dug Up Here", blurb: "Stories Kannapolis Talk found in public data and checked with the source", ids: ["quarry"], big: ["quarry"] },
     { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
     { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
     { id: "obits", name: "Obituaries", blurb: "From Kannapolis' funeral homes, and the services coming up", ids: ["obits"], big: ["obits"] },

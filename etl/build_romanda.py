@@ -96,14 +96,23 @@ def main() -> None:
     if folder is None:
         log(f"romanda: no {FOLDER} folder in the Zenfolio hierarchy FAILED; keeping the last copy")
         return
-    elements = folder.find(Z + "Elements")
-    sets = [s for s in (list(elements) if elements is not None else []) if s.tag == Z + "PhotoSet" and text(s, "Type") == "Gallery"]
+    # his galleries in PORTFOLIO, and in its folders (Dec. 19, 2026 he moved the parade into PORTFOLIO > Kannapolis,
+    # with Cruise-Ins beside it): each keeps its folder's name, since some titles ("Misc Shots") need it
+    def galleries_in(group: ET.Element, where: str | None = None) -> list[tuple[ET.Element, str | None]]:
+        out = []
+        for e in list(group.find(Z + "Elements") if group.find(Z + "Elements") is not None else []):
+            if e.tag == Z + "PhotoSet" and text(e, "Type") == "Gallery":
+                out.append((e, where))
+            elif e.tag == Z + "Group":
+                out += galleries_in(e, text(e, "Title"))
+        return out
+    sets = galleries_in(folder)
     th = Thumbs("romanda", width=480)
     galleries: list[dict] = []
-    for s in sets:
+    for s, where in sets:
         gid, cn = text(s, "Id"), text(s, "PhotoListCn")
         was = known.get(gid)
-        g = {"id": gid, "title": text(s, "Title"), "url": text(s, "PageUrl"), "count": int(text(s, "PhotoCount") or 0), "cn": cn}
+        g = {"id": gid, "title": text(s, "Title"), "folder": where, "url": text(s, "PageUrl"), "count": int(text(s, "PhotoCount") or 0), "cn": cn}
         if was and was.get("cn") == cn and was.get("covers"):  # unchanged since the last read
             g.update({k: was.get(k) for k in ("date", "covers", "picks")})
             galleries.append(g)

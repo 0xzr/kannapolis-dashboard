@@ -5146,3 +5146,94 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .nh-bd-card-mem { margin-left: 14px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid rgba(201,162,39,.7); font-size: 17px; letter-spacing: .1em; vertical-align: 4px; }
 .nh-bd-card-span { margin-left: 16px; font-size: .5em; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
 .nh-bd-span { font-size: 15px; font-weight: 500; color: var(--text-muted); }
+
+/* Quarry Blast (Dec. 19, 2026): the seismometer story. Traces in the text ink; the three windows shaded and named. */
+.qb-tile .km-title { line-height: 1.25; }
+.qb-story { max-width: 760px; }
+.qb-story > p { font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
+.qb-head { font-size: 24px; line-height: 1.25; margin: 4px 0 12px; }
+.qb-moments { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; gap: 10px; }
+.qb-moment { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.55; }
+.qb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; display: inline-block; }
+.qb-dot.qb-p, .qb-key.qb-p i { background: var(--series-1); }
+.qb-dot.qb-s, .qb-key.qb-s i { background: var(--series-2); }
+.qb-dot.qb-air, .qb-key.qb-air i { background: var(--series-3); }
+.qb-band.qb-p { fill: var(--series-1); opacity: .22; }
+.qb-band.qb-s { fill: var(--series-2); opacity: .22; }
+.qb-band.qb-air { fill: var(--series-3); opacity: .32; }
+.qb-chart { margin: 8px 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.qb-chart figcaption { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.qb-keys { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 6px; }
+.qb-key { display: inline-flex; align-items: center; gap: 6px; }
+.qb-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.qb-panel { margin-top: 10px; }
+.qb-ptitle { font-size: 12px; font-weight: 650; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.qb-trace { position: relative; touch-action: pan-y; }
+.qb-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qb-fill { fill: var(--text-primary); opacity: .85; }
+.qb-line { fill: none; stroke: var(--text-primary); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.qb-ticks { position: relative; height: 18px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); }
+.qb-ticks span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+.qb-cross { position: absolute; top: 0; bottom: 18px; width: 1px; background: var(--text-muted); pointer-events: none; }
+.qb-tip { position: absolute; top: -4px; transform: translate(6px, -100%); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.qb-tip.flip { transform: translate(calc(-100% - 6px), -100%); }
+.qb-fine { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.45; }
+.qb-quote { margin: 4px 0 14px; padding: 10px 16px; border-left: 4px solid var(--qb, #8a6a4f); background: color-mix(in srgb, #8a6a4f 9%, transparent); border-radius: 0 10px 10px 0; }
+.qb-quote p { margin: 0 0 4px; font-size: 17px; line-height: 1.5; font-style: italic; }
+.qb-quote cite { font-size: 12.5px; color: var(--text-muted); font-style: normal; }
+.qb-yay { font-weight: 650; font-size: 18px !important; }
+.qb-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.qb-table td, .qb-table th { white-space: normal; }
+.qb-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.qb-table th, .qb-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.qb-table th { font-size: 12px; color: var(--text-muted); font-weight: 650; }
+.qb-table td small { display: block; color: var(--text-muted); font-size: 11.5px; }
+.qb-confirmed { font-size: 13.5px; margin: 8px 0 4px; color: var(--good-text); }
+.qb-confirmed b { color: var(--text-primary); font-weight: 600; }
+.qb-mlist { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; font-size: 13px; }
+.qb-mlist li { display: flex; align-items: center; gap: 6px; }
+.qb-mlist .qb-dot { width: 9px; height: 9px; margin: 0; }
+.qb-xl-pics { display: grid; gap: 10px; align-content: start; }
+.qb-tile .qb-trace { margin-top: 6px; }
+@media (max-width: 560px) {
+  .qb-head { font-size: 21px; }
+  .qb-story > p, .qb-moment { font-size: 15.5px; }
+  .qb-table { font-size: 13px; }
+  .qb-table th:nth-child(4), .qb-table td:nth-child(4) { display: none; }
+}
+.qb-xl-pics .qb-ptitle { margin-bottom: -4px; }
+.qb-quote-s { margin: 12px 0 0; padding: 8px 12px; }
+.qb-quote-s p { font-size: 14px; }
+.qb-quote-s cite { font-size: 11.5px; }
+.qb-map { height: 460px; margin-top: 10px; }
+.qb-pin { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12.5px; color: var(--text-primary); }
+.qb-pin i { width: 14px; height: 14px; border-radius: 50%; background: var(--series-1); border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); flex: none; }
+.qb-pin.west { flex-direction: row-reverse; }
+.qb-pin.faint i { background: #898781; }
+.qb-pin span { background: color-mix(in srgb, var(--surface-1) 88%, transparent); padding: 1px 6px; border-radius: 6px; white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.qb-pin.quarry img { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; border: 2px solid #8a6a4f; box-shadow: 0 1px 5px rgb(0 0 0 / .4); }
+.qb-pin.quarry span { font-size: 13.5px; }
+.qb-fac-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.qb-fac-head h3 { margin: 2px 0; }
+.qb-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; flex: none; }
+.qb-fac-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px 28px; }
+.qb-fac-grid p { margin: 2px 0 12px; }
+.qb-contacts { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 8px; font-size: 14px; }
+.qb-contacts small { display: block; color: var(--text-muted); font-size: 12px; }
+.qb-products { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+.qb-products dt { font-weight: 650; }
+.qb-products dd { margin: 0; }
+.qb-fac-actions { margin-top: 16px; }
+@media (max-width: 560px) {
+  .qb-map { height: 400px; }
+  .qb-fac-grid { grid-template-columns: 1fr; }
+  .qb-products { grid-template-columns: 1fr; gap: 2px; }
+  .qb-products dd { margin-bottom: 8px; }
+}
+@media (max-width: 560px) { .qb-pin { font-size: 11px; } .qb-pin.quarry span { font-size: 12px; } .qb-pin.quarry img { width: 28px; height: 28px; } }
+.qb-pin.stack { flex-direction: column-reverse; gap: 3px; text-align: center; }
+.qb-pin.stack.down { flex-direction: column; }
+.qb-pin.stack span { line-height: 1.2; padding: 2px 5px; }
+/* the Kannapolis Quarry on the News front page */
+.fp-rail > .qb-fp { margin-bottom: 28px; }
+.qb-fp .qb-trace { margin: 6px 0 2px; }

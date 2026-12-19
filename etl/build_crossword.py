@@ -117,6 +117,8 @@ def main():
         for e in entries:
             w = by[e["answer"]]
             e.update(clue=w["clue"], street=w.get("street"), source=w["source"])
+            if w.get("also"):  # more streets lit by the same answer (Lady Town: Iris Ave and Iris Cir are IRIS)
+                e["also"] = w["also"]
         entries.sort(key=lambda e: (e["down"], e["number"]))
         out = {**{k: v for k, v in pz.items() if not k.startswith("_") and k != "words"}, "rows": rows, "cols": cols, "entries": entries}
         if pz.get("states"):  # a map of the states whose answers light them up (State Town; Brad, Dec. 16, 2026)
