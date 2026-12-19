@@ -86,3 +86,10 @@ class CityDroughtTest(unittest.TestCase):
     def test_nested_inline_runs_do_not_split_the_month_or_title(self):
         body = HEAD + LEVEL.replace("Dec.", "De<b>c.</b>") + NEWS + DATE + LINK.replace("Conservation", "Conserv<i>ation</i>") + END
         self.assertEqual(parse(body)["news"], [ROW])
+
+    def test_lifted_restrictions_read_as_level_zero_with_a_misspelled_news_date(self):
+        lifted = "<p>The City of Kannapolis lifts all Drought-Related Water Restrictions, effective December 18, 2026.</p>"
+        link = '<a href="/news/ID/470/lifts">Kannapolis Lifts All Drought-Related Water Restrictions</a>'
+        city = parse(HEAD + lifted + "<h2>Drought News &amp; Updates</h2><p>Decemember 18, 2026 |</p>" + link + DATE + LINK + END)
+        self.assertEqual((city["level"], city["name"], city["effective"]), (0, "No Water Restrictions", "2026-12-18"))
+        self.assertEqual([n["date"] for n in city["news"]], ["2026-12-18", "2026-11-03"])

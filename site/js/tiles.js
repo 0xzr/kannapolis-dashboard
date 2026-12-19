@@ -439,12 +439,14 @@ export function tileDefs(data, COLORS) {
           h("div", { class: "dr-strip-axis" }, h("span", {}, "a year ago"), h("span", {}, "this week")));
         const tips = h("ul", { class: "pk-rules dr-tile-tips" }, (lv.mandatory ? ["Mandatory rules are in effect. See the City's drought page."] : dr.voluntary_tips.slice(0, 3)).map((x) => h("li", {}, x)));
         const dial = drGauge(dr, `drought-${size}`);
+        // Level 0 (Dec. 18, 2026): restrictions lifted, so no cutback goal
+        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`;
         if (size === "s") return h("div", { class: "tile-body" }, ...top, dial);
         if (size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top dr-m" }, dial, monitor));
         if (size === "l") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top dr-m" }, dial, h("div", {}, monitor, h("p", { class: "tile-meta dr-goal" }, `City goal: ${lv.goal.replace(/^Cut/, "cut")}.`))), year, tips);
+          h("div", { class: "tile-split top dr-m" }, dial, h("div", {}, monitor, h("p", { class: "tile-meta dr-goal" }, goal))), year, tips);
         return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, h("div", {}, dial, h("p", { class: "tile-meta dr-goal" }, lv.goal), tips),
+          h("div", { class: "tile-split top" }, h("div", {}, dial, h("p", { class: "tile-meta dr-goal" }, dr.city.level ? lv.goal : goal), tips),
             h("div", {}, monitor, year, h("div", { class: "mini-head" }, "Rowan County, past year"), drStrip(dr, dr.counties[1], 52))));
       },
     },
