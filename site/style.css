@@ -752,6 +752,8 @@ body.editing .tile-w:nth-child(2n) { animation-delay: -.14s; }
 @media (max-width: 520px) { .win-share-btn span { display: none; } .win-share-btn { padding: 8px 10px; } }
 .win-body { flex: 1; overflow: auto; padding: 20px; overscroll-behavior: contain; overflow-anchor: none; } /* late images and maps don't move the view */
 .win-body > section { margin: 0; }
+.win-body { overflow-wrap: break-word; } /* a long address or link wraps instead of pushing a phone's window sideways */
+.card.table-wrap, .win-body .table-wrap { overflow-x: auto; } /* a wide table scrolls inside its card (About the Data's freshness table on a phone) */
 .win-body .section-head { display: none; }
 @media (max-width: 720px) {
   .win-panel { top: env(safe-area-inset-top, 0); bottom: 0; left: 0; right: 0; border-radius: 0; border: 0; }
@@ -871,8 +873,16 @@ body.editing .size-picker { display: flex; }
   .people-list.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gt-m .facts { display: none; }
   .gt-m .gauge-svg { max-width: 150px; }
-  .size-m .tile-split.top { grid-template-columns: minmax(0, 1fr); }
-  .size-m .tile-split.top > :last-child { display: none; }
+  /* A medium tile is full width on a phone; most drop their right column there (it's too cramped at half width).
+     These keep it, from a side-by-side check of every medium tile (Dec. 18, 2026): Flights and West Avenue Express
+     had nothing but their title without it, and the rest gain a list that fits (next cheapest gas, the Gem's
+     Coming soon and Tickets, the job list, the candle; Editions' new books pushed its Order ahead button out). A job tile showing a failed-read note doesn't:
+     the note pushes its button out of the tile. */
+  .tile-w.size-m:not(:is([data-tile="flights"], [data-tile="shuttle"], [data-tile="gas"], [data-tile="gem"], [data-tile="development"],
+    [data-tile="homeless"], [data-tile="surcee"], [data-tile^="job-"]:not(:has(.job-stale)))) .tile-split.top { grid-template-columns: minmax(0, 1fr); }
+  .tile-w.size-m:not(:is([data-tile="flights"], [data-tile="shuttle"], [data-tile="gas"], [data-tile="gem"], [data-tile="development"],
+    [data-tile="homeless"], [data-tile="surcee"], [data-tile^="job-"]:not(:has(.job-stale)))) .tile-split.top > :last-child { display: none; }
+  .tile-w.size-m[data-tile="development"] .tile-split.top { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } /* the words need more room than the map */
 }
 
 /* events widget */
@@ -1939,7 +1949,7 @@ body::before {
 
 /* ---------- Current drought conditions ---------- */
 .dr-level { display: flex; align-items: center; gap: 12px; --lv: #2a78d6; }
-.dr-level.lv-2 { --lv: #d98a00; } .dr-level.lv-3 { --lv: #d4501c; } .dr-level.lv-4 { --lv: #b3132b; }
+.dr-level.lv-0 { --lv: #2e9d55; } .dr-level.lv-2 { --lv: #d98a00; } .dr-level.lv-3 { --lv: #d4501c; } .dr-level.lv-4 { --lv: #b3132b; }
 .dr-level-num { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; flex: none; color: #fff;
   background: var(--lv); box-shadow: 0 6px 16px -8px var(--lv); line-height: 1; }
 .dr-level-num small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .9; }
@@ -1977,7 +1987,7 @@ body::before {
 
 /* Drought tile: the City's level as a gauge (value arc in the level's color) */
 .dr-gauge { --lv: #2a78d6; }
-.dr-gauge.lv-2 { --lv: #d98a00; } .dr-gauge.lv-3 { --lv: #d4501c; } .dr-gauge.lv-4 { --lv: #b3132b; }
+.dr-gauge.lv-0 { --lv: #2e9d55; } .dr-gauge.lv-2 { --lv: #d98a00; } .dr-gauge.lv-3 { --lv: #d4501c; } .dr-gauge.lv-4 { --lv: #b3132b; }
 .dr-gauge .g-value { stroke: var(--lv); }
 .dr-gauge .gauge-svg { max-width: 132px; }
 .dr-gauge .gauge-label { font-size: 13px; line-height: 1.25; }
@@ -2116,6 +2126,10 @@ body::before {
 .lib-tile-head .tile-head { padding-right: 64px; }
 .lib-mark { position: absolute; top: -4px; right: 18px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; }
 .lib-mark img { width: 30px; height: auto; display: block; margin-top: 2px; }
+/* a Small tile on a phone is half the screen: no room for the logo beside the title, or to type a search (the window
+   has the search box); the next Kannapolis events fill the tile instead (Dec. 18, 2026) */
+@media (max-width: 720px) { .tile-w.size-s .lib-mark, .tile-w.size-s .lib-search { display: none; } }
+@media (min-width: 721px) { .tile-w.size-s .lib-evs.mini > li:nth-child(n+2) { display: none; } }
 .lib-hero { position: relative; }
 .lib-logo { float: right; margin: 0 0 8px 16px; background: #fff; border-radius: 14px; padding: 10px 14px; }
 .lib-logo img { display: block; height: 72px; width: auto; }
@@ -2519,7 +2533,8 @@ body::before {
 .kt-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
 .size-s .kt-title { -webkit-line-clamp: 4; }
 .kt-m { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
-.kt-m > .kt-thumb { align-self: start; max-height: 100%; }
+.kt-m > .kt-thumb { align-self: stretch; aspect-ratio: auto; min-height: 0; } /* the picture fills the room the tile has, cropped, instead of running past its bottom */
+.tile-split.top.kt-m { min-height: 0; }
 .kt-m-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .kt-m-side .tile-meta { margin: 0; }
 .kt-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; position: relative; z-index: 2; }
@@ -2631,6 +2646,8 @@ body::before {
 .gs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px; align-items: start; }
 .gs-two .gs-map { max-height: 380px; }
 .gs-table small.gs-addr { display: block; color: var(--text-muted); }
+@media (max-width: 720px) { /* a phone: the station, its address and when it was reported wrap, so every column shows (Dec. 18, 2026) */
+  .gs-table td { white-space: normal; } .gs-table th, .gs-table td { padding-right: 8px; } .gs-table td:last-child { font-size: 12.5px; color: var(--text-muted); } }
 @media (max-width: 720px) { .gs-m, .gs-l, .gs-xl, .gs-two { grid-template-columns: minmax(0, 1fr); height: auto !important; } .gs-m .gs-map { display: none; } }
 
 /* ---------- Lakes & Rivers ---------- */
@@ -3086,6 +3103,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .pom-events.compact li { grid-template-columns: 38px minmax(0, 1fr); } .pom-events.compact .pom-date { height: 38px; }
 .pom-next { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pom-next b { color: var(--text-primary); }
+.tile-w.size-m .pom-tile .el-m .pom-next { -webkit-line-clamp: 1; } /* medium: one line, so the Call button stays inside the tile */
 /* the deli board: a sage chalkboard, cream lettering, dotted leaders to the price */
 .pom-board { background: linear-gradient(160deg, #2c3d32, #22302a); color: #f3ecd8; border-radius: 14px; padding: 12px 14px 10px; box-shadow: inset 0 0 0 2px rgb(243 236 216 / .12), 0 6px 18px -10px rgb(0 0 0 / .6); }
 .pom-board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; border-bottom: 1px dashed rgb(243 236 216 / .35); padding-bottom: 5px; }
@@ -3142,7 +3160,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 /* City Roads: the Streets Department */
 .rd-report { margin-top: 8px; }
 .rd-official { margin: 4px 0 0; }
-.rd-projects { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.rd-projects { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .rd-projects.compact { gap: 5px; }
 .rd-proj-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .rd-proj-top b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -3661,7 +3679,13 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .nt-table td { padding: 9px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .nt-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nt-add { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
-@media (max-width: 600px) { .nt-table th:nth-child(4), .nt-table td:nth-child(4) { display: none; } }
+@media (max-width: 600px) { .nt-table th:nth-child(4), .nt-table td:nth-child(4) { display: none; }
+  /* a phone: the columns fit the screen and a long bid title wraps (Dec. 18, 2026) */
+  .nt-table { table-layout: fixed; } .nt-table th:nth-child(1) { width: 52px; } .nt-table th:nth-child(3) { width: 84px; }
+  .nt-table td a { white-space: normal; overflow-wrap: anywhere; }
+  .ig-table { table-layout: fixed; } .ig-table th:nth-child(1) { width: 56px; } .ig-table th:nth-child(3) { width: 82px; }
+  .ig-table td { padding-left: 4px; padding-right: 4px; }
+  .nt-table td, .ig-table td { white-space: normal; } /* the site-wide td rule keeps cells on one line */ }
 .cp-lead.row { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: start; }
 .cp-lead .cp-thumb { width: 112px; height: 84px; aspect-ratio: auto; object-fit: cover; border-radius: 8px; display: block; }
 .cp-col-tag { font-weight: 650; }
@@ -4220,7 +4244,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 /* The "Below an A" inset: beside the newest on a large tile, above them on a small one. */
 .ig-main { flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; }
 .ig-main.l, .ig-main.xl { flex-direction: row; align-items: flex-start; }
-.ig-main > .ig-list { width: 100%; height: 100%; container-type: size; }
+.ig-main > .ig-list { width: 100%; height: 100%; container-type: size; margin-top: 0; } /* its height is the room left; a top margin would push the last row into the tile's padding */
 @container (max-height: 45px) { .ig-main > .ig-list > .ig-row { visibility: hidden; } } /* no room for one whole row: none */
 .ig-main.l > .ig-list, .ig-main.xl > .ig-list { flex: 1; min-width: 0; }
 .ig-inset { flex: none; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in oklab, #b7791f 55%, transparent);
@@ -4595,6 +4619,22 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 
 /* Kameron Marlowe (sections/marlowe.js): the album cover, the countdown, the songs to hear, videos, shows */
 .km-lead { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.km-lead > div { min-width: 0; } /* the words wrap beside the picture instead of running out of the tile */
+@media (max-width: 720px) { /* a Small tile on a phone is half the screen: a smaller picture, words under the tile's edge (Dec. 18, 2026) */
+  .tile-w.size-s .km-lead { gap: 10px; align-items: flex-start; }
+  .tile-w.size-s .km-lead .km-art { width: 56px; height: 56px; }
+  .tile-w.size-s .km-lead .gc-photo small { display: none; }
+  .tile-w.size-s .km-title { font-size: 15px; }
+  .tile-w.size-s .km-when { font-size: 12.5px; }
+  /* George Clinton's Medium tile on a phone: a smaller picture and one classic to play, so the song isn't cut off */
+  .tile-w.size-m .gc-body .km-art { width: 64px; height: 64px; }
+  .tile-w.size-m .gc-body .km-title { font-size: 16px; }
+  .tile-w.size-m .gc-body .km-when { font-size: 13px; margin-bottom: 0; }
+  .tile-w.size-m .gc-body > .mini-head { display: none; }
+  .tile-w.size-m .gc-body .km-songs { margin-top: 10px; }
+  .tile-w.size-m .gc-body .km-songs > li:nth-child(n+2) { display: none; }
+  .tile-w.size-m .gc-body .gc-photo small { white-space: nowrap; right: 3px; bottom: 3px; padding: 1px 4px; font-size: 9px; }
+}
 .km-art { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .km-lwrap { container-type: inline-size; }
 .km-l { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; min-height: 0; flex: 1; align-items: center; }
@@ -5063,3 +5103,137 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   .ec-photos.all { grid-template-columns: repeat(2, 1fr); }
   .ec-feature { grid-template-columns: 96px 1fr; } .ec-feature img { width: 96px; height: 96px; }
 }
+
+/* Touch screens (phones and tablets; 88% of visitors are on phones): small links and buttons get a taller tap area, from
+   a check of every window at phone size (Dec. 18, 2026). Padding with a matching negative margin grows the area a
+   finger can hit without moving anything around it; a pill gets a little bigger instead. */
+@media (pointer: coarse) {
+  .kfd-act { padding-block: 10px; margin-block: -4px -10px; display: inline-block; }   /* Fire: Request one, Sign up, Open (PDF) */
+  .org-email, .org-phone { padding-block: 6px; margin-block: -6px; }                  /* Who Runs the City: phone and email */
+  .gc-show-src, .win-body .link-btn { padding-block: 8px; margin-block: -8px; }
+  .al-outlet { padding: 5px 10px; }                                                   /* Alerts: the newsroom pills */
+  .copy-btn { min-height: 32px; padding-inline: 12px; }
+  .win-body summary { padding-block: 8px; }
+  /* phone numbers and email addresses written as plain links (Council members, contacts): the same taller area */
+  .win-body a:is([href^="tel:"], [href^="mailto:"]):not([class*="btn"], .chip, [class*="pill"]) { padding-block: 6px; margin-block: -6px; }
+}
+
+/* NC Music Hall of Fame birthdays (Dec. 19, 2026): the tile's line, the window's card, and the ▶ beside "Happy Birthday" in Right now */
+.now-items > li:has(> .km-play) { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.nh-bd-mini { margin: 10px 0 6px; }
+.km-col > .nh-bd-mini:first-child { margin-top: 0; }
+.nh-bd-today { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.nh-bd-today img { width: 76px; height: 96px; object-fit: cover; border-radius: 8px; flex: none; }
+.nh-bd-today h4 { margin: 2px 0 2px; font-size: 20px; }
+.nh-bd-day { min-width: 96px; font-variant-numeric: tabular-nums; }
+.nh-bd-list li.nh-pl > span { grid-column: 2; }
+.nh-bd-list li.nh-pl > span small { white-space: normal; }
+.nh-bd-mini .nh-txt small { white-space: normal !important; }
+/* The birthday share card (1200×630, the extra-large tile in card mode) */
+.nh-bd-card { flex: 1; min-height: 0; display: flex; gap: 34px; align-items: center; padding: 4px 8px 0; }
+.nh-bd-card-pics { display: flex; gap: 14px; flex: none; height: 100%; max-height: 400px; }
+.nh-bd-card-pics img { height: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.nh-bd-card.two .nh-bd-card-pics img { aspect-ratio: 3 / 4; }
+.nh-bd-card-text { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.nh-bd-card-kick { font-size: 26px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9a227; }
+.nh-bd-card-name { font-size: 60px; font-weight: 800; line-height: 1.02; letter-spacing: -.01em; }
+.nh-bd-card.two .nh-bd-card-name { font-size: 44px; }
+.nh-bd-card-born { font-size: 22px; color: var(--text-secondary, #c8c8c8); margin-top: 6px; }
+.nh-bd-card.two .nh-bd-card-born { font-size: 18px; }
+.nh-bd-card-who + .nh-bd-card-who { margin-top: 10px; }
+.nh-bd-card-song { font-size: 21px; margin-top: 8px; color: #fa2d48; font-weight: 600; }
+.nh-bd-card-foot { font-size: 17px; color: var(--text-muted); margin-top: 12px; }
+.nh-bd-card-mem { margin-left: 14px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid rgba(201,162,39,.7); font-size: 17px; letter-spacing: .1em; vertical-align: 4px; }
+.nh-bd-card-span { margin-left: 16px; font-size: .5em; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.nh-bd-span { font-size: 15px; font-weight: 500; color: var(--text-muted); }
+
+/* Quarry Blast (Dec. 19, 2026): the seismometer story. Traces in the text ink; the three windows shaded and named. */
+.qb-tile .km-title { line-height: 1.25; }
+.qb-story { max-width: 760px; }
+.qb-story > p { font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
+.qb-head { font-size: 24px; line-height: 1.25; margin: 4px 0 12px; }
+.qb-moments { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; gap: 10px; }
+.qb-moment { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.55; }
+.qb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; display: inline-block; }
+.qb-dot.qb-p, .qb-key.qb-p i { background: var(--series-1); }
+.qb-dot.qb-s, .qb-key.qb-s i { background: var(--series-2); }
+.qb-dot.qb-air, .qb-key.qb-air i { background: var(--series-3); }
+.qb-band.qb-p { fill: var(--series-1); opacity: .22; }
+.qb-band.qb-s { fill: var(--series-2); opacity: .22; }
+.qb-band.qb-air { fill: var(--series-3); opacity: .32; }
+.qb-chart { margin: 8px 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.qb-chart figcaption { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.qb-keys { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 6px; }
+.qb-key { display: inline-flex; align-items: center; gap: 6px; }
+.qb-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.qb-panel { margin-top: 10px; }
+.qb-ptitle { font-size: 12px; font-weight: 650; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.qb-trace { position: relative; touch-action: pan-y; }
+.qb-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qb-fill { fill: var(--text-primary); opacity: .85; }
+.qb-line { fill: none; stroke: var(--text-primary); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.qb-ticks { position: relative; height: 18px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); }
+.qb-ticks span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+.qb-cross { position: absolute; top: 0; bottom: 18px; width: 1px; background: var(--text-muted); pointer-events: none; }
+.qb-tip { position: absolute; top: -4px; transform: translate(6px, -100%); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.qb-tip.flip { transform: translate(calc(-100% - 6px), -100%); }
+.qb-fine { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.45; }
+.qb-quote { margin: 4px 0 14px; padding: 10px 16px; border-left: 4px solid var(--qb, #8a6a4f); background: color-mix(in srgb, #8a6a4f 9%, transparent); border-radius: 0 10px 10px 0; }
+.qb-quote p { margin: 0 0 4px; font-size: 17px; line-height: 1.5; font-style: italic; }
+.qb-quote cite { font-size: 12.5px; color: var(--text-muted); font-style: normal; }
+.qb-yay { font-weight: 650; font-size: 18px !important; }
+.qb-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.qb-table td, .qb-table th { white-space: normal; }
+.qb-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.qb-table th, .qb-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.qb-table th { font-size: 12px; color: var(--text-muted); font-weight: 650; }
+.qb-table td small { display: block; color: var(--text-muted); font-size: 11.5px; }
+.qb-confirmed { font-size: 13.5px; margin: 8px 0 4px; color: var(--good-text); }
+.qb-confirmed b { color: var(--text-primary); font-weight: 600; }
+.qb-mlist { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; font-size: 13px; }
+.qb-mlist li { display: flex; align-items: center; gap: 6px; }
+.qb-mlist .qb-dot { width: 9px; height: 9px; margin: 0; }
+.qb-xl-pics { display: grid; gap: 10px; align-content: start; }
+.qb-tile .qb-trace { margin-top: 6px; }
+@media (max-width: 560px) {
+  .qb-head { font-size: 21px; }
+  .qb-story > p, .qb-moment { font-size: 15.5px; }
+  .qb-table { font-size: 13px; }
+  .qb-table th:nth-child(4), .qb-table td:nth-child(4) { display: none; }
+}
+.qb-xl-pics .qb-ptitle { margin-bottom: -4px; }
+.qb-quote-s { margin: 12px 0 0; padding: 8px 12px; }
+.qb-quote-s p { font-size: 14px; }
+.qb-quote-s cite { font-size: 11.5px; }
+.qb-map { height: 460px; margin-top: 10px; }
+.qb-pin { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12.5px; color: var(--text-primary); }
+.qb-pin i { width: 14px; height: 14px; border-radius: 50%; background: var(--series-1); border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); flex: none; }
+.qb-pin.west { flex-direction: row-reverse; }
+.qb-pin.faint i { background: #898781; }
+.qb-pin span { background: color-mix(in srgb, var(--surface-1) 88%, transparent); padding: 1px 6px; border-radius: 6px; white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.qb-pin.quarry img { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; border: 2px solid #8a6a4f; box-shadow: 0 1px 5px rgb(0 0 0 / .4); }
+.qb-pin.quarry span { font-size: 13.5px; }
+.qb-fac-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.qb-fac-head h3 { margin: 2px 0; }
+.qb-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; flex: none; }
+.qb-fac-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px 28px; }
+.qb-fac-grid p { margin: 2px 0 12px; }
+.qb-contacts { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 8px; font-size: 14px; }
+.qb-contacts small { display: block; color: var(--text-muted); font-size: 12px; }
+.qb-products { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+.qb-products dt { font-weight: 650; }
+.qb-products dd { margin: 0; }
+.qb-fac-actions { margin-top: 16px; }
+@media (max-width: 560px) {
+  .qb-map { height: 400px; }
+  .qb-fac-grid { grid-template-columns: 1fr; }
+  .qb-products { grid-template-columns: 1fr; gap: 2px; }
+  .qb-products dd { margin-bottom: 8px; }
+}
+@media (max-width: 560px) { .qb-pin { font-size: 11px; } .qb-pin.quarry span { font-size: 12px; } .qb-pin.quarry img { width: 28px; height: 28px; } }
+.qb-pin.stack { flex-direction: column-reverse; gap: 3px; text-align: center; }
+.qb-pin.stack.down { flex-direction: column; }
+.qb-pin.stack span { line-height: 1.2; padding: 2px 5px; }
+/* the Kannapolis Quarry on the News front page */
+.fp-rail > .qb-fp { margin-bottom: 28px; }
+.qb-fp .qb-trace { margin: 6px 0 2px; }
