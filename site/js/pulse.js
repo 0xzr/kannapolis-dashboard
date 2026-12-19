@@ -675,6 +675,8 @@ export const BASE = {
 const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 /** Home opens with RomanDA Photography's Christmas Parade gallery the days after the parade (Brad, Dec. 13, 2026). */
 const PARADE_PHOTOS = { from: "2026-12-13", to: "2026-12-16" };
+/** Then his Snow Flurries gallery, Saturday through Monday (Brad, Dec. 19, 2026: "update Kannapolis Lens … using his new Snow Flurries gallery"). */
+const SNOW_PHOTOS = { from: "2026-12-19", to: "2026-12-21" };
 
 /** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
  *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
@@ -752,7 +754,8 @@ export const STORIES = {
     // Kannapolis Lens (Brad, Dec. 13, 2026: "I want him to have his own chapter"): RomanDA Photography, full width
     // the 2026 Christmas Parade's photos open Home for the days after it (Brad, Dec. 13, 2026: "for the next few days")
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"], tab: "fun",
-      leads: PARADE_PHOTOS, during: { ...PARADE_PHOTOS, weekend: 0, name: "Kannapolis Lens: The Christmas Parade", blurb: "Saturday's Christmas Parade in pictures, by David of RomanDA Photography" } },
+      // then Snow Flurries (Dec. 19–21): his newest gallery, so the widget already leads with it
+      leads: SNOW_PHOTOS, during: { ...SNOW_PHOTOS, weekend: 0, name: "Kannapolis Lens: Snow Flurries", blurb: "Saturday's snow flurries around Kannapolis, by David of RomanDA Photography" } },
     // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
     // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
     { id: "parade", name: "Christmas Parade", blurb: "", ids: [], tab: "fun", claims: true, dated: (now) => {
