@@ -402,8 +402,10 @@ const RULES = {
     return ev.length ? { score: 34, reason: `${ev.length} event${ev.length > 1 ? "s" : ""} at the Kannapolis library today` } : null;
   },
   drought(D, now) {
-    const c = D.drought?.city; if (!c?.level) return null;
+    const c = D.drought?.city; if (!c) return null;
     const fresh = c.effective && daysAgo(c.effective, now) <= 7;
+    // Restrictions lifted (Level 0, Dec. 18, 2026): news for a week, then quiet
+    if (!c.level) return fresh ? { score: 60, reason: "New: water restrictions lifted" } : null;
     return { score: (fresh ? 60 : 18) + 6 * c.level, reason: `${fresh ? "New: " : ""}Stage ${c.level}, ${c.name}` };
   },
   gas(D, now) {

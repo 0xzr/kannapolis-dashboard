@@ -1949,7 +1949,7 @@ body::before {
 
 /* ---------- Current drought conditions ---------- */
 .dr-level { display: flex; align-items: center; gap: 12px; --lv: #2a78d6; }
-.dr-level.lv-2 { --lv: #d98a00; } .dr-level.lv-3 { --lv: #d4501c; } .dr-level.lv-4 { --lv: #b3132b; }
+.dr-level.lv-0 { --lv: #2e9d55; } .dr-level.lv-2 { --lv: #d98a00; } .dr-level.lv-3 { --lv: #d4501c; } .dr-level.lv-4 { --lv: #b3132b; }
 .dr-level-num { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; flex: none; color: #fff;
   background: var(--lv); box-shadow: 0 6px 16px -8px var(--lv); line-height: 1; }
 .dr-level-num small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .9; }
@@ -1987,7 +1987,7 @@ body::before {
 
 /* Drought tile: the City's level as a gauge (value arc in the level's color) */
 .dr-gauge { --lv: #2a78d6; }
-.dr-gauge.lv-2 { --lv: #d98a00; } .dr-gauge.lv-3 { --lv: #d4501c; } .dr-gauge.lv-4 { --lv: #b3132b; }
+.dr-gauge.lv-0 { --lv: #2e9d55; } .dr-gauge.lv-2 { --lv: #d98a00; } .dr-gauge.lv-3 { --lv: #d4501c; } .dr-gauge.lv-4 { --lv: #b3132b; }
 .dr-gauge .g-value { stroke: var(--lv); }
 .dr-gauge .gauge-svg { max-width: 132px; }
 .dr-gauge .gauge-label { font-size: 13px; line-height: 1.25; }
