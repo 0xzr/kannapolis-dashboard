@@ -16,3 +16,6 @@ data/generated/pickers.json
 
 # Google Analytics read-only service-account key (never commit)
 .secrets/
+
+# Strategy decision log: analytics numbers stay private (the repository is public)
+.strategy/

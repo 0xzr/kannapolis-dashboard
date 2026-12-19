@@ -94,7 +94,9 @@ function streetMap(X, solved) {
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "cw-map", role: "img", "aria-label": `Map of ${X.title}'s streets` });
   const byStreet = new Map(X.entries.filter((x) => x.street).map((x) => [x.street, x]));
   const path = (lines) => lines.map((l) => `M${l.map((p) => xy(p).map((v) => v.toFixed(1)).join(",")).join("L")}`).join("");
-  for (const [name, lines] of Object.entries(X.roads)) if (!byStreet.has(name)) svg.append(el("path", { d: path(lines), class: `cw-road${name === X.landmark ? " major" : ""}` }));
+  const extra = new Map(X.entries.flatMap((x) => (x.also || []).map((n) => [n, x]))); // a second street lit by the same answer (Lady Town: Iris Cir)
+  for (const [name, lines] of Object.entries(X.roads)) if (!byStreet.has(name) && !extra.has(name)) svg.append(el("path", { d: path(lines), class: `cw-road${name === X.landmark ? " major" : ""}` }));
+  for (const [name, x] of extra) if (X.roads[name]) svg.append(el("path", { d: path(X.roads[name]), class: `cw-car${solved.has(x.answer) ? " on" : ""}` }));
   for (const [name, x] of byStreet) {
     const lines = X.roads[name]; if (!lines) continue;
     const ok = solved.has(x.answer);
