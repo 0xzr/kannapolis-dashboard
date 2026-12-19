@@ -324,7 +324,7 @@ function rank(defs) {
     const isNew = fresh.has(t.id);
     const reason = p?.score >= 30 ? p.reason : isNew ? "New on Kannapolis Talk" : used >= 14 ? "You open this often" : null;
     // a new widget leans toward a bigger slot (+15), not enough to lead the page on its own
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
+    return { t, reason, timely: p?.score || 0, xlNow: !!p?.xl, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -461,7 +461,11 @@ function story(list, blanks = []) {
   const today = new Date().toLocaleDateString("en-CA");
   // An `event` chapter (Parade Tomorrow) opens above the day's theme, which follows it, and above the night sky.
   const event = chs.find((ch) => ch.c.event);
-  const featured = chs.find((ch) => !ch.c.event && ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
+  const on = (ch) => !ch.c.event && ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to));
+  // `top` with its `leads` dates (Home's Schools on the last day before winter break) outranks the day's theme
+  // (Friday Night Out), and Friday Fill-Up doesn't go above it in the morning.
+  const dated = chs.find((ch) => ch.c.top && on(ch));
+  const featured = dated || chs.find(on);
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
   const urgent = chs.find((ch) => ch.items.some((r) => r.urgent));
@@ -480,7 +484,7 @@ function story(list, blanks = []) {
   // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Brad, Dec. 7, 2026)
   if (second) {
     const rest = chs.filter((ch) => ch !== second), anchor = rest.indexOf(featured || lead);
-    const at = second.c.morning && new Date().getHours() < 12 && featured && anchor >= 0 ? anchor : anchor + 1;
+    const at = second.c.morning && new Date().getHours() < 12 && featured && !dated && anchor >= 0 ? anchor : anchor + 1;
     chs = [...rest.slice(0, at), second, ...rest.slice(at)];
   }
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
@@ -502,6 +506,9 @@ function story(list, blanks = []) {
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
+    // A widget whose news is happening now (pulse.js `xl`: a crash on I-85) opens its chapter full width (large on a phone)
+    const now1 = items.filter((r) => r.xlNow && !r.t.spacer);
+    if (now1.length) { now1.forEach((r) => out.push({ ...r, size: phone() ? "l" : "xl", chapter })); items = items.filter((r) => !now1.includes(r)); if (!items.length) return; }
     if (phone()) {
       // `phoneTall` as a list (Home's Sights & Sounds): just those get two rows, for their animations; the rest are sized as if alone
       const tall = Array.isArray(ch.c.phoneTall) ? ch.c.phoneTall : null;
@@ -1025,7 +1032,11 @@ export function openFromHash() {
   // at the address a shared link gives (/#events), so closing it leaves Home at /
   const own = document.querySelector('meta[name="kdash-open"]')?.content;
   if (own && windows.has(own) && !location.hash) { history.replaceState(null, "", `/${location.search}#${own}`); }
-  const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
+  let [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
+  // A window that comes and goes: a shared link to it opens its standing neighbor while it's gone (Dec. 18, 2026: the
+  // Council Meeting window exists only while an agenda is posted, and most of its opens come from shared links)
+  const STAND_IN = { councilmeeting: "council" };
+  if (!windows.has(id) && windows.has(STAND_IN[id])) { id = STAND_IN[id]; part = null; }
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
     if (part) windows.get(id).part?.(decodeURIComponent(part));

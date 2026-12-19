@@ -26,9 +26,13 @@ function shares(dr, week) {
 export function levelBadge(dr, { compact = false } = {}) {
   const c = dr.city, lv = dr.levels[String(c.level)];
   return h("div", { class: `dr-level lv-${c.level}${compact ? " compact" : ""}` },
-    h("span", { class: "dr-level-num" }, h("small", {}, "Level"), h("b", {}, c.level)),
-    h("span", { class: "dr-level-text" }, h("b", {}, c.name), h("small", {}, `${lv.mandatory ? "Mandatory" : "Voluntary"} · since ${md(c.effective)}`)));
+    c.level ? h("span", { class: "dr-level-num" }, h("small", {}, "Level"), h("b", {}, c.level))
+      : h("span", { class: "dr-level-num" }, h("b", { "aria-hidden": "true" }, "✓")),
+    h("span", { class: "dr-level-text" }, h("b", {}, c.name), h("small", {}, `${mode(c, lv)} · since ${md(c.effective)}`)));
 }
+
+/** "Mandatory", "Voluntary", or (Level 0, Dec. 18, 2026) "Restrictions lifted". */
+const mode = (c, lv) => (!c.level ? "Restrictions lifted" : lv.mandatory ? "Mandatory" : "Voluntary");
 
 /** The City's level as a dashboard gauge: Normal (0) to Level 4, a red limit line over the mandatory
  *  levels (2–4), and whole-level readouts while the needle sweeps. */
@@ -39,8 +43,8 @@ export function levelGauge(dr, id) {
     format: (v) => (Math.round(v) === 0 ? "Normal" : `Level ${Math.round(v)}`),
     tickFormat: (v) => (v === 0 ? "Normal" : `${v}`),
     zones: [{ from: 2, to: 4 }],
-    context: `${lv.mandatory ? "Mandatory" : "Voluntary"} · since ${md(c.effective)}`,
-    ariaLabel: `City water-use level: Level ${c.level} of 4, ${c.name}, since ${md(c.effective, { month: "long", day: "numeric", year: "numeric" })}`,
+    context: `${mode(c, lv)} · since ${md(c.effective)}`,
+    ariaLabel: `City water-use level: ${c.level ? `Level ${c.level} of 4` : "Normal"}, ${c.name}, since ${md(c.effective, { month: "long", day: "numeric", year: "numeric" })}`,
   }));
 }
 
@@ -120,15 +124,18 @@ export function renderDrought(dr) {
       h("div", {},
         h("div", { class: "bb-next-label" }, "City of Kannapolis water use"),
         levelBadge(dr),
-        h("p", { class: "gem-p" }, `${lv.goal}. ${lv.mandatory ? "These rules are mandatory; violations can be reported to" : "Nothing is required, but every customer is asked to help. Questions:"} `,
-          h("a", { href: tel(dr.phone) }, dr.phone), ".")),
+        !c.level
+          ? h("p", { class: "gem-p" }, `The City lifted all drought-related water restrictions on ${md(c.effective, { month: "long", day: "numeric" })}, with Concord, Harrisburg and Landis: significant rain over the past month refilled the Catawba-Wateree basin. Customers may resume normal water use; the City still asks everyone to use water wisely. Questions: `,
+              h("a", { href: tel(dr.phone) }, dr.phone), ".")
+          : h("p", { class: "gem-p" }, `${lv.goal}. ${lv.mandatory ? "These rules are mandatory; violations can be reported to" : "Nothing is required, but every customer is asked to help. Questions:"} `,
+              h("a", { href: tel(dr.phone) }, dr.phone), ".")),
       // Voluntary: the City's water-saving steps. Mandatory: send people to the City's current rules
       // (the rules saved here are from the last mandatory period and may not match a new one).
       lv.mandatory
         ? h("div", {}, h("h3", {}, "What's required"),
             h("p", { class: "gem-p" }, "Mandatory rules are in effect. Check the City's drought page for the current watering schedule and limits."),
             ext(dr.links.city, "Current rules on the City's drought page ↗", "btn-primary"))
-        : h("div", {}, h("h3", {}, "How you can help"),
+        : h("div", {}, h("h3", {}, c.level ? "How you can help" : "Still worth doing"),
             h("ul", { class: "pk-rules" }, dr.voluntary_tips.map((x) => h("li", {}, x))))),
 
     h("section", { class: "card" },
@@ -145,7 +152,7 @@ export function renderDrought(dr) {
 
     h("div", { class: "grid" },
       h("section", { class: "card" }, h("h3", {}, "Drought levels explained"),
-        h("ul", { class: "gem-prices dr-levels", role: "list" }, Object.entries(dr.levels).map(([n, l]) =>
+        h("ul", { class: "gem-prices dr-levels", role: "list" }, Object.entries(dr.levels).filter(([n]) => n !== "0").map(([n, l]) =>
           h("li", { class: String(c.level) === n ? "today" : "" }, h("span", {}, `Level ${n}: ${l.name}`, String(c.level) === n ? " (now)" : ""), h("b", {}, l.goal.replace("Cut system-wide water use ", "−"))))),
         h("p", { class: "tile-meta" }, dr.why)),
       h("section", { class: "card" }, h("h3", {}, "Drought news from the City"),

@@ -38,15 +38,20 @@ def text(s: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+DATE = r"[A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4}"
+
+
 def day(s: str) -> dt.date | None:
-    """'November 3, 2026', 'Nov. 3, 2026' or 'Sept 5, 2026' -> the date (None if it isn't one)."""
-    s = s.replace(".", "").replace("Sept ", "Sep ")
-    for fmt in ("%B %d, %Y", "%b %d, %Y"):
-        try:
-            return dt.datetime.strptime(s, fmt).date()
-        except ValueError:
-            pass
-    return None
+    """'November 3, 2026', 'Nov. 3, 2026' or 'Sept 5, 2026' -> the date (None if it isn't one), by the month's first
+    three letters: the City's page has typos ('Decemember 18, 2026')."""
+    m = re.match(r"([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})", s.strip())
+    if not m or m.group(1)[:3].lower() not in MONTHS:
+        return None
+    try:
+        return dt.date(int(m.group(3)), MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
+    except ValueError:
+        return None
 
 
 def city_status() -> dict:
@@ -55,12 +60,19 @@ def city_status() -> dict:
     page = get(CITY_PAGE, "text/html").decode("utf-8", "replace")
     body = page.split("Current Drought Conditions", 1)[-1]
     head = text(body[:3000])
-    m = re.search(r"Level\s*(\d)\s*,?\s*(.+?)\s+effective\s+([A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4})", head)
-    if not m:
+    # No level at all: "The City of Kannapolis lifts all Drought-Related Water Restrictions, effective December 18, 2026"
+    # (the City's page, Dec. 18, 2026). Level 0, as the gauge already calls Normal.
+    lifted = re.search(rf"lifts? all drought[- ]related water restrictions,?\s+effective\s+({DATE})", head, re.I)
+    m = re.search(rf"Level\s*(\d)\s*,?\s*(.+?)\s+effective\s+({DATE})", head)
+    if lifted and (not m or lifted.start() < m.start()):
+        level, name, stamp = 0, "No Water Restrictions", lifted.group(1)
+    elif m:
+        level, name, stamp = int(m.group(1)), m.group(2).strip(" ,."), m.group(3)
+    else:
         raise RuntimeError("drought: couldn't find the City's current level on kannapolisnc.gov/drought; page layout may have changed")
-    if not day(m.group(3)):
-        raise RuntimeError(f"drought: couldn't read the date {m.group(3)!r} on kannapolisnc.gov/drought")
-    effective = day(m.group(3)).isoformat()
+    if not day(stamp):
+        raise RuntimeError(f"drought: couldn't read the date {stamp!r} on kannapolisnc.gov/drought")
+    effective = day(stamp).isoformat()
     # Drought news: each headline link, paired with the date that comes just before it.
     sec = body.split("Drought News", 1)[-1].split("What Does This Mean", 1)[0]
     news, seen = [], set()
@@ -69,12 +81,12 @@ def city_status() -> dict:
         url = urllib.parse.urljoin(CITY_PAGE, html.unescape(link.group(1)))
         if not title or title == "(read more)" or url in seen:
             continue
-        dates = re.findall(r"([A-Z][a-z]+\.? \d{1,2}, \d{4})", text(sec[:link.start()]))
+        dates = re.findall(rf"({DATE})", text(sec[:link.start()]))
         if not dates or not day(dates[-1]):
             continue
         seen.add(url)
         news.append({"date": day(dates[-1]).isoformat(), "title": title, "url": url})
-    return {"level": int(m.group(1)), "name": m.group(2).strip(" ,."), "effective": effective, "news": news[:8]}
+    return {"level": level, "name": name, "effective": effective, "news": news[:8]}
 
 
 def usdm(fips: str) -> list[dict]:
