@@ -2192,5 +2192,581 @@
   "Kay Kyser": 1779722437,
   "Loonis McGlohon": 1171950294,
   "George Hamilton IV": 778942799
- }
+ },
+ "birthdays": [
+  {
+   "inductee": "Elizabeth Cotten",
+   "born": "1893-01-05",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/elizabethcotton/"
+  },
+  {
+   "inductee": "Wilbert Harrison",
+   "born": "1929-01-05",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/wilbert-harrison/"
+  },
+  {
+   "inductee": "Earl Scruggs",
+   "born": "1924-01-06",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/earl-scruggs/"
+  },
+  {
+   "inductee": "Max Roach",
+   "born": "1924-01-10",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/max-roach/"
+  },
+  {
+   "inductee": "Tab Smith",
+   "born": "1909-01-11",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/tab-smith/"
+  },
+  {
+   "inductee": "Grady Tate",
+   "born": "1932-01-14",
+   "source": "https://www.wikidata.org/wiki/Q489386"
+  },
+  {
+   "inductee": "9th Wonder",
+   "born": "1975-01-15",
+   "source": "https://www.wikidata.org/wiki/Q277512"
+  },
+  {
+   "inductee": "Ronnie Milsap",
+   "born": "1943-01-16",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/ronnie-milsap/"
+  },
+  {
+   "inductee": "Anthony Hamilton",
+   "born": "1971-01-28",
+   "source": "https://www.wikidata.org/wiki/Q573323"
+  },
+  {
+   "inductee": "George Beverly Shea",
+   "born": "1909-02-01",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-beverly-shea/"
+  },
+  {
+   "inductee": "Johnny Bristol",
+   "born": "1939-02-03",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-bristol/"
+  },
+  {
+   "inductee": "Merle Watson",
+   "born": "1949-02-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/merlewatson/"
+  },
+  {
+   "inductee": "Ron Tyson",
+   "born": "1948-02-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/ron-tyson/"
+  },
+  {
+   "inductee": "Roberta Flack",
+   "born": "1937-02-10",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/roberta-flack/"
+  },
+  {
+   "inductee": "Anthony Dean Griffey",
+   "born": "1970-02-12",
+   "source": "https://www.wikidata.org/wiki/Q4772384"
+  },
+  {
+   "inductee": "Maceo Parker",
+   "born": "1943-02-14",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/maceo-parker/"
+  },
+  {
+   "inductee": "Mary Cardwell Dawson",
+   "born": "1894-02-14",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/mary-cardwell-dawson/"
+  },
+  {
+   "inductee": "Nina Simone",
+   "born": "1933-02-21",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/nina-simone/"
+  },
+  {
+   "inductee": "William “Oliver” Swofford",
+   "born": "1945-02-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/william-oliver-swofford/"
+  },
+  {
+   "inductee": "Clarence Avant",
+   "born": "1931-02-25",
+   "source": "https://www.wikidata.org/wiki/Q2975545"
+  },
+  {
+   "inductee": "Luke Combs",
+   "born": "1990-03-02",
+   "source": "https://www.wikidata.org/wiki/Q23884740"
+  },
+  {
+   "inductee": "Doc Watson",
+   "born": "1923-03-03",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/doc-watson/"
+  },
+  {
+   "inductee": "Luther Barnes",
+   "born": "1954-03-10",
+   "source": "https://www.wikidata.org/wiki/Q6705488"
+  },
+  {
+   "inductee": "James Taylor",
+   "born": "1948-03-12",
+   "source": "https://www.wikidata.org/wiki/Q310300"
+  },
+  {
+   "inductee": "Les Brown",
+   "born": "1912-03-14",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/les-brown/"
+  },
+  {
+   "inductee": "Rick Dees",
+   "born": "1950-03-14",
+   "source": "https://www.wikidata.org/wiki/Q721977"
+  },
+  {
+   "inductee": "Charlie Poole",
+   "born": "1892-03-22",
+   "source": "https://www.wikidata.org/wiki/Q1066976"
+  },
+  {
+   "inductee": "Stephanie Mills",
+   "born": "1957-03-22",
+   "source": "https://www.wikidata.org/wiki/Q457850"
+  },
+  {
+   "inductee": "Etta Baker",
+   "born": "1913-03-31",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/etta-baker/"
+  },
+  {
+   "inductee": "John D. Loudermilk",
+   "born": "1934-03-31",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-d-loudermilk/"
+  },
+  {
+   "inductee": "Arthur Smith",
+   "born": "1921-04-01",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/arthur-smith/"
+  },
+  {
+   "inductee": "Don Gibson",
+   "born": "1928-04-03",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/don-gibson/"
+  },
+  {
+   "inductee": "Warren Haynes",
+   "born": "1960-04-06",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/warren-haynes/"
+  },
+  {
+   "inductee": "Jim Lauderdale",
+   "born": "1957-04-11",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/jim-lauderdale/"
+  },
+  {
+   "inductee": "Michael English",
+   "born": "1962-04-12",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/michael-english/"
+  },
+  {
+   "inductee": "Maurice Williams",
+   "born": "1938-04-26",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/maurice-williams/"
+  },
+  {
+   "inductee": "Percy Heath",
+   "born": "1923-04-30",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/percy-heath/"
+  },
+  {
+   "inductee": "Kate Smith",
+   "born": "1907-05-01",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/kate-smith/"
+  },
+  {
+   "inductee": "Link Wray",
+   "born": "1929-05-02",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/link-wray/"
+  },
+  {
+   "inductee": "Eric Church",
+   "born": "1977-05-03",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/eric-church/"
+  },
+  {
+   "inductee": "Richard Lewis Spencer",
+   "born": "1942-05-03",
+   "source": "https://www.wikidata.org/wiki/Q7327376"
+  },
+  {
+   "inductee": "Donald Lawrence",
+   "born": "1961-05-04",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/donald-lawrence/"
+  },
+  {
+   "inductee": "Randy Travis",
+   "born": "1959-05-04",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/randy-travis/"
+  },
+  {
+   "inductee": "Johnny Grant",
+   "born": "1923-05-09",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-grant/"
+  },
+  {
+   "inductee": "Robert “Bob” Moog",
+   "born": "1934-05-23",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/robert-bob-moog/"
+  },
+  {
+   "inductee": "Jimmy Capps",
+   "born": "1939-05-25",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/jimmy-capps/"
+  },
+  {
+   "inductee": "Andy Griffith",
+   "born": "1926-06-01",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/andy-griffith/"
+  },
+  {
+   "inductee": "John P. Kee",
+   "born": "1962-06-04",
+   "source": "https://www.wikidata.org/wiki/Q6251619"
+  },
+  {
+   "inductee": "Tony Rice",
+   "born": "1951-06-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/tony-rice/"
+  },
+  {
+   "inductee": "Shirley Reeves & Doris Jackson",
+   "who": "Shirley Reeves",
+   "born": "1941-06-10",
+   "source": "https://www.wikidata.org/wiki/Q4978368"
+  },
+  {
+   "inductee": "Billy “Crash” Craddock",
+   "born": "1939-06-16",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-crash-craddock/"
+  },
+  {
+   "inductee": "Dexter Romweber",
+   "born": "1966-06-18",
+   "source": "https://www.wikidata.org/wiki/Q5268441"
+  },
+  {
+   "inductee": "Kay Kyser",
+   "born": "1905-06-18",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/kay-kyser/"
+  },
+  {
+   "inductee": "Reverend Faircloth Barnes (Bishop F.C. Barnes)",
+   "born": "1929-06-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/reverend-faircloth-barnes-bishop-f-c-barnes/"
+  },
+  {
+   "inductee": "Kellie Pickler",
+   "born": "1986-06-28",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/kellie-pickler/"
+  },
+  {
+   "inductee": "Little Eva",
+   "born": "1945-06-29",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/little-eva/"
+  },
+  {
+   "inductee": "Fantasia",
+   "born": "1984-06-30",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/fantasia/"
+  },
+  {
+   "inductee": "John Tesh",
+   "born": "1952-07-09",
+   "source": "https://www.wikidata.org/wiki/Q3182586"
+  },
+  {
+   "inductee": "Blind Boy Fuller",
+   "born": "1907-07-10",
+   "source": "https://www.wikidata.org/wiki/Q174478"
+  },
+  {
+   "inductee": "Del Reeves",
+   "born": "1932-07-14",
+   "source": "https://www.wikidata.org/wiki/Q1183809"
+  },
+  {
+   "inductee": "Alicia Bridges",
+   "born": "1953-07-15",
+   "source": "https://www.wikidata.org/wiki/Q457580"
+  },
+  {
+   "inductee": "George Hamilton IV",
+   "born": "1937-07-19",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-hamilton-iv/"
+  },
+  {
+   "inductee": "J.E. Mainer",
+   "born": "1898-07-20",
+   "source": "https://www.wikidata.org/wiki/Q15148519"
+  },
+  {
+   "inductee": "Bobby Hicks",
+   "born": "1933-07-21",
+   "source": "https://www.wikidata.org/wiki/Q4935112"
+  },
+  {
+   "inductee": "Chuck Jackson",
+   "born": "1937-07-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-jackson/"
+  },
+  {
+   "inductee": "George Clinton",
+   "born": "1941-07-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-clinton/"
+  },
+  {
+   "inductee": "Petey Pablo",
+   "born": "1973-07-22",
+   "source": "https://www.wikidata.org/wiki/Q775938"
+  },
+  {
+   "inductee": "Billy Taylor",
+   "born": "1921-07-24",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-taylor/"
+  },
+  {
+   "inductee": "Betty Davis",
+   "born": "1944-07-26",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/betty-mabry-davis/"
+  },
+  {
+   "inductee": "Fred Foster",
+   "born": "1931-07-26",
+   "source": "https://www.wikidata.org/wiki/Q5495169"
+  },
+  {
+   "inductee": "Nnenna Freelon",
+   "born": "1954-07-28",
+   "source": "https://www.wikidata.org/wiki/Q459215"
+  },
+  {
+   "inductee": "Shirley Reeves & Doris Jackson",
+   "who": "Doris Jackson",
+   "born": "1941-08-02",
+   "source": "https://www.wikidata.org/wiki/Q4943236"
+  },
+  {
+   "inductee": "Bill Fatback Curtis",
+   "born": "1932-08-05",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/bill-fatback-curtis/"
+  },
+  {
+   "inductee": "Willie Weeks",
+   "born": "1947-08-05",
+   "source": "https://www.wikidata.org/wiki/Q933846"
+  },
+  {
+   "inductee": "Victoria Livengood",
+   "born": "1959-08-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/victoria-livengood/"
+  },
+  {
+   "inductee": "Chuck Brown",
+   "born": "1935-08-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-brown/"
+  },
+  {
+   "inductee": "Tori Amos",
+   "born": "1963-08-22",
+   "source": "https://www.wikidata.org/wiki/Q193744"
+  },
+  {
+   "inductee": "Don Schlitz",
+   "born": "1952-08-29",
+   "source": "https://www.wikidata.org/wiki/Q5293479"
+  },
+  {
+   "inductee": "Loudon Wainwright III",
+   "born": "1946-09-05",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/loudon-wainwright-iii/"
+  },
+  {
+   "inductee": "Big Daddy Kane",
+   "born": "1968-09-10",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/bigdaddykane/"
+  },
+  {
+   "inductee": "Ben Folds",
+   "born": "1966-09-12",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/ben-folds/"
+  },
+  {
+   "inductee": "Tommy Faile",
+   "born": "1928-09-15",
+   "source": "https://www.wikidata.org/wiki/Q16014053"
+  },
+  {
+   "inductee": "Clyde Moody",
+   "born": "1915-09-19",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-moody/"
+  },
+  {
+   "inductee": "Ben E King",
+   "born": "1938-09-23",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/ben-e-king/"
+  },
+  {
+   "inductee": "Jermaine Dupri",
+   "born": "1972-09-23",
+   "source": "https://www.wikidata.org/wiki/Q349434"
+  },
+  {
+   "inductee": "John Coltrane",
+   "born": "1926-09-23",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-coltrane/"
+  },
+  {
+   "inductee": "Loonis McGlohon",
+   "born": "1921-09-29",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/loonis-mcglohon/"
+  },
+  {
+   "inductee": "Billy Scott",
+   "born": "1942-10-05",
+   "source": "https://www.wikidata.org/wiki/Q59767"
+  },
+  {
+   "inductee": "Scotty McCreery",
+   "born": "1993-10-09",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/scotty-mccreery/"
+  },
+  {
+   "inductee": "Thelonious Monk",
+   "born": "1917-10-10",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/thelonious-monk/"
+  },
+  {
+   "inductee": "Nappy Brown",
+   "born": "1929-10-12",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/nappy-brown/"
+  },
+  {
+   "inductee": "Shirley Caesar",
+   "born": "1938-10-13",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/shirley-caesar/"
+  },
+  {
+   "inductee": "David Holt",
+   "born": "1946-10-15",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/david-holt/"
+  },
+  {
+   "inductee": "Janet Paschal",
+   "born": "1956-10-18",
+   "source": "https://www.wikidata.org/wiki/Q6153540"
+  },
+  {
+   "inductee": "Charlie Daniels",
+   "born": "1936-10-28",
+   "source": "https://www.wikidata.org/wiki/Q551478"
+  },
+  {
+   "inductee": "Bernard Edwards",
+   "born": "1952-10-31",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/bernard-edwards/"
+  },
+  {
+   "inductee": "Lou Donaldson",
+   "born": "1926-11-01",
+   "source": "https://www.wikidata.org/wiki/Q723821"
+  },
+  {
+   "inductee": "Stonewall Jackson",
+   "born": "1932-11-06",
+   "source": "https://www.wikidata.org/wiki/Q323492"
+  },
+  {
+   "inductee": "Bucky Covington",
+   "born": "1977-11-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/bucky-covington/"
+  },
+  {
+   "inductee": "Gerald Alston",
+   "born": "1951-11-08",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/gerald-alston/"
+  },
+  {
+   "inductee": "Donna Fargo",
+   "born": "1945-11-10",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/donna-fargo/"
+  },
+  {
+   "inductee": "Clyde McPhatter",
+   "born": "1932-11-15",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-mcphatter/"
+  },
+  {
+   "inductee": "Mitch Easter",
+   "born": "1954-11-15",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/mitch-easter-2/"
+  },
+  {
+   "inductee": "Billy Strayhorn",
+   "born": "1915-11-29",
+   "source": "https://www.wikidata.org/wiki/Q380626"
+  },
+  {
+   "inductee": "Clay Aiken",
+   "born": "1978-11-30",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/clay-aiken/"
+  },
+  {
+   "inductee": "Billy Edd Wheeler",
+   "born": "1932-12-09",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-edd-wheeler/"
+  },
+  {
+   "inductee": "Tony Brown",
+   "born": "1946-12-11",
+   "source": "https://www.wikidata.org/wiki/Q7821969"
+  },
+  {
+   "inductee": "Calvin Richardson",
+   "born": "1976-12-16",
+   "source": "https://www.wikidata.org/wiki/Q5024488"
+  },
+  {
+   "inductee": "Eddie Ray",
+   "born": "1926-12-21",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/eddie-ray/"
+  },
+  {
+   "inductee": "Jay Spell",
+   "born": "1945-12-22",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/jay-spell/"
+  },
+  {
+   "inductee": "Lulu Belle & Scotty",
+   "who": "Lulu Belle",
+   "born": "1913-12-24",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/lulu-belle-scotty/"
+  },
+  {
+   "inductee": "Mike Curb",
+   "born": "1944-12-24",
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/mike-curb/"
+  },
+  {
+   "inductee": "Curly Seckler",
+   "born": "1919-12-25",
+   "source": "https://www.wikidata.org/wiki/Q5194893"
+  },
+  {
+   "inductee": "Chris Daughtry",
+   "born": "1979-12-26",
+   "source": "https://www.wikidata.org/wiki/Q877858"
+  }
+ ],
+ "birthdays_source": "Each inductee's birth date as the Hall's own biography gives it (source: the Hall's page); where the bio gives none, Wikidata's (source: the Wikidata item), each matched by its Wikipedia article and description, never by name alone. Six Wikidata dates agree with the month or year the Hall's bio gives (Chris Daughtry Dec. 1979, John Tesh 1952, Calvin Richardson Dec. 1976, Luther Barnes Mar. 1954, Charlie Daniels 1936, J.E. Mainer 1898). Left out: groups, bands and labels; Bill Griffin (the bio gives 1932 only); MC Sha-Rock (Wikidata's Jan. 1 looks like a placeholder); Scotty Wiseman and the 2024-2026 inductees without a date in either source. Lulu Belle & Scotty's date is Lulu Belle's. Compiled Dec. 19, 2026."
 }

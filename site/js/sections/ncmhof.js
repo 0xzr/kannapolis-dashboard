@@ -76,6 +76,47 @@ function spotlight(N) {
       h("p", { class: "tile-meta" }, p?.places?.length ? [h("button", { type: "button", class: "link-btn", onclick: () => { document.getElementById("ncmhof-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => document.querySelector(`.nh-name[data-slug="${S.slug}"]`)?.click(), 500); } }, `Franklin on the map ›`), " · "] : null,
         S.sources.flatMap((x, i) => [i ? " · " : null, ext(x.url, `${x.label} ↗`)]))));
 }
+/** Birthdays (Brad, Dec. 19, 2026): every dated person (born, from data/manual/ncmhof.json via the builder), soonest
+ *  first from today: { p, name, born, on (this year's or next year's date), days, years, song, town }. A pair's entry
+ *  (Lulu Belle & Scotty) names the one whose birthday it is. The song is theirs on Apple (the inductee's, or Eddie
+ *  Ray's spotlight song). */
+export function birthdays(N, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return N.inductees.flatMap((p) => (p.born || []).map((b) => {
+    const [y, m, d] = b.born.split("-").map(Number);
+    let on = new Date(today.getFullYear(), m - 1, d);
+    if (on < today) on = new Date(today.getFullYear() + 1, m - 1, d);
+    const song = p.song?.preview ? p.song : N.spotlight?.slug === p.slug && N.spotlight.song?.preview ? N.spotlight.song : null;
+    const town = p.places.find((x) => x.how === "born")?.town?.replace(/ \(.*\)$/, "") || null;
+    return { p, name: b.who || p.name, born: b.born, on, days: Math.round((on - today) / 864e5), years: on.getFullYear() - y, song, town, source: b.source };
+  })).sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+}
+const bdPlay = (b) => (b.song ? playBtn({ title: `${b.song.title} by ${b.song.artist}`, preview: b.song.preview }) : h("span", { class: "nh-noplay", "aria-hidden": "true" }));
+const bdDate = (b, o = { month: "short", day: "numeric", year: "numeric" }) => new Date(`${b.born}T12:00`).toLocaleDateString("en-US", o);
+/** The tile's birthday line: today's (🎂 Happy birthday), else the next one. */
+function bdMini(N) {
+  const all = birthdays(N), today = all.filter((b) => !b.days), next = today.length ? today : all.slice(0, 1);
+  if (!next.length) return null;
+  const when = (b) => (!b.days ? `born ${b.born.slice(0, 4)}${b.town ? ` · ${b.town}` : ""}` : `${b.days === 1 ? "Tomorrow" : b.on.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · born ${b.born.slice(0, 4)}`);
+  return h("div", { class: "nh-bd-mini" }, h("div", { class: "mini-head" }, today.length ? "🎂 Happy birthday" : "🎂 Next birthday"),
+    h("ul", { class: "nh-near", role: "list" }, next.map((b) => h("li", { class: "nh-pl" }, bdPlay(b), h("span", { class: "nh-txt" }, h("b", {}, b.name), " ", h("small", {}, when(b)))))));
+}
+/** The window's Birthdays card: today's, big, with the photo; then the next six weeks. */
+function bdCard(N) {
+  const all = birthdays(N), today = all.filter((b) => !b.days), soon = all.filter((b) => b.days && b.days <= 42);
+  return [h("h3", { class: "about-h", id: "ncmhof-birthdays" }, "Birthdays"),
+    h("div", { class: "card nh-bd" },
+      today.map((b) => h("div", { class: "nh-bd-today" }, b.p.photo ? h("img", { src: b.p.photo, alt: "", loading: "lazy" }) : null,
+        h("div", {}, h("div", { class: "bb-next-label" }, "🎂 Happy birthday"), h("h4", {}, b.name),
+          h("p", { class: "tile-meta" }, `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""}: ${b.years} years ago today${b.p.year ? ` · inducted ${b.p.year}` : ""}`),
+          b.song ? songLine({ name: b.p.name, song: b.song }) : null))),
+      h("div", { class: "mini-head" }, today.length ? "Coming up" : "Coming up in the next six weeks"),
+      h("ul", { class: "nh-near big nh-bd-list", role: "list" }, soon.map((b) => h("li", { class: "nh-pl" }, bdPlay(b),
+        h("b", { class: "nh-bd-day" }, b.days === 1 ? "Tomorrow" : b.on.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })),
+        h("span", {}, b.name, h("small", {}, ` · born ${b.born.slice(0, 4)}${b.town ? `, ${b.town}` : ""}${b.years % 25 === 0 ? ` · ${b.years} years` : ""}`))))),
+      h("p", { class: "tile-meta" }, `${all.length} of the inductees' birthdays: from the Hall's own biographies, or Wikidata where the bio gives no date. Bands and groups have none.`))];
+}
+
 const newest = (N) => { const y = Math.max(...N.inductees.map((p) => p.year || 0)); return { year: y, people: N.inductees.filter((p) => p.year === y) }; };
 
 // A small map of North Carolina made of the inductees' hometowns, the Hall a star (for the tile and the share picture)
@@ -96,7 +137,28 @@ function dotMap(N) {
   return svg;
 }
 
+/** The Facebook picture on an inductee's birthday (Brad, Dec. 19, 2026): the share card (os.js cardMode draws the
+ *  extra-large tile, share_shots.mjs shoots it each deploy, the file named for the day) becomes a birthday card:
+ *  their photo, "Happy Birthday", the name, born when and where, the milestone, the song. Two on one day: both
+ *  photos side by side. No "today" in it: the card is kept and reshared (fixedDates would make it a date). */
+function birthdayCard(N, top, list) {
+  const ord = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
+  const pics = list.filter((b) => b.p.photo).slice(0, 2);
+  return h("div", { class: "tile-body" }, top, h("div", { class: `nh-bd-card${pics.length > 1 ? " two" : ""}` },
+    pics.length ? h("div", { class: "nh-bd-card-pics" }, pics.map((b) => h("img", { src: b.p.photo, alt: b.name }))) : null,
+    h("div", { class: "nh-bd-card-text" },
+      h("div", { class: "nh-bd-card-kick" }, "🎂 Happy Birthday"),
+      list.map((b) => h("div", { class: "nh-bd-card-who" }, h("div", { class: "nh-bd-card-name" }, b.name),
+        h("div", { class: "nh-bd-card-born" }, `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""} · ${ord(b.years)} birthday`),
+        list.length === 1 && b.song ? h("div", { class: "nh-bd-card-song" }, "♪ ", `“${b.song.title.replace(/\s*\((Remaster(ed)?|.*Version)[^)]*\)/i, "")}”`, norm(b.song.artist) !== norm(b.name) ? ` · ${b.song.artist}` : "", b.song.year ? ` · ${b.song.year}` : "") : null)),
+      h("div", { class: "nh-bd-card-foot" }, list.length === 1 && list[0].p.year ? `Inducted ${list[0].p.year} · ` : "", "NC Music Hall of Fame, right here in Kannapolis"))));
+}
+
 export function ncmhofTile(N, size, head) {
+  if (size === "xl" && document.body.classList.contains("card-mode")) {
+    const today = birthdays(N).filter((b) => !b.days);
+    if (today.length) return birthdayCard(N, head("trophy", N.color, "NC Music Hall of Fame"), today);
+  }
   const st = hallStatus(N), near = nearby(N), nw = newest(N), count = N.inductees.length;
   const top = head("trophy", N.color, "NC Music Hall of Fame");
   const lead = h("div", {}, h("div", { class: "bb-next-label" }, "Right here in Kannapolis"), h("div", { class: "km-title" }, "NC Music Hall of Fame"),
@@ -108,15 +170,15 @@ export function ncmhofTile(N, size, head) {
   const eddie = () => N.spotlight ? h("div", { class: "nh-spot-mini" }, h("div", { class: "nh-spot-row" }, spotPerson(N)?.photo ? h("img", { src: spotPerson(N).photo, alt: "" }) : null,
     h("div", {}, h("small", { class: "nh-kick" }, "In memory"), h("b", {}, N.spotlight.name), h("span", { class: "nh-yrs" }, "1926–2026"))),
     h("small", {}, "Franklin-born record man, the Hall's first director; the lifetime award in his name goes to George Clinton")) : null;
-  // Large: the lead and Eddie Ray beside the nearby inductees (fit.js trims the list to the room), the state map across the bottom
+  // Large: the lead and Eddie Ray beside the birthday and the nearby inductees (fit.js trims the list to the room), the state map across the bottom
   if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "nh-l" },
-    h("div", { class: "tile-split top" }, h("div", {}, lead, eddie()), h("div", {}, ...nearList(10))),
+    h("div", { class: "tile-split top" }, h("div", {}, lead, eddie()), h("div", {}, bdMini(N), ...nearList(10))),
     h("div", { class: "nh-mapwrap" }, dotMap(N))));
   return h("div", { class: "tile-body" }, top, h("div", { class: "km-xl nh-xl" },
     h("div", { class: "km-col nh-mapcol-t" }, h("div", { class: "nh-lead-row" }, h("div", { class: "bb-next-label" }, "Right here in Kannapolis · free admission"), statusLine(st)), h("div", { class: "nh-mapwrap" }, dotMap(N)),
       h("p", { class: "tile-meta nh-legend" }, `${count} inductees · every dot a hometown · ★ the Hall`)),
     h("div", { class: "km-col" }, ...nearList(10)),
-    h("div", { class: "km-col" }, h("div", { class: "mini-head" }, `The ${nw.year} class`),
+    h("div", { class: "km-col" }, bdMini(N), h("div", { class: "mini-head" }, `The ${nw.year} class`),
       h("ul", { class: "nh-near", role: "list" }, nw.people.map((p) => h("li", { class: "nh-pl" }, play(p), h("span", { class: "nh-txt" }, h("b", {}, p.name), " ", h("small", {}, p.places[0]?.town || ""))))),
       eddie())));
 }
@@ -165,6 +227,8 @@ export function renderNcmhof(N) {
     h("div", { class: "card" }, h("ul", { class: "km-home", role: "list" }, N.visit.map((v) => h("li", {}, v)))),
 
     spotlight(N),
+
+    bdCard(N),
 
     h("h3", { class: "about-h" }, "Their hometowns"),
     h("div", { class: "card nh-explore" }, h("div", { class: "nh-mapcol" }, mapBox, h("p", { class: "tile-meta" }, "Tap a dot, or a name, to see who's from there. ★ is the Hall.")),

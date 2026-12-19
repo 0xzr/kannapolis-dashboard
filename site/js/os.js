@@ -12,6 +12,7 @@ import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
 import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
 import { BASE, STORIES, freshWidgets } from "./pulse.js";
+import { playBtn } from "./sections/marlowe.js";
 
 const KEY = "kdash-home-layout";          // Home tab: { order: [tile ids], hidden: [tile ids], sizes, spacers }
 const keyFor = (t) => (t === "home" ? KEY : `kdash-tab-${t}`); // other tabs: same shape; order = the tab's widgets
@@ -324,7 +325,7 @@ function rank(defs) {
     const isNew = fresh.has(t.id);
     const reason = p?.score >= 30 ? p.reason : isNew ? "New on Kannapolis Talk" : used >= 14 ? "You open this often" : null;
     // a new widget leans toward a bigger slot (+15), not enough to lead the page on its own
-    return { t, reason, timely: p?.score || 0, xlNow: !!p?.xl, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
+    return { t, reason, timely: p?.score || 0, xlNow: !!p?.xl, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, play: p?.score >= 30 ? p.play || null : null, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -610,7 +611,8 @@ function renderBrief(ranked) {
       h("h2", { class: "now-title" }, "Right now"),
       items.length ? h("ul", { class: "now-items", role: "list" }, items.map((r) => h("li", {},
         h("button", { type: "button", class: "now-item", onclick: () => (r.goTab ? setTab(r.goTab) : openWindow(r.t.opens, document.querySelector(`[data-tile="${r.t.id}"]`))) },
-          h("span", { class: `now-dot ear-${categoryOf(r.t.id)}${r.t.id === "weather" && r.timely >= 95 ? " alert" : ""}`, "aria-hidden": "true" }), r.reason))))
+          h("span", { class: `now-dot ear-${categoryOf(r.t.id)}${r.t.id === "weather" && r.timely >= 95 ? " alert" : ""}`, "aria-hidden": "true" }), r.reason),
+        r.play ? playBtn(r.play) : null))) // a ▶ beside it (an inductee's birthday: their song), outside the button
         : (() => { // a quiet moment: the tab's own suggestion if it has one (Shopping: what's for dinner), else the usual line
           let q = null;
           try { q = quietFn?.(tab); } catch (e) { console.warn("quiet", e); }
