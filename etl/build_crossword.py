@@ -118,7 +118,10 @@ def main():
             w = by[e["answer"]]
             e.update(clue=w["clue"], street=w.get("street"), source=w["source"])
         entries.sort(key=lambda e: (e["down"], e["number"]))
-        puzzles.append({**{k: v for k, v in pz.items() if not k.startswith("_") and k != "words"}, "rows": rows, "cols": cols, "entries": entries})
+        out = {**{k: v for k, v in pz.items() if not k.startswith("_") and k != "words"}, "rows": rows, "cols": cols, "entries": entries}
+        if pz.get("states"):  # a map of the states whose answers light them up (State Town; Brad, Dec. 16, 2026)
+            out["us_states"] = json.loads((MANUAL / "us_states.json").read_text())["states"]
+        puzzles.append(out)
         log(f"crossword {pz['slug']}: {len(entries)} words, {rows}x{cols}, {s[2]} crossings")
     puzzles.sort(key=lambda p: p["published"], reverse=True)  # newest first
     out = {k: v for k, v in src.items() if not k.startswith("_") and k != "puzzles"}

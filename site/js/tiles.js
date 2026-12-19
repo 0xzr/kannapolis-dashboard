@@ -53,7 +53,7 @@ import { districtsOf as sbDistricts, total as sbTotal, districtRows as sbRows, t
 import { routeMap as flMap, airlineLegend as flLegend, newLine as flNew, destList as flDests } from "./sections/flights.js";
 import { serviceStatus as trSvc, shuttleStatus as shStatus, statusLine as trStatusLine, systemMap, shuttleMap, routeLegend, liveCount, alertList as trAlerts, callButton as trCall, upcomingHoliday as trHoliday, clock as trClock } from "./sections/transit.js";
 import { levelGauge as drGauge, countyLine as drCounty, strip as drStrip } from "./sections/drought.js";
-import { sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
+import { leadEvent as icLead, liveMedia as icMedia, conditionsMini as icCond, activeConditions as icActive, sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { SHOPS, shopTile } from "./sections/shop.js";
 import { foodTile } from "./sections/food.js";
 import { ccmTile } from "./sections/ccm.js";
@@ -72,6 +72,7 @@ import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
+import { eatCakesTile } from "./sections/eatcakes.js";
 import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
 import { douglasTile } from "./sections/douglas.js";
@@ -420,7 +421,7 @@ export function tileDefs(data, COLORS) {
         const rows = (evs, n, o = {}) => h("ul", { class: "lib-evs mini", role: "list" }, evs.slice(0, n).map((e) => libRow(library, e, { compact: true, ...o })));
         const search = libSearch(library, { compact: true, id: `lib-q-${size}` });
         const label = (t) => h("div", { class: "mini-head" }, t);
-        if (size === "s") return h("div", { class: "tile-body" }, top, search, rows(local, 1));
+        if (size === "s") return h("div", { class: "tile-body" }, top, search, rows(local, 2)); // the second shows on a phone, in place of the search box
         if (size === "m") return h("div", { class: "tile-body" }, top, search, libStatus(library), rows(local, 1));
         if (size === "l") return h("div", { class: "tile-body" }, top, search, libStatus(library), libClosed(library, { compact: true }), label("Next in Kannapolis"), rows(local, 5));
         const col = (code) => h("div", {}, label(`${library.branches[code].short} (${code})`), rows(libUpcoming(library, { branch: code }), 5, { badge: false }));
@@ -438,12 +439,14 @@ export function tileDefs(data, COLORS) {
           h("div", { class: "dr-strip-axis" }, h("span", {}, "a year ago"), h("span", {}, "this week")));
         const tips = h("ul", { class: "pk-rules dr-tile-tips" }, (lv.mandatory ? ["Mandatory rules are in effect. See the City's drought page."] : dr.voluntary_tips.slice(0, 3)).map((x) => h("li", {}, x)));
         const dial = drGauge(dr, `drought-${size}`);
+        // Level 0 (Dec. 18, 2026): restrictions lifted, so no cutback goal
+        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`;
         if (size === "s") return h("div", { class: "tile-body" }, ...top, dial);
         if (size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top dr-m" }, dial, monitor));
         if (size === "l") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top dr-m" }, dial, h("div", {}, monitor, h("p", { class: "tile-meta dr-goal" }, `City goal: ${lv.goal.replace(/^Cut/, "cut")}.`))), year, tips);
+          h("div", { class: "tile-split top dr-m" }, dial, h("div", {}, monitor, h("p", { class: "tile-meta dr-goal" }, goal))), year, tips);
         return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, h("div", {}, dial, h("p", { class: "tile-meta dr-goal" }, lv.goal), tips),
+          h("div", { class: "tile-split top" }, h("div", {}, dial, h("p", { class: "tile-meta dr-goal" }, dr.city.level ? lv.goal : goal), tips),
             h("div", {}, monitor, year, h("div", { class: "mini-head" }, "Rowan County, past year"), drStrip(dr, dr.counties[1], 52))));
       },
     },
@@ -628,6 +631,7 @@ export function tileDefs(data, COLORS) {
     pickersFresh(data.pickers) && { id: "pickers", opens: "pickers", size: "xl", label: "Kannapolis Pickers", build: (size) => pickersTile(data.pickers, size, head) },
     ...SHOPS.filter((id) => data[id]).map((id) => ({ id, opens: id, size: "m", label: data[id].short || data[id].name, build: (size) => shopTile(data[id], size, head) })),
     data.gaelicalley && { id: "gaelicalley", opens: "gaelicalley", size: "l", label: "Gaelic Alley", build: (size) => gaelicTile(data.gaelicalley, size, head) },
+    data.eatcakes && { id: "eatcakes", opens: "eatcakes", size: "l", label: "Eat Cakes", build: (size) => eatCakesTile(data.eatcakes, size, head) },
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.marlowe?.album?.songs?.length && { id: "marlowe", opens: "marlowe", size: "xl", label: "Kameron Marlowe", build: (size) => marloweTile(data.marlowe, size, head) },
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
@@ -698,20 +702,34 @@ export function tileDefs(data, COLORS) {
     gem && {
       id: "gem", opens: "gem", size: "m", label: "The Gem Theatre",
       build: (size) => {
-        const { now, next } = gemLineup(gem);
+        const { now, next: films, specials } = gemLineup(gem);
+        // Coming soon: the next films and the special screenings (Christmas matinees) by start date; no heading when empty
+        const next = [...films, ...specials.filter((f) => f.start)].sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+        const soonHead = (cls) => (next.length ? h("div", { class: cls }, "Coming soon") : null);
         const top = [head("gem", COLORS.gem, "The Gem Theatre")];
         const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, gemPoster(now, ps),
           h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", gemRating(now), " ", tomato(now.rt)),
             h("div", { class: "tile-meta" }, gemWhen(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
-        const nextList = (n) => h("ul", { class: "mini-list" }, next.slice(0, n).map((f) =>
-          h("li", {}, h("span", { class: "mini-date" }, new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
+        // A special with a schedule ("12 p.m. Dec. 21 - Elf", from the Gem's listing) becomes one row per screening, with
+        // that film's Rotten Tomatoes score (its extras); anything else is one row on its start date.
+        const md = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const rows = next.flatMap((f) => {
+          const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
+          if (!shows.length) return [{ date: md(f.start), label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+          return shows.map(([, time, mon, day, film]) => {
+            const x = (f.extras || []).find((e) => film.includes(e.film));
+            return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
+          });
+        });
+        const nextList = (n) => h("ul", { class: "mini-list" }, rows.slice(0, n).map((r) =>
+          h("li", {}, h("span", { class: "mini-date" }, r.date), h("span", {}, r.label, r.time ? h("small", { class: "tile-meta" }, ` · ${r.time}`) : null, r.rt ? [" ", tomato(r.rt)] : null))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
         if (size === "m") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
+          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [soonHead("mini-head bb-mh"), next.length ? nextList(2) : null]), ticketsButton(gem, "Tickets"))));
         if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
           const nb = nowBlock("md");
           (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
-          return h("div", { class: "tile-body" }, ...top, nb, gemCountdown(gem, { compact: true }), h("div", { class: "mini-head" }, "Coming soon"), nextList(3));
+          return h("div", { class: "tile-body" }, ...top, nb, gemCountdown(gem, { compact: true }), soonHead("mini-head"), next.length ? nextList(5) : null);
         }
         return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
@@ -1202,10 +1220,19 @@ export function tileDefs(data, COLORS) {
         if (size === "s") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), meta);
         if (size === "m") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), rows(2), meta);
         const all = [...on, ...soon];
+        // Something happening now (a crash, a closure, snow or ice: Home makes the tile full width, pulse.js `xl`):
+        // as much as fits about it: the lead event's nearest camera and nearby signs, winter conditions, the map, the list
+        const lead = icLead(incidents, now), live = lead || icActive(incidents, now).length;
+        if (live && size === "l") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), icCond(incidents, now),
+          icMedia(lead, incidents, { signs: 1, cams: 1 }) || h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend(all)), meta);
+        if (live && size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "ic-xl-live" }, // status | map | camera (Brad: map in the middle)
+          h("div", {}, icStatus(incidents, now), icCond(incidents, now), rows(4), meta),
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend(all)),
+          icMedia(lead, incidents, { cams: 1 })));
         if (size === "l") return h("div", { class: "tile-body" }, top, icStatus(incidents, now),
-          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend()), rows(4), meta);
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend(all)), rows(4), meta);
         return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top ic-xl" },
-          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend()),
+          h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend(all)),
           h("div", {}, icStatus(incidents, now), rows(6), meta)));
       },
     },
