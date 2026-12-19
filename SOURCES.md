@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-564 sources.
+569 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -574,3 +574,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Eat Cakes Bakery's Linktree](https://linktr.ee/eatcakesbakery) | Eat Cakes Bakery | Web page | Its Bakesy, Facebook and Instagram links; 'Your small-town bakery in Downtown Kannapolis, NC!' |
 | [Eat Cakes Bakery: "IMPORTANT! We are updating how we take order requests!" (Facebook, Sept. 8, 2025; post provided to the dashboard)](https://www.facebook.com/EatCakesBakery/) | Eat Cakes Bakery | Image | How to order: Bakesy or a phone call for cakes, cupcakes, full cheesecakes and cookie cakes; a phone call for everything else; no orders by text, Messenger, Instagram, email or Wix |
 | [Eat Cakes Bakery: Meet the Owner (photo provided to the dashboard)](https://www.instagram.com/eatcakesbakery/) | Eat Cakes Bakery | Image | Owner photo (Donna) |
+| [EarthScope Consortium: seismic data (FDSN web services)](https://service.earthscope.org/) | EarthScope Consortium | Web service (miniSEED) | The Gilead, NC seismometer's recordings (N4.W57A, ground HHZ and air pressure BDF) around the Dec. 17, 2026 blast, and five other stations' (V55A, KMSC, TVNC2, U56A, BIRD) for the arrival times |
+| [Central and Eastern US Network (CEUSN)](https://doi.org/10.7914/SN/N4) | EarthScope Consortium | Seismic network | The network the Gilead station (W57A) belongs to, cited by its DOI |
+| [ObsPy: A Python Toolbox for Seismology (Beyreuther et al., 2010, Seismological Research Letters 81(3))](https://doi.org/10.1785/gssrl.81.3.530) | Seismological Society of America | Journal article | The software that read and filtered the recordings |
+| [Martin Marietta: email reply to Kannapolis Talk, Dec. 19, 2026 (email provided to the dashboard)](https://www.martinmarietta.com/locations/east/greensboro-district/kannapolis-quarry) | Martin Marietta | Email | Confirms a blast at the Kannapolis Quarry at approximately 2:39 p.m. Dec. 17, 2026; says advance blast dates and times are not information it can provide |
+| [Martin Marietta: Kannapolis Quarry (facility page)](https://www.martinmarietta.com/locations/east/greensboro-district/kannapolis-quarry) | Martin Marietta | Web page | The quarry's name and address (2270 China Grove Road, China Grove); the address checked against the point the distances use |
