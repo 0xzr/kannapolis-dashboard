@@ -2197,32 +2197,44 @@
   {
    "inductee": "Elizabeth Cotten",
    "born": "1893-01-05",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/elizabethcotton/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/elizabethcotton/",
+   "died": "1987-06-29",
+   "died_source": "https://www.wikidata.org/wiki/Q454320"
   },
   {
    "inductee": "Wilbert Harrison",
    "born": "1929-01-05",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/wilbert-harrison/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/wilbert-harrison/",
+   "died": "1994-10-26",
+   "died_source": "https://www.wikidata.org/wiki/Q320452"
   },
   {
    "inductee": "Earl Scruggs",
    "born": "1924-01-06",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/earl-scruggs/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/earl-scruggs/",
+   "died": "2012-03-28",
+   "died_source": "https://www.wikidata.org/wiki/Q74032"
   },
   {
    "inductee": "Max Roach",
    "born": "1924-01-10",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/max-roach/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/max-roach/",
+   "died": "2007-08-16",
+   "died_source": "https://www.wikidata.org/wiki/Q175899"
   },
   {
    "inductee": "Tab Smith",
    "born": "1909-01-11",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/tab-smith/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/tab-smith/",
+   "died": "1971-08-17",
+   "died_source": "https://www.wikidata.org/wiki/Q366599"
   },
   {
    "inductee": "Grady Tate",
    "born": "1932-01-14",
-   "source": "https://www.wikidata.org/wiki/Q489386"
+   "source": "https://www.wikidata.org/wiki/Q489386",
+   "died": "2017-10-08",
+   "died_source": "https://www.wikidata.org/wiki/Q489386"
   },
   {
    "inductee": "9th Wonder",
@@ -2242,17 +2254,23 @@
   {
    "inductee": "George Beverly Shea",
    "born": "1909-02-01",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-beverly-shea/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-beverly-shea/",
+   "died": "2013-04-16",
+   "died_source": "https://www.wikidata.org/wiki/Q888118"
   },
   {
    "inductee": "Johnny Bristol",
    "born": "1939-02-03",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-bristol/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-bristol/",
+   "died": "2004-03-21",
+   "died_source": "https://www.wikidata.org/wiki/Q527796"
   },
   {
    "inductee": "Merle Watson",
    "born": "1949-02-08",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/merlewatson/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/merlewatson/",
+   "died": "1985-10-23",
+   "died_source": "https://www.wikidata.org/wiki/Q6819728"
   },
   {
    "inductee": "Ron Tyson",
@@ -2262,7 +2280,9 @@
   {
    "inductee": "Roberta Flack",
    "born": "1937-02-10",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/roberta-flack/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/roberta-flack/",
+   "died": "2025-02-24",
+   "died_source": "https://www.wikidata.org/wiki/Q231484"
   },
   {
    "inductee": "Anthony Dean Griffey",
@@ -2272,27 +2292,37 @@
   {
    "inductee": "Maceo Parker",
    "born": "1943-02-14",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/maceo-parker/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/maceo-parker/",
+   "died": "2026-12-01",
+   "died_source": "https://www.wunc.org/2026-12-02/maceo-parker-saxophone-james-browns-funk-dies"
   },
   {
    "inductee": "Mary Cardwell Dawson",
    "born": "1894-02-14",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/mary-cardwell-dawson/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/mary-cardwell-dawson/",
+   "died": "1962-03-19",
+   "died_source": "https://www.wikidata.org/wiki/Q3296151"
   },
   {
    "inductee": "Nina Simone",
    "born": "1933-02-21",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/nina-simone/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/nina-simone/",
+   "died": "2003-04-21",
+   "died_source": "https://www.wikidata.org/wiki/Q174957"
   },
   {
    "inductee": "William “Oliver” Swofford",
    "born": "1945-02-22",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/william-oliver-swofford/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/william-oliver-swofford/",
+   "died": "2000-02-12",
+   "died_source": "https://www.wikidata.org/wiki/Q443281"
   },
   {
    "inductee": "Clarence Avant",
    "born": "1931-02-25",
-   "source": "https://www.wikidata.org/wiki/Q2975545"
+   "source": "https://www.wikidata.org/wiki/Q2975545",
+   "died": "2023-08-13",
+   "died_source": "https://www.wikidata.org/wiki/Q2975545"
   },
   {
    "inductee": "Luke Combs",
@@ -2302,7 +2332,9 @@
   {
    "inductee": "Doc Watson",
    "born": "1923-03-03",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/doc-watson/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/doc-watson/",
+   "died": "2012-05-29",
+   "died_source": "https://www.wikidata.org/wiki/Q465636"
   },
   {
    "inductee": "Luther Barnes",
@@ -2317,7 +2349,9 @@
   {
    "inductee": "Les Brown",
    "born": "1912-03-14",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/les-brown/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/les-brown/",
+   "died": "2001-01-04",
+   "died_source": "https://www.wikidata.org/wiki/Q353587"
   },
   {
    "inductee": "Rick Dees",
@@ -2327,7 +2361,9 @@
   {
    "inductee": "Charlie Poole",
    "born": "1892-03-22",
-   "source": "https://www.wikidata.org/wiki/Q1066976"
+   "source": "https://www.wikidata.org/wiki/Q1066976",
+   "died": "1931-05-21",
+   "died_source": "https://www.wikidata.org/wiki/Q1066976"
   },
   {
    "inductee": "Stephanie Mills",
@@ -2337,22 +2373,30 @@
   {
    "inductee": "Etta Baker",
    "born": "1913-03-31",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/etta-baker/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/etta-baker/",
+   "died": "2006-09-23",
+   "died_source": "https://www.wikidata.org/wiki/Q292389"
   },
   {
    "inductee": "John D. Loudermilk",
    "born": "1934-03-31",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-d-loudermilk/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-d-loudermilk/",
+   "died": "2016-09-21",
+   "died_source": "https://www.wikidata.org/wiki/Q707201"
   },
   {
    "inductee": "Arthur Smith",
    "born": "1921-04-01",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/arthur-smith/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/arthur-smith/",
+   "died": "2014-04-03",
+   "died_source": "https://www.wikidata.org/wiki/Q363822"
   },
   {
    "inductee": "Don Gibson",
    "born": "1928-04-03",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/don-gibson/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/don-gibson/",
+   "died": "2003-11-17",
+   "died_source": "https://www.wikidata.org/wiki/Q1239171"
   },
   {
    "inductee": "Warren Haynes",
@@ -2372,22 +2416,30 @@
   {
    "inductee": "Maurice Williams",
    "born": "1938-04-26",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/maurice-williams/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/maurice-williams/",
+   "died": "2024-08-06",
+   "died_source": "https://en.wikipedia.org/wiki/Maurice_Williams_and_the_Zodiacs"
   },
   {
    "inductee": "Percy Heath",
    "born": "1923-04-30",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/percy-heath/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/percy-heath/",
+   "died": "2005-04-28",
+   "died_source": "https://www.wikidata.org/wiki/Q981283"
   },
   {
    "inductee": "Kate Smith",
    "born": "1907-05-01",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/kate-smith/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/kate-smith/",
+   "died": "1986-06-17",
+   "died_source": "https://www.wikidata.org/wiki/Q297442"
   },
   {
    "inductee": "Link Wray",
    "born": "1929-05-02",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/link-wray/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/link-wray/",
+   "died": "2005-11-05",
+   "died_source": "https://www.wikidata.org/wiki/Q252248"
   },
   {
    "inductee": "Eric Church",
@@ -2397,7 +2449,9 @@
   {
    "inductee": "Richard Lewis Spencer",
    "born": "1942-05-03",
-   "source": "https://www.wikidata.org/wiki/Q7327376"
+   "source": "https://www.wikidata.org/wiki/Q7327376",
+   "died": "2020-12-27",
+   "died_source": "https://www.wikidata.org/wiki/Q7327376"
   },
   {
    "inductee": "Donald Lawrence",
@@ -2412,22 +2466,30 @@
   {
    "inductee": "Johnny Grant",
    "born": "1923-05-09",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-grant/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/johnny-grant/",
+   "died": "2008-01-09",
+   "died_source": "https://www.wikidata.org/wiki/Q359857"
   },
   {
    "inductee": "Robert “Bob” Moog",
    "born": "1934-05-23",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/robert-bob-moog/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/robert-bob-moog/",
+   "died": "2005-08-21",
+   "died_source": "https://www.wikidata.org/wiki/Q200883"
   },
   {
    "inductee": "Jimmy Capps",
    "born": "1939-05-25",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/jimmy-capps/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/jimmy-capps/",
+   "died": "2020",
+   "died_source": "https://www.wikidata.org/wiki/Q139554489"
   },
   {
    "inductee": "Andy Griffith",
    "born": "1926-06-01",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/andy-griffith/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/andy-griffith/",
+   "died": "2012-07-03",
+   "died_source": "https://www.wikidata.org/wiki/Q312252"
   },
   {
    "inductee": "John P. Kee",
@@ -2437,7 +2499,9 @@
   {
    "inductee": "Tony Rice",
    "born": "1951-06-08",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/tony-rice/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/tony-rice/",
+   "died": "2020-12-25",
+   "died_source": "https://www.wikidata.org/wiki/Q1390373"
   },
   {
    "inductee": "Shirley Reeves & Doris Jackson",
@@ -2453,17 +2517,23 @@
   {
    "inductee": "Dexter Romweber",
    "born": "1966-06-18",
-   "source": "https://www.wikidata.org/wiki/Q5268441"
+   "source": "https://www.wikidata.org/wiki/Q5268441",
+   "died": "2024-02-16",
+   "died_source": "https://www.wikidata.org/wiki/Q5268441"
   },
   {
    "inductee": "Kay Kyser",
    "born": "1905-06-18",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/kay-kyser/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/kay-kyser/",
+   "died": "1985-07-23",
+   "died_source": "https://www.wikidata.org/wiki/Q1284551"
   },
   {
    "inductee": "Reverend Faircloth Barnes (Bishop F.C. Barnes)",
    "born": "1929-06-22",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/reverend-faircloth-barnes-bishop-f-c-barnes/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/reverend-faircloth-barnes-bishop-f-c-barnes/",
+   "died": "2011-07-11",
+   "died_source": "https://www.wikidata.org/wiki/Q19845098"
   },
   {
    "inductee": "Kellie Pickler",
@@ -2473,7 +2543,9 @@
   {
    "inductee": "Little Eva",
    "born": "1945-06-29",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/little-eva/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/little-eva/",
+   "died": "2003-04-10",
+   "died_source": "https://www.wikidata.org/wiki/Q450080"
   },
   {
    "inductee": "Fantasia",
@@ -2488,12 +2560,16 @@
   {
    "inductee": "Blind Boy Fuller",
    "born": "1907-07-10",
-   "source": "https://www.wikidata.org/wiki/Q174478"
+   "source": "https://www.wikidata.org/wiki/Q174478",
+   "died": "1941-02-13",
+   "died_source": "https://www.wikidata.org/wiki/Q174478"
   },
   {
    "inductee": "Del Reeves",
    "born": "1932-07-14",
-   "source": "https://www.wikidata.org/wiki/Q1183809"
+   "source": "https://www.wikidata.org/wiki/Q1183809",
+   "died": "2007-01-01",
+   "died_source": "https://www.wikidata.org/wiki/Q1183809"
   },
   {
    "inductee": "Alicia Bridges",
@@ -2503,22 +2579,30 @@
   {
    "inductee": "George Hamilton IV",
    "born": "1937-07-19",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-hamilton-iv/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/george-hamilton-iv/",
+   "died": "2014-09-17",
+   "died_source": "https://www.wikidata.org/wiki/Q1507495"
   },
   {
    "inductee": "J.E. Mainer",
    "born": "1898-07-20",
-   "source": "https://www.wikidata.org/wiki/Q15148519"
+   "source": "https://www.wikidata.org/wiki/Q15148519",
+   "died": "1971-06-12",
+   "died_source": "https://www.wikidata.org/wiki/Q15148519"
   },
   {
    "inductee": "Bobby Hicks",
    "born": "1933-07-21",
-   "source": "https://www.wikidata.org/wiki/Q4935112"
+   "source": "https://www.wikidata.org/wiki/Q4935112",
+   "died": "2024-08-16",
+   "died_source": "https://www.wikidata.org/wiki/Q4935112"
   },
   {
    "inductee": "Chuck Jackson",
    "born": "1937-07-22",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-jackson/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-jackson/",
+   "died": "2023-02-16",
+   "died_source": "https://www.wikidata.org/wiki/Q3662572"
   },
   {
    "inductee": "George Clinton",
@@ -2533,17 +2617,23 @@
   {
    "inductee": "Billy Taylor",
    "born": "1921-07-24",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-taylor/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-taylor/",
+   "died": "2010-12-28",
+   "died_source": "https://www.wikidata.org/wiki/Q718617"
   },
   {
    "inductee": "Betty Davis",
    "born": "1944-07-26",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/betty-mabry-davis/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/betty-mabry-davis/",
+   "died": "2022-02-09",
+   "died_source": "https://www.wikidata.org/wiki/Q292355"
   },
   {
    "inductee": "Fred Foster",
    "born": "1931-07-26",
-   "source": "https://www.wikidata.org/wiki/Q5495169"
+   "source": "https://www.wikidata.org/wiki/Q5495169",
+   "died": "2019-02-20",
+   "died_source": "https://www.wikidata.org/wiki/Q5495169"
   },
   {
    "inductee": "Nnenna Freelon",
@@ -2554,7 +2644,9 @@
    "inductee": "Shirley Reeves & Doris Jackson",
    "who": "Doris Jackson",
    "born": "1941-08-02",
-   "source": "https://www.wikidata.org/wiki/Q4943236"
+   "source": "https://www.wikidata.org/wiki/Q4943236",
+   "died": "2000-02-04",
+   "died_source": "https://www.wikidata.org/wiki/Q4943236"
   },
   {
    "inductee": "Bill Fatback Curtis",
@@ -2574,7 +2666,9 @@
   {
    "inductee": "Chuck Brown",
    "born": "1935-08-22",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-brown/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/chuck-brown/",
+   "died": "2012-05-16",
+   "died_source": "https://www.wikidata.org/wiki/Q2967586"
   },
   {
    "inductee": "Tori Amos",
@@ -2584,7 +2678,9 @@
   {
    "inductee": "Don Schlitz",
    "born": "1952-08-29",
-   "source": "https://www.wikidata.org/wiki/Q5293479"
+   "source": "https://www.wikidata.org/wiki/Q5293479",
+   "died": "2026-04-16",
+   "died_source": "https://www.wikidata.org/wiki/Q5293479"
   },
   {
    "inductee": "Loudon Wainwright III",
@@ -2604,17 +2700,23 @@
   {
    "inductee": "Tommy Faile",
    "born": "1928-09-15",
-   "source": "https://www.wikidata.org/wiki/Q16014053"
+   "source": "https://www.wikidata.org/wiki/Q16014053",
+   "died": "1998-08-02",
+   "died_source": "https://www.wikidata.org/wiki/Q16014053"
   },
   {
    "inductee": "Clyde Moody",
    "born": "1915-09-19",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-moody/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-moody/",
+   "died": "1989-04-07",
+   "died_source": "https://www.wikidata.org/wiki/Q5136987"
   },
   {
    "inductee": "Ben E King",
    "born": "1938-09-23",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/ben-e-king/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/ben-e-king/",
+   "died": "2015-04-30",
+   "died_source": "https://www.wikidata.org/wiki/Q356140"
   },
   {
    "inductee": "Jermaine Dupri",
@@ -2624,17 +2726,23 @@
   {
    "inductee": "John Coltrane",
    "born": "1926-09-23",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-coltrane/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/john-coltrane/",
+   "died": "1967-07-17",
+   "died_source": "https://www.wikidata.org/wiki/Q7346"
   },
   {
    "inductee": "Loonis McGlohon",
    "born": "1921-09-29",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/loonis-mcglohon/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/loonis-mcglohon/",
+   "died": "2002-01-26",
+   "died_source": "https://www.wikidata.org/wiki/Q6675760"
   },
   {
    "inductee": "Billy Scott",
    "born": "1942-10-05",
-   "source": "https://www.wikidata.org/wiki/Q59767"
+   "source": "https://www.wikidata.org/wiki/Q59767",
+   "died": "2012-11-17",
+   "died_source": "https://www.wikidata.org/wiki/Q59767"
   },
   {
    "inductee": "Scotty McCreery",
@@ -2644,12 +2752,16 @@
   {
    "inductee": "Thelonious Monk",
    "born": "1917-10-10",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/thelonious-monk/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/thelonious-monk/",
+   "died": "1982-02-17",
+   "died_source": "https://www.wikidata.org/wiki/Q109612"
   },
   {
    "inductee": "Nappy Brown",
    "born": "1929-10-12",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/nappy-brown/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/nappy-brown/",
+   "died": "2008-09-20",
+   "died_source": "https://www.wikidata.org/wiki/Q1965052"
   },
   {
    "inductee": "Shirley Caesar",
@@ -2669,22 +2781,30 @@
   {
    "inductee": "Charlie Daniels",
    "born": "1936-10-28",
-   "source": "https://www.wikidata.org/wiki/Q551478"
+   "source": "https://www.wikidata.org/wiki/Q551478",
+   "died": "2020-07-06",
+   "died_source": "https://www.wikidata.org/wiki/Q551478"
   },
   {
    "inductee": "Bernard Edwards",
    "born": "1952-10-31",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/bernard-edwards/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/bernard-edwards/",
+   "died": "1996-04-18",
+   "died_source": "https://www.wikidata.org/wiki/Q822401"
   },
   {
    "inductee": "Lou Donaldson",
    "born": "1926-11-01",
-   "source": "https://www.wikidata.org/wiki/Q723821"
+   "source": "https://www.wikidata.org/wiki/Q723821",
+   "died": "2024-11-09",
+   "died_source": "https://www.wikidata.org/wiki/Q723821"
   },
   {
    "inductee": "Stonewall Jackson",
    "born": "1932-11-06",
-   "source": "https://www.wikidata.org/wiki/Q323492"
+   "source": "https://www.wikidata.org/wiki/Q323492",
+   "died": "2021-12-04",
+   "died_source": "https://www.wikidata.org/wiki/Q323492"
   },
   {
    "inductee": "Bucky Covington",
@@ -2704,7 +2824,9 @@
   {
    "inductee": "Clyde McPhatter",
    "born": "1932-11-15",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-mcphatter/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/clyde-mcphatter/",
+   "died": "1972-06-13",
+   "died_source": "https://www.wikidata.org/wiki/Q1103721"
   },
   {
    "inductee": "Mitch Easter",
@@ -2714,7 +2836,9 @@
   {
    "inductee": "Billy Strayhorn",
    "born": "1915-11-29",
-   "source": "https://www.wikidata.org/wiki/Q380626"
+   "source": "https://www.wikidata.org/wiki/Q380626",
+   "died": "1967-05-31",
+   "died_source": "https://www.wikidata.org/wiki/Q380626"
   },
   {
    "inductee": "Clay Aiken",
@@ -2724,7 +2848,9 @@
   {
    "inductee": "Billy Edd Wheeler",
    "born": "1932-12-09",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-edd-wheeler/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/billy-edd-wheeler/",
+   "died": "2024-09-16",
+   "died_source": "https://www.wikidata.org/wiki/Q4912509"
   },
   {
    "inductee": "Tony Brown",
@@ -2739,18 +2865,24 @@
   {
    "inductee": "Eddie Ray",
    "born": "1926-12-21",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/eddie-ray/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/eddie-ray/",
+   "died": "2026-06-21",
+   "died_source": "https://northcarolinamusichalloffame.org/passing-of-eddie-ray/"
   },
   {
    "inductee": "Jay Spell",
    "born": "1945-12-22",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/jay-spell/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/jay-spell/",
+   "died": "2010-12-30",
+   "died_source": "https://northcarolinamusichalloffame.org/inductee-item/jay-spell/"
   },
   {
    "inductee": "Lulu Belle & Scotty",
    "who": "Lulu Belle",
    "born": "1913-12-24",
-   "source": "https://northcarolinamusichalloffame.org/inductee-item/lulu-belle-scotty/"
+   "source": "https://northcarolinamusichalloffame.org/inductee-item/lulu-belle-scotty/",
+   "died": "1999-02-08",
+   "died_source": "https://northcarolinamusichalloffame.org/inductee-item/lulu-belle-scotty/"
   },
   {
    "inductee": "Mike Curb",
@@ -2760,7 +2892,9 @@
   {
    "inductee": "Curly Seckler",
    "born": "1919-12-25",
-   "source": "https://www.wikidata.org/wiki/Q5194893"
+   "source": "https://www.wikidata.org/wiki/Q5194893",
+   "died": "2017-12-27",
+   "died_source": "https://www.wikidata.org/wiki/Q5194893"
   },
   {
    "inductee": "Chris Daughtry",
@@ -2768,5 +2902,5 @@
    "source": "https://www.wikidata.org/wiki/Q877858"
   }
  ],
- "birthdays_source": "Each inductee's birth date as the Hall's own biography gives it (source: the Hall's page); where the bio gives none, Wikidata's (source: the Wikidata item), each matched by its Wikipedia article and description, never by name alone. Six Wikidata dates agree with the month or year the Hall's bio gives (Chris Daughtry Dec. 1979, John Tesh 1952, Calvin Richardson Dec. 1976, Luther Barnes Mar. 1954, Charlie Daniels 1936, J.E. Mainer 1898). Left out: groups, bands and labels; Bill Griffin (the bio gives 1932 only); MC Sha-Rock (Wikidata's Jan. 1 looks like a placeholder); Scotty Wiseman and the 2024-2026 inductees without a date in either source. Lulu Belle & Scotty's date is Lulu Belle's. Compiled Dec. 19, 2026."
+ "birthdays_source": "Each inductee's birth date as the Hall's own biography gives it (source: the Hall's page); where the bio gives none, Wikidata's (source: the Wikidata item), each matched by its Wikipedia article and description, never by name alone. Six Wikidata dates agree with the month or year the Hall's bio gives (Chris Daughtry Dec. 1979, John Tesh 1952, Calvin Richardson Dec. 1976, Luther Barnes Mar. 1954, Charlie Daniels 1936, J.E. Mainer 1898). Left out: groups, bands and labels; Bill Griffin (the bio gives 1932 only); MC Sha-Rock (Wikidata's Jan. 1 looks like a placeholder); Scotty Wiseman and the 2024-2026 inductees without a date in either source. Lulu Belle & Scotty's date is Lulu Belle's. Compiled Dec. 19, 2026. Deaths (added Dec. 19, 2026): Wikidata's date where its item's birth date matches ours (so it's the same person); Wikidata items picked by their Wikipedia article for the rest; the Hall's own bios for Lulu Belle (Feb. 8, 1999), Jay Spell (Dec. 30, 2010) and Eddie Ray (its June 2026 notice); Wikipedia for Maurice Williams (Aug. 6, 2024); Maceo Parker (Dec. 1, 2026) from WUNC, confirmed by the AP; Don Schlitz (Apr. 16, 2026) confirmed by Billboard and the AP. Jimmy Capps: year only (2020). Birth dates where Wikidata differs from the Hall's bio (kept the Hall's): Ben E. King Sept. 23 (Wikidata Sept. 28), Little Eva 1945 (1943), Betty Davis 1944 (1945), Chuck Brown 1935 (1936), Donald Lawrence 1961 (1958). No death found for Bill Curtis."
 }

@@ -165,7 +165,7 @@ def main() -> None:
             if not p:
                 log(f"ncmhof: birthday for {b['inductee']}, who isn't on the Hall's list FAILED")
                 continue
-            p.setdefault("born", []).append({k: b[k] for k in ("who", "born", "source") if k in b})
+            p.setdefault("born", []).append({k: b[k] for k in ("who", "born", "source", "died", "died_source") if k in b})
         out.pop("birthdays", None)
         out["inductees"] = people
         log(f"ncmhof: {len(people)} inductees ({sum(1 for p in people if p['places'])} with a North Carolina place), {len(pics)} photos")

@@ -88,16 +88,21 @@ export function birthdays(N, now = new Date()) {
     if (on < today) on = new Date(today.getFullYear() + 1, m - 1, d);
     const song = p.song?.preview ? p.song : N.spotlight?.slug === p.slug && N.spotlight.song?.preview ? N.spotlight.song : null;
     const town = p.places.find((x) => x.how === "born")?.town?.replace(/ \(.*\)$/, "") || null;
-    return { p, name: b.who || p.name, born: b.born, on, days: Math.round((on - today) / 864e5), years: on.getFullYear() - y, song, town, source: b.source };
+    return { p, name: b.who || p.name, born: b.born, died: b.died || null, on, days: Math.round((on - today) / 864e5), years: on.getFullYear() - y, song, town, source: b.source };
   })).sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
 }
+/** Someone who has died (Brad, Dec. 19, 2026: "not apparent in the birthday card if someone has passed"): "1926–2026",
+ *  "died June 21, 2026" (a year alone where that's all the source gives), "would have been 100". */
+export const lifeSpan = (b) => (b.died ? `${b.born.slice(0, 4)}–${b.died.slice(0, 4)}` : null);
+const diedOn = (b) => (b.died.length > 4 ? new Date(`${b.died}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : b.died);
 const bdPlay = (b) => (b.song ? playBtn({ title: `${b.song.title} by ${b.song.artist}`, preview: b.song.preview }) : h("span", { class: "nh-noplay", "aria-hidden": "true" }));
 const bdDate = (b, o = { month: "short", day: "numeric", year: "numeric" }) => new Date(`${b.born}T12:00`).toLocaleDateString("en-US", o);
 /** The tile's birthday line: today's (🎂 Happy birthday), else the next one. */
 function bdMini(N) {
   const all = birthdays(N), today = all.filter((b) => !b.days), next = today.length ? today : all.slice(0, 1);
   if (!next.length) return null;
-  const when = (b) => (!b.days ? `born ${b.born.slice(0, 4)}${b.town ? ` · ${b.town}` : ""}` : `${b.days === 1 ? "Tomorrow" : b.on.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · born ${b.born.slice(0, 4)}`);
+  const yrs = (b) => lifeSpan(b) || `born ${b.born.slice(0, 4)}`;
+  const when = (b) => (!b.days ? `${yrs(b)}${b.town ? ` · ${b.town}` : ""}` : `${b.days === 1 ? "Tomorrow" : b.on.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${yrs(b)}`);
   return h("div", { class: "nh-bd-mini" }, h("div", { class: "mini-head" }, today.length ? "🎂 Happy birthday" : "🎂 Next birthday"),
     h("ul", { class: "nh-near", role: "list" }, next.map((b) => h("li", { class: "nh-pl" }, bdPlay(b), h("span", { class: "nh-txt" }, h("b", {}, b.name), " ", h("small", {}, when(b)))))));
 }
@@ -107,14 +112,14 @@ function bdCard(N) {
   return [h("h3", { class: "about-h", id: "ncmhof-birthdays" }, "Birthdays"),
     h("div", { class: "card nh-bd" },
       today.map((b) => h("div", { class: "nh-bd-today" }, b.p.photo ? h("img", { src: b.p.photo, alt: "", loading: "lazy" }) : null,
-        h("div", {}, h("div", { class: "bb-next-label" }, "🎂 Happy birthday"), h("h4", {}, b.name),
-          h("p", { class: "tile-meta" }, `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""}: ${b.years} years ago today${b.p.year ? ` · inducted ${b.p.year}` : ""}`),
+        h("div", {}, h("div", { class: "bb-next-label" }, b.died ? "🎂 Happy birthday · in memory" : "🎂 Happy birthday"), h("h4", {}, b.name, b.died ? h("small", { class: "nh-bd-span" }, ` ${lifeSpan(b)}`) : null),
+          h("p", { class: "tile-meta" }, `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""}${b.died ? ` · died ${diedOn(b)} · would have been ${b.years} 🪽` : `: ${b.years} years ago today`}${b.p.year ? ` · inducted ${b.p.year}` : ""}`),
           b.song ? songLine({ name: b.p.name, song: b.song }) : null))),
       h("div", { class: "mini-head" }, today.length ? "Coming up" : "Coming up in the next six weeks"),
       h("ul", { class: "nh-near big nh-bd-list", role: "list" }, soon.map((b) => h("li", { class: "nh-pl" }, bdPlay(b),
         h("b", { class: "nh-bd-day" }, b.days === 1 ? "Tomorrow" : b.on.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })),
-        h("span", {}, b.name, h("small", {}, ` · born ${b.born.slice(0, 4)}${b.town ? `, ${b.town}` : ""}${b.years % 25 === 0 ? ` · ${b.years} years` : ""}`))))),
-      h("p", { class: "tile-meta" }, `${all.length} of the inductees' birthdays: from the Hall's own biographies, or Wikidata where the bio gives no date. Bands and groups have none.`))];
+        h("span", {}, b.name, h("small", {}, ` · born ${b.born.slice(0, 4)}${b.town ? `, ${b.town}` : ""}${b.died ? ` · died ${b.died.slice(0, 4)}` : ""}${b.years % 25 === 0 ? ` · ${b.years} years` : ""}`))))),
+      h("p", { class: "tile-meta" }, `${all.length} of the inductees' birthdays: from the Hall's own biographies, or Wikidata where the bio gives no date; deaths from the Hall, Wikidata (matched by birth date) or news reports. Bands and groups have none.`))];
 }
 
 const newest = (N) => { const y = Math.max(...N.inductees.map((p) => p.year || 0)); return { year: y, people: N.inductees.filter((p) => p.year === y) }; };
@@ -147,9 +152,11 @@ function birthdayCard(N, top, list) {
   return h("div", { class: "tile-body" }, top, h("div", { class: `nh-bd-card${pics.length > 1 ? " two" : ""}` },
     pics.length ? h("div", { class: "nh-bd-card-pics" }, pics.map((b) => h("img", { src: b.p.photo, alt: b.name }))) : null,
     h("div", { class: "nh-bd-card-text" },
-      h("div", { class: "nh-bd-card-kick" }, "🎂 Happy Birthday"),
-      list.map((b) => h("div", { class: "nh-bd-card-who" }, h("div", { class: "nh-bd-card-name" }, b.name),
-        h("div", { class: "nh-bd-card-born" }, `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""} · ${ord(b.years)} birthday`),
+      h("div", { class: "nh-bd-card-kick" }, "🎂 Happy Birthday", list.every((b) => b.died) ? h("span", { class: "nh-bd-card-mem" }, "In memory") : null),
+      list.map((b) => h("div", { class: "nh-bd-card-who" }, h("div", { class: "nh-bd-card-name" }, b.name, b.died ? h("span", { class: "nh-bd-card-span" }, lifeSpan(b)) : null),
+        h("div", { class: "nh-bd-card-born" }, b.died
+          ? `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""} · died ${diedOn(b)} · would have been ${b.years} 🪽`
+          : `Born ${bdDate(b, { month: "long", day: "numeric", year: "numeric" })}${b.town ? ` in ${b.town}` : ""} · ${ord(b.years)} birthday`),
         list.length === 1 && b.song ? h("div", { class: "nh-bd-card-song" }, "♪ ", `“${b.song.title.replace(/\s*\((Remaster(ed)?|.*Version)[^)]*\)/i, "")}”`, norm(b.song.artist) !== norm(b.name) ? ` · ${b.song.artist}` : "", b.song.year ? ` · ${b.song.year}` : "") : null)),
       h("div", { class: "nh-bd-card-foot" }, list.length === 1 && list[0].p.year ? `Inducted ${list[0].p.year} · ` : "", "NC Music Hall of Fame, right here in Kannapolis"))));
 }

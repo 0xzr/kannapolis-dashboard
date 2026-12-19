@@ -5143,3 +5143,6 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .nh-bd-card-who + .nh-bd-card-who { margin-top: 10px; }
 .nh-bd-card-song { font-size: 21px; margin-top: 8px; color: #fa2d48; font-weight: 600; }
 .nh-bd-card-foot { font-size: 17px; color: var(--text-muted); margin-top: 12px; }
+.nh-bd-card-mem { margin-left: 14px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid rgba(201,162,39,.7); font-size: 17px; letter-spacing: .1em; vertical-align: 4px; }
+.nh-bd-card-span { margin-left: 16px; font-size: .5em; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.nh-bd-span { font-size: 15px; font-weight: 500; color: var(--text-muted); }
