@@ -5117,3 +5117,32 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   /* phone numbers and email addresses written as plain links (Council members, contacts): the same taller area */
   .win-body a:is([href^="tel:"], [href^="mailto:"]):not([class*="btn"], .chip, [class*="pill"]) { padding-block: 6px; margin-block: -6px; }
 }
+
+/* NC Music Hall of Fame birthdays (Dec. 19, 2026): the tile's line, the window's card, and the ▶ beside "Happy Birthday" in Right now */
+.now-items > li:has(> .km-play) { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.nh-bd-mini { margin: 10px 0 6px; }
+.km-col > .nh-bd-mini:first-child { margin-top: 0; }
+.nh-bd-today { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.nh-bd-today img { width: 76px; height: 96px; object-fit: cover; border-radius: 8px; flex: none; }
+.nh-bd-today h4 { margin: 2px 0 2px; font-size: 20px; }
+.nh-bd-day { min-width: 96px; font-variant-numeric: tabular-nums; }
+.nh-bd-list li.nh-pl > span { grid-column: 2; }
+.nh-bd-list li.nh-pl > span small { white-space: normal; }
+.nh-bd-mini .nh-txt small { white-space: normal !important; }
+/* The birthday share card (1200×630, the extra-large tile in card mode) */
+.nh-bd-card { flex: 1; min-height: 0; display: flex; gap: 34px; align-items: center; padding: 4px 8px 0; }
+.nh-bd-card-pics { display: flex; gap: 14px; flex: none; height: 100%; max-height: 400px; }
+.nh-bd-card-pics img { height: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.nh-bd-card.two .nh-bd-card-pics img { aspect-ratio: 3 / 4; }
+.nh-bd-card-text { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.nh-bd-card-kick { font-size: 26px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9a227; }
+.nh-bd-card-name { font-size: 60px; font-weight: 800; line-height: 1.02; letter-spacing: -.01em; }
+.nh-bd-card.two .nh-bd-card-name { font-size: 44px; }
+.nh-bd-card-born { font-size: 22px; color: var(--text-secondary, #c8c8c8); margin-top: 6px; }
+.nh-bd-card.two .nh-bd-card-born { font-size: 18px; }
+.nh-bd-card-who + .nh-bd-card-who { margin-top: 10px; }
+.nh-bd-card-song { font-size: 21px; margin-top: 8px; color: #fa2d48; font-weight: 600; }
+.nh-bd-card-foot { font-size: 17px; color: var(--text-muted); margin-top: 12px; }
+.nh-bd-card-mem { margin-left: 14px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid rgba(201,162,39,.7); font-size: 17px; letter-spacing: .1em; vertical-align: 4px; }
+.nh-bd-card-span { margin-left: 16px; font-size: .5em; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.nh-bd-span { font-size: 15px; font-weight: 500; color: var(--text-muted); }

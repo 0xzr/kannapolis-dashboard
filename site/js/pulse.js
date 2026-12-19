@@ -8,6 +8,7 @@ import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
 import { today as schoolToday } from "./sections/schools.js";
 import { winterBreaks, winterSeason } from "./sections/winterbreak.js";
+import { birthdays, lifeSpan } from "./sections/ncmhof.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
@@ -107,6 +108,13 @@ const RULES = {
   // the Hall in the last three days (28).
   ncmhof(D, now) {
     const N = D.ncmhof; if (!N) return null;
+    // An inductee's birthday (Brad, Dec. 19, 2026): "Happy Birthday, Eddie Ray" with a ▶ to hear them (34)
+    const bd = birthdays(N, now).filter((b) => !b.days);
+    if (bd.length) {
+      const names = bd.map((b) => (b.died ? `${b.name} (${lifeSpan(b)})` : b.name)), s = bd.find((b) => b.song)?.song; // (1926–2026): one who has died
+      return { score: 34, reason: `Happy Birthday, ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`,
+        play: s ? { title: `${s.title} by ${s.artist}`, preview: s.preview } : null };
+    }
     const e = (N.events || []).find((x) => { const d = -daysAgo(x.date, now); return d >= -0.5 && d <= 3; });
     if (e) return { score: 36, reason: `At the NC Music Hall of Fame: ${e.title}` };
     const n = (N.news || []).find((x) => daysAgo(x.date, now) <= 3);

@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-563 sources.
+564 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -550,7 +550,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [George Clinton's YouTube channel](https://www.youtube.com/GeorgeClinton) | YouTube | Web page / RSS | Live videos; read daily |
 | [NPR Music Tiny Desk Concert: George Clinton & Parliament Funkadelic (2018)](https://www.youtube.com/watch?v=IxAcW7zgAD4) | NPR Music | Video | The featured Tiny Desk Concert |
 | [Apple Music: George Clinton (Apple's public catalog, the iTunes Search API)](https://music.apple.com/us/artist/george-clinton/291329) | Apple | Web page / JSON API | Classics' 30-second previews and newest releases; read daily |
-| [North Carolina Music Hall of Fame (its site and WordPress API)](https://northcarolinamusichalloffame.org) | North Carolina Music Hall of Fame | Web page / JSON API | Inductees, photos, years, bios, events and news; read daily |
+| [North Carolina Music Hall of Fame (its site and WordPress API)](https://northcarolinamusichalloffame.org) | North Carolina Music Hall of Fame | Web page / JSON API | Inductees, photos, years, bios, events and news; read daily. Birthdays from its bios (74 people) |
+| [Wikidata (birth dates of 40 inductees whose Hall bio gives none)](https://www.wikidata.org) | Wikimedia Foundation | JSON API | Birthdays where the Hall's bio gives no date, each matched by its Wikipedia article and description; checked Dec. 19, 2026 (the item for each is in data/manual/ncmhof.json) |
 | [NC Music Hall of Fame: Visitor Information](https://northcarolinamusichalloffame.org/visitor-information/) | North Carolina Music Hall of Fame | Web page | Hours, free admission and visiting rules (read Dec. 14, 2026) |
 | [NC Music Hall of Fame: Passing of Eddie Ray (June 25, 2026)](https://northcarolinamusichalloffame.org/passing-of-eddie-ray/) | North Carolina Music Hall of Fame | Web page | The Eddie Ray spotlight |
 | [NC Music Hall of Fame: Eddie Ray (inductee page)](https://northcarolinamusichalloffame.org/inductee-item/eddie-ray/) | North Carolina Music Hall of Fame | Web page | The Eddie Ray spotlight |
