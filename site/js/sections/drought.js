@@ -126,7 +126,8 @@ export function renderDrought(dr) {
         levelBadge(dr),
         !c.level
           ? h("p", { class: "gem-p" }, `The City lifted all drought-related water restrictions on ${md(c.effective, { month: "long", day: "numeric" })}, with Concord, Harrisburg and Landis: significant rain over the past month refilled the Catawba-Wateree basin. Customers may resume normal water use; the City still asks everyone to use water wisely. Questions: `,
-              h("a", { href: tel(dr.phone) }, dr.phone), ".")
+              h("a", { href: tel(dr.phone) }, dr.phone), ".",
+              ...((n) => n ? [" ", ext(n.url, "Read the City's notice ↗")] : [])(c.news?.find((n) => n.date === c.effective)))
           : h("p", { class: "gem-p" }, `${lv.goal}. ${lv.mandatory ? "These rules are mandatory; violations can be reported to" : "Nothing is required, but every customer is asked to help. Questions:"} `,
               h("a", { href: tel(dr.phone) }, dr.phone), ".")),
       // Voluntary: the City's water-saving steps. Mandatory: send people to the City's current rules

@@ -445,7 +445,10 @@ export function tileDefs(data, COLORS) {
         const tips = h("ul", { class: "pk-rules dr-tile-tips" }, (lv.mandatory ? ["Mandatory rules are in effect. See the City's drought page."] : dr.voluntary_tips.slice(0, 3)).map((x) => h("li", {}, x)));
         const dial = drGauge(dr, `drought-${size}`);
         // Level 0 (Dec. 18, 2026): restrictions lifted, so no cutback goal
-        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`;
+        // with the City's own notice linked (Brad, Dec. 20, 2026: "I want the city's official lift notice linked here")
+        const notice = !dr.city.level && (dr.city.news || []).find((n) => n.date === dr.city.effective);
+        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : h("span", {}, `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. `,
+          notice ? h("a", { href: notice.url, target: "_blank", rel: "noopener" }, "The City's notice ↗") : null);
         if (size === "s") return h("div", { class: "tile-body" }, ...top, dial);
         if (size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top dr-m" }, dial, monitor));
         if (size === "l") return h("div", { class: "tile-body" }, ...top,
