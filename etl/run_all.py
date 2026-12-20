@@ -70,6 +70,7 @@ import build_notices
 import build_flights
 import build_food
 import build_pickleball
+import build_sundial
 import build_gas
 import build_homeless
 import build_roads
@@ -121,6 +122,7 @@ STEPS = [
     ("flights", build_flights.main),  # needs a kannapolis-travel checkout (.kannapolis-travel)
     ("gas", build_gas.main),  # needs py-gasbuddy (the "Refresh gas" workflow); without it, last prices are kept
     ("pickleball", build_pickleball.main),  # the club's posted sessions, from its program pages
+    ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
     ("roads", build_roads.main),
     ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", build_gaelicalley.main),
