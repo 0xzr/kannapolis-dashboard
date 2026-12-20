@@ -1,5 +1,6 @@
 """City of Kannapolis "Upcoming Events" calendar, from its public RSS feed (no key), plus the Kannapolis events Explore
-Cabarrus (the county's visitors bureau) lists that the City's calendar doesn't (build_explore.py; Brad, Dec. 5, 2026).
+Cabarrus (the county's visitors bureau) lists that the City's calendar doesn't (build_explore.py; Brad, Dec. 5, 2026), and the
+dated programs and day trips on Parks & Recreation's Programs & Events page (https://www.kannapolisnc.gov/parksprograms).
 
 https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56
 
@@ -10,6 +11,7 @@ Times in the feed are Kannapolis local time (EventTimeZoneId = Eastern).
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import re
 import time
@@ -140,6 +142,67 @@ def explore_events(city: list[dict]) -> list[dict]:
     return out
 
 
+PROGRAMS = "https://www.kannapolisnc.gov/parksprograms"
+MONTH_DATE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})\b")
+CLOCK = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M\.?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M", re.I)
+
+
+def _text(fragment: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
+
+
+def _mins(hh: str, mm: str | None, ap: str) -> int:
+    return (int(hh) % 12 + (12 if ap.upper() == "P" else 0)) * 60 + int(mm or 0)
+
+
+def parks_programs(city: list[dict], today: dt.date) -> list[dict]:
+    """Dated programs and day trips from Parks & Recreation's Programs & Events page (Brad, Dec. 19, 2026: "make sure
+    you have this event source"), which lists some the City's calendar feed doesn't: the adult day trips (a table:
+    trip, date, register link, 'SOLD OUT' when full) and each program under an h3 with a date line. Tagged
+    `source: "parks"`; one the calendar already has (same day, most title words shared) is left to the calendar."""
+    req = urllib.request.Request(PROGRAMS, headers={"User-Agent": UA})
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    found = []
+    # the day-trip table: one row per trip
+    for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(cells) < 2 or not (m := MONTH_DATE.search(_text(cells[1]))):
+            continue
+        title = _text(cells[0])
+        link = re.search(r'href="([^"]+)"', cells[2] if len(cells) > 2 else "")
+        found.append({"title": "Day trip: " + re.sub(r"\s*SOLD OUT\s*", " ", title, flags=re.I).strip(), "sold_out": "SOLD OUT" in title.upper(),
+                      "date": m, "time": None, "category": "Day Trips", "location": "Day trip from Kannapolis",
+                      "url": html.unescape(link.group(1)) if link else PROGRAMS})
+    # programs: an h3, then paragraphs up to the next h3; kept only when one of them is a date
+    for title, body in re.findall(r"<h3>(.*?)</h3>(.*?)(?=<h3>|</div>)", page, re.S):
+        text = _text(body)
+        if not (m := MONTH_DATE.search(text)):
+            continue
+        c = CLOCK.search(text)
+        link = re.search(r'href="(https://anc\.apm\.activecommunities\.com[^"]+)"', body)
+        loc = re.search(r"\bat the ([A-Z][A-Za-z.' ]+?(?:Center|Park|Theatre|Hall))\b", text)
+        found.append({"title": _text(title), "sold_out": "SOLD OUT" in text.upper(), "date": m,
+                      "time": (_mins(c.group(1), c.group(2), c.group(3)), _mins(c.group(4), c.group(5), c.group(6))) if c else None,
+                      "category": "Programs", "location": loc.group(1) if loc else None,
+                      "url": html.unescape(link.group(1)) if link else PROGRAMS})
+    out = []
+    for f in found:
+        m = f["date"]
+        day = dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%B %d %Y").date()
+        if day < today:
+            continue
+        w = words(f["title"])
+        if any(day.isoformat() in c["dates"] and w and len(w & words(c["title"])) / min(len(w), len(words(c["title"])) or 1) >= 0.5 for c in city):
+            continue
+        hhmm = f"{f['time'][0] // 60:02d}:{f['time'][0] % 60:02d}" if f["time"] else None
+        out.append({"title": f["title"], "category": f["category"], "location": f["location"], "time": hhmm,
+                    "duration_min": (f["time"][1] - f["time"][0]) if f["time"] and f["time"][1] > f["time"][0] else None,
+                    "start": f"{day.isoformat()}T{hhmm or '00:00'}", "end": f"{day.isoformat()}T{hhmm or '00:00'}",
+                    "dates": [day.isoformat()], "count": 1, "canceled": False, "url": f["url"], "source": "parks",
+                    "sold_out": f["sold_out"]})
+    return out
+
+
 def main() -> None:
     occ = occurrences(fetch())
     if not occ:
@@ -191,12 +254,18 @@ def main() -> None:
                 if len(ev["dates"]) > 1:
                     ev["recurrence"] = summarize([dt.date.fromisoformat(d) for d in ev["dates"]], evening=(ev["time"] or "") >= "17:00")
     city = len(events)
+    try:
+        parks = parks_programs(events, dt.date.today())
+    except Exception as e:  # the page is a bonus; the calendar still publishes
+        log(f"events: Parks & Recreation programs page failed ({e}); left out this run")
+        parks = []
+    events += parks
     events += explore_events(events)
     events.sort(key=lambda e: e["start"])
     merged = sum(1 for e in events if e["count"] > 1)
-    log(f"events: {len(occ)} feed items -> {city} City events ({merged} repeating series), plus {len(events) - city} from Explore Cabarrus")
-    write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "explore": "https://www.explorecabarrus.com/events/",
-                               "explore_count": len(events) - city, "events": events})
+    log(f"events: {len(occ)} feed items -> {city} City events ({merged} repeating series), plus {len(parks)} from Parks & Recreation's programs page and {len(events) - city - len(parks)} from Explore Cabarrus")
+    write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "programs": PROGRAMS, "programs_count": len(parks),
+                               "explore": "https://www.explorecabarrus.com/events/", "explore_count": len(events) - city - len(parks), "events": events})
 
 
 if __name__ == "__main__":
