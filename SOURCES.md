@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-591 sources.
+592 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -134,6 +134,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [North Carolina Drought Management Advisory Council](https://www.ncdrought.org/) | NC Department of Environmental Quality | Web page | Statewide drought conditions (linked) |
 | [Kannapolis Cannon Ballers team logo](https://www.mlbstatic.com/team-logos/487.svg) | MLB (mlbstatic.com team logos) | SVG | Team logo |
 | [Cabarrus County Public Library events calendar (REST API)](https://cabarrus-cep.bc.sirsidynix.net/events/list/) | Cabarrus County Public Library | JSON API | Upcoming programs and closures at all branches, venue addresses and phones |
+| [Cabarrus County Public Library events calendar (iCal export)](https://cabarrus-cep.bc.sirsidynix.net/events/list/) | Cabarrus County Public Library | iCalendar file (saved by hand) | Upcoming programs and closures, from the calendar's own export saved in a browser, used while the site refuses automated readers |
 | [Cabarrus County Public Library catalog (search only; not scraped)](https://cabarrus.ent.sirsi.net/client/en_US/default/) | Cabarrus County Public Library | Web page | Catalog search box |
 | [Cabarrus County Public Library: Locations (branch addresses, phones and hours)](https://cabarrus.ent.sirsi.net/client/en_US/default/?rm=LOCATIONS0%7C%7C%7C1%7C%7C%7C0%7C%7C%7Ctrue) | Cabarrus County Public Library | Web page | Branch phones and hours (copied once, not scraped) |
 | [Cabarrus County Public Library System logo](https://cabarrus-cep.bc.sirsidynix.net/wp-content/uploads/2022/09/CABARRUS_newlogo.png) | Cabarrus County Public Library | PNG | Library logo |
