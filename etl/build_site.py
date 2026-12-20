@@ -171,10 +171,65 @@ STANDING = {  # slug -> (window it opens while the widget is away: the first of 
                "The Kannapolis Christmas Parade in pictures: hundreds of photos from parade night by RomanDA Photography, with prints and downloads; "
                "the next parade's date, route and road closures appear once the City announces it, on Kannapolis Talk."),
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "favicon.ico", "manifest.webmanifest", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
+# Widgets with a full page of their own for search engines (Brad, Dec. 16, 2026), instead of a page that only sends
+# visitors on: those that gather many sources or public records and restate no single official page (the middle path:
+# no obituaries, news, gas or one-agency pages). Dec. 16 also: the City tab's data and analysis widgets. Each is the dashboard with that widget's window open, its own search
+# title and description (stable words people search for; the link preview keeps the day's timely one) and its share picture.
+# The jobs board and the shops already have theirs: the /jobs/ and /shopping/ tabs.
+WIDGET_PAGES = {
+    "events": {"title": "Kannapolis Events Calendar",
+               "description": "Upcoming events in Kannapolis, NC in one list, from the City's events calendar and Explore Cabarrus: dates, times "
+                              "and places, updated daily."},
+    "inspections": {"title": "Kannapolis Restaurant Inspection Grades",
+                    "description": "Kannapolis, NC restaurant health inspections: this month's inspections and every restaurant's latest grade, from "
+                                   "Cabarrus County's public inspection records, updated daily."},
+    "kcs": {"title": "Kannapolis City Schools Calendar 2026-27",
+            "description": "Kannapolis City Schools calendar: whether there's school today, the next day off, exams, early release and start "
+                           "times, from the district's approved 2026-27 calendar."},
+    "ccs": {"title": "Cabarrus County Schools Calendar 2026-27",
+            "description": "Cabarrus County Schools calendar: whether there's school today, the next day off, exams, early dismissal, breaks "
+                           "and bell times, from the district's approved 2026-27 calendar."},
+    "rss": {"title": "Rowan-Salisbury Schools Calendar 2026-27",
+            "description": "Rowan-Salisbury Schools calendar: whether there's school today, the next day off, early release, e-learning days, "
+                           "breaks and bell times, from the district's 2026-27 calendar."},
+    # The City tab's data and analysis widgets (Brad, Dec. 16, 2026): the site's own work from the City's PDFs and the
+    # County's and Census's data, which no official page presents this way.
+    "people": {"title": "Kannapolis, NC Population and Demographics",
+               "description": "Who lives in Kannapolis, NC: population growth, age, income, home values and how the city compares with North "
+                              "Carolina, from the U.S. Census Bureau's American Community Survey (2020-2024)."},
+    "budget": {"title": "City of Kannapolis Budget FY 2026-27",
+               "description": "The City of Kannapolis budget explained: where the money comes from and where it goes, from the adopted FY 2026-27 "
+                              "budget and the City's audited financial reports."},
+    "debt-service": {"title": "City of Kannapolis Debt",
+                     "description": "What the City of Kannapolis owes and this year's payments, loan by loan, from the City's latest audited "
+                                    "financial report and its FY 2026-27 budget ordinance."},
+    "growth": {"title": "Kannapolis, NC Growth and Property Values",
+               "description": "How Kannapolis, NC has grown: land, parcels and property values over the years, from Cabarrus County GIS records."},
+    "land": {"title": "Kannapolis Zoning Map and Land Use",
+             "description": "Kannapolis, NC zoning: acres by land use and zoning district, with an interactive zoning map, from Cabarrus County GIS."},
+    "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
+              "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
+}
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
 
 
-def share_pages() -> None:
+def widget_page(html: str, slug: str, p: dict) -> str:
+    """A widget's full page (WIDGET_PAGES): the dashboard, its own search title and description, and the share page's
+    link preview (picture, and the day's timely description); kdash-open opens the widget's window (os.js openFromHash)."""
+    import html as H
+    w = WIDGET_PAGES[slug]
+    page = tab_page(html, slug, {"title": w["title"], "description": w["description"]})
+    e = lambda v: H.escape(v, quote=True)  # noqa: E731
+    img = f"{BASE_URL}{p['image']}"
+    if (DIST / p["image"]).is_file():
+        img += f"?v={hashlib.sha1((DIST / p['image']).read_bytes()).hexdigest()[:8]}"
+    page = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + e(p["description"]), page, count=1)
+    page = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m.group(1) + img, page, count=1)
+    page = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m.group(1) + e(p.get("alt") or f"Kannapolis Talk: {w['title']}"), page, count=1)
+    return page.replace("</head>", f'  <meta name="kdash-open" content="{e(p["window"])}">\n</head>', 1)
+
+
+def share_pages(html: str) -> None:
     import html as H
     import shutil
     src = SITE / "share"
@@ -220,6 +275,10 @@ def share_pages() -> None:
         # Facebook keeps a picture by its address, even through "Scrape Again": a redrawn picture gets a new one.
         if (DIST / p["image"]).is_file():
             img += f"?v={hashlib.sha1((DIST / p['image']).read_bytes()).hexdigest()[:8]}"
+        if slug in WIDGET_PAGES and p.get("window") == slug:  # a full page for search engines, not one that sends visitors on
+            (DIST / slug).mkdir(parents=True, exist_ok=True)
+            (DIST / slug / "index.html").write_text(widget_page(html, slug, p))
+            continue
         target = f"{'../' * (slug.count('/') + 1)}#{p['window']}"  # /crossword/car-town/ is two folders down
         e = lambda v: H.escape(v, quote=True)  # noqa: E731
         page = f"""<!doctype html>
@@ -350,7 +409,8 @@ def main() -> None:
     # The site icon (a rotary phone dial) where browsers, phones and Google look for it
     shutil.rmtree(DIST / "icons", ignore_errors=True)
     shutil.copytree(SITE / "icons", DIST / "icons")
-    for rel in ("favicon.ico", "manifest.webmanifest"):
+    for rel in ("favicon.ico", "manifest.webmanifest", "404.html", "privacy/index.html"):  # 404.html: GitHub Pages shows it for a missing address
+        (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
     # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
@@ -372,17 +432,18 @@ def main() -> None:
         (DIST / slug).mkdir(parents=True, exist_ok=True)
         (DIST / slug / "index.html").write_text(tab_page(html, slug, p))
     log(f"site: tab pages {', '.join(f'/{s}/' for s in TAB_PAGES)}")
-    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the front page and the tab pages (the
-    # widget pages at /gas/ etc. only send visitors on to them, so they're left out).
+    share_pages(html)  # after the pages are written: the widget pictures are taken from them
+    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the front page, the tab pages and the
+    # widgets with full pages (WIDGET_PAGES, Dec. 16); the other widget pages at /gas/ etc. only send visitors on.
     (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://kannapolistalk.com/sitemap.xml\n")
     today = date.today().isoformat()
-    urls = [BASE_URL] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES]
+    urls = [BASE_URL] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES] + [f"{BASE_URL}{slug}/" for slug in WIDGET_PAGES
+                                                                                   if "kdash-open" in ((DIST / slug / "index.html").read_text() if (DIST / slug / "index.html").is_file() else "")]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
                                       + "</urlset>\n")
-    share_pages()  # after the pages are written: the widget pictures are taken from them
     jobs_rss()
-    import readme_sources  # keep the README's sources table in step with data/manual/sources.csv
+    import readme_sources  # keep SOURCES.md in step with data/manual/sources.csv
     readme_sources.main()
 
 
