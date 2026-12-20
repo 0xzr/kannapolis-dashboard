@@ -5341,3 +5341,19 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sd-name { font-family: "Trajan Pro", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 600; fill: #55524d; }
 .sd-name-lit { fill: rgb(255 255 255 / .7); }
 .sd-name-rule { stroke: #6f6a61; stroke-width: .6; }
+/* the classic call-for-the-time line, as a big tap target */
+.sd-call { display: inline-flex; align-self: flex-start; justify-self: start; width: fit-content; max-width: 100%; align-items: center; gap: 2px 8px; flex-wrap: wrap; margin: 10px 0 4px; padding: 11px 16px; border-radius: 12px; background: #b08a4a; color: #1b160e; font-weight: 700; text-decoration: none; min-height: 44px; }
+.sd-call span { font-variant-numeric: tabular-nums; font-weight: 600; }
+.sd-call:hover, .sd-call:focus-visible { background: #c39b57; }
+/* the City's boards and commissions, in the Public Meetings window */
+.cb { margin-top: 22px; }
+.cb-actions { font-weight: 600; }
+.cb-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.cb-board h4 { margin: 0 0 6px; font-size: 1.05rem; }
+.cb-members { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 4px 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.cb-members li { display: flex; flex-direction: column; padding: 4px 0; border-bottom: 1px solid var(--line, rgb(255 255 255 / .08)); }
+.cb-members small { color: var(--muted, #9a9a9a); font-size: .8rem; }
+.cb-facts { margin: 8px 0 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.cb-facts dt { color: var(--muted, #9a9a9a); }
+.cb-facts dd { margin: 0; font-weight: 600; }
+.cb-next { margin: 0 0 10px; }
