@@ -27,6 +27,7 @@ import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
 import { renderPickleball } from "./sections/pickleball.js";
 import { renderDixie } from "./sections/dixie.js";
+import { renderIndex } from "./sections/siteindex.js";
 import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
@@ -235,6 +236,7 @@ function main() {
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
   if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
+  win("index", { title: "Index", icon: "book", color: "#8a6d3b", render: renderIndex });
   if (D.dixie) win("dixie", { title: D.dixie.name, icon: "hanger", color: D.dixie.color, render: () => renderDixie(D.dixie) });
   if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
@@ -295,6 +297,8 @@ function main() {
   // The council meeting goes live on the minute it starts, and leaves when it ends, not up to 10 minutes later
   if (cm) for (const at of [cm.start, cm.end]) { const ms = at - Date.now() + 1500; if (ms > 0 && ms < 864e5) setTimeout(refreshNow, ms); }
   initOS({ defaultLayout: load("home_layout.json", { optional: true }) });
+  // The top bar's A–Z button opens the Index (Brad, Dec. 20, 2026: an Index for phone visitors to get around quickly).
+  document.getElementById("index-btn")?.addEventListener("click", (e) => { e.preventDefault(); openWindow("index", null, { via: "topbar" }); });
   if (cardMode()) return; // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
   openFromHash();

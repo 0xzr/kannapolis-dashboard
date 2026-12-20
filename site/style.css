@@ -5403,3 +5403,31 @@ body.card-mode .dx-conv { height: 80px; }
 .dx-call { justify-self: start; font-weight: 600; font-size: 1.05rem; color: inherit; text-decoration: none; padding: 4px 2px; }
 .dx-side { display: grid; gap: 6px; align-content: start; }
 .dx-side p { margin: 0; }
+
+/* The Index: every widget A to Z under big letters, a sticky strip of letters to jump */
+#index-btn { white-space: nowrap; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: .02em;
+  color: #fff3d6; background: linear-gradient(180deg, #a5834a, #7a5c2e); border-color: #c9a564; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 4px 14px -6px rgb(201 165 100 / .7); }
+#index-btn:hover { filter: brightness(1.1); }
+#index-btn .index-short { display: none; }
+@media (max-width: 720px) { #index-btn { padding: 6px 11px; } #index-btn .index-long { display: none; } #index-btn .index-short { display: inline; } }
+.ix { display: block; }
+.ix-strip { position: sticky; top: -1px; z-index: 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 3px; padding: 8px 0; margin-bottom: 6px;
+  background: var(--page); border-bottom: 1px solid var(--border); box-shadow: 0 -30px 0 var(--page); }
+.ix-strip button, .ix-strip span { min-width: 0; border: 0; font: inherit; cursor: pointer; min-height: 36px; display: grid; place-items: center; font-weight: 700; font-size: 1rem; border-radius: 8px; text-decoration: none; }
+.ix-strip button { color: var(--text-primary); background: color-mix(in oklab, var(--text-primary) 7%, transparent); }
+.ix-strip button:hover, .ix-strip button:focus-visible { background: color-mix(in oklab, var(--text-primary) 16%, transparent); }
+.ix-strip span { color: color-mix(in oklab, var(--text-primary) 25%, transparent); }
+.ix-count { margin: 4px 0 0; }
+.ix-letter { scroll-margin-top: 64px; }
+.ix-big { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; line-height: 1; font-weight: 700; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+.ix-list { list-style: none; margin: 0; padding: 0; }
+.ix-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 2px; color: inherit; text-decoration: none; border-radius: 10px; }
+.ix-item:hover, .ix-item:focus-visible { background: color-mix(in oklab, var(--text-primary) 7%, transparent); }
+.ix-item .chip-icon { flex: none; }
+.ix-name { font-size: 1.05rem; font-weight: 600; min-width: 0; }
+.ix-dots { flex: 1 1 auto; min-width: 16px; align-self: center; margin-top: 8px; border-bottom: 2px dotted color-mix(in oklab, var(--text-primary) 28%, transparent); }
+.ix-tab { flex: none; font-size: .85rem; color: var(--muted, #9a9a9a); }
+.ix-tile-abc { display: flex; gap: 6px; margin: 10px 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; }
+.ix-tile-abc b { flex: 1; text-align: center; padding: 4px 0; border-radius: 8px; background: color-mix(in oklab, #8a6d3b 30%, transparent); }
+body.card-mode .ix-tile-abc { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; font-size: 2.6rem; margin: 18px 0 14px; }
+body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
