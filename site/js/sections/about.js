@@ -54,6 +54,7 @@ export function datasets(D) {
     ["Drought conditions", "drought", D.drought, DAILY, 2],
     ["Lake levels & stream flow", "water", D.water, DAILY, 2],
     ["Gas prices", "gas", D.gas, DAILY, 2],
+    ["Electricity price for EV charging (EIA)", "ev", D.ev, DAILY, 1],
     ["KANDEX stock prices", "stocks", D.stocks, "Daily (last market close)", 4],
     ["Rider bus schedule", "rider", D.transit, "Weekly; live buses in your browser", 9],
     ["Flights", "flights", D.flights, WEEKLY, 9],

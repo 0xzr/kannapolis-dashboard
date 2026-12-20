@@ -88,7 +88,39 @@ export function noticeLine(g, { compact = false } = {}) {
   return n ? h("p", { class: `gs-notice${compact ? " compact" : ""}` }, h("b", {}, "⚠ ", n.short), h("span", {}, ` · ${n.left}`)) : null;
 }
 
-export function renderGas(g, boundaries, roads) {
+/** Charging an electric car at home (Brad, Dec. 19, 2026): a full charge and a half charge for a few common EVs, at the
+ *  average price North Carolina homes pay for electricity (EIA), from data/generated/ev.json (etl/build_ev.py). */
+/** Electricity for the distance a gallon of regular takes a 30-mpg car (Brad, Dec. 20, 2026: "is there a gallon
+ *  equivalent?" … "yes"): the median per-mile cost of the cars on the card × the mpg. */
+function evGallon(E) {
+  if (!E?.cars?.length) return null;
+  const perMile = E.cars.map((c) => c.per_mile).sort((a, b) => a - b);
+  return { mile: perMile[Math.floor(perMile.length / 2)], gallon: perMile[Math.floor(perMile.length / 2)] * E.mpg };
+}
+
+function evCard(E, reg) {
+  if (!E?.cars?.length) return null;
+  const p = E.power, cheapest = reg?.stations?.[0];
+  const eg = evGallon(E), mid = eg.mile;
+  const gasMile = cheapest ? cheapest.price / E.mpg : null;
+  return h("section", { class: "card ev-card", id: "gs-ev" }, h("h3", {}, "⚡ ", E.title),
+    h("p", { class: "tile-meta" }, `At ${p.cents.toFixed(2)}¢ a kWh, what North Carolina homes paid on average in ${p.month}.`),
+    h("div", { class: "table-wrap" }, h("table", { class: "gs-table ev-table" },
+      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Car"), h("th", { scope: "col", class: "num" }, "Full charge"), h("th", { scope: "col", class: "num" }, "Half charge"))),
+      h("tbody", {}, E.cars.map((c) => h("tr", {},
+        h("td", {}, c.url ? ext(c.url, c.name) : c.name, h("div", { class: "tile-meta" }, `${c.year ? `${c.year} ` : ""}${c.trim} · ${c.range} miles${c.basis === "battery" ? ` · ${c.battery_kwh} kWh` : ""}`)),
+        h("td", { class: "num" }, h("b", {}, usd(c.full))), h("td", { class: "num" }, usd(c.full / 2))))))),
+    gasMile ? h("p", {}, `That's about ${Math.round(mid * 100)}¢ a mile. Regular at today's cheapest, ${usd(cheapest.price)}, is about ${Math.round(gasMile * 100)}¢ a mile in a ${E.mpg}-mpg car.`) : null,
+    gasMile ? h("p", {}, h("b", {}, `Going ${E.mpg} miles`), `, as far as a gallon takes a ${E.mpg}-mpg car: about ${usd(eg.gallon)} in electricity, against ${usd(cheapest.price)} for the gallon.`) : null,
+    h("p", { class: "tile-meta" }, E.cars.every((c) => c.basis === "wall")
+      ? "A full charge is each car's EPA range at its EPA kWh per 100 miles, measured at the wall, so charging losses count. "
+      : "A full charge is the battery's capacity, with the EPA-estimated range, from the carmaker's page or, where the carmaker's site turns away readers like ours, Wikipedia; charging from the wall takes a little more, since some energy is lost as heat. ",
+      "Your own rate depends on your plan; the state average includes every rider and fee. Charging at public fast chargers costs more and varies by network. Sources: ",
+      ext(p.url, `U.S. Energy Information Administration, Electric Power Monthly, Table 5.6.A${p.released ? ` (released ${p.released})` : ""}`), "; ",
+      E.cars.every((c) => c.basis === "wall") ? ext("https://www.fueleconomy.gov/", "EPA, fueleconomy.gov") : "the carmakers' pages and Wikipedia, linked on each car's name", "."));
+}
+
+export function renderGas(g, boundaries, roads, ev) {
   const root = document.getElementById("gas-body");
   const reg = g.grades.regular, dsl = g.grades.diesel;
   const stale = Object.values(g.grades).find((x) => x.stale);
@@ -101,6 +133,10 @@ export function renderGas(g, boundaries, roads) {
     h("section", { class: "card gs-hero" },
       h("div", { class: "gs-hero-grid" },
         h("div", {}, bigPrice(reg.stations[0]), h("p", { class: "tile-meta" }, trendText(reg.trend) || "Week-over-week trend starts after a week of readings."), areaLine(g)),
+        (() => { const eg = evGallon(ev); return eg ? h("div", {}, h("div", { class: "bb-next-label" }, "Electric car, charged at home"),
+          h("div", { class: "gs-price" }, h("b", {}, usd(eg.gallon)), h("small", {}, "/gal equivalent")),
+          h("div", { class: "gs-where" }, `${ev.mpg} miles' worth, as far as a gallon takes a ${ev.mpg}-mpg car`),
+          h("div", { class: "tile-meta" }, h("a", { href: "#gas", onclick: (e) => { e.preventDefault(); document.getElementById("gs-ev")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }, `At ${ev.power.cents.toFixed(2)}¢ a kWh · how it's figured`))) : null; })(),
         dsl?.stations.length ? h("div", {}, bigPrice(dsl.stations[0], { label: "Diesel" }), h("p", { class: "tile-meta" }, trendText(dsl.trend) || "")) : null,
         g.aviation.length ? h("div", {}, h("div", { class: "bb-next-label" }, "Cheapest aviation fuel"),
           h("div", { class: "gs-price" }, h("b", {}, usd(g.aviation[0].price)), h("small", {}, "/gal")),
@@ -108,6 +144,7 @@ export function renderGas(g, boundaries, roads) {
           h("div", { class: "tile-meta" }, g.aviation[0].service)) : null)),
     h("section", { class: "card" }, h("h3", {}, `Regular · the ${reg.stations.length} cheapest`), h("div", { class: "gs-two" }, stationMap(g, boundaries, { roads }), table(reg.stations, "Regular"))),
     dsl?.stations.length ? h("section", { class: "card" }, h("h3", {}, "Diesel"), table(dsl.stations, "Diesel")) : null,
+    evCard(ev, reg),
     g.aviation.length ? h("section", { class: "card" }, h("h3", {}, "Aviation fuel"),
       h("div", { class: "table-wrap" }, h("table", { class: "gs-table" },
         h("thead", {}, h("tr", {}, ["Price", "Fuel", "Service", "Airport"].map((x, i) => h("th", { scope: "col", class: i === 0 ? "num" : null }, x)))),

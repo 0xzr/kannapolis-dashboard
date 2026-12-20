@@ -71,6 +71,7 @@ import build_frontpage
 import build_notices
 import build_flights
 import build_food
+import build_ev
 import build_pickleball
 import build_sundial
 import build_gas
@@ -127,6 +128,7 @@ STEPS = [
     ("pickleball", build_pickleball.main),  # the club's posted sessions, from its program pages
     ("dixie", build_dixie.main),  # Dixie Cleaners, by hand from the shop's own pages
     ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
+    ("ev", build_ev.main),  # EIA's monthly NC home electricity price; the cars by hand (data/manual/ev.json)
     ("roads", build_roads.main),
     ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", build_gaelicalley.main),

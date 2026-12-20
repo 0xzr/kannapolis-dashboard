@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-600 sources.
+606 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -610,3 +610,9 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Dixie Cleaners: FAQ](https://www.dixie-cleaners.com/faq) | Dixie Cleaners | Web page | Two seamstresses, 118 years' combined experience |
 | [Dixie Cleaners: Community Partners](https://www.dixie-cleaners.com/communitypartners) | Dixie Cleaners | Web page | Community Partner program since 2024: 1Can, Trail Life Troop NC-0093, Flint's Fabulous 5K for Leashes of Valor |
 | [Dixie Cleaners: Dixie Dollars](https://www.dixie-cleaners.com/dixie-dollars) | Dixie Cleaners | Web page | The loyalty rewards program |
+| [Electric Power Monthly, Table 5.6.A: Average Price of Electricity to Ultimate Customers by End-Use Sector, by State](https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a) | U.S. Energy Information Administration | Web page | North Carolina residential price, cents per kWh (the EV charging card and the electric gallon equivalent), read daily |
+| [2026 Ford Mustang Mach-E](https://www.ford.com/suvs/mach-e/) | Ford | Web page | Select RWD: EPA-estimated 260 miles; standard-range usable battery capacity 73 kWh |
+| [2026 Nissan LEAF](https://www.nissanusa.com/vehicles/electric-cars/leaf.html) | Nissan | Web page | LEAF S+: 303 EPA-estimated miles; 75 kWh battery |
+| [Tesla Model Y (revision 1390791425)](https://en.wikipedia.org/w/index.php?oldid=1390791425) | Wikipedia | Web page | Long Range AWD: battery capacity 81 kWh, EPA range 327 miles (tesla.com refuses our reader) |
+| [Tesla Model 3 (revision 1387120576)](https://en.wikipedia.org/w/index.php?oldid=1387120576) | Wikipedia | Web page | Premium Rear-Wheel Drive: EPA range 363 miles, battery capacity 78.1 kWh (tesla.com refuses our reader) |
+| [Chevrolet Equinox EV (revision 1384553958)](https://en.wikipedia.org/w/index.php?oldid=1384553958) | Wikipedia | Web page | 2025 FWD: EPA range 326 miles, 85 kWh battery (chevrolet.com refuses our reader) |
