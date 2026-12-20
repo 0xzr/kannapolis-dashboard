@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-606 sources.
+607 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -58,7 +58,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Broadcastify: Cabarrus County, Concord, Harrisburg, and Kannapolis Fire Departments (feed 39593)](https://www.broadcastify.com/listen/feed/39593) | Broadcastify (a listener's scanner feed) | Live audio | The Listen live link: what the feed covers (Kannapolis Fire Dispatch and operations, Concord/Harrisburg Fire, Cabarrus County Fire/EMS dispatch) and its pre-roll ad, from its feed page |
 | [RadioReference: Cabarrus County, North Carolina scanner frequencies](https://www.radioreference.com/db/browse/ctid/1899) | RadioReference | Web page | The frequencies link for scanner owners, and that its Kannapolis section needs a Premium subscription |
 | [OpenFreeMap basemap tiles (map data © OpenStreetMap contributors)](https://openfreemap.org/) | OpenFreeMap / OpenStreetMap | Map tiles | Background maps |
-| [Vintage 80s Cannon Stranger Things Netflix Twin Graph Geometric Flat Sheet (eBay item 294347688961, listed Aug. 20 2021; read Dec. 1 2026 from the saved page and eBay's Browse API)](https://www.ebay.com/itm/294347688961) | eBay seller Back In The Past | Web page | The page background's design: the sheet's grid and two-color squares, from the listing's photos; its label reads "Made by Cannon Mills—U.S.A., Division of Fieldcrest Cannon" (brand Cannon, country of origin United States, per the listing) |
+| [Vintage 80s Cannon Stranger Things Netflix Twin Graph Geometric Flat Sheet (eBay item 294347688961, listed Aug. 20 2021; read Dec. 1 2026 from the saved page and eBay's Browse API)](https://www.ebay.com/itm/294347688961) | eBay seller Back In The Past | Web page | The previous page background (Dec. 1–20, 2026; kept in style.css as --sheet-grid): the sheet's grid and two-color squares, from the listing's photos; its label reads "Made by Cannon Mills—U.S.A., Division of Fieldcrest Cannon" (brand Cannon, country of origin United States, per the listing) |
+| [2 Vintage Fieldcrest Red Green Christmas Tree Stars Hand Towels USA 12x18 (eBay item 297333422150, listed May 22 2025; read Dec. 20 2026 through eBay's Browse API)](https://www.ebay.com/itm/297333422150) | eBay seller barb-dool | Web page | The page background's design: the towel's green terry with red stars and dots, and its woven band of Christmas trees made of small triangles under gold stars, from the listing's photo (brand Fieldcrest, 100% cotton terrycloth, made in the United States, per the listing) |
 | [eBay Browse API (item_summary/search)](https://developer.ebay.com/api-docs/buy/browse/resources/item_summary/methods/search) | eBay | JSON API | Kannapolis Pickers: vintage and antique listings that name Kannapolis or Cannon Mills, newest first, fetched when the site is rebuilt (eBay API License: no more than 6 hours old; never stored) |
 | [Parks & Recreation (parks, shelters, volunteering, accreditation)](https://www.kannapolisnc.gov/parksandrec) | City of Kannapolis | Web page | Parks & Recreation |
 | [Parks: every park's address, hours and amenities](https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Parks) | City of Kannapolis | Web page | Park finder |
