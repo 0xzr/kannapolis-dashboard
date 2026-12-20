@@ -48,10 +48,13 @@
   "stocks": "KANDEX: ten companies with a big presence around Kannapolis, and how their stocks did at the last market close.",
   "gas": "The cheapest gas and diesel prices in and around Kannapolis, plus aviation fuel at the two nearest airports.",
   "gaelicalley": "Gaelic Alley, the Irish pub on South Main Street in Kannapolis: hours, Irish beers on draft, seasonal cocktails and events.",
+  "eatcakes": "Eat Cakes Bakery on West Avenue: open now, how to order cakes, cupcakes, cheesecakes and cookie cakes, starting prices and flavors.",
   "girlgrind": "Girl Grind Beverage Co. on South Main Street: best sellers, the month's signature drinks, coffee, shakes, smoothies and fizzy drinks.",
   "douglas": "Douglas Vineyards, a family-owned Kannapolis winery open Friday to Sunday: its wines, tastings, parties and weddings.",
   "venividivici": "Veni Vidi Vici Cafe on North Main Street: coffee, tea and pastries, hours and photos.",
   "romanda": "RomanDA Photography: David's photos of Kannapolis, from the Christmas Parade to classic cars, birds and flowers, with prints and downloads.",
+  "sundial": "Kannapolis Time: the clock as a shadow on the sundial in Veterans Park downtown.",
+  "pickleball": "Carolina Pickleball Club on Chipola St: 10 indoor courts, the next sessions, court prices and how to start.",
   "skateland": "Skateland roller skating in Kannapolis since 1974: the next session, prices and birthday parties.",
   "foxfire": "Foxfire Lanes bowling in Kannapolis: open lanes and prices right now, and free games for good grades.",
   "putthaus": "Putthaus on West Avenue: indoor 18-hole mini golf and golf simulators, today's rates and booking.",
@@ -95,7 +98,8 @@
   "winterbreak": "Schools Winter Break: when Kannapolis City, Cabarrus County and Rowan-Salisbury Schools let out early, the days students are out, and the day they go back, from each district's own calendar.",
   "marlowe": "Kameron Marlowe, country singer from Kannapolis: his new self-titled album January 22, songs to hear now, videos and tour dates.",
   "clinton": "George Clinton, the Godfather of Funk, was born in Kannapolis: hear the classics, his new music, the Mothership at the Smithsonian and his shows.",
-  "crossword": "The Kannapolis Crossword, made from Kannapolis itself. The newest: Car Town, the neighborhood off Ridge Avenue where every street is named for a car. Can you name all 11?",
+  "crossword": "The Kannapolis Crossword, made from Kannapolis itself. The newest: Lady Town, the neighborhood off Lane Street where the streets are named for women. Can you name all 22?",
+  "quarry": "The first shake, the second shake and the boom, all on a seismometer in Gilead. Then Martin Marietta confirmed it.",
   "slide": "The Kannapolis Slide Puzzle: photos of Kannapolis to put back together. The newest: Dale Earnhardt's statue downtown in the snow, by David Roman of RomanDA Photography.",
   "ncmhof": "The NC Music Hall of Fame is right here in Kannapolis: free to visit, and a map of every inductee's hometown, from George Clinton to John Coltrane."
 }

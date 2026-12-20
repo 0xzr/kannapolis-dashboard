@@ -30,8 +30,9 @@ class CalendarRefresh(unittest.TestCase):
                 return dt.date(2026, 12, 27)  # already Sunday UTC, still Saturday evening in NC
 
         dates = SimpleNamespace(date=ServerDate, datetime=dt.datetime, timedelta=dt.timedelta)
+        # No hand-saved calendar file: these cases test the live reader, which must fail closed.
         with patch.multiple(library, create=True, dt=dates, time=Mock(), log=Mock(), get=reply, write_json=self.write,
-                            kannapolis_today=lambda: dt.date(2026, 12, 26)):
+                            kannapolis_today=lambda: dt.date(2026, 12, 26), SNAPSHOT=Path("/nonexistent/library_events.ics")):
             library.main()
         self.write.assert_called_once()
         return self.write.call_args.args[1]["events"]

@@ -8,6 +8,7 @@ import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
 import { today as schoolToday } from "./sections/schools.js";
 import { winterBreaks, winterSeason } from "./sections/winterbreak.js";
+import { birthdays, lifeSpan } from "./sections/ncmhof.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
@@ -15,6 +16,7 @@ import { recordings } from "./sections/boards.js";
 import { libraryToday } from "./sections/library.js";
 import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
+import { upcoming as pickleSessions } from "./sections/pickleball.js";
 import { freshGallery } from "./sections/romanda.js";
 import { albumState, outNow, nearShow } from "./sections/marlowe.js";
 import { birthday, clintonShows } from "./sections/clinton.js";
@@ -106,6 +108,13 @@ const RULES = {
   // the Hall in the last three days (28).
   ncmhof(D, now) {
     const N = D.ncmhof; if (!N) return null;
+    // An inductee's birthday (Brad, Dec. 19, 2026): "Happy Birthday, Eddie Ray" with a ▶ to hear them (34)
+    const bd = birthdays(N, now).filter((b) => !b.days);
+    if (bd.length) {
+      const names = bd.map((b) => (b.died ? `${b.name} (${lifeSpan(b)})` : b.name)), s = bd.find((b) => b.song)?.song; // (1926–2026): one who has died
+      return { score: 34, reason: `Happy Birthday, ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`,
+        play: s ? { title: `${s.title} by ${s.artist}`, preview: s.preview } : null };
+    }
     const e = (N.events || []).find((x) => { const d = -daysAgo(x.date, now); return d >= -0.5 && d <= 3; });
     if (e) return { score: 36, reason: `At the NC Music Hall of Fame: ${e.title}` };
     const n = (N.news || []).find((x) => daysAgo(x.date, now) <= 3);
@@ -117,6 +126,20 @@ const RULES = {
     const g = freshGallery(D.romanda, now); if (!g) return null;
     const days = (now - new Date(`${g.date}T12:00`)) / 864e5;
     return days <= 4 ? { score: days <= 2 ? 34 : 26, reason: `New photos: ${g.title}` } : null;
+  },
+  quarry(D, now) {
+    // Kannapolis Quarry (Dec. 19, 2026): a story, news for its first three days, then a quiet widget on the News tab.
+    const q = D.quarry; if (!q) return null;
+    const days = daysAgo(q.published, now);
+    return days <= 3 ? { score: days <= 1 ? 38 : 30, reason: "The Dec. 17 quarry blast, caught on a seismometer 42 miles away" } : null;
+  },
+  pickleball(D, now) {
+    // a session posted for today: "Social Pickle tonight at Carolina Pickleball Club"
+    const P = D.pickleball; if (!P) return null;
+    const s = pickleSessions(P, now)[0], today = now.toLocaleDateString("en-CA");
+    if (!s || s.date !== today) return null;
+    const [hh] = s.start.split(":").map(Number);
+    return { score: 22, reason: clip(`${s.program || s.name} ${hh >= 17 ? "tonight" : "today"} at Carolina Pickleball Club`, 64) };
   },
   skateland(D, now) {
     // A notice from the rink first (a closing), then a public session still to come today.
@@ -402,8 +425,10 @@ const RULES = {
     return count ? { score: 34, reason: `${count} event${count > 1 ? "s" : ""} at the Kannapolis library today` } : null;
   },
   drought(D, now) {
-    const c = D.drought?.city; if (!c?.level) return null;
+    const c = D.drought?.city; if (!c) return null;
     const fresh = c.effective && daysAgo(c.effective, now) <= 7;
+    // Restrictions lifted (Level 0, Dec. 18, 2026): news for a week, then quiet
+    if (!c.level) return fresh ? { score: 60, reason: "New: water restrictions lifted" } : null;
     return { score: (fresh ? 60 : 18) + 6 * c.level, reason: `${fresh ? "New: " : ""}Stage ${c.level}, ${c.name}` };
   },
   gas(D, now) {
@@ -447,12 +472,22 @@ const RULES = {
     if (!inc?.fetched || now - new Date(inc.fetched) > 2 * 3600e3) return null; // stale: say nothing
     const on = (inc.events || []).filter((e) => (!e.start || new Date(e.start) <= now) && (!e.end || new Date(e.end) >= now));
     const where = (e) => [e.road, { Northbound: "NB", Southbound: "SB", Eastbound: "EB", Westbound: "WB" }[e.direction]].filter(Boolean).join(" ") || "near Kannapolis";
+    // Crashes and closures score 93: above everything but a weather watch or warning (98) and a live Council meeting
+    // (95) (Brad, Dec. 17, 2026: "raise crashes and closures to 93"; they were 80 and 64, a full closure 90).
+    // `xl`: Home gives the tile the full width (os.js) while something is happening now: a crash, a closure, or snow
+    // and ice on the roads (Brad, Dec. 17, 2026: "make the tile XL and show as much about what's happening right now")
+    const winter = (inc.conditions || []).filter((c) => c.overall && c.overall !== "No Report" && c.updated && now - new Date(c.updated) < 48 * 3600e3);
+    const says = (c) => [c.overall, c.interstates, c.routes, c.secondary].join(" · ");
+    const snow = winter.find((c) => /covered|snow|impassable|closed|\bice\b/i.test(says(c))); // "Partially Covered With Snow/Ice"
+    const icy = winter.find((c) => /icy|slush|patch/i.test(says(c)));                      // "Clear With Possible Icy Spots"
     const full = on.find((e) => e.full_closure && e.kind !== "roadwork");
-    if (full) return { score: 90, reason: `${where(full)}: all lanes closed` };
+    if (full) return { score: 93, xl: true, reason: `${where(full)}: all lanes closed` };
+    if (snow) return { score: 86, xl: true, reason: `Snow and ice on ${snow.county} roads (NCDOT)` };
     const crash = on.find((e) => e.kind === "incident");
-    if (crash) return { score: 80, reason: `Incident on ${where(crash)}` };
+    if (crash) return { score: 93, xl: true, reason: `Incident on ${where(crash)}` };
+    if (icy) return { score: 70, xl: true, reason: `Possible icy spots on ${icy.county} roads (NCDOT)` };
     const closed = on.find((e) => e.kind === "closure");
-    if (closed) return { score: 64, reason: `Road closure: ${where(closed)}` };
+    if (closed) return { score: 93, xl: true, reason: `Road closure: ${where(closed)}` };
     const work = on.find((e) => e.kind === "roadwork");
     if (work) return { score: 28, reason: `Roadwork on ${where(work)}` };
     return null;
@@ -635,8 +670,8 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
-  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10,
+  roads: 8, incidents: 14, pickleball: 9, sundial: 8, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10, quarry: 10,
 };
 
 /** Smart mode's stories, one per tab that has one: chapters in reading order. The chapter holding the most
@@ -649,6 +684,8 @@ export const BASE = {
 const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 /** Home opens with RomanDA Photography's Christmas Parade gallery the days after the parade (Brad, Dec. 13, 2026). */
 const PARADE_PHOTOS = { from: "2026-12-13", to: "2026-12-16" };
+/** Then his Snow Flurries gallery, Saturday through Monday (Brad, Dec. 19, 2026: "update Kannapolis Lens … using his new Snow Flurries gallery"). */
+const SNOW_PHOTOS = { from: "2026-12-19", to: "2026-12-21" };
 
 /** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
  *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
@@ -659,6 +696,10 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  sundial: "2026-12-19",
+  pickleball: "2026-12-19",
+  quarry: "2026-12-19",
+  eatcakes: "2026-12-18",
   crossword: "2026-12-15",
   slide: "2026-12-15",
   ncmhof: "2026-12-14",
@@ -699,17 +740,17 @@ export const STORIES = {
     { id: "home", name: "At Home", blurb: "Weather, trash, water, bills, safety and public notices", ids: ["weather", "waste", "utility", "drought", "water", "stormwater", "police", "fire", "notices"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Sights & Sounds until it's over (`during`, below).
-    { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
+    { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "eatcakes", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 },
       weekday: { ...WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "surcee", "falls", "ktownmerch", "oldarmormerch"], big: ["surcee"], always: ["surcee"], weekend: 3 }),
         // Marketing Monday (Brad, Dec. 7, 2026): every Monday local businesses lead Home, shops and places to eat and
         // drink together, a dozen of them taking turns week to week (Surcee always). Cyber Monday keeps its own list.
         1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
           ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch",
-            "bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
+            "bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
     // Weekends only: the Food & Drink tab's places, after Sights & Sounds (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
-      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
+      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["parade-roads", "incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Brad, Dec. 8, 2026)
       // Getting Around Thursday (Brad, Dec. 7, 2026): every Thursday how Kannapolis gets around leads Home, Commuting first
       weekday: { 4: { name: "Getting Around Thursday", blurb: "Where Kannapolis commutes, and the trains, buses, gas and roads that get it there", leads: true,
@@ -717,14 +758,15 @@ export const STORIES = {
         // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width: above Friday Night Out
         // in the morning, under it from noon
         5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true, morning: true } } },
-    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "marlowe", "clinton", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
+    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "marlowe", "clinton", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "sundial", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
-          ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
+          ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "pickleball", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
     // Kannapolis Lens (Brad, Dec. 13, 2026: "I want him to have his own chapter"): RomanDA Photography, full width
     // the 2026 Christmas Parade's photos open Home for the days after it (Brad, Dec. 13, 2026: "for the next few days")
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"], tab: "fun",
-      leads: PARADE_PHOTOS, during: { ...PARADE_PHOTOS, weekend: 0, name: "Kannapolis Lens: The Christmas Parade", blurb: "Saturday's Christmas Parade in pictures, by David of RomanDA Photography" } },
+      // then Snow Flurries (Dec. 19–21): his newest gallery, so the widget already leads with it
+      leads: SNOW_PHOTOS, during: { ...SNOW_PHOTOS, weekend: 0, name: "Kannapolis Lens: Snow Flurries", blurb: "Saturday's snow flurries around Kannapolis, by David of RomanDA Photography" } },
     // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
     // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
     { id: "parade", name: "Christmas Parade", blurb: "", ids: [], tab: "fun", claims: true, dated: (now) => {
@@ -736,9 +778,11 @@ export const STORIES = {
     } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
-    { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
+    { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "quarry", "news", "crossword", "slide"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
-    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury",
+      // opens Home on the last day before winter break (Brad, Dec. 18, 2026: early dismissal); Tonight's Night Sky takes the top 30 minutes before sunset, as every night
+      leads: { from: "2026-12-18", to: "2026-12-18" }, top: true, ids: ["winterbreak", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools",
       xl: ["winterbreak"], xlFirst: true, rises: 60, speaksFor: { winterbreak: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"] } }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026); Winter Break, full width at the top, speaks for the three calendars while it's on (Brad, Dec. 14, 2026), and for the boards and the district map: Winter Break alone (Brad, Dec. 16, 2026)
     // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
@@ -769,7 +813,7 @@ export const STORIES = {
     { id: "growth", name: "People & Growth", blurb: "Who lives here, how the city is changing and what's being built", ids: ["people", "growth", "development", "land", "g-owners"], big: ["development"] },
     { id: "community", name: "Community", blurb: "Neighbors in need: food help, rent help and housing, and students without a home", ids: ["ccm", "food", "homeless"], xl: ["ccm", "food", "homeless"], fixed: true },
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation). Schools have their own tab, not here.
-    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
+    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "sundial", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
@@ -790,6 +834,7 @@ export const STORIES = {
   // News: local reporting first, then what the City announces.
   news: [
     { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
+    { id: "ours", name: "Dug Up Here", blurb: "Stories Kannapolis Talk found in public data and checked with the source", ids: ["quarry"], big: ["quarry"] },
     { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
     { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
     { id: "obits", name: "Obituaries", blurb: "From Kannapolis' funeral homes, and the services coming up", ids: ["obits"], big: ["obits"] },
@@ -802,13 +847,13 @@ export const STORIES = {
     { id: "hometown", name: "Hometown Music", blurb: "Kannapolis's own musicians: new music, videos and shows", ids: ["marlowe", "clinton"], xl: ["marlowe", "clinton"], phoneTall: ["marlowe", "clinton"] },
     // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis's own musicians
     { id: "halloffame", name: "NC Music Hall of Fame", blurb: "Right here in Kannapolis: free to visit, every inductee's hometown on a map, and their music", ids: ["ncmhof"], xl: ["ncmhof"], phoneTall: ["ncmhof"] },
-    { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating and indoor mini golf", ids: ["parks", "baseball", "foxfire", "skateland", "putthaus"], big: ["foxfire", "skateland"], noSmall: true },
+    { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },
     { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore and a local podcast", ids: ["library", "editions", "ktown"] },
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
     { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, a cozy cafe on North Main, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "venividivici", "editions"], noSmall: true },
-    { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions", "southerntea"], big: ["provisions"], noSmall: true },
+    { id: "eat", name: "Eat", blurb: "A hometown drive-in, a deli market and a downtown bakery", ids: ["whataburger", "provisions", "eatcakes", "southerntea"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Winery, Brewery & Pub", blurb: "Wine and beer made in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley", "douglas"], big: ["made", "gaelicalley", "douglas"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
     { id: "grades", name: "Restaurant Grades", blurb: "Health inspections at Kannapolis restaurants: the newest, and every place's latest grade", ids: ["inspections"], big: ["inspections"] },
@@ -817,7 +862,7 @@ export const STORIES = {
   // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [
     { id: "fashion", name: "Fashion", blurb: "Three women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "lennon", "sweetest"], noSmall: true },
-    { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, jewelry, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "falls", "spicetea", "editions", "bktea"], noSmall: true },
+    { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, jewelry, cakes, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "falls", "eatcakes", "spicetea", "editions", "bktea"], noSmall: true },
     { id: "around", name: "Around the Area", blurb: "In Midway, a market, a drive-thru and a candle studio, and a family farm a short drive away", ids: ["provisions", "girlgrind", "surcee", "cookcattle"], noSmall: true },
     { id: "pickers", name: "Kannapolis Antiquing", blurb: "A vintage mall on Main Street, and Kannapolis finds for sale on eBay", ids: ["marketplace", "pickers"], big: ["marketplace", "pickers"], allLarge: true, fixed: true },
     { id: "merch", name: "Local Merch", blurb: "Shirts, hats and cups from Old Armor Beer Company and K-Town Connection, the Kannapolis brewery and podcast", ids: ["oldarmormerch", "ktownmerch"], big: ["oldarmormerch", "ktownmerch"], allLarge: true, fixed: true },
