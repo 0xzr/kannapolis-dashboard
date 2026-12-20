@@ -1,0 +1,57 @@
+{
+ "_about": "Carolina Pickleball Club, 724 Chipola St (carolinapickleball.net), an Entertainment widget (Brad, Dec. 19, 2026: 'new widget: https://carolinapickleball.net'). Everything here is from the club's own pages, read Dec. 19, 2026: the home page (courts, address, phone, hours, memberships; its schema.org SportsActivityLocation markup has the same hours), /membership (court rates, booking rules), /programs and its pages, /events and /brand-kit (logo used as the kit allows, for 'anything that points people back to the club', without implying a partnership). Upcoming sessions are read daily by etl/build_pickleball.py from the program pages; the booking calendar itself (CourtReserve) asks robots to stay out, so it is only linked.",
+ "name": "Carolina Pickleball Club",
+ "short": "CPBC",
+ "color": "#2e7d5b",
+ "kind": "Indoor pickleball, 10 courts",
+ "logo": "photos/local/cpbc-logo.png",
+ "logo_alt": "Carolina Pickleball Club logo: a player swinging a paddle, on the shape of North Carolina",
+ "photos": [
+  {"src": "photos/local/cpbc-social.jpg", "alt": "Players gathering for organized social pickleball at Carolina Pickleball Club"},
+  {"src": "photos/local/cpbc-checkin.jpg", "alt": "The check-in area at Carolina Pickleball Club, with the courts beyond"},
+  {"src": "photos/local/cpbc-coaching.jpg", "alt": "A coach working with players on court"}
+ ],
+ "photo_credit": "Photos: Carolina Pickleball Club",
+ "courts": 10,
+ "address": "724 Chipola St, Kannapolis, NC 28083",
+ "map": "https://www.google.com/maps/search/?api=1&query=Carolina+Pickleball+Club%2C+724+Chipola+St%2C+Kannapolis%2C+NC+28083",
+ "phone": "980-358-2600",
+ "email": "hello@carolinapickleball.net",
+ "hours": [
+  {"days": [1, 2, 3, 4, 5], "open": "09:00", "close": "22:00"},
+  {"days": [6], "open": "08:00", "close": "22:00"},
+  {"days": [0], "open": "08:00", "close": "20:00"}
+ ],
+ "hours_note": "Check the booking calendar or call the front desk for holiday hours and special event changes.",
+ "holiday_note": "Around the holidays, check the booking calendar or call the front desk before you go.",
+ "site": "https://carolinapickleball.net/",
+ "book": "https://app.courtreserve.com/online/publicbookings/13667?customId=147072",
+ "programs_url": "https://carolinapickleball.net/programs",
+ "membership_url": "https://carolinapickleball.net/membership",
+ "events_url": "https://carolinapickleball.net/events",
+ "juniors_url": "https://carolinapickleball.net/programs/juniors",
+ "facebook": "https://www.facebook.com/carolinapickleballclub/",
+ "instagram": "https://www.instagram.com/clubcarolinapickleball/",
+ "welcome": "Book a court, find a game, or ask the front desk where to start. You don't need to bring a group: open play and social sessions mix in solo players, and beginners can start with Pickleball 101.",
+ "no_membership": "Membership is optional: you can book courts and join many sessions without one.",
+ "rates": [
+  {"who": "Guest", "price": 30},
+  {"who": "Community member", "price": 30},
+  {"who": "Committed member", "price": 20},
+  {"who": "Cornerstone member", "price": 15}
+ ],
+ "rates_note": "Per court, per hour: the whole court for your group. A lower happy-hour rate runs daily 1–4 PM. Cancel at least 24 hours ahead.",
+ "plans": [
+  {"name": "Community", "price": 39, "for": "Unlimited open play, events and ladders; book courts up to 7 days ahead"},
+  {"name": "Committed", "price": 59, "for": "Unlimited open play, courts at $20 an hour, and Your Court, Your Way time included; book up to 7 days ahead"},
+  {"name": "Cornerstone", "price": 79, "for": "All open play, courts at $15 an hour, and Your Court, Your Way time included; book up to 14 days ahead"}
+ ],
+ "plans_note": "Each plan has a $50 one-time initiation fee. Silver Sneakers, student, One Pass / Renew Active, couples and family options are available too: ask the club.",
+ "path": [
+  {"step": "Learn", "what": "Pickleball 101: the rules, strokes, scoring and court basics, coach-led"},
+  {"step": "Practice", "what": "Pickleball 102, or Train and Play: instruction plus court time"},
+  {"step": "Play", "what": "Beginner open play and social games"}
+ ],
+ "juniors": "Junior Academy (ages 10 and up, intermediate experience), after-school groups for grades 3–5 and for middle and high school, and junior events.",
+ "groups": "Team outings, birthday parties, school groups, fundraisers and full-facility rentals: the club helps plan the courts, the format and help for first-timers."
+}

@@ -27,6 +27,7 @@ import { gradeCard } from "./inspections.js";
 import { moonSvg } from "./sky.js";
 import { crosswordBox } from "./crossword.js";
 import { slideBox } from "./slide.js";
+import { quarryBox, QUARRY_FRONT_DAYS } from "./quarry.js";
 
 const DAY = 864e5;
 const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
@@ -132,7 +133,9 @@ export function frontPage(D, { open }) {
 
   // the Crossword at the top of the right column (Brad, Dec. 15, 2026), In Brief under it
   const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
-  const rail = h("aside", { class: "fp-rail" }, puzzleEl,
+  // our own story (the Kannapolis Quarry) above it for its first week
+  const quarryEl = D.quarry?.published && ageOf(D.quarry.published, now) < QUARRY_FRONT_DAYS ? quarryBox(D.quarry, () => open("quarry")) : null;
+  const rail = h("aside", { class: "fp-rail" }, quarryEl, puzzleEl,
     h("h3", { class: "fp-section" }, "In Brief"),
     h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id, class: s.pinned ? "fp-pinned" : null },
       s.pinned ? h("span", { class: "fp-pin", role: "img", "aria-label": "Pinned", title: "Pinned: this story stays on the front page" }, "📌") : null,
@@ -232,7 +235,7 @@ function fitRail(main, rail, moreEl) {
     let shown = items.length;
     if (stacked) shown = Math.min(6, items.length);
     else if (main.offsetHeight) {
-      const link = rail.querySelector(".fp-section-link"), extra = link ? link.offsetHeight + 12 : 0;
+      const link = rail.querySelector(":scope > .fp-section-link"), extra = link ? link.offsetHeight + 12 : 0;
       while (shown > 4 && items[shown - 1].getBoundingClientRect().bottom + extra > bottom + 4) items[--shown].hidden = true;
     }
     items.slice(shown).forEach((li) => { li.hidden = true; });
