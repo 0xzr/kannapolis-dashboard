@@ -35,7 +35,7 @@ export const DEFAULT_MEMBERS = {
   food: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "eatcakes", "southerntea", "made", "gaelicalley", "douglas", "editions", "cookcattle", "spicetea", "inspections", "ccm", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "oldarmor", "baseball", "parks", "sundial", "events", "parade", "romanda", "marlowe", "clinton", "ncmhof", "ktown", "editions", "library", "putthaus", "pickleball", "foxfire", "skateland"],
   jobs: ["school-bus", "unemployment", "stocks"], // plus every employer widget (job-*): see defaultMembers
-  shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "eatcakes", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls"],
+  shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "eatcakes", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls", "dixie"],
   transportation: ["weather", "parade-roads", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "commuting"],
 };
 

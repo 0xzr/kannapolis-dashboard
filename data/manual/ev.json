@@ -1,0 +1,57 @@
+{
+ "_about": "Charging an electric car at home: a card in the Gas Prices window (Brad, Dec. 19, 2026). EPA's fueleconomy.gov, the first choice, was down for maintenance Dec. 19 and 20, 2026 (\"Site Down for Maintenance\" on every page, the API and the data download), so on Dec. 20 Brad chose the fallback: each carmaker's own page, read Dec. 20, 2026, for the EPA-estimated range and the battery's capacity in kWh. A full charge is then the battery's kWh, the energy it holds; from the wall it takes a little more (charging losses). Tesla (tesla.com) and Chevrolet (chevrolet.com) refuse our reader (HTTP 403), so for the Model Y, Model 3 and Equinox EV Brad chose Wikipedia (Dec. 20, 2026), each article's spec table or infobox read through Wikipedia's API, linked to the exact revision read; when it does, add kwh_100mi for every car (the wall figure) and build_ev.py uses it instead. etl/build_ev.py adds North Carolina's average home electricity price (EIA). The F-150 Lightning was taken off Dec. 20, 2026 (Brad: 'remove f150 since you can't buy anymore'; Ford's page: 'Limited quantities of F-150 Lightning Pro may be available at select dealers').",
+ "title": "Charging an electric car at home",
+ "mpg": 30,
+ "cars": [
+  {
+   "name": "Tesla Model Y",
+   "year": null,
+   "trim": "Long Range AWD",
+   "range": 327,
+   "kwh_100mi": null,
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1390791425",
+   "battery_kwh": 81,
+   "source": "Wikipedia, Tesla Model Y (rev. 1390791425), spec table: Long, AWD: Battery Capacity 81 kWh; Range (EPA) 327 miles"
+  },
+  {
+   "name": "Tesla Model 3",
+   "year": null,
+   "trim": "Premium RWD",
+   "range": 363,
+   "kwh_100mi": null,
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1387120576",
+   "battery_kwh": 78.1,
+   "source": "Wikipedia, Tesla Model 3 (rev. 1387120576), spec table: Premium Rear-Wheel Drive (Jul 2024 – present): Range (combined), EPA 363 mi; Battery capacity 78.1 kWh"
+  },
+  {
+   "name": "Chevy Equinox EV",
+   "year": 2025,
+   "trim": "FWD",
+   "range": 326,
+   "kwh_100mi": null,
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1384553958",
+   "battery_kwh": 85,
+   "source": "Wikipedia, Chevrolet Equinox EV (rev. 1384553958), infobox: battery 85kWh; electric_range EPA 326 mi (2025 FWD)"
+  },
+  {
+   "name": "Ford Mustang Mach-E",
+   "year": 2026,
+   "trim": "Select RWD",
+   "range": 260,
+   "kwh_100mi": null,
+   "url": "https://www.ford.com/suvs/mach-e/",
+   "battery_kwh": 73,
+   "source": "Ford: 'Select RWD model EPA-Estimated 260 miles'; 'Standard Range (Usable Battery Capacity 73kWh)'"
+  },
+  {
+   "name": "Nissan Leaf",
+   "year": 2026,
+   "trim": "S+",
+   "range": 303,
+   "kwh_100mi": null,
+   "url": "https://www.nissanusa.com/vehicles/electric-cars/leaf.html",
+   "battery_kwh": 75,
+   "source": "Nissan: '303 EPA-estimated mile range per charge for LEAF S+'; '75 kWh battery'"
+  }
+ ]
+}
