@@ -22,6 +22,13 @@ export function upcoming(lib, { local = false, branch = null, audience = null } 
 }
 
 /** Closures in the next two weeks ("All libraries closed", early closings). */
+/** How far the event list reaches: four weeks when read live; through the last date in a hand-saved calendar file. */
+const span = (lib) => {
+  if (!lib.snapshot) return "in the next four weeks";
+  const last = lib.events.reduce((m, e) => (e.start > m ? e.start : m), "");
+  return last ? `through ${new Date(last.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })} (the saved calendar)` : "in the saved calendar";
+};
+
 export function closures(lib, days = 14) {
   const now = new Date(), until = new Date(now.getTime() + days * 864e5);
   return lib.events.filter((e) => e.closure).map((e) => ({ ...e, _s: parse(e.start), _e: parse(e.end) }))
@@ -131,7 +138,7 @@ export function renderLibrary(lib) {
     list.replaceChildren(...(evs.length ? [...days.values()].slice(0, 14).map((d) =>
       h("section", { class: "lib-day" }, h("h4", {}, dayLabel(d[0]._s, { weekday: "long", month: "long", day: "numeric" })),
         h("ul", { class: "lib-evs", role: "list" }, d.map((e) => eventRow(lib, e, { showDay: false, dim: scope === "all" })))))
-      : [h("p", { class: "tile-meta" }, "No matching events in the next four weeks.")]));
+      : [h("p", { class: "tile-meta" }, `No matching events ${span(lib)}.`)]));
   };
 
   const branchCard = (code) => {
@@ -142,7 +149,7 @@ export function renderLibrary(lib) {
         b.phone ? [" · ", h("a", { href: `tel:${b.phone.replace(/[^0-9]/g, "")}` }, b.phone)] : null),
       statusLine(lib, [code]), b.hours_text ? h("p", { class: "tile-meta" }, b.hours_text) : null,
       next ? h("p", { class: "lib-branch-next" }, h("span", {}, "Next: "), ext(next.url, next.title), ` · ${dayLabel(next._s)}, ${fmtTime(next._s)}`) : null,
-      h("p", { class: "tile-meta" }, `${upcoming(lib, { branch: code }).length} events in the next four weeks`));
+      h("p", { class: "tile-meta" }, `${upcoming(lib, { branch: code }).length || "No"} events ${span(lib)}`));
   };
 
   fill(root, 
@@ -159,6 +166,7 @@ export function renderLibrary(lib) {
       h("p", { class: "sub" }, "Free programs from the library's events calendar. ★ = special event. Tap an event for details and registration."),
       chips, list),
     h("div", { class: "pk-links" }, ext(lib.links.events, "Full events calendar ↗"), ext(lib.catalog.home, "Library catalog ↗"), ext(lib.links.locations, "All locations & hours ↗"), ext(lib.links.get_card, "Get a library card ↗")),
-    h("p", { class: "note" }, `Events read daily from the library's public events calendar (updated ${lib.generated}). Branch hours from the library's Locations page; holiday closures from the events calendar. The catalog is searched on the library's own site.`));
+    h("p", { class: "note" }, lib.snapshot ? `Events from the library's own calendar file, saved ${new Date(lib.snapshot + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })} (its website doesn't let our reader in, so it's updated by hand; see the library's `
+      : `Events read daily from the library's public events calendar (updated ${lib.generated}).`, lib.snapshot ? [h("a", { href: lib.links.events, target: "_blank", rel: "noopener" }, "full calendar"), " for later dates)."] : null, ` Branch hours from the library's Locations page; holiday closures from the events calendar. The catalog is searched on the library's own site.`));
   draw();
 }
