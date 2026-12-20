@@ -27,8 +27,10 @@ class LibraryHorizon(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)
             (dest / "library.json").write_text(json.dumps({"events": saved}) if snapshot is None else snapshot)
+            # No hand-saved calendar file: these cases test the live reader, which must fail closed.
             with patch.object(common, "OUT", dest), patch.multiple(
-                lib, time=Mock(), get=reply, kannapolis_today=lambda: TODAY, write_json=self.writer, log=self.log
+                lib, time=Mock(), get=reply, kannapolis_today=lambda: TODAY, write_json=self.writer, log=self.log,
+                SNAPSHOT=dest / "no-saved-calendar.ics",
             ):
                 lib.main()
         self.writer.assert_called_once()
