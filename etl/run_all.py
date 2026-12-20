@@ -25,6 +25,7 @@ import build_explore
 import build_fire
 import build_gem
 import build_made
+import build_cityboards
 import build_meetings
 import build_news
 import build_obits
@@ -87,6 +88,7 @@ STEPS = [
     ("census", build_census.main),
     ("council", build_council.main),
     ("meetings", build_meetings.main),
+    ("cityboards", build_cityboards.main),  # boards & commissions by hand; checks the City page for new member lists
     ("notices", build_notices.main),  # after meetings: public hearings come from its agendas
     ("videos", build_videos.main),  # after meetings: videos are matched to meeting agendas
     ("ktown", build_ktown.main),

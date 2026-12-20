@@ -137,14 +137,17 @@ def main() -> None:
         skip += len(page)
     events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
+    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Brad, Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
+        fid = re.search(r"fileId=(\d+)", (m["agenda"] or {}).get("url", ""))
+        if fid:
+            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}"
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
             continue
         try:
             m["agenda_items"] = agenda_items(m["id"])
-            fid = re.search(r"fileId=(\d+)", m["agenda"]["url"])
-            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}" if fid else m["meeting_url"]
+            m.setdefault("agenda_page", m["meeting_url"])
             m["speakers"] = any(re.search(r"speakers? from the floor|public comment", x["section"], re.I) for x in m["agenda_items"] or [])
             log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
                 f"{', speakers from the floor' if m['speakers'] else ''}")

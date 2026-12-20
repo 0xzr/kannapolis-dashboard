@@ -1120,7 +1120,7 @@ export function tileDefs(data, COLORS) {
           h("ul", { class: "ub-mini council-up-list" }, upcomingCouncil.map((m) => h("li", {},
             h("b", {}, m._d.toLocaleDateString("en-US", { month: "short", day: "numeric" })),
             h("span", {}, `${m._d.toLocaleDateString("en-US", { weekday: "short" })} ${m._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} · ${m.title.replace(/^Kannapolis /, "")}`),
-            m.agenda?.url ? h("a", { class: "council-agenda", href: m.agenda.url, target: "_blank", rel: "noopener" }, "Agenda ↗") : h("small", {}, "No agenda yet"))))) : null;
+            m.agenda?.url ? h("a", { class: "council-agenda", href: m.agenda_page || m.meeting_url, target: "_blank", rel: "noopener" }, "Agenda ↗") : h("small", {}, "No agenda yet"))))) : null;
         // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording.
         // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording,
         // on the bottom row beside the group email (the group email's note is in the window).

@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-584 sources.
+591 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -594,3 +594,10 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Veterans Park (project page)](https://www.benesch.com/?p=4415) | Benesch | Web page | 'Restoring a very popular park pavilion, historic sundial, and streetscapes' |
 | [CT Communications, Form S-8 POS (Aug. 31, 2007): the merger with Windstream took effect Aug. 31, 2007](https://www.sec.gov/Archives/edgar/data/23259/000119312507193863/ds8pos.htm) | CT Communications via SEC EDGAR | Regulatory filing | Windstream took over CT Communications (listed at the SEC under its former name, Concord Telephone Co) on Aug. 31, 2007, so the old Concord Telephone lines, the call-for-the-time number among them, are Windstream's |
 | [Telephone Directory for Kannapolis, China Grove, Landis N.C. (1965)](https://archive.org/details/telephonedirecto1965conc) | The Concord Telephone Company (Cabarrus County Public Library via NC Digital Heritage Center; Internet Archive) | Historical directory | Lists 'Time of Day Service, Kannapolis 933-1181' (also in the 1964 book), the number on the Kannapolis Time window's call button |
+| [Boards & Commissions](https://www.kannapolisnc.gov/Government-Departments/Boards-Commissions) | City of Kannapolis | Web page | The four appointed boards, what each does, terms and who may apply; the City Clerk contact; checked daily for new member lists |
+| [Planning & Zoning Commission/Board of Adjustment](https://www.kannapolisnc.gov/Government-Departments/Planning/Planning-Zoning-Commission-Board-of-Adjustment) | City of Kannapolis | Web page | What Planning & Zoning and the Board of Adjustment decide, their size and meeting schedule |
+| [Board of Adjustment member list, July 2026–June 2027](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Boards%20and%20Commissions/Documents/BOA%20MEMBER%20LIST%202026-2027%20.pdf) | City of Kannapolis | PDF | Members' names, terms and term ends (addresses and contacts not used) |
+| [Parks and Recreation Advisory Commission member list, July 2026–June 2027](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Boards%20and%20Commissions/Documents/Parks%20and%20Recreation%20Member%20List%202026-27.pdf) | City of Kannapolis | PDF | Members' names, terms and term ends; staff contact (addresses and contacts not used) |
+| [Community Improvement Commission member list, July 2026–June 2027](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Boards%20and%20Commissions/Documents/CIC%20member%20list%202026-27.pdf) | City of Kannapolis | PDF | Members' names, terms and term ends; meeting schedule and staff contact (addresses and contacts not used) |
+| [Planning & Zoning Commission agenda packet, Dec. 15, 2026 (minutes of Nov. 17, 2026)](https://kannapolisnc.portal.civicclerk.com/event/1647/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | The commission's members, chair and vice-chair, from the roll in its minutes (the City posts no member list) |
+| [Planning & Zoning Commission agenda packets, Aug. 18 and Sept. 15, 2026 (minutes of July 21 and Aug. 18)](https://kannapolisnc.portal.civicclerk.com/event/1679/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | Oaths of office: Puckett, Malit and Stein reappointed July 21, 2026; Erin Haynie, new, Aug. 18, 2026 |
