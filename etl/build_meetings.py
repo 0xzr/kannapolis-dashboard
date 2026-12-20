@@ -199,6 +199,10 @@ def main() -> None:
     prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
     # Use the same identity as event_pages: CivicClerk IDs may be numbers or strings.
     prev = {str(m["id"]): m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
+    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Brad, Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
+        fid = re.search(r"fileId=(\d+)", (m["agenda"] or {}).get("url", ""))
+        if fid:
+            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}"
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):

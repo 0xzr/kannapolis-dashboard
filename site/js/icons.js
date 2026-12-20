@@ -59,9 +59,12 @@ const PATHS = {
   bag: '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
   heart: '<path d="M12 20s-7.2-4.5-9.3-9.1A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.3 4.5C19.2 15.5 12 20 12 20z"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>', // Lucide "camera" (ISC): RomanDA Photography
+  cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4h.01M12 4h.01M17 4h.01"/>', // Lucide "cake" (ISC): Eat Cakes Bakery
   bread: '<path d="M6 11.2A3.6 3.6 0 0 1 7.5 4.5h9A3.6 3.6 0 0 1 18 11.2V19a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M10 9.5l1.5-1.5M13 11l1.5-1.5"/>',
   basket: '<path d="M3 10h18l-1.6 9.1a2 2 0 0 1-2 1.7H6.6a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/>',
   cup: '<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8z"/><path d="M5 8h14M13 8l2-6"/><circle cx="10" cy="16" r=".8"/><circle cx="13.5" cy="17" r=".8"/><circle cx="12" cy="13.5" r=".8"/>',
+  sundial: '<circle cx="12" cy="12" r="9"/><path d="M12 12 9.5 4.5 12 3l2.5 1.5Z"/><path d="M12 12l4.5 3.5" stroke-width="2.6" opacity=".45"/>', // a sundial from above: the dial, the blade and its shadow
+  paddle: '<path d="M14.2 3.4a5.6 5.6 0 0 1 6.4 6.4c-.4 2.5-2.6 4.4-5.1 4.8l-2.6.4-1.9-1.9-1.9-1.9.4-2.6c.4-2.5 2.3-4.7 4.7-5.2Z"/><path d="m9.1 11.4 3.5 3.5L6 21.5 2.5 18Z"/><circle cx="6.2" cy="5.6" r="1.8"/>', // a pickleball paddle and ball
   skate: '<path d="M7 3h6v7l4.6 1.5A2 2 0 0 1 19 13.4V16H6V4a1 1 0 0 1 1-1Z"/><path d="M10.5 6H13M10.5 9H13"/><circle cx="8.6" cy="19" r="2"/><circle cx="16.4" cy="19" r="2"/>', // a roller skate
   bowling: '<circle cx="12" cy="12" r="9"/><circle cx="12.2" cy="7.6" r="1"/><circle cx="15.8" cy="9.4" r="1"/><circle cx="12.4" cy="11.4" r="1"/>', // a bowling ball
   flag: '<path d="M7 21V3"/><path d="M7 4h10l-3 3.5L17 11H7"/><ellipse cx="12" cy="21" rx="7" ry="1.6"/>',
@@ -69,6 +72,7 @@ const PATHS = {
   road: '<path d="M9 3 5 21M15 3l4 18"/><path d="M12 4v2.5M12 10.5v3M12 17.5V20"/>',
   wine: '<path d="M8 3h8l-.4 5.2a3.6 3.6 0 0 1-7.2 0z"/><path d="M12 12v8"/><path d="M8.5 20h7"/><path d="M8.2 7h7.6"/>',
   cap: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2"/><path d="M22 9.5V15"/>',
+  quake: '<path d="M2 12h3.5l2-5 3 11 3-14 2.5 12 2-6 1.5 2H22"/>',
   ufo: '<ellipse cx="12" cy="13" rx="10" ry="3.5"/><path d="M7 11.2a5 5 0 0 1 10 0"/><path d="M7 19.5l1.5-2.5M17 19.5 15.5 17M12 20.5v-3.5"/><circle cx="7" cy="13" r=".6"/><circle cx="12" cy="13.6" r=".6"/><circle cx="17" cy="13" r=".6"/>',
   guitar: '<path d="M19.5 2.5 21.5 4.5"/><path d="m20.5 3.5-7.2 7.2"/><path d="M12.6 9.6c-1.5-1-3.6-.8-4.9.5-.6.6-.9 1.4-1 2.2-.8.1-1.6.4-2.2 1-1.6 1.6-1.4 4.4.4 6.2s4.6 2 6.2.4c.6-.6.9-1.4 1-2.2.8-.1 1.6-.4 2.2-1 1.3-1.3 1.5-3.4.5-4.9"/><circle cx="9.6" cy="14.4" r="1.4"/>',
   snowflake: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5M3.4 10.4l3.4-.9-.9-3.4M20.6 13.6l-3.4.9.9 3.4M5.9 18l.9-3.4-3.4-.9M18.1 6l-.9 3.4 3.4.9"/>',
