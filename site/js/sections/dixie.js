@@ -84,7 +84,7 @@ export function renderDixie(D) {
         status(D, "big"),
         h("p", {}, D.hours_text, h("span", { class: "tile-meta" }, ` · ${D.hours_note}`)),
         pickupBtn(D),
-        h("p", { class: "tile-meta" }, "Opens Dixie's own online customer portal."),
+        h("p", { class: "tile-meta" }, "Opens Dixie's own customer site, where you register for pickup."),
         h("p", { class: "el-links" }, h("a", { href: D.map, target: "_blank", rel: "noopener" }, D.address), " · Store ",
           h("a", { href: tel(D.phone) }, D.phone), " · Route ", h("a", { href: tel(D.route_phone) }, D.route_phone), " · ",
           h("a", { href: `mailto:${D.email}` }, D.email)))),
