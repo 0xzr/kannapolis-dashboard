@@ -19,11 +19,13 @@ import build_clinton
 import build_ncmhof
 import build_crossword
 import build_slide
+import build_quarry
 import build_events
 import build_explore
 import build_fire
 import build_gem
 import build_made
+import build_cityboards
 import build_meetings
 import build_news
 import build_obits
@@ -68,6 +70,8 @@ import build_frontpage
 import build_notices
 import build_flights
 import build_food
+import build_pickleball
+import build_sundial
 import build_gas
 import build_homeless
 import build_roads
@@ -84,6 +88,7 @@ STEPS = [
     ("census", build_census.main),
     ("council", build_council.main),
     ("meetings", build_meetings.main),
+    ("cityboards", build_cityboards.main),  # boards & commissions by hand; checks the City page for new member lists
     ("notices", build_notices.main),  # after meetings: public hearings come from its agendas
     ("videos", build_videos.main),  # after meetings: videos are matched to meeting agendas
     ("ktown", build_ktown.main),
@@ -107,6 +112,7 @@ STEPS = [
     ("marlowe", build_marlowe.main),  # Kameron Marlowe: Apple's public catalog and his YouTube feed
     ("clinton", build_clinton.main),  # George Clinton: Apple's public catalog and his YouTube feed
     ("crossword", build_crossword.main),
+    ("quarry", build_quarry.main),  # Kannapolis Quarry: a hand-kept story (data/manual/quarry.json) with the Gilead seismometer's recordings
     ("slide", build_slide.main),  # Kannapolis Slide Puzzle: hand-kept photos (data/manual/slide.json), checked and written newest first  # Kannapolis Crossword: hand-kept puzzles (data/manual/crossword.json), the grids laid out here
     ("ncmhof", build_ncmhof.main),  # NC Music Hall of Fame: the Hall's own site (its WordPress API and year pages)
     ("romanda", build_romanda.main),  # RomanDA Photography: David's portfolio galleries (Zenfolio's public API)
@@ -117,6 +123,8 @@ STEPS = [
     ("transit", build_transit.main),
     ("flights", build_flights.main),  # needs a kannapolis-travel checkout (.kannapolis-travel)
     ("gas", build_gas.main),  # needs py-gasbuddy (the "Refresh gas" workflow); without it, last prices are kept
+    ("pickleball", build_pickleball.main),  # the club's posted sessions, from its program pages
+    ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
     ("roads", build_roads.main),
     ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", build_gaelicalley.main),

@@ -62,6 +62,8 @@ import { provisionsTile } from "./sections/provisions.js";
 import { bkTile } from "./sections/bktea.js";
 import { teaTile } from "./sections/southerntea.js";
 import { putthausTile } from "./sections/putthaus.js";
+import { pickleballTile } from "./sections/pickleball.js";
+import { sundialTile } from "./sections/sundial.js";
 import { foxfireTile } from "./sections/foxfire.js";
 import { skatelandTile } from "./sections/skateland.js";
 import { romandaTile } from "./sections/romanda.js";
@@ -70,6 +72,7 @@ import { clintonTile } from "./sections/clinton.js";
 import { ncmhofTile } from "./sections/ncmhof.js";
 import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
+import { quarryTile } from "./sections/quarry.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { eatCakesTile } from "./sections/eatcakes.js";
@@ -637,10 +640,13 @@ export function tileDefs(data, COLORS) {
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
     data.crossword?.puzzles?.length && { id: "crossword", opens: "crossword", size: "l", label: "Kannapolis Crossword", build: (size) => crosswordTile(data.crossword, size, head) },
     data.slide?.puzzles?.length && { id: "slide", opens: "slide", size: "l", label: "Kannapolis Slide Puzzle", build: (size) => slideTile(data.slide, size, head) },
+    data.quarry?.wave && { id: "quarry", opens: "quarry", size: "l", label: "Kannapolis Quarry", build: (size) => quarryTile(data.quarry, size, head) },
     data.ncmhof?.inductees?.length && { id: "ncmhof", opens: "ncmhof", size: "xl", label: "NC Music Hall of Fame", build: (size) => ncmhofTile(data.ncmhof, size, head) },
     data.romanda?.galleries?.length && { id: "romanda", opens: "romanda", size: "l", label: "RomanDA Photography", build: (size) => romandaTile(data.romanda, size, head) },
     data.skateland && { id: "skateland", opens: "skateland", size: "l", label: "Skateland", build: (size) => skatelandTile(data.skateland, size, head) },
     data.foxfire && { id: "foxfire", opens: "foxfire", size: "l", label: "Foxfire Lanes", build: (size) => foxfireTile(data.foxfire, data.kcs, size, head) },
+    data.sundial && { id: "sundial", opens: "sundial", size: "m", label: "Kannapolis Time", build: (size) => sundialTile(data.sundial, size) },
+    data.pickleball && { id: "pickleball", opens: "pickleball", size: "l", label: "Carolina Pickleball Club", build: (size) => pickleballTile(data.pickleball, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
     data.douglas && { id: "douglas", opens: "douglas", size: "l", label: "Douglas Vineyards", build: (size) => douglasTile(data.douglas, size, head) },
     data.venividivici && { id: "venividivici", opens: "venividivici", size: "l", label: "Veni Vidi Vici", build: (size) => vvTile(data.venividivici, size, head) },
@@ -1114,7 +1120,7 @@ export function tileDefs(data, COLORS) {
           h("ul", { class: "ub-mini council-up-list" }, upcomingCouncil.map((m) => h("li", {},
             h("b", {}, m._d.toLocaleDateString("en-US", { month: "short", day: "numeric" })),
             h("span", {}, `${m._d.toLocaleDateString("en-US", { weekday: "short" })} ${m._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} · ${m.title.replace(/^Kannapolis /, "")}`),
-            m.agenda?.url ? h("a", { class: "council-agenda", href: m.agenda.url, target: "_blank", rel: "noopener" }, "Agenda ↗") : h("small", {}, "No agenda yet"))))) : null;
+            m.agenda?.url ? h("a", { class: "council-agenda", href: m.agenda_page || m.meeting_url, target: "_blank", rel: "noopener" }, "Agenda ↗") : h("small", {}, "No agenda yet"))))) : null;
         // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording.
         // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording,
         // on the bottom row beside the group email (the group email's note is in the window).

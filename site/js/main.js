@@ -25,6 +25,8 @@ import { renderProvisions } from "./sections/provisions.js";
 import { renderBk } from "./sections/bktea.js";
 import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
+import { renderPickleball } from "./sections/pickleball.js";
+import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
 import { renderRomanda } from "./sections/romanda.js";
@@ -33,6 +35,7 @@ import { renderClinton } from "./sections/clinton.js";
 import { renderNcmhof } from "./sections/ncmhof.js";
 import { renderCrossword, shownPuzzle } from "./sections/crossword.js";
 import { renderSlide, shownSlide } from "./sections/slide.js";
+import { renderQuarry } from "./sections/quarry.js";
 import { oldArmor, renderOldArmor } from "./sections/oldarmor.js";
 import { renderGirlGrind } from "./sections/girlgrind.js";
 import { renderEatCakes } from "./sections/eatcakes.js";
@@ -124,17 +127,17 @@ function main() {
     grid: load("value_grid.geojson", { optional: true }),
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
-    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), obits: load("obits.json", { optional: true }), inspections: load("inspections.json", { optional: true }), unemployment: load("unemployment.json", { optional: true }), commute: load("commute.json", { optional: true }), sky: load("sky.json", { optional: true }), starmap: load("starmap.json", { optional: true }), kcs: load("kcs.json", { optional: true }), rccc: load("rccc.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
+    meetings: load("meetings.json", { optional: true }), cityboards: load("cityboards.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), obits: load("obits.json", { optional: true }), inspections: load("inspections.json", { optional: true }), unemployment: load("unemployment.json", { optional: true }), commute: load("commute.json", { optional: true }), sky: load("sky.json", { optional: true }), starmap: load("starmap.json", { optional: true }), kcs: load("kcs.json", { optional: true }), rccc: load("rccc.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
     southerntea: load("southerntea.json", { optional: true }), events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
     swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), eatcakes: load("eatcakes.json", { optional: true }), made: load("made.json", { optional: true }),
-    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
+    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), quarry: load("quarry.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), sundial: load("sundial.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -225,10 +228,13 @@ function main() {
     part: (slug) => { slPick = slug; refreshWindow("slide"); },
     sharing: () => { const p = shownSlide(); return p && { id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}` }; },
     shares: D.slide.puzzles.map((p) => ({ id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}`, query: `puzzle=${p.slug}`, description: p.share || p.about, alt: `${p.title}, a Kannapolis Slide Puzzle (photo: ${p.photographer}), on Kannapolis Talk` })) });
+  if (D.quarry?.wave) win("quarry", { title: D.quarry.name, icon: "quake", color: D.quarry.color, render: () => renderQuarry(D.quarry) });
   if (D.ncmhof?.inductees?.length) win("ncmhof", { title: "NC Music Hall of Fame", icon: "trophy", color: D.ncmhof.color, render: () => renderNcmhof(D.ncmhof) });
   if (D.romanda?.galleries?.length) win("romanda", { title: "RomanDA Photography", icon: "camera", color: D.romanda.color, render: () => renderRomanda(D.romanda) });
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
+  if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
+  if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
   if (D.bktea) win("bktea", { title: "B&K Tea Cafe", icon: "cup", color: D.bktea.color, render: () => renderBk(D.bktea) });
@@ -255,7 +261,7 @@ function main() {
   // City Council Meeting: only while the next meeting has its agenda and live stream posted (councilmeeting.js)
   const cm = nextCouncil(D);
   if (cm) win("councilmeeting", { title: "Upcoming City Council Meeting", icon: "gavel", color: "var(--icon-1)", render: () => renderCouncilMeeting(cm) });
-  if (D.meetings) win("meetings", { title: "Public Meetings", icon: "meetings", color: "var(--icon-4)", render: () => renderMeetings(D.meetings) });
+  if (D.meetings) win("meetings", { title: "Public Meetings", icon: "meetings", color: "var(--icon-4)", render: () => renderMeetings(D.meetings, D.cityboards) });
   if (D.council) win("council", { title: "City Council", icon: "council", color: "var(--icon-1)", render: () => renderCouncil(D.council, D.videos) });
   if (D.org) win("org", { title: "Who Runs the City", icon: "org", color: "var(--icon-3)", render: () => renderOrg(D.org) });
   win("about", { title: "About the Data", icon: "about", color: "var(--muted-fill)", render: () => renderAbout(D) });
