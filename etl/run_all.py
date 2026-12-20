@@ -24,6 +24,7 @@ STEPS = [
     ("census", _step("build_census")),
     ("council", _step("build_council")),
     ("meetings", _step("build_meetings")),
+    ("cityboards", _step("build_cityboards")),  # boards & commissions by hand; checks the City page for new member lists
     ("notices", _step("build_notices")),  # after meetings: public hearings come from its agendas
     ("videos", _step("build_videos")),  # after meetings: videos are matched to meeting agendas
     ("ktown", _step("build_ktown")),

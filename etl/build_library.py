@@ -275,11 +275,55 @@ def calendar_events(today: dt.date) -> list[dict]:
     return raw
 
 
+SNAPSHOT = MANUAL / "library_events.ics"
+
+
+def ics_events(path, today: dt.date) -> list[dict]:
+    """Events from the library's own iCal export (its calendar's "Export Events" .ics, downloaded in a browser), in
+    the same shape as the REST API's. Used when the calendar site's Cloudflare check refuses our reader (Dec. 2026):
+    the file is saved by hand to data/manual/library_events.ics, like the KCS board (Brad, Dec. 20, 2026)."""
+    raw = re.sub(r"\r?\n[ \t]", "", path.read_text())
+    def unesc(v: str) -> str:
+        return v.replace("\\n", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\").strip()
+    out = []
+    for block in raw.split("BEGIN:VEVENT")[1:]:
+        f = {}
+        for line in block.split("END:VEVENT")[0].splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                f.setdefault(k.split(";")[0], (k, unesc(v)))
+        def when(key):
+            k, v = f.get(key, ("", ""))
+            all_day = "VALUE=DATE" in k or len(v) == 8
+            d = dt.datetime.strptime(v[:15], "%Y%m%dT%H%M%S") if not all_day else dt.datetime.strptime(v[:8], "%Y%m%d")
+            return d, all_day
+        if "DTSTART" not in f or "SUMMARY" not in f:
+            continue
+        start, all_day = when("DTSTART")
+        end = when("DTEND")[0] if "DTEND" in f else start
+        if start.date() < today:
+            continue
+        loc = f.get("LOCATION", ("", ""))[1]
+        out.append({"title": f["SUMMARY"][1], "start_date": start.strftime("%Y-%m-%d %H:%M:%S"), "end_date": end.strftime("%Y-%m-%d %H:%M:%S"),
+                    "all_day": all_day, "status": "publish", "categories": [{"name": c} for c in f.get("CATEGORIES", ("", ""))[1].split(",") if c],
+                    "venue": {"venue": loc.split(",")[0]} if loc and loc != "NC" else {}, "description": f.get("DESCRIPTION", ("", ""))[1],
+                    "url": f.get("URL", ("", ""))[1]})
+    return out
+
+
 def main() -> None:
     info = json.loads((MANUAL / "library.json").read_text())
     branches = info["branches"]
     today = kannapolis_today()
-    raw = calendar_events(today)
+    snapshot = None
+    try:
+        raw = calendar_events(today)
+    except Exception as e:  # the calendar site's Cloudflare check refuses automated readers (Dec. 2026)
+        if not SNAPSHOT.exists():
+            raise
+        raw = ics_events(SNAPSHOT, today)
+        snapshot = (info.get("events_snapshot") or {}).get("saved")  # a checkout's file dates are the checkout's, so the date is kept by hand
+        log(f"library: the events calendar refused us ({e}); using the hand-saved calendar file ({len(raw)} upcoming events)")
     events = []
     for ev in raw:
         if ev.get("hide_from_listings") or ev.get("status") != "publish":
@@ -316,8 +360,8 @@ def main() -> None:
         raise RuntimeError("library: the events calendar returned no upcoming events")
     log(f"library: {len(events)} events in the next {DAYS} days, {len(local)} at Kannapolis branches "
         f"({sum(e['branch'] == 'KAN' for e in events)} KAN, {sum(e['branch'] == 'AFT' for e in events)} AFT)")
-    write_json("library.json", {**info, "audiences": [{"key": k, "label": l} for k, l, _ in AUDIENCES],
-                                "days": DAYS, "events": events})
+    write_json("library.json", {**{k: v for k, v in info.items() if k != "events_snapshot"}, "audiences": [{"key": k, "label": l} for k, l, _ in AUDIENCES],
+                                "days": DAYS, "events": events, "snapshot": snapshot})
 
 
 if __name__ == "__main__":
