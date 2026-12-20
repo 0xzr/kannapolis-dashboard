@@ -243,7 +243,7 @@ export function renderCouncilMeeting(n) {
       speaking(n),
       n.m.speakers ? h("p", { class: "tile-meta" }, "Speakers from the Floor is on the agenda: residents can speak to the Council.") : null,
       buttons(n),
-      h("p", { class: "tile-meta" }, ext(n.m.agenda.url, "Agenda packet (PDF) ↗"), " · ", ext(n.m.meeting_url, "Meeting files ↗"))),
+      h("p", { class: "tile-meta" }, ext(n.m.agenda_page || n.m.meeting_url, "Agenda packet on CivicClerk ↗"), " · ", ext(n.m.meeting_url, "Meeting files ↗"))),
     h("section", { class: "card" }, h("h3", {}, "Agenda"),
       h("ol", { class: "cm-agenda" }, n.m.agenda_items.map((s) => h("li", {}, h("b", {}, s.section),
         s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t, i) => h("li", {}, s.files?.[i] ? ext(s.files[i], t) : t))) : null)))), // each item's first file on the portal (Brad, Dec. 10, 2026)
