@@ -26,6 +26,7 @@ import { renderBk } from "./sections/bktea.js";
 import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
 import { renderPickleball } from "./sections/pickleball.js";
+import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
 import { renderRomanda } from "./sections/romanda.js";
@@ -136,7 +137,7 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), sundial: load("sundial.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -232,6 +233,7 @@ function main() {
   if (D.romanda?.galleries?.length) win("romanda", { title: "RomanDA Photography", icon: "camera", color: D.romanda.color, render: () => renderRomanda(D.romanda) });
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
+  if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
   if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });

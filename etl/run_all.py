@@ -59,6 +59,7 @@ STEPS = [
     ("flights", _step("build_flights")),  # needs a kannapolis-travel checkout (.kannapolis-travel)
     ("gas", _step("build_gas")),  # needs py-gasbuddy (the "Refresh gas" workflow); without it, last prices are kept
     ("pickleball", _step("build_pickleball")),  # the club's posted sessions, from its program pages
+    ("sundial", _step("build_sundial")),  # facts by hand; the sun is worked out in the browser
     ("roads", _step("build_roads")),
     ("development", _step("build_development")),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", _step("build_gaelicalley")),

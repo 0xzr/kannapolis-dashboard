@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-576 sources.
+579 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -586,3 +586,6 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Carolina Pickleball Club: Junior Pickleball](https://carolinapickleball.net/programs/juniors) | Carolina Pickleball Club | Web page | Junior Academy, after-school groups, junior events |
 | [Carolina Pickleball Club: Book an Event](https://carolinapickleball.net/events) | Carolina Pickleball Club | Web page | Groups, parties and facility rentals |
 | [Carolina Pickleball Club: Brand Kit 2.0](https://carolinapickleball.net/brand-kit) | Carolina Pickleball Club | Web page | Logo (used as the kit allows, pointing people to the club) |
+| [Kannapolis dedicating new Veterans Park, memorial Monday (May 26, 2013)](https://www.salisburypost.com/?p=63097) | Salisbury Post | News article | The park closed in spring 2012 for a new memorial and the renovation of the existing sundial, pavilion and walkways ($2.4 million) |
+| [Thousands celebrate Memorial Day at Veterans Park reopening (May 28, 2013)](https://www.salisburypost.com/?p=63210) | Salisbury Post | News article | The park's reopening on Memorial Day 2013 |
+| [Veterans Park (project page)](https://www.benesch.com/?p=4415) | Benesch | Web page | 'Restoring a very popular park pavilion, historic sundial, and streetscapes' |

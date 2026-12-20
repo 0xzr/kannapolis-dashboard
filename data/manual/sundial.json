@@ -1,0 +1,14 @@
+{
+ "_about": "Kannapolis Time (renamed from Kannapolis Sundial, Dec. 19, 2026): a clock drawn as the sundial in Veterans Park (Brad, Dec. 19, 2026, with two photos of it). Coordinates are the park's, from the Parks widget (data/manual parks: Veterans Park, 119 North Main Street). The only published facts found about the sundial are that it is historic and was restored in the 2012–13 renovation of the park (Salisbury Post, May 26, 2013; Benesch's project page). Its maker, year and plaque text weren't found.",
+ "name": "Kannapolis Time",
+ "color": "#b08a4a",
+ "lat": 35.4982,
+ "lon": -80.62387,
+ "where": "The real one is in Veterans Park, 119 N Main St, downtown.",
+ "about": "The sundial is one of downtown's landmarks: a broad round dial in Veterans Park, ringed in brick, with hour lines from IIII in the morning to VIII in the evening, Roman numerals and a tall blade in the middle. The park was closed from spring 2012 for a new veterans memorial and the renovation of the existing sundial, pavilion and walkways, part of a $2.4 million project; it reopened on Memorial Day 2013. The engineers' project page calls it a 'historic sundial'.",
+ "sources": [
+  {"label": "Salisbury Post, May 26, 2013", "url": "https://www.salisburypost.com/?p=63097"},
+  {"label": "Salisbury Post, May 28, 2013", "url": "https://www.salisburypost.com/?p=63210"},
+  {"label": "Benesch: Veterans Park", "url": "https://www.benesch.com/?p=4415"}
+ ]
+}
