@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-570 sources.
+576 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -580,3 +580,9 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [ObsPy: A Python Toolbox for Seismology (Beyreuther et al., 2010, Seismological Research Letters 81(3))](https://doi.org/10.1785/gssrl.81.3.530) | Seismological Society of America | Journal article | The software that read and filtered the recordings |
 | [Martin Marietta: email reply to Kannapolis Talk, Dec. 19, 2026 (email provided to the dashboard)](https://www.martinmarietta.com/locations/east/greensboro-district/kannapolis-quarry) | Martin Marietta | Email | Confirms a blast at the Kannapolis Quarry at approximately 2:39 p.m. Dec. 17, 2026; says advance blast dates and times are not information it can provide |
 | [Martin Marietta: Kannapolis Quarry (facility page)](https://www.martinmarietta.com/locations/east/greensboro-district/kannapolis-quarry) | Martin Marietta | Web page | The quarry's name and address (2270 China Grove Road, China Grove); the address checked against the point the distances use |
+| [Carolina Pickleball Club home page](https://carolinapickleball.net/) | Carolina Pickleball Club | Web page | Courts, address, phone, email, hours, the welcome, Facebook and Instagram links, photos |
+| [Carolina Pickleball Club: Membership](https://carolinapickleball.net/membership) | Carolina Pickleball Club | Web page | Memberships, court rates per hour, happy-hour time, booking and cancellation rules |
+| [Carolina Pickleball Club: Programs (Beginner / Social / Competitive / Clinics pages)](https://carolinapickleball.net/programs) | Carolina Pickleball Club | Web pages | Upcoming sessions, read daily; the beginner path |
+| [Carolina Pickleball Club: Junior Pickleball](https://carolinapickleball.net/programs/juniors) | Carolina Pickleball Club | Web page | Junior Academy, after-school groups, junior events |
+| [Carolina Pickleball Club: Book an Event](https://carolinapickleball.net/events) | Carolina Pickleball Club | Web page | Groups, parties and facility rentals |
+| [Carolina Pickleball Club: Brand Kit 2.0](https://carolinapickleball.net/brand-kit) | Carolina Pickleball Club | Web page | Logo (used as the kit allows, pointing people to the club) |
