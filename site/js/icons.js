@@ -64,6 +64,7 @@ const PATHS = {
   basket: '<path d="M3 10h18l-1.6 9.1a2 2 0 0 1-2 1.7H6.6a2 2 0 0 1-2-1.7z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/>',
   cup: '<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8z"/><path d="M5 8h14M13 8l2-6"/><circle cx="10" cy="16" r=".8"/><circle cx="13.5" cy="17" r=".8"/><circle cx="12" cy="13.5" r=".8"/>',
   sundial: '<circle cx="12" cy="12" r="9"/><path d="M12 12 9.5 4.5 12 3l2.5 1.5Z"/><path d="M12 12l4.5 3.5" stroke-width="2.6" opacity=".45"/>', // a sundial from above: the dial, the blade and its shadow
+  hanger: '<path d="M12 3.5a2 2 0 1 1 2 2c-1 0-2 .6-2 1.8V9"/><path d="M12 9 2.5 16.5a1.2 1.2 0 0 0 .8 2.1h17.4a1.2 1.2 0 0 0 .8-2.1Z"/>',
   paddle: '<path d="M14.2 3.4a5.6 5.6 0 0 1 6.4 6.4c-.4 2.5-2.6 4.4-5.1 4.8l-2.6.4-1.9-1.9-1.9-1.9.4-2.6c.4-2.5 2.3-4.7 4.7-5.2Z"/><path d="m9.1 11.4 3.5 3.5L6 21.5 2.5 18Z"/><circle cx="6.2" cy="5.6" r="1.8"/>', // a pickleball paddle and ball
   skate: '<path d="M7 3h6v7l4.6 1.5A2 2 0 0 1 19 13.4V16H6V4a1 1 0 0 1 1-1Z"/><path d="M10.5 6H13M10.5 9H13"/><circle cx="8.6" cy="19" r="2"/><circle cx="16.4" cy="19" r="2"/>', // a roller skate
   bowling: '<circle cx="12" cy="12" r="9"/><circle cx="12.2" cy="7.6" r="1"/><circle cx="15.8" cy="9.4" r="1"/><circle cx="12.4" cy="11.4" r="1"/>', // a bowling ball

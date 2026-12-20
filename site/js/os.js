@@ -120,6 +120,9 @@ export function chip(name, color, ink) {
 /** Register a window. `render` fills its <section>. */
 export function defineWindow(id, def) { windows.set(id, def); }
 
+/** Every registered window, for the Index: [{ id, title, icon, color, ... }]. */
+export function windowList() { return [...windows].map(([id, w]) => ({ id, ...w })); }
+
 /** Register the timeliness scorer (pulse.js): () => { tileId: { score, reason } }. */
 /** A tab drawn as a page of its own in Smart mode instead of tiles (Mine and Edit still show its tiles). */
 export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
