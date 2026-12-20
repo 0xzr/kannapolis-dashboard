@@ -26,6 +26,8 @@ import { renderBk } from "./sections/bktea.js";
 import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
 import { renderPickleball } from "./sections/pickleball.js";
+import { renderDixie } from "./sections/dixie.js";
+import { renderIndex } from "./sections/siteindex.js";
 import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
@@ -137,7 +139,7 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), sundial: load("sundial.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), dixie: load("dixie.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -206,7 +208,7 @@ function main() {
   }
   if (D.ktown?.episodes?.length) win("ktown", { title: "K-Town Connection", icon: "mic", color: D.ktown.color, render: () => renderKtown(D.ktown) });
   if (D.stocks?.companies?.length) win("stocks", { title: "KANDEX", icon: "growth", color: "var(--icon-3)", render: () => renderStocks(D.stocks) });
-  if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads) });
+  if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads, D.ev) });
   if (D.gaelicalley) win("gaelicalley", { title: "Gaelic Alley Irish Pub", icon: "mug", color: D.gaelicalley.color, render: () => renderGaelic(D.gaelicalley) });
   if (D.eatcakes) win("eatcakes", { title: "Eat Cakes Bakery", icon: "cake", color: D.eatcakes.color, render: () => renderEatCakes(D.eatcakes) });
   if (D.girlgrind) win("girlgrind", { title: "Girl Grind Beverage Co.", icon: "cup", color: D.girlgrind.color, render: () => renderGirlGrind(D.girlgrind) });
@@ -234,6 +236,8 @@ function main() {
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
   if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
+  win("index", { title: "Index", icon: "book", color: "#8a6d3b", render: renderIndex });
+  if (D.dixie) win("dixie", { title: D.dixie.name, icon: "hanger", color: D.dixie.color, render: () => renderDixie(D.dixie) });
   if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
@@ -293,6 +297,8 @@ function main() {
   // The council meeting goes live on the minute it starts, and leaves when it ends, not up to 10 minutes later
   if (cm) for (const at of [cm.start, cm.end]) { const ms = at - Date.now() + 1500; if (ms > 0 && ms < 864e5) setTimeout(refreshNow, ms); }
   initOS({ defaultLayout: load("home_layout.json", { optional: true }) });
+  // The top bar's A–Z button opens the Index (Brad, Dec. 20, 2026: an Index for phone visitors to get around quickly).
+  document.getElementById("index-btn")?.addEventListener("click", (e) => { e.preventDefault(); openWindow("index", null, { via: "topbar" }); });
   if (cardMode()) return; // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
   openFromHash();

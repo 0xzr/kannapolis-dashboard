@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-592 sources.
+606 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -602,3 +602,17 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Community Improvement Commission member list, July 2026–June 2027](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Boards%20and%20Commissions/Documents/CIC%20member%20list%202026-27.pdf) | City of Kannapolis | PDF | Members' names, terms and term ends; meeting schedule and staff contact (addresses and contacts not used) |
 | [Planning & Zoning Commission agenda packet, Dec. 15, 2026 (minutes of Nov. 17, 2026)](https://kannapolisnc.portal.civicclerk.com/event/1647/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | The commission's members, chair and vice-chair, from the roll in its minutes (the City posts no member list) |
 | [Planning & Zoning Commission agenda packets, Aug. 18 and Sept. 15, 2026 (minutes of July 21 and Aug. 18)](https://kannapolisnc.portal.civicclerk.com/event/1679/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | Oaths of office: Puckett, Malit and Stein reappointed July 21, 2026; Erin Haynie, new, Aug. 18, 2026 |
+| [Dixie Cleaners (home page)](https://www.dixie-cleaners.com) | Dixie Cleaners | Web page | Hours, address, phones, email and the Request a Pickup link (the shop's SMRT customer portal, linked only: its robots.txt disallows robots) |
+| [Dixie Cleaners: About](https://www.dixie-cleaners.com/about) | Dixie Cleaners | Web page | Family owned since 1969 (Jeremy's grandparents Bill and Inez); the owner's welcome and photo |
+| [Dixie Cleaners: Services](https://www.dixie-cleaners.com/services) | Dixie Cleaners | Web page | Services, alterations fittings, military, first responder and ROTC discounts |
+| [Dixie Cleaners: Free pick-up and delivery route](https://www.dixie-cleaners.com/route) | Dixie Cleaners | Web page | The weekly route: pickup and delivery days, how it works, areas served |
+| [Dixie Cleaners: Wash, dry and fold](https://www.dixie-cleaners.com/laundry) | Dixie Cleaners | Web page | Wash and fold by the pound, 10-pound minimum |
+| [Dixie Cleaners: FAQ](https://www.dixie-cleaners.com/faq) | Dixie Cleaners | Web page | Two seamstresses, 118 years' combined experience |
+| [Dixie Cleaners: Community Partners](https://www.dixie-cleaners.com/communitypartners) | Dixie Cleaners | Web page | Community Partner program since 2024: 1Can, Trail Life Troop NC-0093, Flint's Fabulous 5K for Leashes of Valor |
+| [Dixie Cleaners: Dixie Dollars](https://www.dixie-cleaners.com/dixie-dollars) | Dixie Cleaners | Web page | The loyalty rewards program |
+| [Electric Power Monthly, Table 5.6.A: Average Price of Electricity to Ultimate Customers by End-Use Sector, by State](https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a) | U.S. Energy Information Administration | Web page | North Carolina residential price, cents per kWh (the EV charging card and the electric gallon equivalent), read daily |
+| [2026 Ford Mustang Mach-E](https://www.ford.com/suvs/mach-e/) | Ford | Web page | Select RWD: EPA-estimated 260 miles; standard-range usable battery capacity 73 kWh |
+| [2026 Nissan LEAF](https://www.nissanusa.com/vehicles/electric-cars/leaf.html) | Nissan | Web page | LEAF S+: 303 EPA-estimated miles; 75 kWh battery |
+| [Tesla Model Y (revision 1390791425)](https://en.wikipedia.org/w/index.php?oldid=1390791425) | Wikipedia | Web page | Long Range AWD: battery capacity 81 kWh, EPA range 327 miles (tesla.com refuses our reader) |
+| [Tesla Model 3 (revision 1387120576)](https://en.wikipedia.org/w/index.php?oldid=1387120576) | Wikipedia | Web page | Premium Rear-Wheel Drive: EPA range 363 miles, battery capacity 78.1 kWh (tesla.com refuses our reader) |
+| [Chevrolet Equinox EV (revision 1384553958)](https://en.wikipedia.org/w/index.php?oldid=1384553958) | Wikipedia | Web page | 2025 FWD: EPA range 326 miles, 85 kWh battery (chevrolet.com refuses our reader) |

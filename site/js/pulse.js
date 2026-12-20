@@ -670,7 +670,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, pickleball: 9, sundial: 8, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, pickleball: 9, sundial: 8, dixie: 9, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10, quarry: 10,
 };
 
@@ -698,6 +698,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 export const NEW_WIDGETS = {
   sundial: "2026-12-19",
   pickleball: "2026-12-19",
+  dixie: "2026-12-20",
   quarry: "2026-12-19",
   eatcakes: "2026-12-18",
   crossword: "2026-12-15",
@@ -746,7 +747,7 @@ export const STORIES = {
         // Marketing Monday (Brad, Dec. 7, 2026): every Monday local businesses lead Home, shops and places to eat and
         // drink together, a dozen of them taking turns week to week (Surcee always). Cyber Monday keeps its own list.
         1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
-          ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch",
+          ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch", "dixie",
             "bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
     // Weekends only: the Food & Drink tab's places, after Sights & Sounds (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
@@ -863,7 +864,7 @@ export const STORIES = {
   shopping: [
     { id: "fashion", name: "Fashion", blurb: "Three women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "lennon", "sweetest"], noSmall: true },
     { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, jewelry, cakes, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "falls", "eatcakes", "spicetea", "editions", "bktea"], noSmall: true },
-    { id: "around", name: "Around the Area", blurb: "In Midway, a market, a drive-thru and a candle studio, and a family farm a short drive away", ids: ["provisions", "girlgrind", "surcee", "cookcattle"], noSmall: true },
+    { id: "around", name: "Around the Area", blurb: "In Midway, a market, a drive-thru and a candle studio; a family farm a short drive away; and a dry cleaner on Jackson Park Road since 1969", ids: ["provisions", "girlgrind", "surcee", "cookcattle", "dixie"], noSmall: true },
     { id: "pickers", name: "Kannapolis Antiquing", blurb: "A vintage mall on Main Street, and Kannapolis finds for sale on eBay", ids: ["marketplace", "pickers"], big: ["marketplace", "pickers"], allLarge: true, fixed: true },
     { id: "merch", name: "Local Merch", blurb: "Shirts, hats and cups from Old Armor Beer Company and K-Town Connection, the Kannapolis brewery and podcast", ids: ["oldarmormerch", "ktownmerch"], big: ["oldarmormerch", "ktownmerch"], allLarge: true, fixed: true },
   ],
