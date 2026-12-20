@@ -5270,7 +5270,30 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cp-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
 .cp-hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px 22px; align-items: center; }
 .cp-hero .el-hero-actions { grid-column: 1 / -1; }
-.cp-hero > .cp-court { grid-column: 1 / -1; width: 100%; height: 56px; overflow-x: clip; } /* the window's hero card: the rally runs its full width */
+.cp-hero > .cp-court { grid-column: 1 / -1; width: 100%; height: 56px; overflow-x: clip; --half: min(50cqw - 8px, max(170px, 32cqw)); } /* the window's hero card: the court runs its full width, the players across about two-thirds of it (Brad, Dec. 20, 2026: first too far apart at the very ends, then too close at a fixed 340px on a wide screen) */
+/* the paddles stay a tile's width apart, centered (Brad, Dec. 20, 2026: "the paddles are just too far apart"); doubles: the
+   back pair at the ends, the front pair near the net, each paddle hitting once a 4.8-second rally (back L, back R, front L, front R) */
+.cp-court.dbl { --fx: calc(var(--half) * .45); }
+.cp-court.dbl .cp-end.l { left: calc(50cqw - var(--half) + 2px); right: auto; } .cp-court.dbl .cp-end.r { left: calc(50cqw + var(--half) - 14px); right: auto; }
+.cp-court.dbl .cp-end.l.f { left: calc(50cqw - var(--fx)); } .cp-court.dbl .cp-end.r.f { left: calc(50cqw + var(--fx) - 12px); }
+.cp-court.dbl .cp-pad { animation: cp-swing4 4.8s ease-in-out infinite; }
+.cp-court.dbl .cp-end.r:not(.f) .cp-pad { animation-delay: -3.6s; }
+.cp-court.dbl .cp-end.l.f .cp-pad { animation-delay: -2.4s; }
+.cp-court.dbl .cp-end.r.f .cp-pad { animation-delay: -1.2s; }
+.cp-court.dbl .cp-fly { animation: cp-x4 4.8s linear infinite; }
+@keyframes cp-swing4 { 0% { transform: rotate(28deg); } 5% { transform: rotate(-38deg); } 14%, 90% { transform: rotate(0); } 100% { transform: rotate(28deg); } }
+@keyframes cp-x4 {
+  0%, 100% { transform: translateX(calc(50cqw - var(--half) + 24px)); }
+  25% { transform: translateX(calc(50cqw + var(--half) - 33px)); }
+  50% { transform: translateX(calc(50cqw - var(--fx) + 22px)); }
+  75% { transform: translateX(calc(50cqw + var(--fx) - 31px)); } }
+/* each shot its own arc: highest over the net, landing past it (a far-court shot to the near partner crosses the net late;
+   the tile's one arc, peaking early, put that ball into the net: Brad, Dec. 20, 2026) */
+.cp-court.dbl .cp-ball { animation: cp-y4 4.8s infinite; }
+.cp-court.dbl .cp-shadow { animation: cp-sh4 4.8s infinite; }
+@keyframes cp-y4 { 0% { transform: translateY(-15px); animation-timing-function: ease-out; } 12.5% { transform: translateY(-36px); animation-timing-function: ease-in; } 20% { transform: translateY(0); animation-timing-function: ease-out; } 25% { transform: translateY(-15px); animation-timing-function: ease-out; } 43% { transform: translateY(-36px); animation-timing-function: ease-in; } 47.5% { transform: translateY(0); animation-timing-function: ease-out; } 50% { transform: translateY(-15px); animation-timing-function: ease-out; } 63.75% { transform: translateY(-36px); animation-timing-function: ease-in; } 70.5% { transform: translateY(0); animation-timing-function: ease-out; } 75% { transform: translateY(-15px); animation-timing-function: ease-out; } 81.5% { transform: translateY(-36px); animation-timing-function: ease-in; } 92.5% { transform: translateY(0); animation-timing-function: ease-out; } 100% { transform: translateY(-15px); } }
+@keyframes cp-sh4 { 0% { transform: scale(.7); opacity: .6; animation-timing-function: ease-out; } 12.5% { transform: scale(.4); opacity: .3; animation-timing-function: ease-in; } 20% { transform: scale(1); opacity: 1; animation-timing-function: ease-out; } 25% { transform: scale(.7); opacity: .6; animation-timing-function: ease-out; } 43% { transform: scale(.4); opacity: .3; animation-timing-function: ease-in; } 47.5% { transform: scale(1); opacity: 1; animation-timing-function: ease-out; } 50% { transform: scale(.7); opacity: .6; animation-timing-function: ease-out; } 63.75% { transform: scale(.4); opacity: .3; animation-timing-function: ease-in; } 70.5% { transform: scale(1); opacity: 1; animation-timing-function: ease-out; } 75% { transform: scale(.7); opacity: .6; animation-timing-function: ease-out; } 81.5% { transform: scale(.4); opacity: .3; animation-timing-function: ease-in; } 92.5% { transform: scale(1); opacity: 1; animation-timing-function: ease-out; } 100% { transform: scale(.7); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .cp-court.dbl .cp-fly, .cp-court.dbl .cp-pad, .cp-court.dbl .cp-ball, .cp-court.dbl .cp-shadow { animation: none; } }
 @media (max-width: 720px) { .cp-hero { grid-template-columns: minmax(0, 1fr); } }
 .cp-holiday { margin: 2px 0; font-size: 14px; color: var(--text-primary); }
 .cp-intro { font-size: 15px; margin: 4px 2px 12px; }
