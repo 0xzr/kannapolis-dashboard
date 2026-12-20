@@ -1,0 +1,11 @@
+# Every morning at 7:00, Kannapolis time: yesterday's visitors (most of the day is in Analytics by then; a late
+# straggler or two may not be).
+[Unit]
+Description=Daily 7:00: yesterday's analytics report for kannapolistalk.com
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
