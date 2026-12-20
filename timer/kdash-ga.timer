@@ -1,0 +1,10 @@
+# Mondays at 7:00, Kannapolis time (Brad, Dec. 18, 2026): last week (Monday through Sunday) is complete in Analytics by then; the daily report goes out at the same time.
+[Unit]
+Description=Mondays 7:00: weekly analytics report for kannapolistalk.com
+
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
