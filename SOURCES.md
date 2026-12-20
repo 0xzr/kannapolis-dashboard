@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-582 sources.
+584 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -458,6 +458,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Photo of co-owner Shannon pointing to the new downtown location, and the announcement of the move (provided to the dashboard, Dec. 5, 2026)](https://www.surceescents.com/about) | Surcee Scents | Image | Co-owner photo; the move to downtown Kannapolis on January 1, 2027 |
 | [Explore Cabarrus events (the county visitors bureau): Kannapolis listings](https://www.explorecabarrus.com/events/) | Cabarrus County Convention & Visitors Bureau (Explore Cabarrus) | Web page | Kannapolis events the City's calendar doesn't list, and non-game events at the ballpark: date, time, venue, admission, description (events sitemap and pages, read daily) |
 | [Parks & Recreation: Programs & Events](https://www.kannapolisnc.gov/parksprograms) | City of Kannapolis | Web page | Dated programs and adult day trips the events calendar doesn't list (date, register link, sold out), read on each events build |
+| [Parks & Recreation: Run Kannapolis race series](https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Run-Kannapolis) | City of Kannapolis | Web page | The year's 5K series: each race, its sponsor and date, and the series sign-up link, read on each events build |
+| [Run Kannapolis series on Race Roster (the sign-up the City links)](https://raceroster.com/series/2026/114536/run-kannapolis-2026) | Race Roster | Web page | Each race's full date, prices and whether sign-up is open; the next year's series page is followed from the City's link |
 | [Surcee Scents logo (the site's share image)](https://static.wixstatic.com/media/e95f57_37409fd239794d10891525a0d13a4b32~mv2.png) | Surcee Scents | PNG | Logo |
 | [Surcee Scents: Wholesale (custom scents for shops)](https://www.surceescents.com/wholesale) | Surcee Scents | Web page | That shops can have a custom scent of their own; link |
 | [Surcee Scents: Candle Care](https://www.surceescents.com/candle-care) | Surcee Scents | Web page | The vessel's shape (a curved glass hurricane), for the burning-candle drawing; link |

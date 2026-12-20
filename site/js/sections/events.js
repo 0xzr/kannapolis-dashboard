@@ -50,7 +50,7 @@ let filter = "all";
 export function renderEvents(data) {
   const root = document.getElementById("events-body");
   const all = upcomingEvents(data);
-  const cats = [["all", "All"], ["Events", "Community events"], ["Programs", "Programs"], ["Day Trips", "Day trips"], ["Meetings", "Public meetings"]];
+  const cats = [["all", "All"], ["Events", "Community events"], ["Programs", "Programs"], ["Day Trips", "Day trips"], ["Races", "Races"], ["Meetings", "Public meetings"]];
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Filter events" });
   const list = h("ul", { class: "ev-list", role: "list" });
 
@@ -72,8 +72,9 @@ export function renderEvents(data) {
             h("a", { href: e.url, target: "_blank", rel: "noopener" }, evTitle(e)),
             when ? h("span", { class: "mtg-badge soon" }, when) : null,
             e.sold_out ? h("span", { class: "ev-tag" }, "Sold out") : null,
+            e.signup && e.signup !== "Open" ? h("span", { class: "ev-tag" }, `Sign-up ${e.signup.toLowerCase()}`) : null,
             e.category === "Meetings" ? h("span", { class: "ev-tag" }, "Meeting") : null),
-          h("div", { class: "ev-meta" }, ...[e.category === "Day Trips" && !e.time ? null : fmtTime(e.time), place(e.location), e.admission && e.admission !== "See Website" ? e.admission : null].filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x])),
+          h("div", { class: "ev-meta" }, ...[(e.category === "Day Trips" || e.category === "Races") && !e.time ? null : fmtTime(e.time), place(e.location), e.sponsor ? `Sponsor: ${e.sponsor}` : null, e.admission && e.admission !== "See Website" ? e.admission : null].filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x])),
             e.source === "explore" ? h("span", { class: "ev-src" }, " · via Explore Cabarrus") : null,
             e.source === "parks" ? h("span", { class: "ev-src" }, " · via Parks & Recreation") : null),
           series ? h("div", { class: "ev-recur" },

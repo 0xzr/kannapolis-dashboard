@@ -203,6 +203,75 @@ def parks_programs(city: list[dict], today: dt.date) -> list[dict]:
     return out
 
 
+RUN = "https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Run-Kannapolis"
+RACE = re.compile(r"^(.+?)\s+-\s+(.+?)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})$")
+
+
+def roster(url: str) -> dict[str, dict]:
+    """A Race Roster series page (the sign-up the City links; robots.txt keeps bots off only sign-up and sign-in pages):
+    each race's name, full date, prices (5K, fun run...) and whether sign-up is open, keyed by ISO date."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    races = {}
+    for block in page.split('class="registration-fees__pricing-container"')[1:]:
+        name = re.search(r'<h4[^>]*>(.*?)(?:<span|</h4>)', block, re.S)
+        status = re.search(r'<span class="label[^"]*">(.*?)</span>', block.split("</h4>")[0], re.S)
+        when = re.search(r"Event date:</strong>\s*\w+,\s*(\w+ \d{1,2}, \d{4})", block)
+        if not (name and when):
+            continue
+        day = dt.datetime.strptime(when.group(1), "%B %d, %Y").date()
+        prices = [(_text(n), _text(v)) for n, v in re.findall(r"<h5[^>]*>(.*?)</h5>\s*<div[^>]*>(.*?)</div>", block, re.S)]
+        races[day.isoformat()] = {"name": _text(name.group(1)), "status": _text(status.group(1)) if status else "Open",
+                                  "prices": [f"{n} {v}" for n, v in prices if v.startswith("$")]}
+    return races
+
+
+def run_kannapolis(city: list[dict], today: dt.date) -> list[dict]:
+    """The Run Kannapolis 5K series (Brad, Dec. 19, 2026: "keep an eye out here for next years run events"), from its
+    City page (under a "<year> Run Kannapolis Series" heading, a table: "Name - Sponsor" in one cell, "Month Day" in the
+    next) and the Race Roster series page it links for sign-up (Brad: "they use this site also"), which adds each
+    race's year, prices and whether sign-up is open, and may list a race before the City page does. Upcoming races join
+    the calendar (`source: "parks"`, category "Races"); when the next year's series is posted, its races appear on the
+    next build. One the calendar already has is left to it."""
+    req = urllib.request.Request(RUN, headers={"User-Agent": UA})
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    head = re.search(r"(20\d\d)\s+Run Kannapolis Series", _text(page))
+    if not head:
+        log("events: Run Kannapolis page has no '<year> Run Kannapolis Series' line; its layout may have changed")
+        return []
+    year = int(head.group(1))
+    signup = re.search(r'href="(https://raceroster\.com/series/[^"]+|https?://(?:www\.)?runkannapolis\.com[^"]*)"', page)
+    link = html.unescape(signup.group(1)) if signup else RUN
+    found: dict[str, dict] = {}
+    for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
+        m = RACE.match(" ".join(_text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)))
+        if m:
+            day = dt.datetime.strptime(f"{m.group(3)} {m.group(4)} {year}", "%B %d %Y").date().isoformat()
+            found[day] = {"name": m.group(1).strip(), "sponsor": m.group(2).strip()}
+    rr = {}
+    if "raceroster.com/series/" in link:
+        try:
+            rr = roster(link)
+        except Exception as e:
+            log(f"events: Race Roster series page failed ({e}); the City page's races only")
+    for day, r in rr.items():
+        f = found.setdefault(day, {"name": r["name"], "sponsor": None})
+        f.update({"status": r["status"], "prices": r["prices"]})
+    out = []
+    for day, f in sorted(found.items()):
+        if dt.date.fromisoformat(day) < today:
+            continue
+        w = words(f["name"])
+        if any(day in c["dates"] and w and len(w & words(c["title"])) / min(len(w), len(words(c["title"])) or 1) >= 0.5 for c in city):
+            continue
+        out.append({"title": f"{f['name']} (Run Kannapolis)", "category": "Races", "location": None, "time": None, "duration_min": None,
+                    "start": f"{day}T00:00", "end": f"{day}T00:00", "dates": [day], "count": 1, "canceled": False, "url": link,
+                    "source": "parks", "sponsor": f.get("sponsor"), "admission": ", ".join(f.get("prices") or []) or None,
+                    "sold_out": False, "signup": f.get("status")})
+    log(f"events: Run Kannapolis {year} series ({len(found)} races, {len(rr)} on Race Roster), {len(out)} upcoming")
+    return out
+
+
 def main() -> None:
     occ = occurrences(fetch())
     if not occ:
@@ -259,6 +328,10 @@ def main() -> None:
     except Exception as e:  # the page is a bonus; the calendar still publishes
         log(f"events: Parks & Recreation programs page failed ({e}); left out this run")
         parks = []
+    try:
+        parks += run_kannapolis(events + parks, dt.date.today())
+    except Exception as e:
+        log(f"events: Run Kannapolis page failed ({e}); left out this run")
     events += parks
     events += explore_events(events)
     events.sort(key=lambda e: e["start"])
