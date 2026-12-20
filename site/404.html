@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page not found | Kannapolis Talk</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<script>
+// GitHub Pages shows this page for any address the site doesn't have. Before the site had its own domain it lived at
+// /kannapolis-dashboard/ (about 130 visits still came to that address through Dec. 2, 2026, and found GitHub's "Page
+// not found"): those go to the same place without the old prefix, keeping ?tab= and #widget (Brad, Dec. 16, 2026).
+(function () {
+  var old = /^\/kannapolis-dashboard(\/|$)/i;
+  if (old.test(location.pathname)) location.replace(location.pathname.replace(old, "/") + location.search + location.hash);
+})();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #141414; color: #eee;
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  p { margin: 0 0 20px; color: #bbb; }
+  a { display: inline-block; background: #2f6fde; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>That page isn't here</h1>
+  <p>The address may have changed. Everything is on Kannapolis Talk's home page.</p>
+  <a href="/">Go to Kannapolis Talk</a>
+</main>
+</body>
+</html>
