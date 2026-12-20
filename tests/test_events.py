@@ -43,7 +43,9 @@ def build(items, county_events=(), closures=()):
         path = Path(tmp)
         (path / "parks.json").write_text(json.dumps({"holiday": {"weather_closed": closures}}))
         (path / "explore.json").write_text(json.dumps({"events": county_events}))
-        with patch.multiple(events, MANUAL=path, OUT=path, fetch=lambda: rss(items)), \
+        # The Parks & Recreation and Run Kannapolis pages are live fetches; fixtures stay offline.
+        with patch.multiple(events, MANUAL=path, OUT=path, fetch=lambda: rss(items),
+                            parks_programs=lambda city, today: [], run_kannapolis=lambda city, today: []), \
                 patch.object(events, "write_json") as save:
             events.main()
         return save.call_args.args[1]
