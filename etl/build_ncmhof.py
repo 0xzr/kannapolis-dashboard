@@ -8,7 +8,8 @@ Read daily from the Hall's own site (its robots.txt allows all; its public WordP
     Apple track id, each confirmed as the inductee, not a same-name artist), in one lookup (the iTunes Search API);
   - the events calendar (/wp-json/tribe/events/v1/events) and the newest news posts (/wp-json/wp/v2/posts).
 Hand-kept in data/manual/ncmhof.json: each inductee's North Carolina place (from the Hall's bios), the 2024-2026
-classes the site doesn't list yet (from its announcements), and the visiting details.
+classes the site doesn't list yet (from its announcements), the visiting details, and birthdays (the Hall's bios, else
+Wikidata; "birthdays_source").
 """
 from __future__ import annotations
 
@@ -156,6 +157,16 @@ def main() -> None:
                 people.append({"name": a["name"], "slug": None, "year": a["year"], "url": a["url"], "photo": None, "blurb": None, "places": a["places"]})
         people.sort(key=lambda p: (-(p["year"] or 0), p["name"]))
         songs(people, info.get("apple", {}), old.get("inductees", []))  # hand-checked: name -> Apple track id
+        # Birthdays (Brad, Dec. 19, 2026), hand-kept: each person's date on their entry ("who" for one of a pair)
+        key = lambda n: " ".join(n.split()).lower()
+        by = {key(p["name"]): p for p in people}
+        for b in info.get("birthdays", []):
+            p = by.get(key(b["inductee"]))
+            if not p:
+                log(f"ncmhof: birthday for {b['inductee']}, who isn't on the Hall's list FAILED")
+                continue
+            p.setdefault("born", []).append({k: b[k] for k in ("who", "born", "source", "died", "died_source") if k in b})
+        out.pop("birthdays", None)
         out["inductees"] = people
         log(f"ncmhof: {len(people)} inductees ({sum(1 for p in people if p['places'])} with a North Carolina place), {len(pics)} photos")
     except Exception as e:  # noqa: BLE001

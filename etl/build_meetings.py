@@ -139,19 +139,23 @@ def main() -> None:
     meetings = [meeting(e) for e in events]
     prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
     prev = {m["id"]: m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
+    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Brad, Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
+        fid = re.search(r"fileId=(\d+)", (m["agenda"] or {}).get("url", ""))
+        if fid:
+            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}"
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
             continue
         try:
             m["agenda_items"] = agenda_items(m["id"])
-            fid = re.search(r"fileId=(\d+)", m["agenda"]["url"])
-            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}" if fid else m["meeting_url"]
+            m.setdefault("agenda_page", m["meeting_url"])
             m["speakers"] = any(re.search(r"speakers? from the floor|public comment", x["section"], re.I) for x in m["agenda_items"] or [])
             log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
                 f"{', speakers from the floor' if m['speakers'] else ''}")
         except Exception as e:  # the meeting still shows; the widget waits for its agenda (or keeps the last one read)
-            kept = {k: prev[m["id"]][k] for k in ("agenda_items", "agenda_page", "speakers") if k in prev.get(m["id"], {})}
+            # Fill only what this run lacks: the link to the current agenda file is already set above.
+            kept = {k: prev[m["id"]][k] for k in ("agenda_items", "agenda_page", "speakers") if k in prev.get(m["id"], {}) and k not in m}
             m.update(kept)
             log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e}){'; keeping the last' if kept else ''}")
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
