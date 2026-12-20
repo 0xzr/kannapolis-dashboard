@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-592 sources.
+600 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -602,3 +602,11 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Community Improvement Commission member list, July 2026–June 2027](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Boards%20and%20Commissions/Documents/CIC%20member%20list%202026-27.pdf) | City of Kannapolis | PDF | Members' names, terms and term ends; meeting schedule and staff contact (addresses and contacts not used) |
 | [Planning & Zoning Commission agenda packet, Dec. 15, 2026 (minutes of Nov. 17, 2026)](https://kannapolisnc.portal.civicclerk.com/event/1647/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | The commission's members, chair and vice-chair, from the roll in its minutes (the City posts no member list) |
 | [Planning & Zoning Commission agenda packets, Aug. 18 and Sept. 15, 2026 (minutes of July 21 and Aug. 18)](https://kannapolisnc.portal.civicclerk.com/event/1679/files) | City of Kannapolis (CivicClerk) | PDF agenda packet | Oaths of office: Puckett, Malit and Stein reappointed July 21, 2026; Erin Haynie, new, Aug. 18, 2026 |
+| [Dixie Cleaners (home page)](https://www.dixie-cleaners.com) | Dixie Cleaners | Web page | Hours, address, phones, email and the Request a Pickup link (the shop's SMRT customer portal, linked only: its robots.txt disallows robots) |
+| [Dixie Cleaners: About](https://www.dixie-cleaners.com/about) | Dixie Cleaners | Web page | Family owned since 1969 (Jeremy's grandparents Bill and Inez); the owner's welcome and photo |
+| [Dixie Cleaners: Services](https://www.dixie-cleaners.com/services) | Dixie Cleaners | Web page | Services, alterations fittings, military, first responder and ROTC discounts |
+| [Dixie Cleaners: Free pick-up and delivery route](https://www.dixie-cleaners.com/route) | Dixie Cleaners | Web page | The weekly route: pickup and delivery days, how it works, areas served |
+| [Dixie Cleaners: Wash, dry and fold](https://www.dixie-cleaners.com/laundry) | Dixie Cleaners | Web page | Wash and fold by the pound, 10-pound minimum |
+| [Dixie Cleaners: FAQ](https://www.dixie-cleaners.com/faq) | Dixie Cleaners | Web page | Two seamstresses, 118 years' combined experience |
+| [Dixie Cleaners: Community Partners](https://www.dixie-cleaners.com/communitypartners) | Dixie Cleaners | Web page | Community Partner program since 2024: 1Can, Trail Life Troop NC-0093, Flint's Fabulous 5K for Leashes of Valor |
+| [Dixie Cleaners: Dixie Dollars](https://www.dixie-cleaners.com/dixie-dollars) | Dixie Cleaners | Web page | The loyalty rewards program |

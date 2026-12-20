@@ -63,6 +63,7 @@ import { bkTile } from "./sections/bktea.js";
 import { teaTile } from "./sections/southerntea.js";
 import { putthausTile } from "./sections/putthaus.js";
 import { pickleballTile } from "./sections/pickleball.js";
+import { dixieTile } from "./sections/dixie.js";
 import { sundialTile } from "./sections/sundial.js";
 import { foxfireTile } from "./sections/foxfire.js";
 import { skatelandTile } from "./sections/skateland.js";
@@ -646,6 +647,7 @@ export function tileDefs(data, COLORS) {
     data.skateland && { id: "skateland", opens: "skateland", size: "l", label: "Skateland", build: (size) => skatelandTile(data.skateland, size, head) },
     data.foxfire && { id: "foxfire", opens: "foxfire", size: "l", label: "Foxfire Lanes", build: (size) => foxfireTile(data.foxfire, data.kcs, size, head) },
     data.sundial && { id: "sundial", opens: "sundial", size: "m", label: "Kannapolis Time", build: (size) => sundialTile(data.sundial, size) },
+    data.dixie && { id: "dixie", opens: "dixie", size: "m", label: "Dixie Cleaners", build: (size) => dixieTile(data.dixie, size, head) },
     data.pickleball && { id: "pickleball", opens: "pickleball", size: "l", label: "Carolina Pickleball Club", build: (size) => pickleballTile(data.pickleball, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
     data.douglas && { id: "douglas", opens: "douglas", size: "l", label: "Douglas Vineyards", build: (size) => douglasTile(data.douglas, size, head) },
