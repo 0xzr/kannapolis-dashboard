@@ -89,7 +89,7 @@ export function pzLine(meetings, { compact = false } = {}) {
 function pzCard(meetings) {
   const { next, past } = pzMeetings(meetings);
   if (!next && !past.length) return null;
-  const doc = (m) => m.agenda?.url ? h("a", { href: m.agenda.url, target: "_blank", rel: "noopener" }, `${m.agenda.type || "Agenda"} ↗`) : null;
+  const doc = (m) => m.agenda?.url ? h("a", { href: m.agenda_page || m.meeting_url, target: "_blank", rel: "noopener" }, `${m.agenda.type || "Agenda"} ↗`) : null;
   return h("section", { class: "card dv-pz" }, h("h3", {}, "Planning & Zoning Commission"),
     h("p", { class: "tile-meta" }, "Development cases (rezonings, site plans, subdivisions) go to the Planning & Zoning Commission, and many then to City Council, at public hearings anyone can speak at."),
     next ? h("div", { class: "dv-pz-next" }, h("div", { class: "bb-next-label" }, "Next meeting"), h("b", {}, whenText(next)),
