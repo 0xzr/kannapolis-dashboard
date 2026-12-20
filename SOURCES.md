@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-579 sources.
+584 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -457,6 +457,9 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Surcee Scents: Appointments (the studio's business location)](https://www.surceescents.com/appointments) | Surcee Scents | Web page | The studio's address, 818 South Main Street, Kannapolis; booking |
 | [Photo of co-owner Shannon pointing to the new downtown location, and the announcement of the move (provided to the dashboard, Dec. 5, 2026)](https://www.surceescents.com/about) | Surcee Scents | Image | Co-owner photo; the move to downtown Kannapolis on January 1, 2027 |
 | [Explore Cabarrus events (the county visitors bureau): Kannapolis listings](https://www.explorecabarrus.com/events/) | Cabarrus County Convention & Visitors Bureau (Explore Cabarrus) | Web page | Kannapolis events the City's calendar doesn't list, and non-game events at the ballpark: date, time, venue, admission, description (events sitemap and pages, read daily) |
+| [Parks & Recreation: Programs & Events](https://www.kannapolisnc.gov/parksprograms) | City of Kannapolis | Web page | Dated programs and adult day trips the events calendar doesn't list (date, register link, sold out), read on each events build |
+| [Parks & Recreation: Run Kannapolis race series](https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Run-Kannapolis) | City of Kannapolis | Web page | The year's 5K series: each race, its sponsor and date, and the series sign-up link, read on each events build |
+| [Run Kannapolis series on Race Roster (the sign-up the City links)](https://raceroster.com/series/2026/114536/run-kannapolis-2026) | Race Roster | Web page | Each race's full date, prices and whether sign-up is open; the next year's series page is followed from the City's link |
 | [Surcee Scents logo (the site's share image)](https://static.wixstatic.com/media/e95f57_37409fd239794d10891525a0d13a4b32~mv2.png) | Surcee Scents | PNG | Logo |
 | [Surcee Scents: Wholesale (custom scents for shops)](https://www.surceescents.com/wholesale) | Surcee Scents | Web page | That shops can have a custom scent of their own; link |
 | [Surcee Scents: Candle Care](https://www.surceescents.com/candle-care) | Surcee Scents | Web page | The vessel's shape (a curved glass hurricane), for the burning-candle drawing; link |
@@ -586,6 +589,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Carolina Pickleball Club: Junior Pickleball](https://carolinapickleball.net/programs/juniors) | Carolina Pickleball Club | Web page | Junior Academy, after-school groups, junior events |
 | [Carolina Pickleball Club: Book an Event](https://carolinapickleball.net/events) | Carolina Pickleball Club | Web page | Groups, parties and facility rentals |
 | [Carolina Pickleball Club: Brand Kit 2.0](https://carolinapickleball.net/brand-kit) | Carolina Pickleball Club | Web page | Logo (used as the kit allows, pointing people to the club) |
-| [Kannapolis dedicating new Veterans Park, memorial Monday (May 26, 2013)](https://www.salisburypost.com/?p=63097) | Salisbury Post | News article | The park closed in spring 2012 for a new memorial and the renovation of the existing sundial, pavilion and walkways ($2.4 million) |
+| [Kannapolis dedicating new Veterans Park, memorial Monday (May 26, 2013)](https://www.salisburypost.com/?p=63097) | Salisbury Post | News article | The park closed in spring 2012 for a new memorial and the renovation of the existing sundial, pavilion and walkways ($2.4 million); built in 1906 by Cannon Mills, it was originally Town Park |
 | [Thousands celebrate Memorial Day at Veterans Park reopening (May 28, 2013)](https://www.salisburypost.com/?p=63210) | Salisbury Post | News article | The park's reopening on Memorial Day 2013 |
 | [Veterans Park (project page)](https://www.benesch.com/?p=4415) | Benesch | Web page | 'Restoring a very popular park pavilion, historic sundial, and streetscapes' |
+| [CT Communications, Form S-8 POS (Aug. 31, 2007): the merger with Windstream took effect Aug. 31, 2007](https://www.sec.gov/Archives/edgar/data/23259/000119312507193863/ds8pos.htm) | CT Communications via SEC EDGAR | Regulatory filing | Windstream took over CT Communications (listed at the SEC under its former name, Concord Telephone Co) on Aug. 31, 2007, so the old Concord Telephone lines, the call-for-the-time number among them, are Windstream's |
+| [Telephone Directory for Kannapolis, China Grove, Landis N.C. (1965)](https://archive.org/details/telephonedirecto1965conc) | The Concord Telephone Company (Cabarrus County Public Library via NC Digital Heritage Center; Internet Archive) | Historical directory | Lists 'Time of Day Service, Kannapolis 933-1181' (also in the 1964 book), the number on the Kannapolis Time window's call button |
