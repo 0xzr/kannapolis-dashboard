@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-579 sources.
+581 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -589,3 +589,5 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Kannapolis dedicating new Veterans Park, memorial Monday (May 26, 2013)](https://www.salisburypost.com/?p=63097) | Salisbury Post | News article | The park closed in spring 2012 for a new memorial and the renovation of the existing sundial, pavilion and walkways ($2.4 million) |
 | [Thousands celebrate Memorial Day at Veterans Park reopening (May 28, 2013)](https://www.salisburypost.com/?p=63210) | Salisbury Post | News article | The park's reopening on Memorial Day 2013 |
 | [Veterans Park (project page)](https://www.benesch.com/?p=4415) | Benesch | Web page | 'Restoring a very popular park pavilion, historic sundial, and streetscapes' |
+| [CT Communications, Form S-8 POS (Aug. 31, 2007): the merger with Windstream took effect Aug. 31, 2007](https://www.sec.gov/Archives/edgar/data/23259/000119312507193863/ds8pos.htm) | CT Communications via SEC EDGAR | Regulatory filing | Windstream took over CT Communications (listed at the SEC under its former name, Concord Telephone Co) on Aug. 31, 2007, so the old Concord Telephone lines, the call-for-the-time number among them, are Windstream's |
+| [Telephone Directory for Kannapolis, China Grove, Landis N.C. (1965)](https://archive.org/details/telephonedirecto1965conc) | The Concord Telephone Company (Cabarrus County Public Library via NC Digital Heritage Center; Internet Archive) | Historical directory | Lists 'Time of Day Service, Kannapolis 933-1181' (also in the 1964 book), the number on the Kannapolis Time window's call button |

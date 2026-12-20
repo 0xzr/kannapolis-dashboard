@@ -5341,3 +5341,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sd-name { font-family: "Trajan Pro", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 600; fill: #55524d; }
 .sd-name-lit { fill: rgb(255 255 255 / .7); }
 .sd-name-rule { stroke: #6f6a61; stroke-width: .6; }
+/* the classic call-for-the-time line, as a big tap target */
+.sd-call { display: inline-flex; align-items: center; gap: 2px 8px; flex-wrap: wrap; margin: 10px 0 4px; padding: 11px 16px; border-radius: 12px; background: #b08a4a; color: #1b160e; font-weight: 700; text-decoration: none; min-height: 44px; }
+.sd-call span { font-variant-numeric: tabular-nums; font-weight: 600; }
+.sd-call:hover, .sd-call:focus-visible { background: #c39b57; }
