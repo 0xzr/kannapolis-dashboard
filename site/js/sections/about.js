@@ -39,6 +39,7 @@ export function datasets(D) {
     ["Kannapolis Quarry (a one-time story)", "quarry", D.quarry, "Written once, Dec. 19, 2026", null],
     ["Old Armor events calendar", "oldarmor", D.made, DAILY, 2],
     ["Skateland sessions & prices", "skateland", D.skateland, DAILY, 2],
+    ["Carolina Pickleball Club sessions", "pickleball", D.pickleball, DAILY, 2],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],
     ["B&K Tea Cafe menu", "bktea", D.bktea, "Machine-parsed", null],
     ["Putthaus rates & hours", "putthaus", D.putthaus, "Machine-parsed", null],
