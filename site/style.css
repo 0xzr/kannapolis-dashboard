@@ -5270,6 +5270,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cp-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
 .cp-hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px 22px; align-items: center; }
 .cp-hero .el-hero-actions { grid-column: 1 / -1; }
+.cp-hero > .cp-court { grid-column: 1 / -1; width: 100%; height: 56px; overflow-x: clip; } /* the window's hero card: the rally runs its full width */
 @media (max-width: 720px) { .cp-hero { grid-template-columns: minmax(0, 1fr); } }
 .cp-holiday { margin: 2px 0; font-size: 14px; color: var(--text-primary); }
 .cp-intro { font-size: 15px; margin: 4px 2px 12px; }
@@ -5407,6 +5408,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 @keyframes dx-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .dx-belt, .dx-chain, .dx-g { animation: none; } }
 .dx-services { margin: 10px 0 14px; }
+.dx-hero > .dx-conv { grid-column: 1 / -1; margin: 0 -20px -20px; border-radius: 0 0 var(--radius) var(--radius); } /* the window's hero card: flush to its foot */
 body.card-mode .dx-pic { height: 150px; margin-top: 34px; }
 body.card-mode .dx-now .tile-meta { font-size: 1.05rem; }
 body.card-mode .dx-logo.in-tile { width: 120px; height: 70px; }

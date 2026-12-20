@@ -80,7 +80,8 @@ export function renderPickleball(P) {
       h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, P.kind), status(P, "big"),
         holidays() ? h("p", { class: "cp-holiday" }, "🎄 ", P.holiday_note) : null,
         h("p", { class: "tile-meta" }, ext(P.map, `${P.address} ↗`), " · ", h("a", { href: tel(P.phone) }, `☎ ${P.phone}`))),
-      h("div", { class: "el-hero-actions" }, bookBtn(P), ext(P.programs_url, "Find a game ↗", "pill-btn"), ext(P.map, "Directions ↗", "pill-btn"))),
+      h("div", { class: "el-hero-actions" }, bookBtn(P), ext(P.programs_url, "Find a game ↗", "pill-btn"), ext(P.map, "Directions ↗", "pill-btn")),
+      court()), // the tile's rally plays along the foot of the window's hero too (Brad, Dec. 20, 2026)
     h("p", { class: "cp-intro" }, P.welcome, " ", P.no_membership),
     h("div", { class: "cp-photos" }, P.photos.slice(0, 3).map((p) => pic(p))),
     h("section", { class: "card" }, h("h3", {}, "Coming up"),

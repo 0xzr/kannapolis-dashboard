@@ -87,7 +87,8 @@ export function renderDixie(D) {
         h("p", { class: "tile-meta" }, "Opens Dixie's own customer site, where you register for pickup."),
         h("p", { class: "el-links" }, h("a", { href: D.map, target: "_blank", rel: "noopener" }, D.address), " · Store ",
           h("a", { href: tel(D.phone) }, D.phone), " · Route ", h("a", { href: tel(D.route_phone) }, D.route_phone), " · ",
-          h("a", { href: `mailto:${D.email}` }, D.email)))),
+          h("a", { href: `mailto:${D.email}` }, D.email))),
+      rail()), // the tile's conveyor runs along the foot of the window's hero too (Brad, Dec. 20, 2026)
     pic(D.photos.store, "dx-wide"),
     h("div", { class: "el-two" },
       h("section", { class: "card" }, h("h3", {}, "Free pickup and delivery"),
