@@ -1,6 +1,11 @@
 {
-  "_source": "Machine-parsed from the City's Drought Guidance page (kannapolisnc.gov/drought: the four levels and their measures, phone 704-920-4444, past rules) and its Drought Guidance FAQ, the City's November 3, 2026 news release on Level 1 voluntary conservation, the U.S. Drought Monitor's category definitions, and the NC Drought Management Advisory Council. Checked against the sources on November 29, 2026: the level names (Level 1 Voluntary, 2 Mandatory, 3 Enhanced, 4 Emergency Water Conservation Measures) and the phone confirmed on the Drought Guidance page. The current level and county drought numbers are read automatically.",
+  "_source": "Machine-parsed from the City's Drought Guidance page (kannapolisnc.gov/drought: the four levels and their measures, phone 704-920-4444, past rules) and its Drought Guidance FAQ, the City's November 3, 2026 news release on Level 1 voluntary conservation, the U.S. Drought Monitor's category definitions, and the NC Drought Management Advisory Council. Checked against the sources on November 29, 2026: the level names (Level 1 Voluntary, 2 Mandatory, 3 Enhanced, 4 Emergency Water Conservation Measures) and the phone confirmed on the Drought Guidance page. The current level and county drought numbers are read automatically. Level 0 (no restrictions): the City lifted all drought-related water restrictions effective December 18, 2026, per its Drought Guidance page that day (\"water customers may resume normal water use\"; \"customers are encouraged to continue using water wisely and conserve whenever possible\").",
   "levels": {
+    "0": {
+      "name": "No Water Restrictions",
+      "goal": "Normal water use: customers may resume normal water use, and the City asks everyone to keep using water wisely",
+      "mandatory": false
+    },
     "1": {
       "name": "Voluntary Water Conservation",
       "goal": "Cut system-wide water use 3–5%",

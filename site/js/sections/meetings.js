@@ -59,8 +59,8 @@ function meetingItem(m, now, color) {
   const rel = !past && relative(start, now);
   const links = [];
   if (m.agenda) {
-    links.push(h("a", { class: "mtg-link primary", href: m.agenda.url, target: "_blank", rel: "noopener",
-      "aria-label": `${m.agenda.type} for ${m.title} on ${fmtDay(start)} (PDF, opens in new tab)` }, `📄 ${m.agenda.type}`));
+    links.push(h("a", { class: "mtg-link primary", href: m.agenda_page || m.meeting_url, target: "_blank", rel: "noopener",
+      "aria-label": `${m.agenda.type} for ${m.title} on ${fmtDay(start)}, on CivicClerk (opens in new tab)` }, `📄 ${m.agenda.type}`));
   } else if (!m.canceled) {
     links.push(h("span", { class: "mtg-pending" }, past ? "No agenda posted" : "Agenda not posted yet"));
   }
@@ -91,7 +91,7 @@ function meetingItem(m, now, color) {
 let viewMonth = null;   // first-of-month Date shown in the calendar
 let selectedDay = null; // "YYYY-MM-DD" or null for the upcoming list
 
-export function renderMeetings(data) {
+export function renderMeetings(data, boards) {
   const root = document.getElementById("meetings-body");
   const t = tokens();
   const now = new Date();
@@ -160,5 +160,52 @@ export function renderMeetings(data) {
     h("div", { class: "mtg-layout" }, calWrap, listWrap),
     h("p", { class: "note" }, "From the City's ",
       h("a", { href: data.source, target: "_blank", rel: "noopener" }, "CivicClerk meeting portal"),
-      `. Agendas are usually posted a few days before each meeting. Updated ${data.generated}.`));
+      `. Agendas are usually posted a few days before each meeting. Updated ${data.generated}.`),
+    boards ? boardsSection(boards, all, now) : null);
+}
+
+/** For a board on CivicClerk: its next meeting (or, until one is posted, its latest), with the agenda packet. */
+function civicLine(ms, now) {
+  const next = ms.find((m) => m._d >= now), last = [...ms].reverse().find((m) => m._d < now), m = next || last;
+  if (!m) return null;
+  const when = fmtDay(m._d, { weekday: "short", month: "short", day: "numeric" }) + ", " + m._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return h("p", { class: "cb-next" }, h("b", {}, next ? "Next meeting: " : "Latest meeting: "), when,
+    m.agenda ? [" · ", h("a", { href: m.agenda_page || m.meeting_url, target: "_blank", rel: "noopener" }, `${m.agenda.type} ↗`)] : null,
+    m.minutes ? [" · ", h("a", { href: m.minutes.url, target: "_blank", rel: "noopener" }, "Minutes ↗")] : null,
+    next ? null : h("span", { class: "tile-meta" }, " (the next agenda appears on the calendar above once posted)"));
+}
+
+const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
+const ORD = ["", "1st", "2nd", "3rd", "4th", "5th"];
+const yearOf = (iso) => iso.slice(0, 4);
+
+/** The City's appointed boards and commissions (data/manual/cityboards.json, Brad, Dec. 19, 2026): what each does, when
+ *  it meets, and its members' names and terms. Members' home addresses, phones and emails, on the City's lists, are
+ *  left out on purpose; the City Clerk takes questions. */
+function boardsSection(B, meetings, now) {
+  return h("section", { class: "cb", "aria-labelledby": "cb-h" },
+    h("h3", { id: "cb-h" }, "Boards & Commissions"),
+    h("p", {}, B.intro),
+    h("p", { class: "cb-actions" }, ext(B.apply, "Apply to serve ↗"), " · ", `${B.clerk.title}: `,
+      h("a", { href: tel(B.clerk.phone) }, B.clerk.phone), " · ", h("a", { href: `mailto:${B.clerk.email}` }, B.clerk.email)),
+    h("div", { class: "cb-grid" }, B.boards.map((b) => h("article", { class: "card cb-board", id: `cb-${b.id}` },
+      h("h4", {}, b.name),
+      h("p", {}, b.does),
+      h("dl", { class: "cb-facts" },
+        b.meets ? [h("dt", {}, "Meets"), h("dd", {}, b.meets)] : null,
+        h("dt", {}, "Size"), h("dd", {}, b.size),
+        b.staff ? [h("dt", {}, "Staff"), h("dd", {}, b.staff)] : null),
+      b.civicclerk ? civicLine(meetings.filter((m) => m.category === b.civicclerk && !m.canceled), now) : null,
+      b.members
+        ? [h("div", { class: "bb-next-label" }, `Members, ${b.list_year}`),
+           b.list_changed ? h("p", { class: "tile-meta" }, "The City has posted a new member list; this one may be out of date. ", ext(b.list, "See the City's list ↗")) : null,
+           h("ul", { class: "cb-members", role: "list" }, b.members.map((m) => h("li", {},
+             h("span", {}, m.name, m.role ? h("em", {}, `, ${m.role}`) : null, m.alternate ? h("em", {}, " (alternate)") : null),
+             m.term ? h("small", {}, `${ORD[m.term] || `${m.term}th`} term, to June ${yearOf(m.term_expires)}`) : m.note ? h("small", {}, m.note) : null))),
+           b.members_from ? h("p", { class: "tile-meta" }, b.members_from.note, " ",
+             b.members_from.sources.flatMap((x, i) => [i ? " · " : "", ext(x.url, `${x.label} ↗`)])) : null]
+        : h("p", { class: "tile-meta" }, b.members_note),
+      h("p", { class: "tile-meta" }, b.list ? ext(b.list, "City's member list ↗") : null, b.list && b.page ? " · " : null, b.page ? ext(b.page, "Board page ↗") : null)))),
+    h("p", { class: "note" }, "From the City's ", ext(B.page, "Boards & Commissions"), " page and the member lists it links; Planning & Zoning and Board of Adjustment meetings and agendas from CivicClerk, on the calendar above. Names and terms only; for contact, call or write the City Clerk."));
 }
