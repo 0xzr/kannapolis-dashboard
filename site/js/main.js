@@ -25,6 +25,8 @@ import { renderProvisions } from "./sections/provisions.js";
 import { renderBk } from "./sections/bktea.js";
 import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
+import { renderPickleball } from "./sections/pickleball.js";
+import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
 import { renderRomanda } from "./sections/romanda.js";
@@ -33,8 +35,10 @@ import { renderClinton } from "./sections/clinton.js";
 import { renderNcmhof } from "./sections/ncmhof.js";
 import { renderCrossword, shownPuzzle } from "./sections/crossword.js";
 import { renderSlide, shownSlide } from "./sections/slide.js";
+import { renderQuarry } from "./sections/quarry.js";
 import { oldArmor, renderOldArmor } from "./sections/oldarmor.js";
 import { renderGirlGrind } from "./sections/girlgrind.js";
+import { renderEatCakes } from "./sections/eatcakes.js";
 import { renderVv } from "./sections/venividivici.js";
 import { renderDouglas } from "./sections/douglas.js";
 import { renderGaelic } from "./sections/gaelic.js";
@@ -128,12 +132,12 @@ function main() {
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
-    swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), made: load("made.json", { optional: true }),
-    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
+    swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), eatcakes: load("eatcakes.json", { optional: true }), made: load("made.json", { optional: true }),
+    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), quarry: load("quarry.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), sundial: load("sundial.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -204,6 +208,7 @@ function main() {
   if (D.stocks?.companies?.length) win("stocks", { title: "KANDEX", icon: "growth", color: "var(--icon-3)", render: () => renderStocks(D.stocks) });
   if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads) });
   if (D.gaelicalley) win("gaelicalley", { title: "Gaelic Alley Irish Pub", icon: "mug", color: D.gaelicalley.color, render: () => renderGaelic(D.gaelicalley) });
+  if (D.eatcakes) win("eatcakes", { title: "Eat Cakes Bakery", icon: "cake", color: D.eatcakes.color, render: () => renderEatCakes(D.eatcakes) });
   if (D.girlgrind) win("girlgrind", { title: "Girl Grind Beverage Co.", icon: "cup", color: D.girlgrind.color, render: () => renderGirlGrind(D.girlgrind) });
   if (D.douglas) win("douglas", { title: "Douglas Vineyards", icon: "wine", color: D.douglas.color, render: () => renderDouglas(D.douglas) });
   if (D.venividivici) win("venividivici", { title: "Veni Vidi Vici Cafe", icon: "cup", color: D.venividivici.color, render: () => renderVv(D.venividivici) });
@@ -223,10 +228,13 @@ function main() {
     part: (slug) => { slPick = slug; refreshWindow("slide"); },
     sharing: () => { const p = shownSlide(); return p && { id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}` }; },
     shares: D.slide.puzzles.map((p) => ({ id: `slide/${p.slug}`, title: `${p.title} · ${D.slide.name}`, query: `puzzle=${p.slug}`, description: p.share || p.about, alt: `${p.title}, a Kannapolis Slide Puzzle (photo: ${p.photographer}), on Kannapolis Talk` })) });
+  if (D.quarry?.wave) win("quarry", { title: D.quarry.name, icon: "quake", color: D.quarry.color, render: () => renderQuarry(D.quarry) });
   if (D.ncmhof?.inductees?.length) win("ncmhof", { title: "NC Music Hall of Fame", icon: "trophy", color: D.ncmhof.color, render: () => renderNcmhof(D.ncmhof) });
   if (D.romanda?.galleries?.length) win("romanda", { title: "RomanDA Photography", icon: "camera", color: D.romanda.color, render: () => renderRomanda(D.romanda) });
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
+  if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
+  if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
   if (D.bktea) win("bktea", { title: "B&K Tea Cafe", icon: "cup", color: D.bktea.color, render: () => renderBk(D.bktea) });

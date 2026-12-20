@@ -19,6 +19,7 @@ import build_clinton
 import build_ncmhof
 import build_crossword
 import build_slide
+import build_quarry
 import build_events
 import build_explore
 import build_fire
@@ -68,10 +69,13 @@ import build_frontpage
 import build_notices
 import build_flights
 import build_food
+import build_pickleball
+import build_sundial
 import build_gas
 import build_homeless
 import build_roads
 import build_development
+import build_eatcakes
 import build_stocks
 import build_water
 import build_weather
@@ -106,6 +110,7 @@ STEPS = [
     ("marlowe", build_marlowe.main),  # Kameron Marlowe: Apple's public catalog and his YouTube feed
     ("clinton", build_clinton.main),  # George Clinton: Apple's public catalog and his YouTube feed
     ("crossword", build_crossword.main),
+    ("quarry", build_quarry.main),  # Kannapolis Quarry: a hand-kept story (data/manual/quarry.json) with the Gilead seismometer's recordings
     ("slide", build_slide.main),  # Kannapolis Slide Puzzle: hand-kept photos (data/manual/slide.json), checked and written newest first  # Kannapolis Crossword: hand-kept puzzles (data/manual/crossword.json), the grids laid out here
     ("ncmhof", build_ncmhof.main),  # NC Music Hall of Fame: the Hall's own site (its WordPress API and year pages)
     ("romanda", build_romanda.main),  # RomanDA Photography: David's portfolio galleries (Zenfolio's public API)
@@ -116,10 +121,13 @@ STEPS = [
     ("transit", build_transit.main),
     ("flights", build_flights.main),  # needs a kannapolis-travel checkout (.kannapolis-travel)
     ("gas", build_gas.main),  # needs py-gasbuddy (the "Refresh gas" workflow); without it, last prices are kept
+    ("pickleball", build_pickleball.main),  # the club's posted sessions, from its program pages
+    ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
     ("roads", build_roads.main),
     ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
     ("gaelicalley", build_gaelicalley.main),
     ("shops", build_shops.main),
+    ("eatcakes", build_eatcakes.main),  # Eat Cakes Bakery: its Bakesy page, read in a browser (Playwright: the "Refresh jobs" workflow)
     ("provisions", build_provisions.main),  # Provisions on Main: events and deli menu  # Shopping tab: Elle's Tique, Sweetest Beginnings
     ("incidents", build_incidents.main),  # needs DRIVENC_API_KEY; the Deploy workflow runs it at every build
     ("pickers", build_pickers.main),  # needs EBAY_CLIENT_ID/SECRET; the Deploy workflow runs it when its last copy is 30+ minutes old
@@ -155,7 +163,7 @@ STEPS = [
 # Steps with workflows of their own, left out of "everything" (no steps named): gas needs py-gasbuddy (Refresh gas),
 # incidents needs DRIVENC_API_KEY (Deploy, every build). Run in Refresh data's Monday "everything" run, they could only
 # fail and post a false alarm to the Harvester problems issue (Dec. 14, 2026). Named, they still run.
-OWN_WORKFLOW = {"gas", "incidents"}
+OWN_WORKFLOW = {"gas", "incidents", "eatcakes"}
 
 
 def main(only: list[str]) -> int:

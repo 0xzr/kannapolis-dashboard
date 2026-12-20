@@ -73,7 +73,7 @@ let filter = "all";
 export function renderEvents(data) {
   const root = document.getElementById("events-body");
   const all = upcomingEvents(data);
-  const cats = [["all", "All"], ["Events", "Community events"], ["Meetings", "Public meetings"]];
+  const cats = [["all", "All"], ["Events", "Community events"], ["Programs", "Programs"], ["Day Trips", "Day trips"], ["Races", "Races"], ["Meetings", "Public meetings"]];
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Filter events" });
   const list = h("ul", { class: "ev-list", role: "list" });
 
@@ -94,9 +94,12 @@ export function renderEvents(data) {
           h("div", { class: "ev-title" },
             h("a", { href: e.url, target: "_blank", rel: "noopener" }, evTitle(e)),
             when ? h("span", { class: "mtg-badge soon" }, when) : null,
+            e.sold_out ? h("span", { class: "ev-tag" }, "Sold out") : null,
+            e.signup && e.signup !== "Open" ? h("span", { class: "ev-tag" }, `Sign-up ${e.signup.toLowerCase()}`) : null,
             e.category === "Meetings" ? h("span", { class: "ev-tag" }, "Meeting") : null),
-          h("div", { class: "ev-meta" }, ...[fmtTime(e.time), place(e.location), e.admission && e.admission !== "See Website" ? e.admission : null].filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x])),
-            e.source === "explore" ? h("span", { class: "ev-src" }, " · via Explore Cabarrus") : null),
+          h("div", { class: "ev-meta" }, ...[(e.category === "Day Trips" || e.category === "Races") && !e.time ? null : fmtTime(e.time), place(e.location), e.sponsor ? `Sponsor: ${e.sponsor}` : null, e.admission && e.admission !== "See Website" ? e.admission : null].filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x])),
+            e.source === "explore" ? h("span", { class: "ev-src" }, " · via Explore Cabarrus") : null,
+            e.source === "parks" ? h("span", { class: "ev-src" }, " · via Parks & Recreation") : null),
           series ? h("div", { class: "ev-recur" },
             h("span", { class: "ev-count" }, `${e.count} dates`), e.recurrence,
             e._onNow ? ` · ${e._left} left` : "") : null));
@@ -110,6 +113,7 @@ export function renderEvents(data) {
       "From the City's official ",
       h("a", { href: data.calendar, target: "_blank", rel: "noopener" }, "events calendar"),
       ` (${data.feed_items} listings, with repeats merged)`,
+      data.programs_count ? [", the dated programs and day trips on Parks & Recreation's ", h("a", { href: data.programs, target: "_blank", rel: "noopener" }, "Programs & Events"), " page"] : null,
       data.explore_count ? [", plus ", String(data.explore_count), " Kannapolis events from ", h("a", { href: data.explore, target: "_blank", rel: "noopener" }, "Explore Cabarrus"),
         ", the county's visitors bureau (one the City also lists is shown once)"] : null,
       `. For agendas, open the `,
