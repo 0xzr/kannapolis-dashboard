@@ -328,29 +328,41 @@ function guideRows(now) {
   });
   const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
+  // each promo goes somewhere when tapped: its channel, or the very video it names (from its start)
+  const P = (text, c, it) => text && c && { text, ch: c.id, k: it ? `${it.host}:${it.id}` : "" };
   const promos = [
-    council && `Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`,
-    kt?.loop[0] && `New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`,
-    earn?.loop.length && `Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`,
-    mus?.loop.length && `Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`,
-    gem?.loop[0] && `Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`,
-    ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => `${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`),
+    council && P(`Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`, gov),
+    kt?.loop[0] && P(`New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`, kt, kt.loop[0]),
+    earn?.loop.length && P(`Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
+    mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`, mus),
+    gem?.loop[0] && P(`Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`, gem, gem.loop[0]),
+    ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => P(`${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`, gov)),
   ].filter(Boolean);
+  const promo = (x) => `<div class="kv-promo" data-ch="${x.ch}" data-k="${x.k}">${esc(x.text)}</div>`;
   const out = []; let p = 0;
-  rows.forEach((r, i) => { out.push(r); if (i % 2 === 1 && p < promos.length) out.push(`<div class="kv-promo">${esc(promos[p++])}</div>`); });
-  while (p < promos.length) out.push(`<div class="kv-promo">${esc(promos[p++])}</div>`);
+  rows.forEach((r, i) => { out.push(r); if (i % 2 === 1 && p < promos.length) out.push(promo(promos[p++])); });
+  while (p < promos.length) out.push(promo(promos[p++]));
   return { from, html: out.join(""), n: out.length };
 }
+/** The notices top left, each with where a tap goes (`to`): the show on now, a meeting's channel, the Gem's trailer. */
 function guideInfo(cur = S.now) {
   const L = [], gov = chan("gov"), gem = chan("gem");
-  if (cur) L.push([cur.c.name, `"${cur.it.gl || cur.it.title}"`, "On now", `Channel ${cur.c.num}`]);
+  const add = (lines, c, it, now) => L.push(Object.assign(lines, { to: c && { ch: c.id, k: it ? `${it.host}:${it.id}` : "", now: !!now } }));
+  if (cur) add([cur.c.name, `"${cur.it.gl || cur.it.title}"`, "On now", `Channel ${cur.c.num}`], cur.c, cur.it, true);
   for (const m of (gov?.coming || []).slice(0, 3)) {
     const [who, what] = m.what.split(" · ");
-    L.push([who, what, new Date(et(m.when)).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: TZ }) + " · " + hhmm(et(m.when)), m.note]);
+    add([who, what, new Date(et(m.when)).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: TZ }) + " · " + hhmm(et(m.when)), m.note], gov);
   }
-  if (gem?.loop[0]) L.push(["The Gem Theatre", `"${gem.loop[0].title}"`, "Now showing", `Trailer on Channel ${gem.num}`]);
-  L.push(["KTV", "Kannapolis Talk Television", "Tap any channel", "to tune in"]);
+  if (gem?.loop[0]) add(["The Gem Theatre", `"${gem.loop[0].title}"`, "Now showing", `Trailer on Channel ${gem.num}`], gem, gem.loop[0]);
+  add(["KTV", "Kannapolis Talk Television", "Tap any channel", "to tune in"]);
   return L;
+}
+/** A tapped promo or notice: the very video it names, from its start (the show on now: where it is), or its channel. */
+function goTo(to) {
+  const c = chan(to?.ch); if (!c) return;
+  if (to.now && S.now && `${S.now.it.host}:${S.now.it.id}` === to.k) S.hold = { ...S.now, load: false };
+  else { const it = to.k && (c.loop || []).find((x) => `${x.host}:${x.id}` === to.k); S.hold = it ? { c, it, t0: Date.now(), load: true } : null; }
+  tune(c.id);
 }
 
 // Keys work while the TV's window is open: arrows change channels, numbers tune, G is the guide, R rewinds
@@ -404,7 +416,9 @@ export function renderKtv(data) {
     if (S.off) return power(true);
     const a = e.target.closest("[data-act]"); if (a) { e.stopPropagation(); return act(a.dataset.act); }
     if (S.tuned) return banner(chan(S.tuned));
+    const info = e.target.closest("#kvi"); if (info) return info.to && goTo(info.to); // a notice: where it points, or nowhere
     const t = e.target.closest("[data-ch]");
+    if (t?.classList.contains("kv-promo")) return goTo({ ch: t.dataset.ch, k: t.dataset.k });
     if (t?.classList.contains("kv-cell")) { // a show in the guide: on now, tune in; later or earlier, play it from its start
       const c = chan(t.dataset.ch), now = Date.now();
       if (!(now >= +t.dataset.s && now < +t.dataset.e)) { const it = (c.loop || []).find((x) => `${x.host}:${x.id}` === t.dataset.k); if (it) S.hold = { c, it, t0: now, load: true }; }
@@ -428,7 +442,7 @@ export function renderKtv(data) {
   const flip = () => {
     const el = $("#kvi"); if (!el || S.tuned || !alive()) return;
     const L = guideInfo(), x = L[info++ % L.length];
-    el.classList.add("fade"); setTimeout(() => { el.innerHTML = x.map((t, i) => `<div${i === 1 ? ' class="y"' : ""}>${esc(t)}</div>`).join(""); el.classList.remove("fade"); }, 350);
+    el.classList.add("fade"); setTimeout(() => { el.innerHTML = x.map((t, i) => `<div${i === 1 ? ' class="y"' : ""}>${esc(t)}</div>`).join(""); el.to = x.to || null; el.classList.toggle("go", !!x.to); el.classList.remove("fade"); }, 350);
   };
   // The window opens a moment after this draws: start once it's showing
   requestAnimationFrame(() => {
