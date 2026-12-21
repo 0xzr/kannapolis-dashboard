@@ -1,0 +1,64 @@
+{
+ "_source": "Kannapolis churches' own YouTube channels (listed in channels). Each Sunday service checked on its YouTube page (church, start time, length, that the church lets it play on other sites); Dec 20, 2026 services found through the dashboard's news-alert feed. One video per church; Central Baptist's edited 'Sunday Morning Worship' rather than its live stream (Brad, Dec 20, 2026). Kept by hand until the churches' channel feeds are read automatically.",
+ "channels": {
+  "Bethel AME Zion Church": "https://www.youtube.com/@bethelamezionchurchconcord9008",
+  "Central Baptist Kannapolis": "https://www.youtube.com/@CentralBaptistKannapolis",
+  "Journey Church of Kannapolis": "https://www.youtube.com/@journeychurchofkannapolis",
+  "Kannapolis Church of God": "https://www.youtube.com/@KannapolisChurchofGod",
+  "North Kannapolis Wesleyan Church": "https://www.youtube.com/@northkannap",
+  "St. John's Reformed Church": "https://www.youtube.com/@st.johnsreformedchurch-kan5478",
+  "Hope Chapel Kannapolis": "https://www.youtube.com/@hopechapelkannapolisnc"
+ },
+ "services": [
+  {
+   "church": "Bethel AME Zion Church",
+   "url": "https://www.youtube.com/watch?v=SBr9a-L46x8",
+   "title": "Live@ Bethel AMEZ, Kannapolis NC",
+   "date": "2026-12-20",
+   "at": "10:56 AM"
+  },
+  {
+   "church": "Central Baptist Kannapolis",
+   "url": "https://www.youtube.com/watch?v=cSaDIJQb2pE",
+   "title": "Sunday Morning Worship",
+   "date": "2026-12-20",
+   "at": null
+  },
+  {
+   "church": "Journey Church of Kannapolis",
+   "url": "https://www.youtube.com/watch?v=6VUB-BYgOyM",
+   "title": "Sunday service, Dec 20",
+   "date": "2026-12-20",
+   "at": "9:41 AM"
+  },
+  {
+   "church": "Kannapolis Church of God",
+   "url": "https://www.youtube.com/watch?v=xQAZ7ULGmPY",
+   "title": "Candlelight Communion Service",
+   "date": "2026-12-20",
+   "at": "10:25 AM"
+  },
+  {
+   "church": "North Kannapolis Wesleyan Church",
+   "url": "https://www.youtube.com/watch?v=gKAGPK63eRI",
+   "title": "Worship Service December 20th, 2026",
+   "date": "2026-12-20",
+   "at": null
+  },
+  {
+   "church": "St. John's Reformed Church",
+   "url": "https://www.youtube.com/watch?v=jMjuIgwDSOw",
+   "title": "Live Stream",
+   "date": "2026-12-20",
+   "at": "9:10 AM"
+  }
+ ],
+ "upcoming": [
+  {
+   "church": "Hope Chapel Kannapolis",
+   "url": "https://www.youtube.com/watch?v=5mF5OlQ6cXE",
+   "title": "Sunday Morning Worship",
+   "when": "2026-12-27T10:20"
+  }
+ ]
+}

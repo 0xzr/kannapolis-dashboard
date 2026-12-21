@@ -4,7 +4,7 @@
 // "yes, an Index"). Built from the windows the site registers, so a new widget appears on its own. A strip of letters
 // at the top jumps to each one; a tap on a name opens that widget.
 import { h, fill, CARD } from "../ui.js";
-import { chip, windowList, openWindow } from "../os.js";
+import { chip, windowList, openWindow, closeWindow, setTab } from "../os.js";
 import { tabById, categoryOf } from "../tabs.js";
 
 /** Sorting and lettering ignore a leading "The" and anything that isn't a letter or digit. */
@@ -20,10 +20,37 @@ export function indexTile(size, head) {
     h("p", { class: "tile-meta" }, `All ${n} widgets, A to Z`));
 }
 
+/** Everyday words a visitor might look for, each pointing to the widgets that cover it, filed under its letter like the
+ *  subject entries in a book's index (Brad, Dec. 20, 2026: "maybe a sprinkling of terms needed like Water, which links
+ *  to water widget"). Each pointer checked against what the widget actually shows. */
+const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several widgets share the word), its own icon and color]
+  "Airport": [["flights"], "plane", "#3a7bd5"], "Antiques": [["tab:shopping"], "tag", "#9a6b3f"], "Bakery": [["eatcakes"], "cake", "#d46a8c"],
+  "Utility bill": [["utility"], "bill", "#4a8f6a"], "Books": [["library"], "book", "#8a6d3b"],
+  "Boutiques": [["tab:shopping"], "dress", "#c05f9a"], "Bowling": [["foxfire"], "bowling", "#c0563a"],
+  "Bus": [["tab:transportation"], "bus", "#d9a400"], "Candles": [["tab:shopping"], "candle", "#c98a3e"],
+  "Christmas": [["parade"], "tree", "#2e8b57"], "Coffee": [["tab:food"], "mug", "#7a5236"], "Congress": [["tab:city"], "landmark", "#3d5a99"],
+  "Construction": [["development"], "cone", "#e07b24"], "Flooding": [["stormwater"], "waves", "#2a7fb8"], "Garbage": [["waste"], "trash", "#4c8a5c"],
+  "Golf, mini": [["putthaus"], "flag", "#3f9b5a"], "Health inspections": [["inspections"], "clipboard", "#4d8a6d"], "Jewelry": [["falls"], "gem", "#7b5cc4"],
+  "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
+  "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
+  "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
+  "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"],
+  "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"],
+  "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
+};
+
 export function renderIndex() {
   const body = document.getElementById("index-body");
-  const list = windowList().filter((w) => w.id !== "index" && document.getElementById(w.id))
-    .sort((a, b) => key(a.title).localeCompare(key(b.title), "en", { sensitivity: "base" }));
+  const wins = windowList().filter((w) => w.id !== "index" && document.getElementById(w.id)), byId = new Map(wins.map((w) => [w.id, w]));
+  /** A word's destination: a widget, or a whole tab ("tab:food"), named on the right as "Food & Drink tab". */
+  const dest = (id) => id.startsWith("tab:") ? (tabById(id.slice(4)) && { id, tab: id.slice(4), title: `${tabById(id.slice(4)).name} tab` }) : byId.get(id);
+  const terms = Object.entries(TERMS).map(([title, [ids, icon, color]]) => ({ term: true, title, icon, color, see: ids.map(dest).filter(Boolean) })).filter((t) => t.see.length);
+  const list = [...wins, ...terms].sort((a, b) => key(a.title).localeCompare(key(b.title), "en", { sensitivity: "base" }));
+  const open = (id) => (e) => {
+    e.preventDefault();
+    if (!id.startsWith("tab:")) return openWindow(id, null, { via: "index" });
+    closeWindow({ animate: false, pop: false }); setTab(id.slice(4)); window.scrollTo(0, 0);
+  };
   const groups = new Map();
   for (const w of list) { const L = letterOf(w.title); if (!groups.has(L)) groups.set(L, []); groups.get(L).push(w); }
   /** Scroll the window's own body so the letter lands just under the sticky strip. */
@@ -37,11 +64,16 @@ export function renderIndex() {
   fill(body, h("div", { class: "ix" },
     h("nav", { class: "ix-strip", "aria-label": "Jump to a letter" }, ABC.filter((L) => L !== "#" || groups.has("#")).map((L) =>
       groups.has(L) ? h("button", { type: "button", onclick: go(L), "aria-label": `Jump to ${L === "#" ? "numbers" : L}` }, L) : h("span", { "aria-hidden": "true" }, L))),
-    h("p", { class: "tile-meta ix-count" }, `${list.length} widgets, A to Z.`),
+    h("p", { class: "tile-meta ix-count" }, `${wins.length} widgets, A to Z, and ${terms.length} everyday words that point to them.`),
     ...ABC.filter((L) => groups.has(L)).map((L) => [L, groups.get(L)]).map(([L, ws]) => h("div", { class: "ix-letter", id: `ix-${L}` },
       h("h3", { class: "ix-big" }, L),
-      h("ul", { class: "ix-list", role: "list" }, ws.map((w) => h("li", {},
-        h("a", { href: `#${w.id}`, class: "ix-item", onclick: (e) => { e.preventDefault(); openWindow(w.id, null, { via: "index" }); } },
+      h("ul", { class: "ix-list", role: "list" }, ws.flatMap((w) => w.term
+        ? w.see.map((x) => h("li", {}, // a word goes straight to its widget, one line for each (the widget's name on the right)
+            h("a", { href: x.tab ? `/${tabById(x.tab).slug ? `${tabById(x.tab).slug}/` : ""}` : `#${x.id}`, class: "ix-item ix-term", onclick: open(x.id) },
+              chip(w.icon, w.color), h("span", { class: "ix-name ix-term-name" }, w.title),
+              h("span", { class: "ix-dots", "aria-hidden": "true" }), h("span", { class: "ix-tab ix-to" }, x.title))))
+        : h("li", {},
+        h("a", { href: `#${w.id}`, class: "ix-item", onclick: open(w.id) },
           chip(w.icon, w.color, w.ink),
           h("span", { class: "ix-name" }, w.title),
           h("span", { class: "ix-dots", "aria-hidden": "true" }),

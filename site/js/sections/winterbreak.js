@@ -161,10 +161,12 @@ export function winterTile(D, size, head) {
     return h("div", { class: "tile-body" }, top, h("div", { class: "wb-s" }, [...byBack].map(([s, bs]) => h("p", {}, h("b", {}, `Back ${day(s, { weekday: "short", month: "short", day: "numeric" })}`), h("span", {}, bs.map((b) => short(b.K)).join(", "))))));
   }
   // a phone tile has a fixed height: the compact table there, a row per district
+  // once every early-out day has passed, the column goes: three districts' rows then fit a phone's medium tile (Dec. 20, 2026)
+  const early = all.some((b) => b.early && b.early.date >= ymd(now));
   if (size === "m" || (size !== "s" && matchMedia("(max-width: 720px)").matches)) return h("div", { class: "tile-body" }, top,
-    h("table", { class: "wb-table" }, h("thead", {}, h("tr", {}, h("th", {}), h("th", {}, "Early out"), h("th", {}, "No school"), h("th", {}, "Back"))),
+    h("table", { class: `wb-table${early ? "" : " no-early"}` }, h("thead", {}, h("tr", {}, h("th", {}), early ? h("th", {}, "Early out") : null, h("th", {}, "No school"), h("th", {}, "Back"))),
       h("tbody", {}, all.map((b) => h("tr", { style: `--wb: ${b.K.color}` }, h("th", {}, short(b.K)),
-        h("td", {}, b.early ? day(b.early.date) : "None"),
+        early ? h("td", {}, b.early ? day(b.early.date) : "None") : null,
         h("td", {}, `${day(b.off, { month: "short", day: "numeric" })}–${day(b.until, { month: "short", day: "numeric" })}`),
         h("td", { class: "wb-back" }, day(b.back)))))), snowScene());
   return h("div", { class: "tile-body" }, top, h("div", { class: `wb-cols wb-${size}` }, all.map((b) => column(b, size, now))), snowScene());
