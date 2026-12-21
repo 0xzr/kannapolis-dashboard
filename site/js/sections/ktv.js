@@ -8,6 +8,7 @@
 import { h, fill, CARD } from "../ui.js";
 import { fresh as ebayFresh } from "./pickers.js";
 import { weather } from "../weather.js";
+import { wxPix, moonAge, moonIcon, sunUp } from "../pixwx.js";
 
 const TZ = "America/New_York";
 const SLOT = 30 * 60e3;
@@ -23,7 +24,7 @@ const et = (s) => {
 };
 const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr", swap: "mr", hist: "lt", test: "nv", wx: "nv" };
 
-let K = null, CH = [], EPOCH = 0, GUIDE = 2, EBAY = null;
+let K = null, CH = [], EPOCH = 0, GUIDE = 2, EBAY = null, SKY = null;
 
 /** What a channel is showing at time t: { item, offset (s), start (ms), live } */
 function onAt(c, t = Date.now()) {
@@ -245,9 +246,14 @@ function wxPages(c) {
   if (c.radar) out.push({ wx: "radar", keep: "radar", m: c.radar }, { wx: "radar", keep: "radar", m: c.radar }); // two pages' time, one loop on
   w.periods.slice(0, 3).forEach((p) => wxChunks(p.detail).forEach((t) => out.push({ wx: "local", name: p.name, t })));
   const hrs = w.hourly.filter((_, i) => i % 2 === 0).slice(0, 6);
-  if (hrs.length) out.push({ wx: "hourly", hrs });
+  // beside the hours, the forecast period they mostly fall in ("Tonight") and its commonest condition over those hours
+  const mid = hrs[Math.floor(hrs.length / 2)], per = mid && [...w.periods].reverse().find((q) => q.start <= mid.time);
+  const tally = {}; hrs.forEach((x) => { tally[x.text] = (tally[x.text] || 0) + 1; });
+  const most = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (hrs.length) out.push({ wx: "hourly", hrs, sum: most && { name: per?.name || "Next 12 hours", text: most, t: mid.time } });
   const days = w.days.filter((d) => d.day);
   for (let i = 0; i < Math.min(days.length, 6); i += 3) out.push({ wx: "ext", days: days.slice(i, i + 3) });
+  if (moonAge(SKY?.phases) != null) out.push({ wx: "moon" });
   out.push({ wx: "credit", w });
   return out;
 }
@@ -273,7 +279,23 @@ function radarTick(box) {
   imgs.forEach((im, j) => im.classList.toggle("on", j === k));
   const rt = box.querySelector(".kw-rt"); if (rt) rt.textContent = imgs[k].dataset.t;
 }
-const WX_TITLE = { radar: "DOPPLER RADAR", off: "LOCAL WEATHER", alert: "WEATHER BULLETIN", now: "CURRENT CONDITIONS", local: "LOCAL FORECAST", hourly: "HOURLY FORECAST", ext: "EXTENDED FORECAST", credit: "LOCAL WEATHER" };
+// The Moon: tonight's, then the next two of the four principal phases, from the U.S. Naval Observatory's list in sky.json
+// (the Night Sky widget's); tonight's lit share and phase are worked out from the last new moon on that list
+const SYN = 29.530588853;
+const PH_AGE = { "New Moon": 0, "First Quarter": SYN / 4, "Full Moon": SYN / 2, "Last Quarter": (3 * SYN) / 4 };
+function moonNow(age) {
+  const lit = Math.round(((1 - Math.cos((2 * Math.PI * age) / SYN)) / 2) * 100);
+  const near = Object.entries(PH_AGE).find(([, a]) => Math.min(Math.abs(age - a), SYN - Math.abs(age - a)) < 1);
+  return { lit, name: near ? near[0] : age < SYN / 4 ? "Waxing Crescent" : age < SYN / 2 ? "Waxing Gibbous" : age < (3 * SYN) / 4 ? "Waning Gibbous" : "Waning Crescent" };
+}
+function moonHTML() {
+  const age = moonAge(SKY.phases), now = moonNow(age), today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const next = SKY.phases.filter((p) => p.date > today).slice(0, 2);
+  const d8 = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const card = (name, icon, when) => `<div><b>${up(name)}</b>${icon}<i>${up(when)}</i></div>`;
+  return `<div class="kw-ext kw-moon">${card("Tonight", moonIcon(age, `Tonight's Moon, ${now.name}, ${now.lit}% lit`), `${now.lit}% LIT`)}${next.map((p) => card(p.phase.replace(" Quarter", " Qtr"), moonIcon(PH_AGE[p.phase] ?? 0, p.phase), d8(p.date))).join("")}</div>`;
+}
+const WX_TITLE = { moon: "MOON PHASES", radar: "DOPPLER RADAR", off: "LOCAL WEATHER", alert: "WEATHER BULLETIN", now: "CURRENT CONDITIONS", local: "LOCAL FORECAST", hourly: "HOURLY FORECAST", ext: "EXTENDED FORECAST", credit: "LOCAL WEATHER" };
 const wxDay = (d) => d.toLocaleDateString("en-US", { timeZone: TZ }) === new Date().toLocaleDateString("en-US", { timeZone: TZ }) ? "TODAY" : d.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ });
 /** The crawl along the bottom: now, then the next few forecasts in brief. */
 function wxTicker() {
@@ -291,6 +313,7 @@ function wxPage(p) {
   const deg = (x) => (x == null ? "--" : `${x}°`);
   let body = "";
   if (p.wx === "radar") body = radarHTML(p.m);
+  if (p.wx === "moon") body = moonHTML();
   if (p.wx === "off") body = `<div class="kw-msg">WEATHER INFORMATION<br>IS NOT AVAILABLE<br>AT THIS TIME</div>`;
   if (p.wx === "alert") {
     const a = p.a, what = a.parts?.what || a.headline || "";
@@ -298,13 +321,13 @@ function wxPage(p) {
   }
   if (p.wx === "now") {
     const c = p.c, feels = c.feels != null && Math.abs(c.feels - c.temp) >= 3 ? c.feels : null;
-    body = `<div class="kw-now"><div class="kw-big">${deg(c.temp)}</div><div class="kw-sky">${up(c.text)}</div>
+    body = `<div class="kw-now"><div class="kw-big">${wxPix(c.text, sunUp(35.4874, -80.6217), moonAge(SKY?.phases))}<span>${deg(c.temp)}</span></div><div class="kw-sky">${up(c.text)}</div>
       <dl>${c.humidity != null ? `<dt>HUMIDITY</dt><dd>${c.humidity}%</dd>` : ""}${c.wind ? `<dt>WIND</dt><dd>${up(c.wind)}</dd>` : ""}${feels != null ? `<dt>${c.feels < c.temp ? "WIND CHILL" : "HEAT INDEX"}</dt><dd>${deg(feels)}</dd>` : ""}</dl>
       <small>${c.observed ? `${up(p.st || "Concord Regional Airport")} · ${up(wxTime(c.time))}` : "FROM THE HOURLY FORECAST"}</small></div>`;
   }
   if (p.wx === "local") body = `<div class="kw-text"><span class="kw-y">${up(p.name)}...</span>${up(p.t)}</div>`;
-  if (p.wx === "hourly") body = `<div class="kw-hrs">${p.hrs.map((x) => `<div><b>${up(wxTime(x.time).replace(":00", ""))}</b><i>${deg(x.temp)}</i><span>${up(x.text)}</span><em>${x.pop ? `${x.pop}%` : ""}</em></div>`).join("")}</div>${p.hrs.some((x) => x.pop) ? '<small class="kw-key">CHANCE OF RAIN AT RIGHT</small>' : ""}`;
-  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b><span>${up(d.day.text)}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
+  if (p.wx === "hourly") body = `<div class="kw-hrly"><div class="kw-hrs">${p.hrs.map((x) => `<div><b>${up(wxTime(x.time).replace(":00", ""))}</b><i>${deg(x.temp)}</i><span>${up(x.text)}</span><em>${x.pop ? `${x.pop}%` : ""}</em></div>`).join("")}${p.hrs.some((x) => x.pop) ? '<small class="kw-key">CHANCE OF RAIN AT RIGHT</small>' : ""}</div>${p.sum ? `<div class="kw-sum"><b>${up(p.sum.name)}</b>${wxPix(p.sum.text, sunUp(35.4874, -80.6217, p.sum.t.getTime()), moonAge(SKY?.phases, p.sum.t.getTime()))}<span>${up(p.sum.text)}</span></div>` : ""}</div>`;
+  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b>${wxPix(d.day.text, true)}<span>${up(d.day.text)}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
   if (p.wx === "credit") {
     const w = p.w, off = OFFICE[w.meta?.office] || w.meta?.office || "";
     body = `<div class="kw-msg">FORECASTS FROM THE<br>NATIONAL WEATHER SERVICE<br>${off ? `${up(off)} OFFICE<br>` : ""}<small>${w.source === "live" ? `UPDATED ${up(wxTime(w.fetched))}` : "SAVED FORECAST: LIVE DATA UNAVAILABLE"}</small></div>`;
@@ -587,7 +610,8 @@ addEventListener("keydown", (e) => {
 /** A link to one channel (#ktv/3) tunes it when the window opens. */
 export function ktvPart(slug) { S.start = +slug || null; }
 
-export function renderKtv(data, pickers) {
+export function renderKtv(data, pickers, sky) {
+  SKY = sky || null;
   setup(data); EBAY = pickers || null;
   S.timers.forEach(clearInterval);
   stopSignOff(); Object.assign(S, { still: false, cg: null, signing: false, tuned: null, key: "", hold: null, ready: false, q: [], off: false, timers: [], now: null });
@@ -613,7 +637,8 @@ export function renderKtv(data, pickers) {
         <div class="kb-foot"><span class="kb-l"><button type="button" class="kb-pw" data-act="power" title="Turn off">OFF</button><button type="button" class="kb-pw" id="kbsnd" data-act="mute">MUTE</button></span><span class="kb-brand">K-TOWN CABLE</span></div>
       </div>
     </div></div>`;
-  body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => { clonk(true); goNum(2 + +b.dataset.key); }));
+  // a channel key turns the sound on too, if it was off (Brad, Dec 21): pressing a key is the tap phones need for sound
+  body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => { clonk(true); goNum(2 + +b.dataset.key); if (!S.sound) setSound(true); }));
   body.querySelectorAll(".kb [data-act]").forEach((b) => b.addEventListener("click", () => { clonk(false); act(b.dataset.act); }));
   $("#kvs").addEventListener("click", (e) => { e.stopPropagation(); setSound(!S.sound); });
   $("#kv").addEventListener("click", (e) => {
