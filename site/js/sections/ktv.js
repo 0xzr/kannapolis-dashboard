@@ -73,7 +73,7 @@ export function ktvTile(data, size) {
   const t = setInterval(() => { // stops once the tile is gone (a tab change rebuilds tiles)
     if (!tv.isConnected) { if (tick++ > 5) clearInterval(t); return; }
     tick = 0; const s = Math.floor(Date.now() / 1000);
-    if (s % 15 === 0) draw(); if (s % 6 === 0) flip(); if (s % 45 === 0) show();
+    if (s % 15 === 0) draw(); if (s % 6 === 0) flip(); if (s % 12 === 0) show(); // a new picture every 12 seconds (Brad, Dec 21: 45 was too slow)
   }, 1000);
   return h("div", { class: `tile-body kvt kvt-${size}` }, tv,
     h("ul", { class: "visually-hidden" }, CH.map((c) => h("li", {}, `Channel ${c.num}, ${c.name}`))));
@@ -326,7 +326,7 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), chu = chan("church"), earn = chan("earn"), mus = chan("music");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   const promos = [
     council && `Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`,
@@ -335,7 +335,6 @@ function guideRows(now) {
     mus?.loop.length && `Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`,
     gem?.loop[0] && `Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`,
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => `${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`),
-    ...(chu?.coming || []).map((m) => `${m.what.split(" · ")[0]} streams Sunday worship live ${whenLong(m.when)}. Channel ${chu.num}.`),
   ].filter(Boolean);
   const out = []; let p = 0;
   rows.forEach((r, i) => { out.push(r); if (i % 2 === 1 && p < promos.length) out.push(`<div class="kv-promo">${esc(promos[p++])}</div>`); });
