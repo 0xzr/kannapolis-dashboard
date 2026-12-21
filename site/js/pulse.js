@@ -843,6 +843,9 @@ export const STORIES = {
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
+    // KTV opens the tab (Brad, Dec. 21, 2026): `leads` puts it first, above whatever's most timely; KTV large on the
+    // left, Editions large on the right
+    { id: "ktv", name: "Watch & Browse", blurb: "KTV, Kannapolis's own videos as cable channels, and a downtown bookstore and coffee bar", ids: ["ktv", "editions"], big: ["ktv"], allLarge: true, fixed: true, leads: true },
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee", "oldarmor"], big: ["gem"] }, // Old Armor fills the fourth spot (Brad, Dec. 13, 2026)
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"] },
     // Hometown Music (Brad, Dec. 14, 2026): Kannapolis's own musicians, starting with Kameron Marlowe
@@ -850,7 +853,7 @@ export const STORIES = {
     // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis's own musicians
     { id: "halloffame", name: "NC Music Hall of Fame", blurb: "Right here in Kannapolis: free to visit, every inductee's hometown on a map, and their music", ids: ["ncmhof"], xl: ["ncmhof"], phoneTall: ["ncmhof"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },
-    { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore, a local podcast and KTV, Kannapolis on TV", ids: ["ktv", "library", "editions", "ktown"], big: ["ktv"] },
+    { id: "read", name: "Read & Listen", blurb: "The library and a local podcast", ids: ["library", "ktown"] },
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [

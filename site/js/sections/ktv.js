@@ -143,7 +143,7 @@ function banner(c, ms = 7000) {
     : o.item.dur < 300 ? `${hhmm(o.start)} · ${len(o.item.dur)}` : `${hhmm(o.start)} – ${hhmm(o.start + o.item.dur * 1000)}`;
   b.innerHTML = `<div class="kb-ch">${c.num}<br>${esc(c.call)}</div><div class="kb-tx"><div class="y">${esc(c.name)}</div>` +
     (o ? `<div>${esc(o.item.title)}</div>${o.item.meta && c.id === "gem" ? `<small>${esc(o.item.meta)}</small>` : ""}<small>${esc(when)}${n ? ` · Next: ${esc(n.item.title)} at ${hhmm(n.start)}` : ""}</small>` : "<div>Coming soon</div>") +
-    (o && !o.live ? `<div class="kb-btns"><button type="button" class="kb-rew" data-act="rew">◀◀ Rewind</button>${(c.loop || []).length > 1 ? '<button type="button" class="kb-rew" data-act="next">FF ▶▶</button>' : ""}</div>` : "") + "</div>";
+    (o && !o.live ? `<div class="kb-btns"><button type="button" class="kb-rew" data-act="rew" aria-label="Rewind: start this video over" title="Rewind">◀◀</button>${(c.loop || []).length > 1 ? '<button type="button" class="kb-rew" data-act="next" aria-label="Fast forward: the next video" title="Fast forward">▶▶</button>' : ""}</div>` : "") + "</div>";
   b.hidden = false; clearTimeout(S.banT); S.banT = setTimeout(() => { b.hidden = true; }, ms);
 }
 
