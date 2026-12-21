@@ -210,7 +210,7 @@ WIDGET_PAGES = {
     "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
               "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
 
 
 def widget_page(html: str, slug: str, p: dict) -> str:
@@ -409,10 +409,12 @@ def main() -> None:
     # The site icon (a rotary phone dial) where browsers, phones and Google look for it
     shutil.rmtree(DIST / "icons", ignore_errors=True)
     shutil.copytree(SITE / "icons", DIST / "icons")
-    # Sound files (site/audio/): KTV's Swap 'N Shop music, loaded only when it plays
-    shutil.rmtree(DIST / "audio", ignore_errors=True)
-    if (SITE / "audio").is_dir():
-        shutil.copytree(SITE / "audio", DIST / "audio")
+    # Sound files (site/audio/): KTV's Swap 'N Shop and Local Weather music, loaded only when it plays; and fonts
+    # (site/fonts/: VT323 for KTV's Local Weather, loaded only when that channel is on)
+    for sub in ("audio", "fonts"):
+        shutil.rmtree(DIST / sub, ignore_errors=True)
+        if (SITE / sub).is_dir():
+            shutil.copytree(SITE / sub, DIST / sub)
     for rel in ("favicon.ico", "manifest.webmanifest", "404.html", "privacy/index.html"):  # 404.html: GitHub Pages shows it for a missing address
         (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SITE / rel, DIST / rel)

@@ -7,6 +7,7 @@
 // handed each video, so sound once turned on stays on (phones mute a new player). The lineup is etl/build_ktv.py.
 import { h, fill, CARD } from "../ui.js";
 import { fresh as ebayFresh } from "./pickers.js";
+import { weather } from "../weather.js";
 
 const TZ = "America/New_York";
 const SLOT = 30 * 60e3;
@@ -20,7 +21,7 @@ const et = (s) => {
   if (hr !== +s.slice(11, 13)) ms -= 3600e3; // daylight time: an hour earlier
   return ms;
 };
-const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr", swap: "mr", hist: "lt", test: "nv" };
+const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr", swap: "mr", hist: "lt", test: "nv", wx: "nv" };
 
 let K = null, CH = [], EPOCH = 0, GUIDE = 2, EBAY = null;
 
@@ -225,12 +226,114 @@ function cgPage(p) {
   const ad = (a) => `<${a.u ? `a class="cg-ad" href="${esc(a.u)}" target="_blank" rel="noopener"` : 'div class="cg-ad"'}><span>${up(a.t)}</span>, ${up(a.p)}</${a.u ? "a" : "div"}>`;
   return `${top}<div class="cg-rule"></div><div class="cg-ads">${p.ads.map(ad).join("")}</div><div class="cg-call">${up(p.shop)}${p.call ? `<br>${p.call.split(" · ").map((x) => `<span class="nw">${up(x)}</span>`).join(" · ")}` : ""}</div><div class="cg-rule"></div>`;
 }
+// ---- Local Weather (channel 13): the old cable weather channel's text pages, with the music under them. Drawn here
+// from the live National Weather Service forecast the Weather widget reads (weather.js: the latest observation at
+// Concord Regional Airport, the hourly and 7-day forecasts, active alerts for Kannapolis), so it's as fresh as that
+// widget; before the live data comes in, the forecast saved at the last build, said so on the credit page.
+const OFFICE = { GSP: "GREENVILLE-SPARTANBURG" };
+const wxTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+function wxChunks(txt, max = 100) { // a long forecast split at sentences, a page each
+  const out = [""];
+  for (const x of String(txt).match(/[^.!?]+[.!?]*\s*/g) || []) { if (out.at(-1) && (out.at(-1) + x).length > max) out.push(""); out[out.length - 1] += x; }
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+function wxPages(c) {
+  const w = weather(); if (!w) return [{ wx: "off" }];
+  const out = [];
+  for (const a of w.alerts.slice(0, 3)) out.push({ wx: "alert", a });
+  if (w.current) out.push({ wx: "now", c: w.current, st: w.meta?.station?.name });
+  if (c.radar) out.push({ wx: "radar", keep: "radar", m: c.radar }, { wx: "radar", keep: "radar", m: c.radar }); // two pages' time, one loop on
+  w.periods.slice(0, 3).forEach((p) => wxChunks(p.detail).forEach((t) => out.push({ wx: "local", name: p.name, t })));
+  const hrs = w.hourly.filter((_, i) => i % 2 === 0).slice(0, 6);
+  if (hrs.length) out.push({ wx: "hourly", hrs });
+  const days = w.days.filter((d) => d.day);
+  for (let i = 0; i < Math.min(days.length, 6); i += 3) out.push({ wx: "ext", days: days.slice(i, i + 3) });
+  out.push({ wx: "credit", w });
+  return out;
+}
+// The Doppler radar: NOAA's national mosaic of the National Weather Service's NEXRAD (WSR-88D) Doppler radars, base
+// reflectivity, the same one the Weather widget animates, asked for small (chunky, like the old sets) for the map's box
+// over the past hour, a frame every 10 minutes, a frame a second with the latest held; the map is the Census's county
+// and state lines (etl/ktv_radar_map.py)
+const RADAR = "https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&version=1.1.1&request=GetMap&layers=conus_bref_qcd&styles=&srs=EPSG:4326&format=image/png&transparent=true";
+const up = (x) => esc(String(x ?? "").toUpperCase());
+function radarHTML(m) {
+  const step = 600e3, end = Math.floor(Date.now() / step) * step, rw = 200, rh = Math.round(rw * m.h / m.w);
+  const imgs = Array.from({ length: 7 }, (_, k) => {
+    const t = new Date(end - (6 - k) * step), latest = k === 6;
+    const src = `${RADAR}&bbox=${m.bbox.join(",")}&width=${rw}&height=${rh}${latest ? "" : `&time=${t.toISOString().slice(0, 19)}Z`}`;
+    return `<img alt="" data-t="${latest ? "NOW" : esc(wxTime(t))}" src="${esc(src)}" onerror="this.remove()">`;
+  }).join("");
+  const town = (t, i) => `<g class="${i ? "" : "home"}"><rect x="${t.x - 5}" y="${t.y - 5}" width="10" height="10"/><text x="${t.x + 10}" y="${t.y + 8}">${up(t.name)}</text></g>`;
+  return `<div class="kw-radar">${imgs}<svg viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="co" d="${m.counties}"/><path class="st" d="${m.states}"/>${m.towns.map(town).join("")}</svg><div class="kw-rt"></div><div class="kw-rc">NOAA/NWS</div></div>`;
+}
+function radarTick(box) {
+  const imgs = [...box.querySelectorAll(".kw-radar img")]; if (!imgs.length) return;
+  const n = imgs.length, k = Math.min(Math.floor(Date.now() / 1000) % (n + 3), n - 1); // a frame a second, the latest held 4
+  imgs.forEach((im, j) => im.classList.toggle("on", j === k));
+  const rt = box.querySelector(".kw-rt"); if (rt) rt.textContent = imgs[k].dataset.t;
+}
+const WX_TITLE = { radar: "DOPPLER RADAR", off: "LOCAL WEATHER", alert: "WEATHER BULLETIN", now: "CURRENT CONDITIONS", local: "LOCAL FORECAST", hourly: "HOURLY FORECAST", ext: "EXTENDED FORECAST", credit: "LOCAL WEATHER" };
+const wxDay = (d) => d.toLocaleDateString("en-US", { timeZone: TZ }) === new Date().toLocaleDateString("en-US", { timeZone: TZ }) ? "TODAY" : d.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ });
+/** The crawl along the bottom: now, then the next few forecasts in brief. */
+function wxTicker() {
+  const w = weather(); if (!w) return "K-TOWN CABLE LOCAL WEATHER";
+  const c = w.current, bits = ["K-TOWN CABLE LOCAL WEATHER"];
+  if (c) bits.push(`KANNAPOLIS NOW: ${c.temp}° ${c.text}`);
+  for (const p of w.periods.slice(0, 4)) bits.push(`${p.name}: ${p.text}, ${p.isDay ? "HIGH" : "LOW"} ${p.temp}°`);
+  return bits.join("  \u2022  ").toUpperCase();
+}
+function wxClock() {
+  const d = new Date();
+  return `${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: TZ })}<br>${esc(d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TZ }))}`;
+}
+function wxPage(p) {
+  const deg = (x) => (x == null ? "--" : `${x}°`);
+  let body = "";
+  if (p.wx === "radar") body = radarHTML(p.m);
+  if (p.wx === "off") body = `<div class="kw-msg">WEATHER INFORMATION<br>IS NOT AVAILABLE<br>AT THIS TIME</div>`;
+  if (p.wx === "alert") {
+    const a = p.a, what = a.parts?.what || a.headline || "";
+    body = `<div class="kw-alert"><div class="kw-ev">${up(a.event)}</div>${a.ends ? `<div>UNTIL ${up(wxTime(a.ends))} ${up(a.ends.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ }))}</div>` : ""}<div class="kw-what">${up(what.length > 160 ? `${what.slice(0, 157).replace(/\s+\S*$/, "")}...` : what)}</div><small>${up(a.sender || "National Weather Service")}</small></div>`;
+  }
+  if (p.wx === "now") {
+    const c = p.c, feels = c.feels != null && Math.abs(c.feels - c.temp) >= 3 ? c.feels : null;
+    body = `<div class="kw-now"><div class="kw-big">${deg(c.temp)}</div><div class="kw-sky">${up(c.text)}</div>
+      <dl>${c.humidity != null ? `<dt>HUMIDITY</dt><dd>${c.humidity}%</dd>` : ""}${c.wind ? `<dt>WIND</dt><dd>${up(c.wind)}</dd>` : ""}${feels != null ? `<dt>${c.feels < c.temp ? "WIND CHILL" : "HEAT INDEX"}</dt><dd>${deg(feels)}</dd>` : ""}</dl>
+      <small>${c.observed ? `${up(p.st || "Concord Regional Airport")} · ${up(wxTime(c.time))}` : "FROM THE HOURLY FORECAST"}</small></div>`;
+  }
+  if (p.wx === "local") body = `<div class="kw-text"><span class="kw-y">${up(p.name)}...</span>${up(p.t)}</div>`;
+  if (p.wx === "hourly") body = `<div class="kw-hrs">${p.hrs.map((x) => `<div><b>${up(wxTime(x.time).replace(":00", ""))}</b><i>${deg(x.temp)}</i><span>${up(x.text)}</span><em>${x.pop ? `${x.pop}%` : ""}</em></div>`).join("")}</div>${p.hrs.some((x) => x.pop) ? '<small class="kw-key">CHANCE OF RAIN AT RIGHT</small>' : ""}`;
+  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b><span>${up(d.day.text)}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
+  if (p.wx === "credit") {
+    const w = p.w, off = OFFICE[w.meta?.office] || w.meta?.office || "";
+    body = `<div class="kw-msg">FORECASTS FROM THE<br>NATIONAL WEATHER SERVICE<br>${off ? `${up(off)} OFFICE<br>` : ""}<small>${w.source === "live" ? `UPDATED ${up(wxTime(w.fetched))}` : "SAVED FORECAST: LIVE DATA UNAVAILABLE"}</small></div>`;
+  }
+  return `<div class="kw-hd"><div class="kw-t"><small>KANNAPOLIS</small>${WX_TITLE[p.wx]}</div><div class="kw-clk">${wxClock()}</div></div><div class="kw-bd">${body}</div>`;
+}
+
 function cgDraw() {
   const box = $("#kvcg"); if (!box || box.hidden || !S.cg) return;
   const { c, it, t0 } = S.cg, now = Date.now(), el = (now - t0) / 1000;
   if (S.hold && S.hold.it === it && el >= it.dur) { S.hold = null; S.key = ""; return playNow(); } // a rewound or chosen segment ran out
-  const pages = [...(c.pages || []), ...ebayPages(now)]; if (!pages.length) return;
+  const wx = c.id === "wx";
+  const pages = wx ? wxPages(c) : [...(c.pages || []), ...ebayPages(now)]; if (!pages.length) return;
   const n = pages.length, i = ((Math.floor(el / PAGE) % n) + n) % n;
+  if (wx) { // the pages change inside a frame that stays, so the crawl along the bottom runs on uninterrupted
+    if (!box.querySelector(".kw")) {
+      box.innerHTML = '<div class="kw"><div class="kw-pg"></div><div class="kw-ft"><span class="kw-tk"></span></div></div>';
+      delete box.dataset.i; delete box.dataset.keep;
+      const tk = box.querySelector(".kw-tk");
+      // the words twice, end to end, sliding half their length and starting over: a crawl with no gap. New words wait
+      // for the loop to come round, so it never jumps; the speed is the same on any size screen
+      const set = () => { const t = `${wxTicker()}  \u2022  `; tk.dataset.t = t; tk.textContent = t + t; tk.style.animationDuration = `${(tk.offsetWidth / 2 / (tk.parentElement.offsetWidth * 0.08)).toFixed(1)}s`; };
+      set(); tk.addEventListener("animationiteration", () => { if (tk.dataset.t !== `${wxTicker()}  \u2022  `) set(); });
+    }
+    const same = box.dataset.i === String(i) && box.dataset.n === String(n), kept = !same && pages[i].keep && pages[i].keep === box.dataset.keep;
+    box.dataset.i = i; box.dataset.n = n;
+    if (same || kept) { const k = box.querySelector(".kw-clk"); if (k) k.innerHTML = wxClock(); radarTick(box); return; } // a page on two pages' time stays
+    box.dataset.keep = pages[i].keep || ""; box.querySelector(".kw-pg").innerHTML = wxPage(pages[i]); radarTick(box); return;
+  }
   if (box.dataset.i === String(i) && box.dataset.n === String(n)) return;
   box.dataset.i = i; box.dataset.n = n; box.innerHTML = `<div class="cg-page cg-c${i % 6}">${cgPage(pages[i])}</div>`; // the bars change color page to page
 }
@@ -239,6 +342,9 @@ const cgOff = () => { const b = $("#kvcg"); if (b) { b.hidden = true; b.innerHTM
 // Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (a copy
 // re-encoded smaller in site/audio/). It plays only while the sound is on, like every channel.
 const MUSIC = "audio/local-forecast-elevator.m4a";
+// Local Weather has its own: "Smooth Lovin" by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By
+// Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (re-encoded smaller in site/audio/)
+const MUSIC_WX = "audio/smooth-lovin.m4a";
 let tune$ = null;
 // The test pattern's tone: the card "was often accompanied by an audio test tone" (Wikipedia, "Indian-head test pattern"),
 // typically a sine wave (Wikipedia, "Test card"); 1,000 Hz is our pick. Quiet, only while the sound is on
@@ -254,7 +360,9 @@ function music(unlock = false) {
   tone(!!S.still && S.sound && !S.off && alive());
   const on = !!S.cg && S.sound && !S.off && alive();
   if (!tune$ && !on && !unlock) return;
-  if (!tune$) { tune$ = new Audio(MUSIC); tune$.loop = true; tune$.preload = "none"; }
+  const src = S.cg?.c.id === "wx" ? MUSIC_WX : MUSIC;
+  if (!tune$) { tune$ = new Audio(src); tune$.loop = true; tune$.preload = "none"; }
+  else if (on && !tune$.src.endsWith(src)) { tune$.pause(); tune$.src = src; } // each text channel its own tune
   tune$.volume = Math.min(1, S.vol / 100) * 0.6;
   if (on) { if (tune$.paused) tune$.play().catch(() => {}); }
   else if (unlock && tune$.paused) tune$.play().then(() => { if (!(S.cg && S.sound && !S.off)) tune$.pause(); }).catch(() => {}); // phones allow sound only from a tap: start it once then
@@ -420,7 +528,7 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music"), hist = chan("hist");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music"), hist = chan("hist"), wx = chan("wx");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   // each promo goes somewhere when tapped: its channel, or the very video it names (from its start)
   const P = (text, c, it) => text && c && { text, ch: c.id, k: it ? `${it.host}:${it.id}` : "" };
@@ -429,6 +537,7 @@ function guideRows(now) {
     kt?.loop[0] && P(`New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`, kt, kt.loop[0]),
     earn?.loop.length && P(`Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
     hist?.loop.length && P(`Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. Channel ${hist.num}.`, hist),
+    wx && P(`Local Weather: ${weather()?.current?.temp != null ? `It's ${weather().current.temp}° in Kannapolis. ` : ""}The forecast from the National Weather Service, with music. Channel ${wx.num}.`, wx),
     mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`, mus),
     gem?.loop[0] && P(`Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`, gem, gem.loop[0]),
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => P(`${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`, gov)),
