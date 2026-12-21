@@ -5523,26 +5523,10 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-set { width: min(100%, (100vh - 230px) / 1.02, 1000px); margin: 0 auto; }
 .kv-vid { position: absolute; left: 47%; top: 0; width: 53%; height: 48%; z-index: 3; background: #000; overflow: hidden; }
 .kb-key[aria-pressed="true"] { transform: translateY(.5cqw); }
-/* the tile: a little TV with the guide scrolling on it */
-.kvt { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.kvt-tv { flex: 1; min-height: 0; background: linear-gradient(180deg, #2b2b2e, #141416); border-radius: 18px; padding: 8px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
-.kvt-screen { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background: #050d36; color: #fff;
-  font: 700 13px/1.15 "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; display: flex; flex-direction: column; }
-.kvt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px), radial-gradient(130% 110% at 50% 50%, transparent 60%, rgb(0 0 0 / .5)); }
-.kvt-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: linear-gradient(180deg, #2c47c8, #142079); text-shadow: 1px 1px 0 #000; }
-.kvt-logo { font-weight: 900; font-size: 16px; } .kvt-logo i { font-style: normal; color: #ff4b4b; }
-.kvt-live { margin-left: auto; background: #e5383b; border-radius: 4px; padding: 1px 6px; font-size: 11px; letter-spacing: .06em; }
-.kvt-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 0 6px; }
-.kvt-reel { animation: kv-up calc(var(--n) * 2.6s) linear infinite; }
-.kvt-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 4px; margin-top: 4px; height: 34px; text-shadow: 1px 1px 0 #000; }
-.kvt-row b { display: grid; place-items: center; background: linear-gradient(180deg, #23349a, #101b66); color: #ffe14d; border: 1px solid #6c8cf0; font-size: 12px; }
-.kvt-cell { display: flex; align-items: center; padding: 0 6px; border: 1px solid #6f8ff2; overflow: hidden; }
-.kvt-cell.lt { background: linear-gradient(180deg, #4d9bf0, #2e6fcf); } .kvt-cell.mr { background: linear-gradient(180deg, #8a2a38, #5e1622); } .kvt-cell.nv { background: linear-gradient(180deg, #22349e, #121e70); }
-.kvt-cell { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-top: 2px; }
-.kvt-foot { margin: 0; font-size: .82rem; color: var(--muted); }
-.kvt-s .kvt-foot, .kvt-s .kvt-head span:not(.kvt-logo):not(.kvt-live) { display: none; }
-@media (prefers-reduced-motion: reduce) { .kvt-reel { animation: none; } }
+/* the tile: the guide channel itself, as big as the tile allows at 4:3 (the tile is a size container) */
+.kvt { container-type: size; display: grid; place-items: center; background: #000; border-radius: 14px; }
+.kv-mini { width: min(100cqw, 133.3cqh); cursor: inherit; }
+.kv-mini .kv-vid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.32); }
 .kv { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #06103a; cursor: pointer;
       font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; font-weight: 700; color: #fff; border-radius: 1.6cqw; }
 .kv * { text-shadow: .25cqw .25cqw 0 #000; }

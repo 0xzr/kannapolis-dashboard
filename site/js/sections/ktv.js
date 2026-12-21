@@ -43,28 +43,45 @@ const chan = (id) => CH.find((c) => c.id === id);
 
 // ---------------- the tile: a little TV showing the guide ----------------
 
-/** The tile is a small TV with the guide scrolling on it: each channel and what's on it now. */
+/** The tile is the guide channel itself, minus the cable box: notices top left, a show that's on now top right (its
+ *  picture: a playing video in a tile would load YouTube's player for every visitor), the schedule scrolling up. */
 export function ktvTile(data, size) {
   setup(data);
-  const now = Date.now();
-  const rows = CH.map((c) => {
-    const o = c.soon ? null : onAt(c, now);
-    return h("div", { class: "kvt-row" }, h("b", {}, `${c.num} ${c.call}`),
-      h("span", { class: `kvt-cell ${shade[c.id] || "nv"}` }, o?.live ? `● LIVE: ${o.item.title}` : o ? (o.item.gl || o.item.title) : "Coming soon"));
-  });
-  const live = CH.some((c) => onAt(c, now)?.live);
-  return h("div", { class: `tile-body kvt kvt-${size}` },
-    h("div", { class: "kvt-tv" },
-      h("div", { class: "kvt-screen" },
-        h("div", { class: "kvt-head" }, h("span", { class: "kvt-logo" }, "K", h("i", {}, "TV")), h("span", {}, "What's on now"), live ? h("span", { class: "kvt-live" }, "LIVE") : null),
-        h("div", { class: "kvt-scroll", "aria-hidden": "true" }, h("div", { class: "kvt-reel", style: `--n:${rows.length}` }, ...rows, ...rows.map((r) => r.cloneNode(true)))),
-        h("ul", { class: "visually-hidden" }, CH.map((c) => h("li", {}, `Channel ${c.num}, ${c.name}`))))),
-    h("p", { class: "kvt-foot" }, `${CH.filter((c) => !c.soon).length} channels of Kannapolis video · tap to watch`));
+  const pool = () => CH.filter((c) => !c.soon).map((c) => ({ c, o: onAt(c) })).filter((x) => x.o?.item.host === "youtube");
+  let shown = null, info = 0, tick = 0, lastFrom = 0;
+  const el = (cls, ...kids) => h("div", { class: cls }, ...kids);
+  const infoEl = el("kv-info"), clock = el("kv-cellhd clock"), times = el("t"), reel = el("kv-reel"), tag = el("tag");
+  const img = h("img", { alt: "", loading: "lazy", decoding: "async" });
+  const tv = h("div", { class: "kv kv-mini", "aria-hidden": "true" },
+    el("kv-top", infoEl, el("")), el("kv-grid", el("kv-head", clock, times), el("kv-scroll", reel)), el("kv-vid", img, tag));
+  const show = () => { // a show on now, from a different channel than last time
+    const p = pool(); if (!p.length) return;
+    const others = p.filter((x) => x.c.id !== shown?.c.id), x = (others.length ? others : p)[Math.floor(Math.random() * (others.length || p.length))];
+    shown = { c: x.c, it: x.o.item }; img.src = `https://i.ytimg.com/vi/${x.o.item.id}/hqdefault.jpg`; tag.textContent = `${x.c.call} · CH ${x.c.num}`;
+  };
+  const flip = () => { const L = guideInfo(shown), x = L[info++ % L.length]; infoEl.replaceChildren(...x.map((t, i) => h("div", i === 1 ? { class: "y" } : {}, t))); };
+  const draw = () => {
+    const now = Date.now(), g = guideRows(now);
+    clock.textContent = new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ }).replace(/ [AP]M/, "");
+    if (g.from !== lastFrom) {
+      lastFrom = g.from;
+      times.innerHTML = [0, 1, 2].map((i) => `<div class="kv-cellhd">${hhmm(g.from + i * SLOT)}</div>`).join("");
+      reel.innerHTML = g.html + g.html; reel.style.setProperty("--dur", `${g.n * 3.2}s`);
+    }
+  };
+  show(); draw(); flip();
+  const t = setInterval(() => { // stops once the tile is gone (a tab change rebuilds tiles)
+    if (!tv.isConnected) { if (tick++ > 5) clearInterval(t); return; }
+    tick = 0; const s = Math.floor(Date.now() / 1000);
+    if (s % 15 === 0) draw(); if (s % 6 === 0) flip(); if (s % 45 === 0) show();
+  }, 1000);
+  return h("div", { class: `tile-body kvt kvt-${size}` }, tv,
+    h("ul", { class: "visually-hidden" }, CH.map((c) => h("li", {}, `Channel ${c.num}, ${c.name}`))));
 }
 
 // ---------------- the window: the TV and the cable box ----------------
 
-const S = { tuned: null, key: "", hold: null, sound: false, vol: 100, ready: false, q: [], off: false, timers: [], now: null, osdT: 0, banT: 0, digits: "", digT: 0, start: null };
+const S = { signing: false, signT: 0, tuned: null, key: "", hold: null, sound: false, vol: 100, ready: false, q: [], off: false, timers: [], now: null, osdT: 0, banT: 0, digits: "", digT: 0, start: null };
 const $ = (sel) => document.getElementById("ktv-body")?.querySelector(sel);
 const alive = () => !!$("#kv")?.closest("dialog[open]");
 const isStatic = () => typeof S.tuned === "string" && /^n\d+$/.test(S.tuned);
@@ -79,7 +96,7 @@ addEventListener("message", (e) => {
   if (typeof e.data !== "string" || !alive()) return;
   if (!S.ready && /onReady|initialDelivery/.test(e.data)) { S.ready = true; const q = S.q; S.q = []; q.forEach(([f, a]) => ytSend(f, a)); }
   if (e.data.includes("playerState")) { // a video ended: the channel moves on; on the guide, the preview picks another
-    try { const d = JSON.parse(e.data); if (d.info?.playerState === 0) { if (S.tuned) { S.hold = null; S.key = ""; setTimeout(playNow, 400); } else pick(); } } catch { /* not the player */ }
+    try { const d = JSON.parse(e.data); if (d.info?.playerState === 0) { if (S.signing) endSignOff(); else if (S.tuned) { S.hold = null; S.key = ""; setTimeout(playNow, 400); } else pick(); } } catch { /* not the player */ }
   }
 });
 
@@ -155,6 +172,7 @@ function playNow() {
 }
 
 function tune(id) {
+  stopSignOff();
   if (/^n\d+$/.test(id)) { // a number with nothing on it: static, like an empty cable channel
     const was = S.tuned; S.hold = null; S.tuned = id; S.key = "";
     $("#kv").classList.add("tuned"); $("#kvs").hidden = true;
@@ -170,6 +188,7 @@ function tune(id) {
   playNow(); sync();
 }
 function toGuide() {
+  stopSignOff();
   if (!S.tuned) return;
   S.tuned = null; S.key = ""; S.hold = null;
   $("#kv").classList.remove("tuned"); $("#kvs").hidden = false;
@@ -201,7 +220,26 @@ function ff() { // the channel's next video, from its start; the schedule picks 
   S.hold = { c, it: c.loop[(i + 1) % c.loop.length], t0: Date.now(), load: true }; S.key = "";
   snow(300); playNow(); banner(c, 5000);
 }
-function power(on = S.off) {
+// OFF signs the station off first, the way stations did when they didn't broadcast all night: "TV sign off" (Ranger232
+// on YouTube, 1:27; Brad's pick, Dec 21, 2026) plays full screen, then the set switches off and the window closes.
+// OFF again skips to the end; a channel key, the guide or an arrow key calls it off.
+const SIGNOFF = { id: "Cnchea6LHN0", dur: 87 };
+function signOff() {
+  S.signing = true; S.hold = null; S.tuned = "signoff"; S.key = "signoff";
+  $("#kv").classList.add("tuned"); ["#kvs", "#kvbars", "#kvban", "#kvsnow"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = "";
+  yt("loadVideoById", [{ videoId: SIGNOFF.id, startSeconds: 0 }]); if (S.sound) { yt("unMute"); yt("setVolume", [S.vol]); }
+  osd("SIGN OFF", 3000); sync();
+  clearTimeout(S.signT); S.signT = setTimeout(endSignOff, (SIGNOFF.dur + 3) * 1000);
+}
+function stopSignOff() { if (!S.signing) return; S.signing = false; clearTimeout(S.signT); }
+function endSignOff() {
+  if (!S.signing || !alive()) return stopSignOff();
+  stopSignOff(); power(false, true);
+  setTimeout(() => { if (alive() && S.off) document.querySelector("dialog[open] .win-close")?.click(); }, 1900); // after the picture shrinks to a dot
+}
+function power(on = S.off, now = false) { // now: off at once, no sign-off
+  if (S.signing) return endSignOff();
+  if (!on && !S.off && !now) return signOff();
   S.off = !on;
   const tv = $("#kv"); tv.classList.toggle("off", S.off); tv.classList.remove("waking");
   const b = $("[data-act=power]"); b.textContent = S.off ? "ON" : "OFF"; b.title = S.off ? "Turn on" : "Turn off";
@@ -280,9 +318,9 @@ function guideRows(now) {
   while (p < promos.length) out.push(`<div class="kv-promo">${esc(promos[p++])}</div>`);
   return { from, html: out.join(""), n: out.length };
 }
-function guideInfo() {
+function guideInfo(cur = S.now) {
   const L = [], gov = chan("gov"), gem = chan("gem");
-  if (S.now) L.push([S.now.c.name, `"${S.now.it.gl || S.now.it.title}"`, "On now", `Channel ${S.now.c.num}`]);
+  if (cur) L.push([cur.c.name, `"${cur.it.gl || cur.it.title}"`, "On now", `Channel ${cur.c.num}`]);
   for (const m of (gov?.coming || []).slice(0, 3)) {
     const [who, what] = m.what.split(" · ");
     L.push([who, what, new Date(et(m.when)).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: TZ }) + " · " + hhmm(et(m.when)), m.note]);
@@ -313,7 +351,7 @@ export function ktvPart(slug) { S.start = +slug || null; }
 export function renderKtv(data) {
   setup(data);
   S.timers.forEach(clearInterval);
-  Object.assign(S, { tuned: null, key: "", hold: null, ready: false, q: [], off: false, timers: [], now: null });
+  stopSignOff(); Object.assign(S, { signing: false, tuned: null, key: "", hold: null, ready: false, q: [], off: false, timers: [], now: null });
   const body = document.getElementById("ktv-body");
   fill(body, h("div", { class: "kv-wrap" }));
   body.firstChild.innerHTML = `<div class="kv-set">
