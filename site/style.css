@@ -5633,3 +5633,10 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .os-window.win-full.win-idle .win-body .sources-foot, .os-window.win-full.win-idle .win-more { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .os-window.win-full .win-bar { transition: opacity .2s; } .os-window.win-full.win-idle .win-bar { transform: none; } }
 
+/* KTV's MUTE button: a little square lamp, lit red while the sound is off (Brad, Dec 21, 2026) */
+.kb #kbsnd { display: inline-flex; align-items: center; gap: 1cqw; }
+.kb #kbsnd::before { content: ""; width: 1.3cqw; height: 1.3cqw; background: #3a1512; box-shadow: inset 0 .15cqw .2cqw rgb(0 0 0 / .6); }
+.kb #kbsnd[aria-pressed="true"]::before { background: #ff2a1f; box-shadow: 0 0 .9cqw .2cqw rgb(255 42 31 / .7), inset 0 -.15cqw .2cqw rgb(120 0 0 / .5); }
+/* KTV's videos with rounded corners, like a picture tube's: the preview box, and the picture once tuned (Brad, Dec 21, 2026) */
+.kv-vid { border-radius: 1.6cqw; }
+.kv.tuned .kv-vid iframe, .kv-vm iframe { border-radius: 2.2cqw; }

@@ -11,7 +11,8 @@ other widgets already read, so it runs after them:
   6  Schools: the latest Cabarrus County Schools and Rowan-Salisbury Schools board meetings
   7  The Gem: the trailer for what's showing, then what's next in date order (gem.json)
   8  Kannapolis on TV: TV features about Kannapolis places that their widgets cite
-  9  Hometown Music: color bars, coming soon
+  9  Hometown Music: Kameron Marlowe's newest videos and George Clinton's (his Tiny Desk concert, then his newest
+     full concerts), from their widgets' YouTube feeds (marlowe.json, clinton.json); color bars if both are empty
   10 Kannapolis Church: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
 
 A channel needs each video's running time. It's read once per video, from the video's public YouTube page
@@ -32,6 +33,14 @@ from common import MANUAL, OUT, USER_AGENT, log, write_json
 TZ = ZoneInfo("America/New_York")
 EPOCH = "2026-01-01T00:00:00-05:00"  # every channel's playlist has run on a loop since this moment
 GUIDE = 2
+
+
+def song(title: str) -> str:
+    """'Kameron Marlowe - Never Said Goodbye (Official Audio)' -> 'Never Said Goodbye'; a live one keeps (Live)."""
+    t = re.split(r"\s[-–]\s", title, maxsplit=1)[-1]
+    live = bool(re.search(r"\blive\b", t, re.I))
+    t = re.sub(r"\s*[|(].*$", "", t).replace("“", "").replace("”", "").replace('"', "").strip() or title
+    return f"{t} (live)" if live else t
 
 
 def read(name: str) -> dict:
@@ -207,6 +216,19 @@ def main() -> None:
     CHU = json.loads((MANUAL / "ktv_church.json").read_text())
     church = keep(item(x["url"], f"{x['church']} · {x['title']}", x["date"], f"{x['church']} · {nice(x['date'])}" + (f" · {x['at']}" if x.get("at") else ""))
                   for x in sorted(CHU["services"], key=lambda x: x["church"].lower()))
+    # ---- 9 Hometown Music: Marlowe's songs in threes, a George Clinton set between them
+    MA, CL = read("marlowe"), read("clinton")
+    yt = lambda i: f"https://www.youtube.com/watch?v={i}"
+    songs = keep(item(yt(v["id"]), v["title"], None, "Kameron Marlowe", "Kameron Marlowe: " + song(v["title"])) for v in MA.get("videos", [])[:9])
+    songs = [s for s in songs if s["dur"] >= 90]  # songs, not a short announcement
+    sets = []
+    if (fv := CL.get("featured_video")) and fv.get("id"):
+        sets.append(item(yt(fv["id"]), fv.get("title") or "George Clinton: NPR Music Tiny Desk Concert", None, "George Clinton", "George Clinton: Tiny Desk Concert"))
+    sets += [item(yt(v["id"]), v["title"], None, "George Clinton", "George Clinton live: " + v["title"].split(" - ", 1)[-1]) for v in CL.get("videos", [])[:2]]
+    sets = keep(sets)
+    music = []
+    for i in range(max(len(songs) // 3 + (len(songs) % 3 > 0), len(sets))):
+        music += songs[i * 3:i * 3 + 3] + sets[i:i + 1]
     # ---- 10 Earnhardt: Kannapolis's own, vintage NASCAR footage in the file's order
     EARN = json.loads((MANUAL / "ktv_earn.json").read_text())
     earn = keep(item(x["url"], x["title"], None, "NASCAR", x.get("gl")) for x in EARN["videos"])
@@ -220,7 +242,7 @@ def main() -> None:
         {"id": "schools", "num": 6, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
         {"id": "gem", "num": 7, "call": "GEM", "name": "The Gem", "loop": gem},
         {"id": "ontv", "num": 8, "call": "KTV", "name": "Kannapolis on TV", "loop": ontv},
-        {"id": "music", "num": 9, "call": "MUSC", "name": "Hometown Music", "loop": [], "soon": "Kameron Marlowe, George Clinton and the NC Music Hall of Fame: coming soon"},
+        {"id": "music", "num": 9, "call": "MUSC", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
         {"id": "church", "num": 10, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
     ]
     for c in channels:

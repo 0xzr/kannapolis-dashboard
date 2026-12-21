@@ -81,6 +81,28 @@ export function ktvTile(data, size) {
 
 // ---------------- the window: the TV and the cable box ----------------
 
+// The cable box's keys go down with a chonky mechanical clonk (Brad, Dec 21, 2026), made on the spot with Web Audio,
+// no sound file: a sharp click as the key goes down and, for a channel key, a
+// second click as the key that was down pops up (the thud that began it came out: Brad, Dec 21). It's the box, not the TV, so MUTE doesn't silence it.
+let ac = null;
+function clonk(latch) {
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime + 0.005, out = ac.createGain(); out.gain.value = 0.8; out.connect(ac.destination);
+    const click = (at, freq, vol, ms) => { // a burst of noise through a band-pass: plastic on plastic
+      const n = Math.round(ac.sampleRate * ms / 1000), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = vol;
+      s.connect(f).connect(g).connect(out); s.start(at);
+    };
+    click(t, 1300, 3.6, 30); // the key going down: deep and loud (no thud; Brad, Dec 21)
+    click(t + 0.003, 3400, 1.4, 10); // its edge
+    if (latch) click(t + 0.07, 2200, 1.5, 16); // the old key letting go
+  } catch { /* no Web Audio: a silent box */ }
+}
+
 const S = { signing: false, signT: 0, tuned: null, key: "", hold: null, sound: false, vol: 100, ready: false, q: [], off: false, timers: [], now: null, osdT: 0, banT: 0, digits: "", digT: 0, start: null };
 const $ = (sel) => document.getElementById("ktv-body")?.querySelector(sel);
 const alive = () => !!$("#kv")?.closest("dialog[open]");
@@ -304,12 +326,13 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), chu = chan("church"), earn = chan("earn");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), chu = chan("church"), earn = chan("earn"), mus = chan("music");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   const promos = [
     council && `Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`,
     kt?.loop[0] && `New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`,
     earn?.loop.length && `Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`,
+    mus?.loop.length && `Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`,
     gem?.loop[0] && `Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`,
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => `${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`),
     ...(chu?.coming || []).map((m) => `${m.what.split(" · ")[0]} streams Sunday worship live ${whenLong(m.when)}. Channel ${chu.num}.`),
@@ -375,8 +398,8 @@ export function renderKtv(data) {
         <div class="kb-foot"><span class="kb-l"><button type="button" class="kb-pw" data-act="power" title="Turn off">OFF</button><button type="button" class="kb-pw" id="kbsnd" data-act="mute">MUTE</button></span><span class="kb-brand">K-TOWN CABLE</span></div>
       </div>
     </div></div>`;
-  body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => goNum(2 + +b.dataset.key)));
-  body.querySelectorAll(".kb [data-act]").forEach((b) => b.addEventListener("click", () => act(b.dataset.act)));
+  body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => { clonk(true); goNum(2 + +b.dataset.key); }));
+  body.querySelectorAll(".kb [data-act]").forEach((b) => b.addEventListener("click", () => { clonk(false); act(b.dataset.act); }));
   $("#kvs").addEventListener("click", (e) => { e.stopPropagation(); setSound(!S.sound); });
   $("#kv").addEventListener("click", (e) => {
     if (S.off) return power(true);
