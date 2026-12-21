@@ -53,8 +53,11 @@ const pic = (p, cls = "") => h("img", { class: cls, src: p.src, alt: p.alt, load
 /** A rally at the bottom of the tile (Brad, Dec. 19, 2026: "side view of court, net in middle of widget, ball back and
  *  forth tennis style over the net"): a paddle at each end swings, the ball arcs over the net, bounces once on the far
  *  side and is hit back (style.css, .cp-court; transforms only). */
-const court = () => h("div", { class: "cp-court", "aria-hidden": "true" },
+const court = (doubles) => h("div", { class: `cp-court${doubles ? " dbl" : ""}`, "aria-hidden": "true" },
   h("i", { class: "cp-net" }), h("i", { class: "cp-end l" }, h("i", { class: "cp-pad" })), h("i", { class: "cp-end r" }, h("i", { class: "cp-pad" })),
+  // the window plays doubles (Brad, Dec. 20, 2026: "there should be a four player, four paddle game happening"): a partner
+  // up near the net on each side, the ball going back left, back right, front left, front right (style.css, .cp-court.dbl)
+  ...(doubles ? [h("i", { class: "cp-end l f" }, h("i", { class: "cp-pad" })), h("i", { class: "cp-end r f" }, h("i", { class: "cp-pad" }))] : []),
   h("i", { class: "cp-fly" }, h("i", { class: "cp-shadow" })), h("i", { class: "cp-fly" }, h("i", { class: "cp-ball" })));
 
 export function pickleballTile(P, size, head) {
@@ -80,7 +83,8 @@ export function renderPickleball(P) {
       h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, P.kind), status(P, "big"),
         holidays() ? h("p", { class: "cp-holiday" }, "🎄 ", P.holiday_note) : null,
         h("p", { class: "tile-meta" }, ext(P.map, `${P.address} ↗`), " · ", h("a", { href: tel(P.phone) }, `☎ ${P.phone}`))),
-      h("div", { class: "el-hero-actions" }, bookBtn(P), ext(P.programs_url, "Find a game ↗", "pill-btn"), ext(P.map, "Directions ↗", "pill-btn"))),
+      h("div", { class: "el-hero-actions" }, bookBtn(P), ext(P.programs_url, "Find a game ↗", "pill-btn"), ext(P.map, "Directions ↗", "pill-btn")),
+      court(true)), // the tile's rally, as doubles, plays along the foot of the window's hero too (Brad, Dec. 20, 2026)
     h("p", { class: "cp-intro" }, P.welcome, " ", P.no_membership),
     h("div", { class: "cp-photos" }, P.photos.slice(0, 3).map((p) => pic(p))),
     h("section", { class: "card" }, h("h3", {}, "Coming up"),

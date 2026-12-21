@@ -96,6 +96,7 @@ STEPS = [
     ("parade", _step("build_parade")),
     ("zoning", _step("build_zoning")),
     ("property", _step("build_property")),  # slowest: ~26k parcels + ~18 yearly snapshots
+    ("ktv", _step("build_ktv")),  # after every widget it draws on (videos, ktown, gem, boards ...): KTV's channel lineup
     ("site", _step("build_site")),  # always last: bundles everything into dist/index.html
 ]
 

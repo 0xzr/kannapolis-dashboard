@@ -803,6 +803,30 @@ function zoom(fromEl, reverse) {
   return anim.finished.then(() => anim.cancel()).catch(() => {});
 }
 
+// A full-screen window's header and sources fade away after 3 seconds without activity, like a video player's
+// controls. Once hidden, changing channels doesn't bring them back (Brad, Dec 21): a mouse has to keep moving for 5
+// seconds, a phone taps outside the picture and its buttons, or the page scrolls (to the sources). Esc still leaves.
+let idleT = 0, runStart = 0, lastMove = 0;
+const idle = () => dialog.classList.contains("win-idle");
+function fullWake() {
+  clearTimeout(idleT); dialog.classList.remove("win-idle");
+  const share = dialog.querySelector(".win-share");
+  if (share && !share.hidden) { share.style.top = `${dialog.querySelector(".win-bar").offsetHeight}px`; return; } // the share options stay up while open
+  if (dialog.open && dialog.classList.contains("win-full")) idleT = setTimeout(() => dialog.classList.add("win-idle"), 3000);
+}
+function fullMove(e) {
+  if (!idle()) return fullWake();
+  if (e.pointerType !== "mouse") return;
+  const now = performance.now();
+  if (now - lastMove > 400) runStart = now; // a pause starts the count over
+  lastMove = now;
+  if (now - runStart >= 5000) fullWake();
+}
+function fullDown(e) {
+  if (!idle()) return fullWake();
+  if (e.pointerType !== "mouse" && !e.target.closest(".kv, button, a, iframe")) fullWake();
+}
+
 export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link", at = null } = {}) {
   const w = windows.get(id);
   const section = document.getElementById(id);
@@ -824,6 +848,11 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   winBody.replaceChildren(...[section, more].filter(Boolean));
   winBody.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
+  // `full` (KTV): the window fills the screen; opened from its tile, the browser's full screen too (needs the tap;
+  // iPhones don't offer it to pages, so there it's the edge-to-edge window)
+  dialog.classList.toggle("win-full", !!w.full);
+  if (w.full && via === "tile" && !document.fullscreenElement) dialog.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  fullWake();
   dialog.append(document.getElementById("tooltip")); // the modal's top layer would cover a page-level tooltip
   document.documentElement.classList.add("win-open");
   if (!rendered.has(id)) renderWindow(id);
@@ -893,6 +922,8 @@ function stopMedia(id) {
 export function closeWindow({ animate = true, pop = true } = {}) {
   if (!openId) return;
   const id = openId;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  clearTimeout(idleT); dialog.classList.remove("win-idle");
   dialog.dispatchEvent(new Event("closing")); // before the zoom-out: a player lifted above the window (councilmeeting.js) goes home now
   stopMedia(id);
   const finish = () => {
@@ -981,7 +1012,12 @@ export function initOS({ defaultLayout = null } = {}) {
   loadHidden();
   renderTabs();
   dialog = document.getElementById("window");
+  dialog.addEventListener("pointermove", fullMove, { passive: true });
+  dialog.addEventListener("pointerdown", fullDown, { passive: true });
+  dialog.addEventListener("keydown", () => { if (!idle()) fullWake(); });
+  dialog.addEventListener("wheel", fullWake, { passive: true });
   winBody = dialog.querySelector(".win-body");
+  winBody.addEventListener("scroll", fullWake, { passive: true });
   winTitle = dialog.querySelector(".win-title");
   winSub = dialog.querySelector(".win-sub");
   winIcon = dialog.querySelector(".win-icon");
@@ -992,6 +1028,7 @@ export function initOS({ defaultLayout = null } = {}) {
     const show = sharePane.hidden;
     sharePane.hidden = !show;
     shareBtn.setAttribute("aria-expanded", String(show));
+    fullWake(); // full screen: they sit just under the header, which stays put until they're closed
     // a window showing one part with its own page (a crossword puzzle) shares that page: def.sharing() -> { id, title }
     const w = windows.get(openId), s = w?.sharing?.() || { id: openId, title: w?.title };
     if (show) sharePane.replaceChildren(h("span", { class: "share-label" }, `Share ${s.title || "this widget"}`),

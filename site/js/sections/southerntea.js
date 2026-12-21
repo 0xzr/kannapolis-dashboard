@@ -32,7 +32,7 @@ function pour(cls = "") {
 /** Watch Now: TikTok, Facebook, Instagram; on a tile, Promote Your Business under them (it opens the window, with how to ask). */
 const links = (s, compact) => h("div", { class: `st-links${compact ? " compact" : ""}` }, h("b", { class: "st-watch" }, "▶ Watch Now"),
   h("div", { class: "st-srcs" }, [{ label: "TikTok", emoji: "🍔", url: s.tiktok }, ...s.social].map((x) => h("a", { class: "pill-btn", href: x.url, target: "_blank", rel: "noopener", "aria-label": `Watch on ${x.label}` }, h("span", { class: "st-e", "aria-hidden": "true" }, x.emoji), x.label))),
-  compact ? h("a", { class: "btn-primary el-call compact", href: "#southerntea" }, "📣 Promote Your Business") : null);
+  compact ? h("a", { class: "btn-primary el-call compact st-promote-btn", href: "#southerntea" }, h("span", { class: "st-mega", "aria-hidden": "true" }, "📣 "), "Promote Your Business") : null);
 
 export function teaTile(s, size, head) {
   const bar = head("cup", s.color, s.name), top = size === "s" ? bar : h("div", { class: "lib-tile-head" }, bar, logo(s, size)), face = s.owner_photo && size !== "s"; // Erin at the right of the header (medium and up), like the shops' owners

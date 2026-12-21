@@ -40,6 +40,7 @@ import { inspectionsTile } from "./sections/inspections.js";
 import { unemploymentTile } from "./sections/unemployment.js";
 import { commuteTile } from "./sections/commute.js";
 import { skyTile } from "./sections/sky.js";
+import { ktvTile } from "./sections/ktv.js";
 import { hostsChief as ktHosts, latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
@@ -445,7 +446,10 @@ export function tileDefs(data, COLORS) {
         const tips = h("ul", { class: "pk-rules dr-tile-tips" }, (lv.mandatory ? ["Mandatory rules are in effect. See the City's drought page."] : dr.voluntary_tips.slice(0, 3)).map((x) => h("li", {}, x)));
         const dial = drGauge(dr, `drought-${size}`);
         // Level 0 (Dec. 18, 2026): restrictions lifted, so no cutback goal
-        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`;
+        // with the City's own notice linked (Brad, Dec. 20, 2026: "I want the city's official lift notice linked here")
+        const notice = !dr.city.level && (dr.city.news || []).find((n) => n.date === dr.city.effective);
+        const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : h("span", {}, `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. `,
+          notice ? h("a", { href: notice.url, target: "_blank", rel: "noopener" }, "The City's notice ↗") : null);
         if (size === "s") return h("div", { class: "tile-body" }, ...top, dial);
         if (size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top dr-m" }, dial, monitor));
         if (size === "l") return h("div", { class: "tile-body" }, ...top,
@@ -597,7 +601,7 @@ export function tileDefs(data, COLORS) {
         const ed = editions;
         const top = [size === "s" ? head("book", COLORS.editions, "Editions") : headWithChief("book", COLORS.editions, "Editions", { name: ed.owner, photo: ed.owner_photo }, "Owner")];
         const evs = edUpcoming(ed);
-        const status = h("div", { class: "ed-tile-status" }, h("div", { class: "gem-tile-title" }, "Coffee, books & yarn · S Main St"), edStatus(ed, "store", { compact: true }), edStatus(ed, "drive", { compact: true }));
+        const status = h("div", { class: "ed-tile-status" }, h("div", { class: "gem-tile-title" }, "Coffee, Books, & Yarn · S Main St"), edStatus(ed, "store", { compact: true }), edStatus(ed, "drive", { compact: true }));
         const covers = (n) => h("div", { class: "ed-covers" }, ed.books.slice(0, n).map((b) => edCover(b, "sm")));
         const events = (n) => h("ul", { class: "ub-mini ed-mini" }, evs.slice(0, n).map((e) => h("li", {}, h("b", {}, edWhen(e).split(" · ")[0]), h("span", {}, e.title))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, status);
@@ -612,6 +616,7 @@ export function tileDefs(data, COLORS) {
             h("div", {}, h("div", { class: "mini-head bb-mh" }, "New books"), covers(12))));
       },
     },
+    data.ktv?.channels?.length && { id: "ktv", opens: "ktv", size: "l", label: "KTV", build: (size) => ktvTile(data.ktv, size) },
     ktown?.episodes?.length && {
       id: "ktown", opens: "ktown", size: "m", label: "K-Town Connection",
       build: (size) => {

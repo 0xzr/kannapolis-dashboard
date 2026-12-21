@@ -31,6 +31,7 @@ const PATHS = {
   tree: '<path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/>',
   gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>', // Lucide "gem" (ISC): a cut diamond
   film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  tv: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5M7 21h10"/><rect x="6" y="9" width="9" height="7" rx="1"/><circle cx="18" cy="10.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>', // an old TV with rabbit ears
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   mug: '<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M5 8c0-2 1.5-3 3-3 .5-1.2 1.7-2 3-2s2.5.8 3 2c.6 0 1 .4 1 1v2"/><path d="M8.5 12v5M11.5 12v5"/>',
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5v-15z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5v-15z"/><path d="M4 20.5A1.5 1.5 0 0 1 5.5 19H11M20 20.5a1.5 1.5 0 0 0-1.5-1.5H13"/>',
@@ -65,6 +66,8 @@ const PATHS = {
   cup: '<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8z"/><path d="M5 8h14M13 8l2-6"/><circle cx="10" cy="16" r=".8"/><circle cx="13.5" cy="17" r=".8"/><circle cx="12" cy="13.5" r=".8"/>',
   sundial: '<circle cx="12" cy="12" r="9"/><path d="M12 12 9.5 4.5 12 3l2.5 1.5Z"/><path d="M12 12l4.5 3.5" stroke-width="2.6" opacity=".45"/>', // a sundial from above: the dial, the blade and its shadow
   hanger: '<path d="M12 3.5a2 2 0 1 1 2 2c-1 0-2 .6-2 1.8V9"/><path d="M12 9 2.5 16.5a1.2 1.2 0 0 0 .8 2.1h17.4a1.2 1.2 0 0 0 .8-2.1Z"/>',
+  utensils: '<path d="M6 3v6.5a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 3v18"/><path d="M17.5 21V3c-2.2 1-3.5 3.6-3.5 7.2 0 2.2 1.2 3.3 3.5 3.3"/>',
+  dollar: '<circle cx="12" cy="12" r="9"/><path d="M15 9.3c-.5-1.1-1.7-1.8-3-1.8-1.7 0-3 .9-3 2.2 0 3.1 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.7-3.1-1.8M12 6v1.5M12 16.5V18"/>',
   paddle: '<path d="M14.2 3.4a5.6 5.6 0 0 1 6.4 6.4c-.4 2.5-2.6 4.4-5.1 4.8l-2.6.4-1.9-1.9-1.9-1.9.4-2.6c.4-2.5 2.3-4.7 4.7-5.2Z"/><path d="m9.1 11.4 3.5 3.5L6 21.5 2.5 18Z"/><circle cx="6.2" cy="5.6" r="1.8"/>', // a pickleball paddle and ball
   skate: '<path d="M7 3h6v7l4.6 1.5A2 2 0 0 1 19 13.4V16H6V4a1 1 0 0 1 1-1Z"/><path d="M10.5 6H13M10.5 9H13"/><circle cx="8.6" cy="19" r="2"/><circle cx="16.4" cy="19" r="2"/>', // a roller skate
   bowling: '<circle cx="12" cy="12" r="9"/><circle cx="12.2" cy="7.6" r="1"/><circle cx="15.8" cy="9.4" r="1"/><circle cx="12.4" cy="11.4" r="1"/>', // a bowling ball
