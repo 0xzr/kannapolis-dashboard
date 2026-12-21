@@ -601,7 +601,7 @@ export function tileDefs(data, COLORS) {
         const ed = editions;
         const top = [size === "s" ? head("book", COLORS.editions, "Editions") : headWithChief("book", COLORS.editions, "Editions", { name: ed.owner, photo: ed.owner_photo }, "Owner")];
         const evs = edUpcoming(ed);
-        const status = h("div", { class: "ed-tile-status" }, h("div", { class: "gem-tile-title" }, "Coffee, books & yarn · S Main St"), edStatus(ed, "store", { compact: true }), edStatus(ed, "drive", { compact: true }));
+        const status = h("div", { class: "ed-tile-status" }, h("div", { class: "gem-tile-title" }, "Coffee, Books, & Yarn · S Main St"), edStatus(ed, "store", { compact: true }), edStatus(ed, "drive", { compact: true }));
         const covers = (n) => h("div", { class: "ed-covers" }, ed.books.slice(0, n).map((b) => edCover(b, "sm")));
         const events = (n) => h("ul", { class: "ub-mini ed-mini" }, evs.slice(0, n).map((e) => h("li", {}, h("b", {}, edWhen(e).split(" · ")[0]), h("span", {}, e.title))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, status);
