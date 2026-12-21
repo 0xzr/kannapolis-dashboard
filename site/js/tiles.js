@@ -40,6 +40,7 @@ import { inspectionsTile } from "./sections/inspections.js";
 import { unemploymentTile } from "./sections/unemployment.js";
 import { commuteTile } from "./sections/commute.js";
 import { skyTile } from "./sections/sky.js";
+import { ktvTile } from "./sections/ktv.js";
 import { hostsChief as ktHosts, latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
@@ -615,6 +616,7 @@ export function tileDefs(data, COLORS) {
             h("div", {}, h("div", { class: "mini-head bb-mh" }, "New books"), covers(12))));
       },
     },
+    data.ktv?.channels?.length && { id: "ktv", opens: "ktv", size: "l", label: "KTV", build: (size) => ktvTile(data.ktv, size) },
     ktown?.episodes?.length && {
       id: "ktown", opens: "ktown", size: "m", label: "K-Town Connection",
       build: (size) => {

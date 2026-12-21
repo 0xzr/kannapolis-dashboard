@@ -55,6 +55,7 @@ import { renderLibrary } from "./sections/library.js";
 import { renderEmployer, brandVars } from "./sections/jobs.js";
 import { renderFlights } from "./sections/flights.js";
 import { renderKtown } from "./sections/ktown.js";
+import { renderKtv, ktvPart } from "./sections/ktv.js";
 import { renderStocks } from "./sections/stocks.js";
 import { renderGas, GAS_COLOR } from "./sections/gas.js";
 import { renderWater, WATER_COLOR } from "./sections/water.js";
@@ -138,7 +139,7 @@ function main() {
     editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), quarry: load("quarry.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
-    train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
+    train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }), ktv: load("ktv.json", { optional: true }),
     stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), dixie: load("dixie.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
@@ -206,6 +207,7 @@ function main() {
     win("paratransit", { title: "Rider ADA Paratransit", icon: "accessible", color: D.transit.paratransit.color, render: () => renderParatransit(D.transit) });
     win("shuttle", { title: "West Avenue Express Shuttle", icon: "shuttle", color: D.transit.shuttle.color, render: () => renderShuttle(D.transit) });
   }
+  if (D.ktv?.channels?.length) win("ktv", { title: "KTV", icon: "tv", color: "#1b2f9e", full: true, render: () => renderKtv(D.ktv), part: ktvPart });
   if (D.ktown?.episodes?.length) win("ktown", { title: "K-Town Connection", icon: "mic", color: D.ktown.color, render: () => renderKtown(D.ktown) });
   if (D.stocks?.companies?.length) win("stocks", { title: "KANDEX", icon: "growth", color: "var(--icon-3)", render: () => renderStocks(D.stocks) });
   if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads, D.ev) });

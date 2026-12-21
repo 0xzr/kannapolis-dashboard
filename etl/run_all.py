@@ -56,6 +56,7 @@ import build_library
 import build_train
 import build_transit
 import build_ktown
+import build_ktv
 import build_commissioners
 import build_rowan
 import build_legislators
@@ -162,6 +163,7 @@ STEPS = [
     ("parade", build_parade.main),
     ("zoning", build_zoning.main),
     ("property", build_property.main),  # slowest: ~26k parcels + ~18 yearly snapshots
+    ("ktv", build_ktv.main),  # after every widget it draws on (videos, ktown, gem, boards ...): KTV's channel lineup
     ("site", build_site.main),  # always last: bundles everything into dist/index.html
 ]
 

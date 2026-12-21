@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-607 sources.
+609 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -309,7 +309,6 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [CARDIACS logo](https://cdn.shopify.com/s/files/1/0586/3758/2489/files/CARDIACS_Logo_Horiz_FINAL_Blue_V2_fdd2d509-7cb5-46c4-8458-6a70d24843f4.png) | CARDIACS Sports & Memorabilia | PNG | Logo |
 | [Cook Cattle Farm store (GrazeCart)](https://cookcattlefarm.com/store) | Cook Cattle Farm | Web page | Products, prices per pound, pictures, in stock (read daily) |
 | [Cook Cattle Farm home and Contact pages](https://cookcattlefarm.com/contact) | Cook Cattle Farm | Web page | About, meat store hours, bulk meats, address, phone, logo |
-| [Cook Cattle Farm: Christmas Week Hours flyer (Facebook post, read Dec. 20, 2026)](https://www.facebook.com/share/p/1dRXEH4wWD/) | Cook Cattle Farm | Facebook post | Christmas week special hours: Tue Dec 22 4–7 PM, closed Thu Dec 24 and Fri Dec 25, Sat Dec 26 9 AM–1 PM |
 | [The Spice & Tea Exchange of Kannapolis store page](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange | Web page | Owner, description, address, phone, email, weekly and holiday hours (read daily), storefront photo |
 | [Elle's Tique About page (owner Lauren's photo)](https://ellestique.com/pages/about) | Elle's Tique | Web page | Owner photo |
 | [Lennon Boutique home page (New Arrivals; announcement bar; collections)](https://lennonboutique.com/) | Lennon Boutique | Web page | New arrivals (name, price, picture; read daily), notices, the shop-by-category chips and the logo |
@@ -618,3 +617,5 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Tesla Model Y (revision 1390791425)](https://en.wikipedia.org/w/index.php?oldid=1390791425) | Wikipedia | Web page | Long Range AWD: battery capacity 81 kWh, EPA range 327 miles (tesla.com refuses our reader) |
 | [Tesla Model 3 (revision 1387120576)](https://en.wikipedia.org/w/index.php?oldid=1387120576) | Wikipedia | Web page | Premium Rear-Wheel Drive: EPA range 363 miles, battery capacity 78.1 kWh (tesla.com refuses our reader) |
 | [Chevrolet Equinox EV (revision 1384553958)](https://en.wikipedia.org/w/index.php?oldid=1384553958) | Wikipedia | Web page | 2025 FWD: EPA range 326 miles, 85 kWh battery (chevrolet.com refuses our reader) |
+| [Kannapolis churches' own YouTube channels: Sunday services](https://www.youtube.com/@journeychurchofkannapolis) | Bethel AME Zion Church; Central Baptist Kannapolis; Journey Church of Kannapolis; Kannapolis Church of God; North Kannapolis Wesleyan Church; St. John's Reformed Church; Hope Chapel Kannapolis | Video | Each church's latest Sunday service (title, start time, length, whether the church lets it play on other sites); channel list in data/manual/ktv_church.json; kept by hand |
+| [YouTube watch pages and Vimeo oEmbed: running times](https://vimeo.com/api/oembed.json) | YouTube; Vimeo | Web page / JSON | Each KTV video's running time and whether its owner allows it to play on other sites (read once per video) |
