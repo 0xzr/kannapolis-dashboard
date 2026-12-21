@@ -49,6 +49,7 @@ export function datasets(D) {
     ["Girl Grind menu & monthly drinks", "girlgrind", D.girlgrind, "Machine-parsed", null],
     ["Eat Cakes Bakery prices, flavors & hours", "eatcakes", D.eatcakes, "Machine-parsed", null],
     ["K-Town Connection episodes", "ktown", D.ktown, DAILY, 2],
+    ["KTV channel lineup (from the videos on the other widgets)", "ktv", D.ktv, DAILY, 2],
     ["Library events", "library", D.library, DAILY, 2],
     ["NC By Train schedule", "train", D.train, DAILY, 2],
     ["Drought conditions", "drought", D.drought, DAILY, 2],

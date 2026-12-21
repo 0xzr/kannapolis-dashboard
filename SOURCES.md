@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-607 sources.
+616 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -309,7 +309,6 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [CARDIACS logo](https://cdn.shopify.com/s/files/1/0586/3758/2489/files/CARDIACS_Logo_Horiz_FINAL_Blue_V2_fdd2d509-7cb5-46c4-8458-6a70d24843f4.png) | CARDIACS Sports & Memorabilia | PNG | Logo |
 | [Cook Cattle Farm store (GrazeCart)](https://cookcattlefarm.com/store) | Cook Cattle Farm | Web page | Products, prices per pound, pictures, in stock (read daily) |
 | [Cook Cattle Farm home and Contact pages](https://cookcattlefarm.com/contact) | Cook Cattle Farm | Web page | About, meat store hours, bulk meats, address, phone, logo |
-| [Cook Cattle Farm: Christmas Week Hours flyer (Facebook post, read Dec. 20, 2026)](https://www.facebook.com/share/p/1dRXEH4wWD/) | Cook Cattle Farm | Facebook post | Christmas week special hours: Tue Dec 22 4–7 PM, closed Thu Dec 24 and Fri Dec 25, Sat Dec 26 9 AM–1 PM |
 | [The Spice & Tea Exchange of Kannapolis store page](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange | Web page | Owner, description, address, phone, email, weekly and holiday hours (read daily), storefront photo |
 | [Elle's Tique About page (owner Lauren's photo)](https://ellestique.com/pages/about) | Elle's Tique | Web page | Owner photo |
 | [Lennon Boutique home page (New Arrivals; announcement bar; collections)](https://lennonboutique.com/) | Lennon Boutique | Web page | New arrivals (name, price, picture; read daily), notices, the shop-by-category chips and the logo |
@@ -618,3 +617,12 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Tesla Model Y (revision 1390791425)](https://en.wikipedia.org/w/index.php?oldid=1390791425) | Wikipedia | Web page | Long Range AWD: battery capacity 81 kWh, EPA range 327 miles (tesla.com refuses our reader) |
 | [Tesla Model 3 (revision 1387120576)](https://en.wikipedia.org/w/index.php?oldid=1387120576) | Wikipedia | Web page | Premium Rear-Wheel Drive: EPA range 363 miles, battery capacity 78.1 kWh (tesla.com refuses our reader) |
 | [Chevrolet Equinox EV (revision 1384553958)](https://en.wikipedia.org/w/index.php?oldid=1384553958) | Wikipedia | Web page | 2025 FWD: EPA range 326 miles, 85 kWh battery (chevrolet.com refuses our reader) |
+| [Kannapolis churches' own YouTube channels: Sunday services](https://www.youtube.com/@journeychurchofkannapolis) | Bethel AME Zion Church; Central Baptist Kannapolis; Journey Church of Kannapolis; Kannapolis Church of God; North Kannapolis Wesleyan Church; St. John's Reformed Church; Hope Chapel Kannapolis | Video | Each church's latest Sunday service (title, start time, length, whether the church lets it play on other sites); channel list in data/manual/ktv_church.json; kept by hand |
+| [YouTube watch pages and Vimeo oEmbed: running times](https://vimeo.com/api/oembed.json) | YouTube; Vimeo | Web page / JSON | Each KTV video's running time and whether its owner allows it to play on other sites (read once per video) |
+| [TV sign off](https://www.youtube.com/watch?v=Cnchea6LHN0) | Ranger232 (YouTube) | Video | An old TV station's sign-off (1:27), played when KTV's OFF button is pressed, before the set switches off |
+| [NASCAR YouTube channel: classic Dale Earnhardt races and clips](https://www.youtube.com/@NASCAR) | NASCAR | Video | KTV channel 3 (Dale Earnhardt): 15 videos, full classic races (1990, 1995, 1998, 1999, 2000) and short clips; the list is in data/manual/ktv_earn.json; kept by hand |
+| [Swap 'N Shop Text Channel - Cablevision of Downers Grove, IL 1984](https://www.youtube.com/watch?v=84YuoUOh8ug) | Mark Davis (YouTube) | Video | The look of KTV channel 11's ad pages (white capitals on blue, colored bars, gray rules), from this 1984 clip |
+| [Local Forecast - Elevator (music, 2013)](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300012) | Kevin MacLeod (incompetech.com) | Audio | Music under KTV's Swap 'N Shop ads (3:09, looped; a copy re-encoded smaller in site/audio/). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| [Historical Moments - Cabarrus County NC (YouTube playlist: Historical Moments with Clarence Horton)](https://www.youtube.com/playlist?list=PL18A597C83AC1E059) | Cabarrus County (CabCoTV) (YouTube) | Video | KTV channel 12 HIST: the series' videos in the playlist's order (titles, running times, that the County lets them play on other sites; each checked Dec 21, 2026), listed in data/manual/ktv_hist.json |
+| [RCA Indian Head Test Pattern.svg](https://commons.wikimedia.org/wiki/File:RCA_Indian_Head_Test_Pattern.svg) | Wikimedia Commons (Alex Microbe; public domain: PD-US-no notice) | Image | KTV channel 13: the test card itself, drawn at 1024x768 (site/photos/ktv/indian-head-test-pattern.jpg) |
+| [Indian-head test pattern](https://en.wikipedia.org/wiki/Indian-head_test_pattern) | Wikipedia | Web page | KTV channel 13: what the card was (RCA, 1939, for its TK-1 monoscope; widespread in North America until color TV in the 1960s; often accompanied by an audio test tone) |
