@@ -5,7 +5,7 @@
 // is on. Under the TV, a wood-grain cable box ("K-TOWN CABLE") with a row of channel keys 2–13: the key for the
 // channel that's on stays down; numbers with nothing on them are static. One YouTube player is used throughout and
 // handed each video, so sound once turned on stays on (phones mute a new player). The lineup is etl/build_ktv.py.
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 import { fresh as ebayFresh } from "./pickers.js";
 
 const TZ = "America/New_York";
@@ -70,6 +70,7 @@ export function ktvTile(data, size) {
       reel.innerHTML = g.html + g.html; reel.style.setProperty("--dur", `${g.n * 3.2}s`);
     }
   };
+  if (CARD) return ktvCard(tv, img, tag, infoEl, draw);
   show(); draw(); flip();
   const t = setInterval(() => { // stops once the tile is gone (a tab change rebuilds tiles)
     if (!tv.isConnected) { if (tick++ > 5) clearInterval(t); return; }
@@ -78,6 +79,20 @@ export function ktvTile(data, size) {
   }, 1000);
   return h("div", { class: `tile-body kvt kvt-${size}` }, tv,
     h("ul", { class: "visually-hidden" }, CH.map((c) => h("li", {}, `Channel ${c.num}, ${c.name}`))));
+}
+
+/** The share picture (?card=ktv, 1200×630; Brad, Dec 21: "best foot forward"): the TV on the guide, held still on whole
+ *  rows, Dale Earnhardt's 1998 Daytona 500 in the corner, and beside it the whole lineup, 2–13, on the wood-grain box. */
+function ktvCard(tv, img, tag, infoEl, draw) {
+  draw();
+  const earn = chan("earn"), it = earn?.loop?.[0] || CH.find((c) => c.loop?.[0]?.host === "youtube")?.loop[0];
+  if (it) { img.loading = "eager"; img.src = `https://i.ytimg.com/vi/${it.id}/hqdefault.jpg`; tag.textContent = `${(earn || CH[0]).call} · CH ${(earn || CH[0]).num}`; }
+  infoEl.replaceChildren(...["Welcome to", "KTV", "Kannapolis Talk", "Television"].map((t, i) => h("div", i === 1 ? { class: "y big" } : {}, t)));
+  const line = [{ num: GUIDE, call: "GUIDE", name: "KTV Guide" }, ...CH].sort((a, b) => a.num - b.num);
+  const box = h("div", { class: "kvc-box" },
+    h("div", { class: "kvc-brand" }, "K-TOWN CABLE"),
+    h("div", { class: "kvc-win" }, line.map((c) => h("div", { class: "kvc-ch" }, h("b", {}, String(c.num)), h("i", {}, c.call), h("span", {}, c.name)))));
+  return h("div", { class: "tile-body kvt-card" }, h("div", { class: "kvc-tv" }, tv), box);
 }
 
 // ---------------- the window: the TV and the cable box ----------------

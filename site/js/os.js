@@ -810,6 +810,8 @@ let idleT = 0, runStart = 0, lastMove = 0;
 const idle = () => dialog.classList.contains("win-idle");
 function fullWake() {
   clearTimeout(idleT); dialog.classList.remove("win-idle");
+  const share = dialog.querySelector(".win-share");
+  if (share && !share.hidden) { share.style.top = `${dialog.querySelector(".win-bar").offsetHeight}px`; return; } // the share options stay up while open
   if (dialog.open && dialog.classList.contains("win-full")) idleT = setTimeout(() => dialog.classList.add("win-idle"), 3000);
 }
 function fullMove(e) {
@@ -1026,6 +1028,7 @@ export function initOS({ defaultLayout = null } = {}) {
     const show = sharePane.hidden;
     sharePane.hidden = !show;
     shareBtn.setAttribute("aria-expanded", String(show));
+    fullWake(); // full screen: they sit just under the header, which stays put until they're closed
     // a window showing one part with its own page (a crossword puzzle) shares that page: def.sharing() -> { id, title }
     const w = windows.get(openId), s = w?.sharing?.() || { id: openId, title: w?.title };
     if (show) sharePane.replaceChildren(h("span", { class: "share-label" }, `Share ${s.title || "this widget"}`),
