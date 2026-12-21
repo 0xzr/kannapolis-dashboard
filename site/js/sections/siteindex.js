@@ -34,7 +34,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
-  "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"],
+  "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
   "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"],
   "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
 };
