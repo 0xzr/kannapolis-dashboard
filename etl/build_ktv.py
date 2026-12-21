@@ -15,8 +15,10 @@ other widgets already read, so it runs after them:
      full concerts), from their widgets' YouTube feeds (marlowe.json, clinton.json); color bars if both are empty
   10 The Gem: the trailer for what's showing, then what's next in date order (gem.json)
   11 Swap 'N Shop: the Shopping tab's things for sale as an old cable classified-ads text channel
-  13 Test Pattern: RCA's Indian-head test card (1939), the picture stations showed when nothing was on, with a test tone
   12 Historical Moments: Cabarrus County's own local history series, from its YouTube playlist (data/manual/ktv_hist.json)
+  13 Local Weather: a '90s cable weather text channel, drawn in the browser from the live National Weather Service
+     forecast the Weather widget reads (weather.js)
+  The Test Pattern (RCA's Indian-head card) is off the air for now; TEST_PATTERN is kept to put it back on.
 
 A channel needs each video's running time. It's read once per video, from the video's public YouTube page
 (lengthSeconds; whether its owner allows playing it on other sites) or Vimeo's public oEmbed, and kept in ktv.json
@@ -121,10 +123,24 @@ SHOPS = ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "co
          "bktea", "eatcakes", "ktownmerch", "oldarmormerch", "surcee", "falls"]
 
 
-# ---- 13 Test Pattern: the RCA Indian-head test card, introduced in 1939, shown by stations across North America when no
+# ---- 13 Local Weather: the old cable weather channel's text pages (current conditions, the local forecast, the
+# extended forecast, any warnings) with music under them, drawn in the browser from the National Weather Service's
+# live forecast for Kannapolis, the same one the Weather widget shows.
+def radar_map() -> dict:
+    """The map under the Doppler radar page: county and state lines and town names (Census TIGERweb), made once by
+    etl/ktv_radar_map.py. The radar itself is NOAA's national mosaic, fetched by the browser for the same box."""
+    m = json.loads((MANUAL / "ktv_radar_map.json").read_text())
+    m.pop("_source", None)
+    return m
+
+
+WEATHER = {"host": "cg", "id": "wx", "title": "Kannapolis weather from the National Weather Service", "dur": 3600, "meta": "National Weather Service"}
+
+# ---- Test Pattern (off the air for now; Brad, Dec 21, 2026: weather took 13): the RCA Indian-head test card, introduced in 1939, shown by stations across North America when no
 # program was on until color TV made it obsolete in the 1960s (Wikipedia, "Indian-head test pattern"). The picture is
 # Wikimedia Commons' "RCA Indian Head Test Pattern.svg" (public domain: published without a copyright notice,
 # PD-US-no notice), drawn at 1024x768 into site/photos/ktv/. A still, an hour at a time, so the guide and banner work.
+# To put it back on, give it a channel with "loop": [TEST_PATTERN]; ktv.js still plays stills, with static and a tone.
 TEST_PATTERN = {"host": "still", "id": "indianhead", "title": "RCA Indian-head test pattern (1939)", "gl": "Test Pattern", "dur": 3600, "src": "photos/ktv/indian-head-test-pattern.jpg",
                 "meta": "RCA Indian-head test pattern, 1939"}
 
@@ -325,7 +341,7 @@ def main() -> None:
         {"id": "gem", "num": 10, "call": "GEM", "name": "The Gem", "loop": gem},
         {"id": "swap", "num": 11, "call": "SWAP", "name": "Swap 'N Shop", "loop": swap_loop, "pages": swap},
         {"id": "hist", "num": 12, "call": "HIST", "name": "Historical Moments", "loop": hist},
-        {"id": "test", "num": 13, "call": "TEST", "name": "Test Pattern", "loop": [TEST_PATTERN]},
+        {"id": "wx", "num": 13, "call": "WX", "name": "Local Weather", "loop": [WEATHER], "radar": radar_map()},
     ]
     for c in channels:
         if not c["loop"] and not c.get("soon"):

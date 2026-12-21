@@ -807,7 +807,7 @@ function zoom(fromEl, reverse) {
 
 // A full-screen window's header and sources fade away after 3 seconds without activity, like a video player's
 // controls. Once hidden, changing channels doesn't bring them back (Brad, Dec 21): a mouse has to keep moving for 5
-// seconds, a phone taps outside the picture and its buttons, or the page scrolls (to the sources). Esc still leaves.
+// seconds, or a click or tap in the black around the set, or the page scrolls (to the sources). Esc still leaves.
 let idleT = 0, runStart = 0, lastMove = 0;
 const idle = () => dialog.classList.contains("win-idle");
 function fullWake() {
@@ -826,7 +826,7 @@ function fullMove(e) {
 }
 function fullDown(e) {
   if (!idle()) return fullWake();
-  if (e.pointerType !== "mouse" && !e.target.closest(".kv, button, a, iframe")) fullWake();
+  if (!e.target.closest(".kv-set, button, a, iframe")) fullWake(); // a click or tap in the black around the TV and its box (Brad, Dec 21)
 }
 
 export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link", at = null } = {}) {
@@ -1019,7 +1019,12 @@ export function initOS({ defaultLayout = null } = {}) {
   dialog.addEventListener("keydown", () => { if (!idle()) fullWake(); });
   dialog.addEventListener("wheel", fullWake, { passive: true });
   winBody = dialog.querySelector(".win-body");
-  winBody.addEventListener("scroll", fullWake, { passive: true });
+  // Scrolling to the sources wakes them, but only scrolling someone did: a phone also scrolls the page itself (its
+  // toolbar sliding in or out, the page settling when what's on it changes), which kept them from ever hiding
+  let lastInput = -1e9;
+  const touched = () => { lastInput = performance.now(); };
+  ["touchstart", "touchmove", "wheel", "keydown"].forEach((t) => dialog.addEventListener(t, touched, { passive: true, capture: true }));
+  winBody.addEventListener("scroll", () => { if (performance.now() - lastInput < 1500) fullWake(); }, { passive: true });
   winTitle = dialog.querySelector(".win-title");
   winSub = dialog.querySelector(".win-sub");
   winIcon = dialog.querySelector(".win-icon");

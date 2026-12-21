@@ -5484,6 +5484,7 @@ body.card-mode .dx-conv { height: 80px; }
 .ix-strip span { color: color-mix(in oklab, var(--text-primary) 25%, transparent); }
 .ix-count { margin: 4px 0 0; }
 .ix-letter { scroll-margin-top: 64px; }
+.ix-letter:last-child { min-height: 80dvh; } /* room below the last letters, so a jump to Z puts Z at the top too */
 .ix-big { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; line-height: 1; font-weight: 700; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .ix-list { list-style: none; margin: 0; padding: 0; }
 .ix-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 2px; color: inherit; text-decoration: none; border-radius: 10px; }
@@ -5622,6 +5623,70 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cg .cg-body { background: var(--ad); padding: 1cqw 3cqw; flex: 1; display: grid; align-content: center; gap: .3cqw; }
 .kv-cg .cg-small { background: var(--ad); font-size: 3cqw; letter-spacing: .25em; padding: .4cqw 0; }
 .kv-cg .cg-plain { padding: 1.2cqw 9cqw; text-align: left; font-size: 5cqw; line-height: 1.2; }
+/* KTV channel 13, Local Weather: a '90s cable weather text channel of our own. VT323 (a DEC VT320 terminal face, SIL OFL,
+   site/fonts/) for the blocky character-generator letters with hard black drop shadows; beveled chrome-blue bars and
+   panels; a crawl along the bottom; a little glow. The scanlines are the TV's own, the same as every channel's */
+@font-face { font-family: "VT323"; src: url("fonts/vt323.woff2") format("woff2"); font-display: swap; }
+.kv-cg .kw { position: absolute; inset: 0; display: flex; flex-direction: column; padding-bottom: 3.4cqw; background: #1b2396 linear-gradient(180deg, #121a78, #1f2aa6 50%, #172089);
+  font: 400 6.2cqw/1.05 "VT323", "Courier New", monospace; letter-spacing: .02em; color: #f2f2f2;
+  text-shadow: .5cqw .5cqw 0 #000, 0 0 1cqw rgb(190 210 255 / .45); }
+.kv-cg .kw-pg { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 4.2cqw 4.2cqw 1.5cqw; gap: 1.6cqw; }
+.kv-cg .kw-hd { display: flex; justify-content: space-between; align-items: center; padding: .8cqw 2.6cqw; border: .7cqw solid; border-color: #9aa8ff #0a0e4a #0a0e4a #9aa8ff;
+  background: linear-gradient(180deg, #6e7df5, #3341c6 45%, #1d278f 55%, #2b37b4); }
+.kv-cg .kw-t { color: #ffe100; font-size: 7.6cqw; line-height: .95; text-align: left; }
+.kv-cg .kw-t small { display: block; color: #fff; font-size: 4.2cqw; letter-spacing: .25em; }
+.kv-cg .kw-clk { font-size: 4.6cqw; line-height: 1; text-align: right; color: #fff; }
+.kv-cg .kw-bd { flex: 1; display: grid; align-content: center; padding: 2cqw 3.2cqw; min-height: 0; border: .7cqw solid; border-color: #0a0e4a #7684f0 #7684f0 #0a0e4a; background: rgb(8 12 70 / .45); }
+.kv-cg .kw-ft { flex: none; overflow: hidden; white-space: nowrap; background: linear-gradient(180deg, #c9cbd6, #8d90a3); color: #10145a; text-shadow: none; font-size: 5.6cqw; line-height: 1; padding: 1.1cqw 0 .9cqw; border-top: .6cqw solid #e9eaf2; }
+.kv-cg .kw-tk { display: inline-block; white-space: pre; animation: kw-tk 40s linear infinite; will-change: transform; }
+@keyframes kw-tk { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .kv-cg .kw-tk { animation: none; padding-left: 3cqw; } }
+.kv-cg .kw-y, .kv-cg .kw-sky { color: #ffe100; }
+.kv-cg .kw-msg { text-align: center; font-size: 7cqw; line-height: 1.15; }
+.kv-cg .kw-msg small { display: block; margin-top: 2cqw; font-size: 5cqw; color: #ffe100; }
+.kv-cg .kw-now { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 5cqw; text-align: left; }
+.kv-cg .kw-big { font-size: 12cqw; line-height: 1; grid-row: span 2; }
+.kv-cg .kw-big { display: flex; align-items: center; gap: 2.4cqw; }
+.kv-cg .pix { display: block; width: 14cqw; height: 14cqw; filter: drop-shadow(.5cqw .5cqw 0 #000); }
+.kv-cg .kw-ext .pix { width: 8cqw; height: 8cqw; justify-self: center; margin: .6cqw 0; }
+.kv-cg .kw-ext > div { grid-template-rows: auto auto 1fr auto auto; padding: 1cqw; gap: 0; }
+.kv-cg .kw-ext:not(.kw-moon) i { font-size: 5.2cqw; line-height: 1.05; }
+.kv-cg .kw-moon > div { grid-template-rows: auto 1fr auto; align-items: center; }
+.kv-cg .kw-moon .pix { width: 15cqw; height: 15cqw; }
+.kv-cg .kw-moon b { font-size: 5.4cqw; white-space: nowrap; } .kv-cg .kw-moon i { font-size: 5.6cqw; }
+.kv-cg .kw-sky { font-size: 7.4cqw; }
+.kv-cg .kw-now dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2cqw 3cqw; font-size: 6cqw; }
+.kv-cg .kw-now dt { color: #a9b6ff; } .kv-cg .kw-now dd { margin: 0; }
+.kv-cg .kw-now small { grid-column: 1 / -1; text-align: center; margin-top: 2cqw; font-size: 4.4cqw; color: #a9b6ff; }
+.kv-cg .kw-text { font-size: 6.8cqw; line-height: 1.12; text-align: left; }
+.kv-cg .kw-hrs > div { display: grid; grid-template-columns: 12cqw 8cqw 1fr 7cqw; gap: 1.6cqw; font-size: 5.4cqw; line-height: 1.2; text-align: left; white-space: nowrap; }
+.kv-cg .kw-hrs b { color: #ffe100; font-weight: 400; } .kv-cg .kw-hrs i { font-style: normal; text-align: right; }
+.kv-cg .kw-hrs span { overflow: hidden; text-overflow: ellipsis; } .kv-cg .kw-hrs em { font-style: normal; color: #7fe0ff; text-align: right; }
+.kv-cg .kw-hrly { display: grid; grid-template-columns: 1fr 24cqw; gap: 3cqw; align-items: center; }
+.kv-cg .kw-sum { display: grid; justify-items: center; gap: 1cqw; text-align: center; padding: 1.6cqw 1cqw; border: .6cqw solid; border-color: #8593ff #0a0e4a #0a0e4a #8593ff; background: linear-gradient(180deg, #3343c9, #1c2696); }
+.kv-cg .kw-sum b { color: #ffe100; font-weight: 400; font-size: 5.6cqw; line-height: 1; } .kv-cg .kw-sum .pix { width: 13cqw; height: 13cqw; } .kv-cg .kw-sum span { font-size: 4.6cqw; line-height: 1; }
+.kv-cg .kw-key { margin-top: 1cqw; font-size: 4cqw; color: #a9b6ff; text-align: right; }
+.kv-cg .kw-ext { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; }
+.kv-cg .kw-ext > div { display: grid; grid-template-rows: auto 1fr auto auto; gap: .6cqw; padding: 1.6cqw 1cqw; text-align: center;
+  border: .6cqw solid; border-color: #8593ff #0a0e4a #0a0e4a #8593ff; background: linear-gradient(180deg, #3343c9, #1c2696); }
+.kv-cg .kw-ext b { color: #ffe100; font-weight: 400; font-size: 6.2cqw; line-height: 1; } .kv-cg .kw-ext span { font-size: 4.6cqw; line-height: 1; align-self: center; }
+.kv-cg .kw-ext i { font-style: normal; font-size: 7cqw; } .kv-cg .kw-ext i small { font-size: 4.4cqw; color: #a9b6ff; }
+.kv-cg .kw-alert { text-align: center; display: grid; gap: 1.4cqw; font-size: 6cqw; }
+.kv-cg .kw-alert .kw-ev { background: #b0121e; color: #fff; font-size: 8cqw; padding: .6cqw 2cqw; border: .6cqw solid; border-color: #ff7a7a #4a0006 #4a0006 #ff7a7a; }
+/* the Doppler radar: NOAA's radar, small and scaled up square-edged, over black, with gray county and white state lines */
+.kv-cg .kw-bd:has(.kw-radar) { padding: 0; align-content: stretch; }
+.kv-cg .kw-radar { position: relative; overflow: hidden; background: #050a14; min-height: 0; }
+.kv-cg .kw-radar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0; filter: saturate(2.2) brightness(1.2); }
+.kv-cg .kw-radar img.on { opacity: 1; }
+.kv-cg .kw-radar svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kv-cg .kw-radar .co { fill: none; stroke: #5a6478; stroke-width: 1.4; }
+.kv-cg .kw-radar .st { fill: none; stroke: #e8e8f0; stroke-width: 3; }
+.kv-cg .kw-radar rect { fill: #fff; stroke: #000; stroke-width: 2; } .kv-cg .kw-radar .home rect { fill: #ffe100; }
+.kv-cg .kw-radar text { font: 30px "VT323", monospace; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 5px; }
+.kv-cg .kw-radar .home text { fill: #ffe100; font-size: 36px; }
+.kv-cg .kw-rt { position: absolute; right: 2cqw; top: 1cqw; color: #ffe100; font-size: 5.4cqw; }
+.kv-cg .kw-rc { position: absolute; left: 2cqw; bottom: .6cqw; font-size: 3.4cqw; color: #a9b6ff; }
+.kv-cg .kw-alert .kw-what { line-height: 1.1; } .kv-cg .kw-alert small { font-size: 4.4cqw; color: #a9b6ff; }
 /* KTV channel 13: the Indian-head test pattern, filling the screen, a little soft like a monoscope picture */
 .kv-tp { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; filter: contrast(.92) brightness(.95) blur(.25px); background: #000; }
 .kv-tn { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; opacity: .32; }
