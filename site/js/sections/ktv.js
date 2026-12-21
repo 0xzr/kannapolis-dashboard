@@ -19,7 +19,7 @@ const et = (s) => {
   if (hr !== +s.slice(11, 13)) ms -= 3600e3; // daylight time: an hour earlier
   return ms;
 };
-const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt" };
+const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr" };
 
 let K = null, CH = [], EPOCH = 0, GUIDE = 2;
 
@@ -304,11 +304,12 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), chu = chan("church");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), chu = chan("church"), earn = chan("earn");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   const promos = [
     council && `Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`,
     kt?.loop[0] && `New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`,
+    earn?.loop.length && `Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`,
     gem?.loop[0] && `Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`,
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => `${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`),
     ...(chu?.coming || []).map((m) => `${m.what.split(" · ")[0]} streams Sunday worship live ${whenLong(m.when)}. Channel ${chu.num}.`),

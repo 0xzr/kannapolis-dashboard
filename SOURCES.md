@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-610 sources.
+611 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -620,3 +620,4 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Kannapolis churches' own YouTube channels: Sunday services](https://www.youtube.com/@journeychurchofkannapolis) | Bethel AME Zion Church; Central Baptist Kannapolis; Journey Church of Kannapolis; Kannapolis Church of God; North Kannapolis Wesleyan Church; St. John's Reformed Church; Hope Chapel Kannapolis | Video | Each church's latest Sunday service (title, start time, length, whether the church lets it play on other sites); channel list in data/manual/ktv_church.json; kept by hand |
 | [YouTube watch pages and Vimeo oEmbed: running times](https://vimeo.com/api/oembed.json) | YouTube; Vimeo | Web page / JSON | Each KTV video's running time and whether its owner allows it to play on other sites (read once per video) |
 | [TV sign off](https://www.youtube.com/watch?v=Cnchea6LHN0) | Ranger232 (YouTube) | Video | An old TV station's sign-off (1:27), played when KTV's OFF button is pressed, before the set switches off |
+| [NASCAR YouTube channel: classic Dale Earnhardt races and clips](https://www.youtube.com/@NASCAR) | NASCAR | Video | KTV channel 3 (Dale Earnhardt): 15 videos, full classic races (1990, 1995, 1998, 1999, 2000) and short clips; the list is in data/manual/ktv_earn.json; kept by hand |

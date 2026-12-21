@@ -4,14 +4,15 @@ channel, a wood-grain cable box with channel keys; site/js/sections/ktv.js). Thi
 other widgets already read, so it runs after them:
 
   2  KTV Guide (drawn in the browser)
-  3  K-Town Connection: every episode (ktown.json)
-  4  Government: the latest City Council meetings, the latest Cabarrus Commissioners meeting, the City's how-to video;
+  3  Earnhardt: vintage Dale Earnhardt from NASCAR's own YouTube channel, in a hand-set order (data/manual/ktv_earn.json)
+  4  K-Town Connection: every episode (ktown.json)
+  5  Government: the latest City Council meetings, the latest Cabarrus Commissioners meeting, the City's how-to video;
      City Council's live stream takes the channel over while a meeting is on (videos.json)
-  5  Schools: the latest Cabarrus County Schools and Rowan-Salisbury Schools board meetings
-  6  The Gem: the trailer for what's showing, then what's next in date order (gem.json)
-  7  Kannapolis on TV: TV features about Kannapolis places that their widgets cite
-  8  Hometown Music: color bars, coming soon
-  9  Kannapolis Church: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
+  6  Schools: the latest Cabarrus County Schools and Rowan-Salisbury Schools board meetings
+  7  The Gem: the trailer for what's showing, then what's next in date order (gem.json)
+  8  Kannapolis on TV: TV features about Kannapolis places that their widgets cite
+  9  Hometown Music: color bars, coming soon
+  10 Kannapolis Church: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
 
 A channel needs each video's running time. It's read once per video, from the video's public YouTube page
 (lengthSeconds; whether its owner allows playing it on other sites) or Vimeo's public oEmbed, and kept in ktv.json
@@ -206,17 +207,21 @@ def main() -> None:
     CHU = json.loads((MANUAL / "ktv_church.json").read_text())
     church = keep(item(x["url"], f"{x['church']} · {x['title']}", x["date"], f"{x['church']} · {nice(x['date'])}" + (f" · {x['at']}" if x.get("at") else ""))
                   for x in sorted(CHU["services"], key=lambda x: x["church"].lower()))
+    # ---- 10 Earnhardt: Kannapolis's own, vintage NASCAR footage in the file's order
+    EARN = json.loads((MANUAL / "ktv_earn.json").read_text())
+    earn = keep(item(x["url"], x["title"], None, "NASCAR", x.get("gl")) for x in EARN["videos"])
     church_up = [{"when": x["when"], "what": f"{x['church']} · {x['title']}", "note": "Streams live on its YouTube channel"}
                  for x in CHU.get("upcoming", []) if x["when"][:10] >= today]
 
     channels = [
-        {"id": "ktown", "num": 3, "call": "KTWN", "name": "K-Town Connection", "loop": ktown},
-        {"id": "gov", "num": 4, "call": "GOVT", "name": "Government", "loop": council[:2] + cab[:1] + howto, "coming": up, "live": live},
-        {"id": "schools", "num": 5, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
-        {"id": "gem", "num": 6, "call": "GEM", "name": "The Gem", "loop": gem},
-        {"id": "ontv", "num": 7, "call": "KTV", "name": "Kannapolis on TV", "loop": ontv},
-        {"id": "music", "num": 8, "call": "MUSC", "name": "Hometown Music", "loop": [], "soon": "Kameron Marlowe, George Clinton and the NC Music Hall of Fame: coming soon"},
-        {"id": "church", "num": 9, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
+        {"id": "earn", "num": 3, "call": "EARN", "name": "Dale Earnhardt", "loop": earn},
+        {"id": "ktown", "num": 4, "call": "KTWN", "name": "K-Town Connection", "loop": ktown},
+        {"id": "gov", "num": 5, "call": "GOVT", "name": "Government", "loop": council[:2] + cab[:1] + howto, "coming": up, "live": live},
+        {"id": "schools", "num": 6, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
+        {"id": "gem", "num": 7, "call": "GEM", "name": "The Gem", "loop": gem},
+        {"id": "ontv", "num": 8, "call": "KTV", "name": "Kannapolis on TV", "loop": ontv},
+        {"id": "music", "num": 9, "call": "MUSC", "name": "Hometown Music", "loop": [], "soon": "Kameron Marlowe, George Clinton and the NC Music Hall of Fame: coming soon"},
+        {"id": "church", "num": 10, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
     ]
     for c in channels:
         if not c["loop"] and not c.get("soon"):
