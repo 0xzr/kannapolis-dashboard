@@ -130,6 +130,8 @@ It prints the address to open on your phone (for example `http://192.168.1.20:51
 
 `serve.sh` uses macOS's built-in, Apple-signed Python because the macOS firewall silently blocks phone connections to unsigned programs (Homebrew Python or Node). You can also AirDrop `dist/index.html` to the phone.
 
+**Phone sizes.** Visitors' phones run from 320 to 440 px wide (Google Analytics, Dec. 2026: most at 390–440, about 5% at 320, the first iPhone SE or Display Zoom). Everything is checked at 320, 375, 390 and 440. Phones get two tile columns with 200 px rows, taller on narrow screens (220 px at 380 and under, 244 px at 345 and under) because their tiles wrap more lines. Wide grids give way rather than push a window sideways (`minmax(min(260px, 100%), 1fr)`), and the top bar's buttons fit at 320 (the theme switch shows just ◐ at 430 and under).
+
 ## Sourcing
 
 Every fact on the dashboard is cited and verified. The rules:
