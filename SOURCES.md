@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-611 sources.
+616 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -621,3 +621,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [YouTube watch pages and Vimeo oEmbed: running times](https://vimeo.com/api/oembed.json) | YouTube; Vimeo | Web page / JSON | Each KTV video's running time and whether its owner allows it to play on other sites (read once per video) |
 | [TV sign off](https://www.youtube.com/watch?v=Cnchea6LHN0) | Ranger232 (YouTube) | Video | An old TV station's sign-off (1:27), played when KTV's OFF button is pressed, before the set switches off |
 | [NASCAR YouTube channel: classic Dale Earnhardt races and clips](https://www.youtube.com/@NASCAR) | NASCAR | Video | KTV channel 3 (Dale Earnhardt): 15 videos, full classic races (1990, 1995, 1998, 1999, 2000) and short clips; the list is in data/manual/ktv_earn.json; kept by hand |
+| [Swap 'N Shop Text Channel - Cablevision of Downers Grove, IL 1984](https://www.youtube.com/watch?v=84YuoUOh8ug) | Mark Davis (YouTube) | Video | The look of KTV channel 11's ad pages (white capitals on blue, colored bars, gray rules), from this 1984 clip |
+| [Local Forecast - Elevator (music, 2013)](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300012) | Kevin MacLeod (incompetech.com) | Audio | Music under KTV's Swap 'N Shop ads (3:09, looped; a copy re-encoded smaller in site/audio/). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| [Historical Moments - Cabarrus County NC (YouTube playlist: Historical Moments with Clarence Horton)](https://www.youtube.com/playlist?list=PL18A597C83AC1E059) | Cabarrus County (CabCoTV) (YouTube) | Video | KTV channel 12 HIST: the series' videos in the playlist's order (titles, running times, that the County lets them play on other sites; each checked Dec 21, 2026), listed in data/manual/ktv_hist.json |
+| [RCA Indian Head Test Pattern.svg](https://commons.wikimedia.org/wiki/File:RCA_Indian_Head_Test_Pattern.svg) | Wikimedia Commons (Alex Microbe; public domain: PD-US-no notice) | Image | KTV channel 13: the test card itself, drawn at 1024x768 (site/photos/ktv/indian-head-test-pattern.jpg) |
+| [Indian-head test pattern](https://en.wikipedia.org/wiki/Indian-head_test_pattern) | Wikipedia | Web page | KTV channel 13: what the card was (RCA, 1939, for its TK-1 monoscope; widespread in North America until color TV in the 1960s; often accompanied by an audio test tone) |

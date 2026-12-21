@@ -207,7 +207,7 @@ function main() {
     win("paratransit", { title: "Rider ADA Paratransit", icon: "accessible", color: D.transit.paratransit.color, render: () => renderParatransit(D.transit) });
     win("shuttle", { title: "West Avenue Express Shuttle", icon: "shuttle", color: D.transit.shuttle.color, render: () => renderShuttle(D.transit) });
   }
-  if (D.ktv?.channels?.length) win("ktv", { title: "KTV", icon: "tv", color: "#1b2f9e", full: true, render: () => renderKtv(D.ktv), part: ktvPart });
+  if (D.ktv?.channels?.length) win("ktv", { title: "KTV", icon: "tv", color: "#1b2f9e", full: true, render: () => renderKtv(D.ktv, D.pickers), part: ktvPart });
   if (D.ktown?.episodes?.length) win("ktown", { title: "K-Town Connection", icon: "mic", color: D.ktown.color, render: () => renderKtown(D.ktown) });
   if (D.stocks?.companies?.length) win("stocks", { title: "KANDEX", icon: "growth", color: "var(--icon-3)", render: () => renderStocks(D.stocks) });
   if (D.gas?.grades?.regular) win("gas", { title: "Gas Prices", icon: "fuel", color: GAS_COLOR, render: () => renderGas(D.gas, D.boundaries, D.roads, D.ev) });

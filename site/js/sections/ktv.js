@@ -6,6 +6,7 @@
 // channel that's on stays down; numbers with nothing on them are static. One YouTube player is used throughout and
 // handed each video, so sound once turned on stays on (phones mute a new player). The lineup is etl/build_ktv.py.
 import { h, fill } from "../ui.js";
+import { fresh as ebayFresh } from "./pickers.js";
 
 const TZ = "America/New_York";
 const SLOT = 30 * 60e3;
@@ -19,9 +20,9 @@ const et = (s) => {
   if (hr !== +s.slice(11, 13)) ms -= 3600e3; // daylight time: an hour earlier
   return ms;
 };
-const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr" };
+const shade = { gov: "lt", schools: "nv", ktown: "mr", gem: "mr", ontv: "nv", music: "nv", church: "lt", earn: "mr", swap: "mr", hist: "lt", test: "nv" };
 
-let K = null, CH = [], EPOCH = 0, GUIDE = 2;
+let K = null, CH = [], EPOCH = 0, GUIDE = 2, EBAY = null;
 
 /** What a channel is showing at time t: { item, offset (s), start (ms), live } */
 function onAt(c, t = Date.now()) {
@@ -103,7 +104,7 @@ function clonk(latch) {
   } catch { /* no Web Audio: a silent box */ }
 }
 
-const S = { signing: false, signT: 0, tuned: null, key: "", hold: null, sound: false, vol: 100, ready: false, q: [], off: false, timers: [], now: null, osdT: 0, banT: 0, digits: "", digT: 0, start: null };
+const S = { still: false, cg: null, signing: false, signT: 0, tuned: null, key: "", hold: null, sound: false, vol: 100, ready: false, q: [], off: false, timers: [], now: null, osdT: 0, banT: 0, digits: "", digT: 0, start: null };
 const $ = (sel) => document.getElementById("ktv-body")?.querySelector(sel);
 const alive = () => !!$("#kv")?.closest("dialog[open]");
 const isStatic = () => typeof S.tuned === "string" && /^n\d+$/.test(S.tuned);
@@ -133,12 +134,24 @@ function snow(ms = 650) {
   };
   requestAnimationFrame(f);
 }
+// A little static over the test pattern: one noise tile drawn once, then slid about by CSS steps (compositor only)
+let noiseURL = "";
+function snowTile() {
+  const tn = $("#kvtn"); if (!tn) return;
+  if (!noiseURL) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+    const x = cv.getContext("2d"), img = x.createImageData(128, 128);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 | 0; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    x.putImageData(img, 0, 0); noiseURL = cv.toDataURL();
+  }
+  tn.firstChild.style.backgroundImage = `url(${noiseURL})`;
+}
 function osd(txt, ms = 3500) { const o = $("#kvosd"); if (!o) return; o.textContent = txt; o.hidden = false; clearTimeout(S.osdT); S.osdT = setTimeout(() => { o.hidden = true; }, ms); }
 
 function banner(c, ms = 7000) {
   const b = $("#kvban"); if (!b || !c) return;
   const held = S.hold && S.hold.c.id === c.id, o = c.soon ? null : held ? { item: S.hold.it, start: S.hold.t0, held: true } : onAt(c);
-  const n = o && !o.live && !o.held ? upNext(c) : null;
+  const n = o && !o.live && !o.held && (c.loop || []).length > 1 ? upNext(c) : null; // a one-show channel has no "next"
   const when = !o ? "" : o.live ? "Live now" : o.held ? `Until ${hhmm(o.start + o.item.dur * 1000)}, then back to the channel's schedule`
     : o.item.dur < 300 ? `${hhmm(o.start)} · ${len(o.item.dur)}` : `${hhmm(o.start)} – ${hhmm(o.start + o.item.dur * 1000)}`;
   b.innerHTML = `<div class="kb-ch">${c.num}<br>${esc(c.call)}</div><div class="kb-tx"><div class="y">${esc(c.name)}</div>` +
@@ -171,13 +184,78 @@ function pick() {
   box.prepend(fr);
 }
 
+// ---- Swap 'N Shop (channel 11): the old cable text channel of classified ads, a page every 8 seconds. The pages are the
+// Shopping tab's items as etl/build_ktv.py lays them out; eBay's vintage Kannapolis listings join them only while
+// they're fresh enough to show (eBay's six hours). An ad is a link to the thing on the shop's own site.
+const PAGE = 8;
+const AD_TOP = "K-TOWN CABLE SWAP 'N SHOP";
+function ebayPages(t) {
+  if (!ebayFresh(EBAY)) return [];
+  const all = [...(EBAY.kannapolis?.items || []), ...(EBAY.cannon?.items || [])].filter((x) => x.title && x.price);
+  if (!all.length) return [];
+  const asOf = new Date(EBAY.fetched).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+  const pass = Math.floor((t - EPOCH) / 600e3), out = [{ slate: "ebay", asOf }]; // a different few each time round
+  for (let i = 0; i < 7; i++) {
+    const a = all[(pass * 14 + i * 2) % all.length], b = all[(pass * 14 + i * 2 + 1) % all.length];
+    out.push({ shop: "For sale on eBay", call: `Listings as of ${asOf}`, ads: [a, b].map((x) => ({ t: x.title, p: x.price, u: x.url })) });
+  }
+  return out;
+}
+function cgPage(p) {
+  const up = (x) => esc(String(x).toUpperCase());
+  const top = `<div class="cg-hd">${esc(AD_TOP)}</div>`;
+  if (p.slate === "title") return `${top}<div class="cg-big">SWAP 'N' SHOP</div><div class="cg-body"><div>WHAT'S FOR SALE IN KANNAPOLIS SHOPS.</div><div>NEW ARRIVALS AND FAVORITES</div><div>FROM THE SHOPS' OWN WEBSITES.</div><div>TAP AN AD TO SEE IT.</div></div><div class="cg-big cg-mid">SHOP LOCAL</div><div class="cg-small">LIMIT... 2 ITEMS... PER PAGE</div>`;
+  if (p.slate === "notice") return `${top}<div class="cg-rule">SPECIAL NOTICE...</div><div class="cg-plain">K-TOWN CABLE SHALL NOT BE HELD RESPONSIBLE FOR TYPOGRAPHICAL OR ANY OTHER ERRORS OR OMISSIONS. PRICES ARE THE SHOPS' OWN, FROM THEIR WEBSITES, AND MAY HAVE CHANGED.</div><div class="cg-rule"></div>`;
+  if (p.slate === "ebay") return `${top}<div class="cg-big">PICKERS' CORNER</div><div class="cg-body"><div>VINTAGE KANNAPOLIS</div><div>AND CANNON MILLS FINDS</div><div>FOR SALE ON EBAY.</div><div>KTV DOESN'T SELL THEM.</div></div><div class="cg-big cg-mid">AS OF ${esc(p.asOf)}</div>`;
+  const ad = (a) => `<${a.u ? `a class="cg-ad" href="${esc(a.u)}" target="_blank" rel="noopener"` : 'div class="cg-ad"'}><span>${up(a.t)}</span>, ${up(a.p)}</${a.u ? "a" : "div"}>`;
+  return `${top}<div class="cg-rule"></div><div class="cg-ads">${p.ads.map(ad).join("")}</div><div class="cg-call">${up(p.shop)}${p.call ? `<br>${p.call.split(" · ").map((x) => `<span class="nw">${up(x)}</span>`).join(" · ")}` : ""}</div><div class="cg-rule"></div>`;
+}
+function cgDraw() {
+  const box = $("#kvcg"); if (!box || box.hidden || !S.cg) return;
+  const { c, it, t0 } = S.cg, now = Date.now(), el = (now - t0) / 1000;
+  if (S.hold && S.hold.it === it && el >= it.dur) { S.hold = null; S.key = ""; return playNow(); } // a rewound or chosen segment ran out
+  const pages = [...(c.pages || []), ...ebayPages(now)]; if (!pages.length) return;
+  const n = pages.length, i = ((Math.floor(el / PAGE) % n) + n) % n;
+  if (box.dataset.i === String(i) && box.dataset.n === String(n)) return;
+  box.dataset.i = i; box.dataset.n = n; box.innerHTML = `<div class="cg-page cg-c${i % 6}">${cgPage(pages[i])}</div>`; // the bars change color page to page
+}
+const cgOff = () => { const b = $("#kvcg"); if (b) { b.hidden = true; b.innerHTML = ""; delete b.dataset.i; } S.cg = null; const tp = $("#kvtp"); if (tp) tp.hidden = true; const tn = $("#kvtn"); if (tn) tn.hidden = true; S.still = false; music(); };
+// Music under the ads, as the old text channels had: "Local Forecast - Elevator" by Kevin MacLeod (incompetech.com),
+// Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (a copy
+// re-encoded smaller in site/audio/). It plays only while the sound is on, like every channel.
+const MUSIC = "audio/local-forecast-elevator.m4a";
+let tune$ = null;
+// The test pattern's tone: the card "was often accompanied by an audio test tone" (Wikipedia, "Indian-head test pattern"),
+// typically a sine wave (Wikipedia, "Test card"); 1,000 Hz is our pick. Quiet, only while the sound is on
+let toneO = null;
+function tone(on) {
+  if (!on) { if (toneO) { try { toneO.stop(); } catch { /* stopped */ } toneO = null; } return; }
+  if (toneO) return;
+  ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const g = ac.createGain(); g.gain.value = 0.035; g.connect(ac.destination);
+  toneO = ac.createOscillator(); toneO.type = "sine"; toneO.frequency.value = 1000; toneO.connect(g); toneO.start();
+}
+function music(unlock = false) {
+  tone(!!S.still && S.sound && !S.off && alive());
+  const on = !!S.cg && S.sound && !S.off && alive();
+  if (!tune$ && !on && !unlock) return;
+  if (!tune$) { tune$ = new Audio(MUSIC); tune$.loop = true; tune$.preload = "none"; }
+  tune$.volume = Math.min(1, S.vol / 100) * 0.6;
+  if (on) { if (tune$.paused) tune$.play().catch(() => {}); }
+  else if (unlock && tune$.paused) tune$.play().then(() => { if (!(S.cg && S.sound && !S.off)) tune$.pause(); }).catch(() => {}); // phones allow sound only from a tap: start it once then
+  else tune$.pause();
+}
+
 /** Keep the tuned channel's player on what it should be showing. */
 function playNow() {
   const c = chan(S.tuned); if (!c) return;
   const bars = $("#kvbars"), vmBox = $("#kvvm");
-  if (c.soon) { bars.hidden = false; bars.innerHTML = `<div>${c.num} ${esc(c.call)}</div><div class="y">${esc(c.name)}</div><div>Coming soon</div>`; yt("pauseVideo"); vmBox.innerHTML = ""; S.key = "bars"; return; }
+  if (c.soon) { cgOff(); bars.hidden = false; bars.innerHTML = `<div>${c.num} ${esc(c.call)}</div><div class="y">${esc(c.name)}</div><div>Coming soon</div>`; yt("pauseVideo"); vmBox.innerHTML = ""; S.key = "bars"; return; }
   bars.hidden = true;
   const play = (it, offset) => {
+    cgOff();
+    if (it.host === "still") { yt("pauseVideo"); vmBox.innerHTML = ""; const tp = $("#kvtp"); if (tp.getAttribute("src") !== it.src) tp.src = it.src; tp.alt = it.meta || it.title; tp.hidden = false; snowTile(); $("#kvtn").hidden = false; S.still = true; music(); return; }
+    if (it.host === "cg") { yt("pauseVideo"); vmBox.innerHTML = ""; S.cg = { c, it, t0: Date.now() - offset * 1000 }; $("#kvcg").hidden = false; music(); return cgDraw(); }
     if (it.host === "vimeo") { yt("pauseVideo"); vmBox.innerHTML = `<iframe src="${vimeoSrc(it, offset)}" allow="autoplay; fullscreen" tabindex="-1" title="${esc(it.title)}"></iframe>`; }
     else { vmBox.innerHTML = ""; yt("loadVideoById", [{ videoId: it.id, startSeconds: Math.floor(offset) }]); if (S.sound) { yt("unMute"); yt("setVolume", [S.vol]); } }
   };
@@ -198,7 +276,7 @@ function tune(id) {
   if (/^n\d+$/.test(id)) { // a number with nothing on it: static, like an empty cable channel
     const was = S.tuned; S.hold = null; S.tuned = id; S.key = "";
     $("#kv").classList.add("tuned"); $("#kvs").hidden = true;
-    yt("pauseVideo"); $("#kvvm").innerHTML = ""; $("#kvbars").hidden = true; $("#kvban").hidden = true;
+    yt("pauseVideo"); $("#kvvm").innerHTML = ""; cgOff(); $("#kvbars").hidden = true; $("#kvban").hidden = true;
     if (was !== id) snow(); osd(id.slice(1), 3000); sync(); return;
   }
   const c = chan(id); if (!c) return;
@@ -214,7 +292,7 @@ function toGuide() {
   if (!S.tuned) return;
   S.tuned = null; S.key = ""; S.hold = null;
   $("#kv").classList.remove("tuned"); $("#kvs").hidden = false;
-  ["#kvosd", "#kvban", "#kvbars"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = "";
+  ["#kvosd", "#kvban", "#kvbars"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = ""; cgOff();
   snow(350); pick(); yt("playVideo"); sync();
 }
 /** Go to a channel number: 2 is the guide, a channel's number tunes it, any other number is static. */
@@ -248,7 +326,7 @@ function ff() { // the channel's next video, from its start; the schedule picks 
 const SIGNOFF = { id: "Cnchea6LHN0", dur: 87 };
 function signOff() {
   S.signing = true; S.hold = null; S.tuned = "signoff"; S.key = "signoff";
-  $("#kv").classList.add("tuned"); ["#kvs", "#kvbars", "#kvban", "#kvsnow"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = "";
+  $("#kv").classList.add("tuned"); ["#kvs", "#kvbars", "#kvban", "#kvsnow"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = ""; cgOff();
   yt("loadVideoById", [{ videoId: SIGNOFF.id, startSeconds: 0 }]); if (S.sound) { yt("unMute"); yt("setVolume", [S.vol]); }
   osd("SIGN OFF", 3000); sync();
   clearTimeout(S.signT); S.signT = setTimeout(endSignOff, (SIGNOFF.dur + 3) * 1000);
@@ -265,13 +343,14 @@ function power(on = S.off, now = false) { // now: off at once, no sign-off
   S.off = !on;
   const tv = $("#kv"); tv.classList.toggle("off", S.off); tv.classList.remove("waking");
   const b = $("[data-act=power]"); b.textContent = S.off ? "ON" : "OFF"; b.title = S.off ? "Turn on" : "Turn off";
+  music();
   if (S.off) { yt("pauseVideo"); vm("pause"); }
   else { void tv.offsetWidth; tv.classList.add("waking"); S.key = ""; if (S.tuned) playNow(); yt("playVideo"); vm("play"); }
 }
 function setSound(on) {
   S.sound = on;
   if (on) { yt("unMute"); yt("setVolume", [S.vol]); yt("playVideo"); } else yt("mute");
-  vm("setMuted", !on); vm("setVolume", on ? S.vol / 100 : 0); // Vimeo by its own commands: reloading it would blank the picture
+  vm("setMuted", !on); vm("setVolume", on ? S.vol / 100 : 0); music(on); // Vimeo by its own commands: reloading it would blank the picture
   sync();
 }
 /** The cable box and the sound button show the state. */
@@ -326,7 +405,7 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music"), hist = chan("hist");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   // each promo goes somewhere when tapped: its channel, or the very video it names (from its start)
   const P = (text, c, it) => text && c && { text, ch: c.id, k: it ? `${it.host}:${it.id}` : "" };
@@ -334,6 +413,7 @@ function guideRows(now) {
     council && P(`Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`, gov),
     kt?.loop[0] && P(`New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`, kt, kt.loop[0]),
     earn?.loop.length && P(`Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
+    hist?.loop.length && P(`Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. Channel ${hist.num}.`, hist),
     mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`, mus),
     gem?.loop[0] && P(`Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`, gem, gem.loop[0]),
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => P(`${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`, gov)),
@@ -383,10 +463,10 @@ addEventListener("keydown", (e) => {
 /** A link to one channel (#ktv/3) tunes it when the window opens. */
 export function ktvPart(slug) { S.start = +slug || null; }
 
-export function renderKtv(data) {
-  setup(data);
+export function renderKtv(data, pickers) {
+  setup(data); EBAY = pickers || null;
   S.timers.forEach(clearInterval);
-  stopSignOff(); Object.assign(S, { signing: false, tuned: null, key: "", hold: null, ready: false, q: [], off: false, timers: [], now: null });
+  stopSignOff(); Object.assign(S, { still: false, cg: null, signing: false, tuned: null, key: "", hold: null, ready: false, q: [], off: false, timers: [], now: null });
   const body = document.getElementById("ktv-body");
   fill(body, h("div", { class: "kv-wrap" }));
   body.firstChild.innerHTML = `<div class="kv-set">
@@ -395,7 +475,7 @@ export function renderKtv(data) {
       <div class="kv-grid"><div class="kv-head"><div class="kv-cellhd clock" id="kvc"></div><div class="t" id="kvh"></div></div>
         <div class="kv-scroll"><div class="kv-reel" id="kvr"></div></div></div>
       <div class="kv-vid" id="kvv"><div class="tag" id="kvt"></div><button type="button" class="kv-snd" id="kvs"></button><div class="kv-vm" id="kvvm"></div></div>
-      <div class="kv-bars" id="kvbars" hidden></div>
+      <div class="kv-bars" id="kvbars" hidden></div><div class="kv-cg" id="kvcg" hidden></div><img class="kv-tp" id="kvtp" alt="" hidden><div class="kv-tn" id="kvtn" hidden><i></i></div>
       <div class="kv-osd" id="kvosd" hidden></div><div class="kv-ban" id="kvban" hidden></div>
       <canvas class="kv-snow" id="kvsnow" width="160" height="120" hidden></canvas>
     </div>
@@ -414,6 +494,7 @@ export function renderKtv(data) {
   $("#kvs").addEventListener("click", (e) => { e.stopPropagation(); setSound(!S.sound); });
   $("#kv").addEventListener("click", (e) => {
     if (S.off) return power(true);
+    if (e.target.closest("a.cg-ad")) return; // an ad: its page opens in a new tab
     const a = e.target.closest("[data-act]"); if (a) { e.stopPropagation(); return act(a.dataset.act); }
     if (S.tuned) return banner(chan(S.tuned));
     const info = e.target.closest("#kvi"); if (info) return info.to && goTo(info.to); // a notice: where it points, or nowhere
@@ -429,7 +510,7 @@ export function renderKtv(data) {
   });
   let lastFrom = 0, info = 0;
   const draw = () => {
-    if (!alive()) { S.timers.forEach(clearInterval); S.timers = []; return; } // the window closed
+    if (!alive()) { S.timers.forEach(clearInterval); S.timers = []; music(); return; } // the window closed: the music stops too
     const now = Date.now(), g = guideRows(now);
     $("#kvc").textContent = new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: TZ }).replace(/ [AP]M/, "");
     if (g.from !== lastFrom) {
@@ -437,7 +518,7 @@ export function renderKtv(data) {
       $("#kvh").innerHTML = [0, 1, 2].map((i) => `<div class="kv-cellhd">${hhmm(g.from + i * SLOT)}</div>`).join("");
       $("#kvr").innerHTML = g.html + g.html; $("#kvr").style.setProperty("--dur", `${g.n * 3.2}s`);
     }
-    if (S.tuned && !S.off) playNow(); // the schedule moved on, or a live meeting began
+    if (S.tuned && !S.off) { playNow(); cgDraw(); } // the schedule moved on, or a live meeting began; the ads turn a page
   };
   const flip = () => {
     const el = $("#kvi"); if (!el || S.tuned || !alive()) return;

@@ -5578,6 +5578,37 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-bars { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; gap: 1.5cqw; text-align: center; font-size: 5cqw;
            background: linear-gradient(90deg, #c0c0c0 0 14.28%, #c0c000 0 28.56%, #00c0c0 0 42.84%, #00c000 0 57.12%, #c000c0 0 71.4%, #c00000 0 85.68%, #0000c0 0); }
 .kv-bars div { background: rgb(0 0 0 / .78); padding: .6cqw 3cqw; } .kv-bars .y { color: #ffe14d; }
+/* KTV channel 11, Swap 'N Shop: the 1984 cable text channel's look (white capitals on blue, magenta and teal bars, gray rules) */
+.kv-cg { position: absolute; inset: 0; z-index: 3; background: #2f329a; color: #f4f1f6; text-transform: uppercase; overflow: hidden;
+         font: 400 4.6cqw/1.12 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; letter-spacing: .05em;
+         text-shadow: .15cqw 0 0 rgb(255 255 255 / .35), -.15cqw 0 0 rgb(120 200 255 / .3); }
+.kv-cg .cg-page { position: absolute; inset: 9% 0 7%; display: flex; flex-direction: column; text-align: center; }
+/* period character-generator pairs, a pair a page: magenta/teal (the 1984 channel's), brick/mustard, kelly green/khaki,
+   purple/jade, burnt orange/steel blue, maroon/avocado; each dark enough for white capitals */
+.kv-cg .cg-c0 { --ad: #a1538f; --call: #4f9eab; }
+.kv-cg .cg-c1 { --ad: #a8432e; --call: #a07c1e; }
+.kv-cg .cg-c2 { --ad: #2f7a4a; --call: #8c7d4a; }
+.kv-cg .cg-c3 { --ad: #6a4aa3; --call: #2f8a68; }
+.kv-cg .cg-c4 { --ad: #b0602a; --call: #3a68a6; }
+.kv-cg .cg-c5 { --ad: #8a2a3e; --call: #6f8a2c; }
+.kv-cg .cg-hd { padding: 0 4cqw 1.6cqw; font-size: 4.9cqw; }
+.kv-cg .cg-rule { background: #bdbcc4; color: #e9e8ef; min-height: 2.6cqw; font-size: 2.6cqw; line-height: 1; text-align: left; padding: .1cqw 9cqw; letter-spacing: .3em; }
+.kv-cg .cg-ads { background: var(--ad); padding: 1.2cqw 5cqw; display: grid; gap: 2cqw; }
+.kv-cg .cg-ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; color: inherit; text-decoration: none; }
+.kv-cg a.cg-ad { cursor: pointer; } .kv-cg a.cg-ad:hover { color: #fff6a8; }
+.kv-cg .cg-call .nw { white-space: nowrap; }
+.kv-cg .cg-call { background: var(--call); padding: .6cqw 4cqw; font-size: 4.2cqw; }
+.kv-cg .cg-big { background: var(--call); font-size: 8.6cqw; line-height: 1.05; padding: .6cqw 0; letter-spacing: .08em; }
+.kv-cg .cg-mid { font-size: 6.6cqw; }
+.kv-cg .cg-body { background: var(--ad); padding: 1cqw 3cqw; flex: 1; display: grid; align-content: center; gap: .3cqw; }
+.kv-cg .cg-small { background: var(--ad); font-size: 3cqw; letter-spacing: .25em; padding: .4cqw 0; }
+.kv-cg .cg-plain { padding: 1.2cqw 9cqw; text-align: left; font-size: 5cqw; line-height: 1.2; }
+/* KTV channel 13: the Indian-head test pattern, filling the screen, a little soft like a monoscope picture */
+.kv-tp { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; filter: contrast(.92) brightness(.95) blur(.25px); background: #000; }
+.kv-tn { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; opacity: .32; }
+.kv-tn i { position: absolute; inset: -50%; background-size: 128px 128px; image-rendering: pixelated; animation: kv-tn .5s steps(1) infinite; }
+@keyframes kv-tn { 0% { transform: translate(0, 0); } 20% { transform: translate(-37px, 21px); } 40% { transform: translate(19px, -43px); } 60% { transform: translate(-11px, 57px); } 80% { transform: translate(41px, 9px); } }
+@media (prefers-reduced-motion: reduce) { .kv-tn i { animation: none; } }
   .kv [hidden], .kv-set [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .kv-reel { animation: none; } }
 .kb { container-type: inline-size; width: 74%; margin: 2.2% auto 0; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .7)); }
