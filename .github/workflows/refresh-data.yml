@@ -89,7 +89,9 @@ jobs:
             # the site step may rewrite README.md (etl/readme_sources.py), never committed here; left unstaged, it makes git pull --rebase refuse
             git checkout -- .
             # A full run takes about half an hour and other jobs push meanwhile (gas, jobs): retry (Nov 30, 2026: a lost race lost the week's property data)
-            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
+            # A step can leave a file outside data/generated changed, which stops a plain pull (Dec 21, 2026: the day's data went unsaved): name it, and set it aside
+            git status --short | grep -v '^[MADR] ' || true
+            for i in 1 2 3; do git pull --rebase --autostash && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
       - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()

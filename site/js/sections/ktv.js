@@ -183,8 +183,8 @@ function pick() {
   const pool = CH.filter((c) => !c.soon).flatMap((c) => (c.loop || []).filter((x) => x.dur > 60 && x.host === "youtube").map((it) => ({ c, it })));
   if (!pool.length) return;
   const p = pool[Math.floor(Math.random() * pool.length)];
-  const off = p.it.dur > 240 ? Math.floor(Math.random() * (p.it.dur - 120)) : 0;
-  S.now = { ...p, t0: Date.now() - off * 1000 };
+  const off = (p.it.skip || 0) + (p.it.dur > 240 ? Math.floor(Math.random() * (p.it.dur - 120)) : 0);
+  S.now = { ...p, t0: Date.now() - (off - (p.it.skip || 0)) * 1000 }; // t0: when the show (from its starting point) began
   const box = $("#kvv"); if (!box) return;
   box.dataset.ch = p.c.id;
   $("#kvt").textContent = `${p.c.call} · CH ${p.c.num}`;
@@ -296,6 +296,10 @@ function moonHTML() {
   return `<div class="kw-ext kw-moon">${card("Tonight", moonIcon(age, `Tonight's Moon, ${now.name}, ${now.lit}% lit`), `${now.lit}% LIT`)}${next.map((p) => card(p.phase.replace(" Quarter", " Qtr"), moonIcon(PH_AGE[p.phase] ?? 0, p.phase), d8(p.date))).join("")}</div>`;
 }
 const WX_TITLE = { moon: "MOON PHASES", radar: "DOPPLER RADAR", off: "LOCAL WEATHER", alert: "WEATHER BULLETIN", now: "CURRENT CONDITIONS", local: "LOCAL FORECAST", hourly: "HOURLY FORECAST", ext: "EXTENDED FORECAST", credit: "LOCAL WEATHER" };
+/** The NWS's longer short forecasts cut down to fit a card, the way the old weather screens abbreviated ("Mostly Sunny
+ *  then Slight Chance Light Rain" is MOSTLY SUNNY / CHANCE RAIN). */
+const wxShort = (t = "") => t.replace(/Slight Chance/gi, "Chance").replace(/\bLight (Rain|Snow)/gi, "$1")
+  .replace(/(Showers And )?Thunderstorms/gi, "T-Storms").replace(/Rain Showers/gi, "Showers").replace(/\s+then\s+/gi, " / ");
 const wxDay = (d) => d.toLocaleDateString("en-US", { timeZone: TZ }) === new Date().toLocaleDateString("en-US", { timeZone: TZ }) ? "TODAY" : d.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ });
 /** The crawl along the bottom: now, then the next few forecasts in brief. */
 function wxTicker() {
@@ -327,7 +331,7 @@ function wxPage(p) {
   }
   if (p.wx === "local") body = `<div class="kw-text"><span class="kw-y">${up(p.name)}...</span>${up(p.t)}</div>`;
   if (p.wx === "hourly") body = `<div class="kw-hrly"><div class="kw-hrs">${p.hrs.map((x) => `<div><b>${up(wxTime(x.time).replace(":00", ""))}</b><i>${deg(x.temp)}</i><span>${up(x.text)}</span><em>${x.pop ? `${x.pop}%` : ""}</em></div>`).join("")}${p.hrs.some((x) => x.pop) ? '<small class="kw-key">CHANCE OF RAIN AT RIGHT</small>' : ""}</div>${p.sum ? `<div class="kw-sum"><b>${up(p.sum.name)}</b>${wxPix(p.sum.text, sunUp(35.4874, -80.6217, p.sum.t.getTime()), moonAge(SKY?.phases, p.sum.t.getTime()))}<span>${up(p.sum.text)}</span></div>` : ""}</div>`;
-  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b>${wxPix(d.day.text, true)}<span>${up(d.day.text)}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
+  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b>${wxPix(d.day.text, true)}<span class="${wxShort(d.day.text).length > 14 ? "long" : ""}">${up(wxShort(d.day.text))}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
   if (p.wx === "credit") {
     const w = p.w, off = OFFICE[w.meta?.office] || w.meta?.office || "";
     body = `<div class="kw-msg">FORECASTS FROM THE<br>NATIONAL WEATHER SERVICE<br>${off ? `${up(off)} OFFICE<br>` : ""}<small>${w.source === "live" ? `UPDATED ${up(wxTime(w.fetched))}` : "SAVED FORECAST: LIVE DATA UNAVAILABLE"}</small></div>`;
@@ -402,6 +406,7 @@ function playNow() {
     cgOff();
     if (it.host === "still") { yt("pauseVideo"); vmBox.innerHTML = ""; const tp = $("#kvtp"); if (tp.getAttribute("src") !== it.src) tp.src = it.src; tp.alt = it.meta || it.title; tp.hidden = false; snowTile(); $("#kvtn").hidden = false; S.still = true; music(); return; }
     if (it.host === "cg") { yt("pauseVideo"); vmBox.innerHTML = ""; S.cg = { c, it, t0: Date.now() - offset * 1000 }; $("#kvcg").hidden = false; music(); return cgDraw(); }
+    offset += it.skip || 0; // a video that starts partway in (the schedule counts from there)
     if (it.host === "vimeo") { yt("pauseVideo"); vmBox.innerHTML = `<iframe src="${vimeoSrc(it, offset)}" allow="autoplay; fullscreen" tabindex="-1" title="${esc(it.title)}"></iframe>`; }
     else { vmBox.innerHTML = ""; yt("loadVideoById", [{ videoId: it.id, startSeconds: Math.floor(offset) }]); if (S.sound) { yt("unMute"); yt("setVolume", [S.vol]); } }
   };
@@ -454,7 +459,7 @@ function step(d) { // channel up/down: the next number with something on it, the
   goNum(d > 0 ? (nums.find((n) => n > cur) ?? nums[0]) : ([...nums].reverse().find((n) => n < cur) ?? nums[nums.length - 1]));
 }
 function rewind() { // start what's on screen over; a channel carries on with its schedule after it
-  if (!S.tuned) { yt("seekTo", [0, true]); yt("playVideo"); if (S.now) S.now.t0 = Date.now(); return; }
+  if (!S.tuned) { yt("seekTo", [S.now?.it.skip || 0, true]); yt("playVideo"); if (S.now) S.now.t0 = Date.now(); return; }
   const c = chan(S.tuned); if (!c || c.soon) return;
   S.hold = { c, it: S.hold?.c.id === c.id ? S.hold.it : onAt(c).item, t0: Date.now(), load: true }; S.key = "";
   playNow(); banner(c, 4000);
@@ -491,11 +496,21 @@ function power(on = S.off, now = false) { // now: off at once, no sign-off
   const b = $("[data-act=power]"); b.textContent = S.off ? "ON" : "OFF"; b.title = S.off ? "Turn on" : "Turn off";
   music();
   if (S.off) { yt("pauseVideo"); vm("pause"); }
-  else { void tv.offsetWidth; tv.classList.add("waking"); S.key = ""; if (S.tuned) playNow(); yt("playVideo"); vm("play"); }
+  else { void tv.offsetWidth; tv.classList.add("waking"); S.key = ""; if (S.tuned) playNow(); if (ytOn()) yt("playVideo"); vm("play"); }
+}
+/** Whether YouTube's player is the picture right now: the guide's preview, a YouTube show, the sign-off. Not on a
+ *  Vimeo show, a text channel (Swap 'N Shop, Weather), the test pattern, an empty number or "coming soon", where
+ *  it's paused and must stay so: playing it there would bring the last channel's sound back under this one (Brad, Dec 21). */
+function ytOn() {
+  if (S.signing || !S.tuned) return true;
+  if (isStatic()) return false;
+  const c = chan(S.tuned); if (!c || c.soon) return false;
+  const it = S.hold && S.hold.c.id === c.id ? S.hold.it : onAt(c)?.item;
+  return !!it && it.host === "youtube";
 }
 function setSound(on) {
   S.sound = on;
-  if (on) { yt("unMute"); yt("setVolume", [S.vol]); yt("playVideo"); } else yt("mute");
+  if (on) { yt("unMute"); yt("setVolume", [S.vol]); if (ytOn()) yt("playVideo"); } else yt("mute");
   vm("setMuted", !on); vm("setVolume", on ? S.vol / 100 : 0); music(on); // Vimeo by its own commands: reloading it would blank the picture
   sync();
 }
@@ -560,8 +575,9 @@ function guideRows(now) {
     kt?.loop[0] && P(`New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`, kt, kt.loop[0]),
     earn?.loop.length && P(`Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
     hist?.loop.length && P(`Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. Channel ${hist.num}.`, hist),
+    (() => { const r1 = hist?.loop.find((x) => x.id === "p6ZZFLMA468"); return r1 && P(`Kannapolis in 1941, on film: H. Lee Waters' three reels, from Duke University Libraries. Channel ${hist.num}.`, hist, r1); })(),
     wx && P(`Local Weather: ${weather()?.current?.temp != null ? `It's ${weather().current.temp}° in Kannapolis. ` : ""}The forecast from the National Weather Service, with music. Channel ${wx.num}.`, wx),
-    mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis. Channel ${mus.num}.`, mus),
+    mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis, and the NC Music Hall of Fame's own videos. Channel ${mus.num}.`, mus),
     gem?.loop[0] && P(`Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`, gem, gem.loop[0]),
     ...(gov?.coming || []).filter((m) => !m.what.startsWith("City Council")).slice(0, 1).map((m) => P(`${m.what}: ${whenLong(m.when)}. Channel ${gov.num}.`, gov)),
   ].filter(Boolean);

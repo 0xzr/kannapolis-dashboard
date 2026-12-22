@@ -102,7 +102,7 @@ export function datasets(D) {
   ];
   const today = new Date(); today.setHours(0, 0, 0, 0);
   return list.filter(([, , d]) => d?.generated).map(([name, win, d, schedule, maxDays, href]) => {
-    const [y, m, dd] = d.generated.split("-").map(Number);
+    const [y, m, dd] = d.generated.slice(0, 10).split("-").map(Number); // the date, also when a file stamps the time too (KTV does)
     const date = new Date(y, m - 1, dd);
     const age = Math.round((today - date) / DAY_MS);
     return { name, win, href: href || `#${win}`, date, age, schedule, cadence: maxDays == null ? "manual" : maxDays <= 2 ? "daily" : "weekly",

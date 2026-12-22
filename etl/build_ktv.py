@@ -12,10 +12,12 @@ other widgets already read, so it runs after them:
   7  Kannapolis Church: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
   8  Kannapolis on TV: TV features about Kannapolis places that their widgets cite
   9  Hometown Music: Kameron Marlowe's newest videos and George Clinton's (his Tiny Desk concert, then his newest
-     full concerts), from their widgets' YouTube feeds (marlowe.json, clinton.json); color bars if both are empty
+     full concerts), from their widgets' YouTube feeds (marlowe.json, clinton.json), with the North Carolina Music
+     Hall of Fame's newest videos between them (ncmhof.json); color bars if all are empty
   10 The Gem: the trailer for what's showing, then what's next in date order (gem.json)
   11 Swap 'N Shop: the Shopping tab's things for sale as an old cable classified-ads text channel
-  12 Historical Moments: Cabarrus County's own local history series, from its YouTube playlist (data/manual/ktv_hist.json)
+  12 Historical Moments: Cabarrus County's own local history series, from its YouTube playlist, then H. Lee Waters'
+     1941 film of Kannapolis from Duke University Libraries (data/manual/ktv_hist.json)
   13 Local Weather: a '90s cable weather text channel, drawn in the browser from the live National Weather Service
      forecast the Weather widget reads (weather.js)
   The Test Pattern (RCA's Indian-head card) is off the air for now; TEST_PATTERN is kept to put it back on.
@@ -199,7 +201,7 @@ def main() -> None:
     today = now.date().isoformat()
     look = Lookup()
 
-    def item(url, title, date=None, meta=None, gl=None):
+    def item(url, title, date=None, meta=None, gl=None, skip=0):
         host = "vimeo" if "vimeo.com" in (url or "") else "youtube"
         vid = vm_id(url) if host == "vimeo" else yt_id(url)
         if not vid:
@@ -207,7 +209,9 @@ def main() -> None:
         info = look(host, vid)
         if info.get("restricted") or not info.get("dur") or (date and date > today):
             return None  # can't play here, no running time yet, or a scheduled stream that hasn't happened
-        it = {"host": host, "id": vid, "title": title, "dur": info["dur"]}
+        it = {"host": host, "id": vid, "title": title, "dur": info["dur"] - skip}
+        if skip:
+            it["skip"] = skip  # starts this far in (seconds): the player begins there, and the schedule counts from there
         if meta:
             it["meta"] = meta
         if gl:
@@ -299,14 +303,22 @@ def main() -> None:
             if "youtu" in o.get("url", ""):
                 ontv.append(item(o["url"], o["title"], o.get("date"), f"{o['channel']} · {place}"))
                 break
+    # WSOC-TV's "Main Street Carolina" on Christmas in downtown Kannapolis (Brad, Dec 21, 2026)
+    ontv.append(item("https://www.youtube.com/watch?v=vT2655Ymfno", "Main Street Carolina: Christmas in Kannapolis stands the test of time", None,
+                     "WSOC-TV · Downtown Kannapolis", "WSOC-TV: Christmas in Kannapolis"))
+    # and Cabarrus County's broadcast of the Kannapolis Christmas Parade (Brad, Dec 21, 2026), from where his link starts it
+    ontv.append(item("https://www.youtube.com/watch?v=8wBWNYDi8ns", "The 88th Annual Kannapolis Christmas Parade (2026)", None,
+                     "Cabarrus County (CabCoTV) · Downtown Kannapolis", "Kannapolis Christmas Parade 2026", skip=491))
     ontv = keep(ontv)
 
     # ---- 7 Kannapolis Church: in church-name order, so no church comes first by our choice
     CHU = json.loads((MANUAL / "ktv_church.json").read_text())
     church = keep(item(x["url"], f"{x['church']} · {x['title']}", x["date"], f"{x['church']} · {nice(x['date'])}" + (f" · {x['at']}" if x.get("at") else ""))
                   for x in sorted(CHU["services"], key=lambda x: x["church"].lower()))
-    # ---- 9 Hometown Music: Marlowe's songs in threes, a George Clinton set between them
-    MA, CL = read("marlowe"), read("clinton")
+    # ---- 9 Hometown Music: Marlowe's songs in threes, a George Clinton set between them, and between those a video from
+    # the North Carolina Music Hall of Fame, here in Kannapolis (Brad, Dec 21, 2026: its YouTube channel's newest; a
+    # series in parts, like "Eddie Ray: Against All Odds", stays together, in part order)
+    MA, CL, HF = read("marlowe"), read("clinton"), read("ncmhof")
     yt = lambda i: f"https://www.youtube.com/watch?v={i}"
     songs = keep(item(yt(v["id"]), v["title"], None, "Kameron Marlowe", "Kameron Marlowe: " + song(v["title"])) for v in MA.get("videos", [])[:9])
     songs = [s for s in songs if s["dur"] >= 90]  # songs, not a short announcement
@@ -315,15 +327,28 @@ def main() -> None:
         sets.append(item(yt(fv["id"]), fv.get("title") or "George Clinton: NPR Music Tiny Desk Concert", None, "George Clinton", "George Clinton: Tiny Desk Concert"))
     sets += [item(yt(v["id"]), v["title"], None, "George Clinton", "George Clinton live: " + v["title"].split(" - ", 1)[-1]) for v in CL.get("videos", [])[:2]]
     sets = keep(sets)
+    hof, series = [], {}
+    for v in HF.get("videos", []):
+        name = re.split(r"\s+-\s+PART\s+\d+", v["title"], flags=re.I)[0] if re.search(r"PART\s+\d+", v["title"], re.I) else None
+        if name and name in series:
+            series[name].append(v); continue
+        slot = [v]; hof.append(slot)
+        if name: series[name] = slot
+    part = lambda v: int(m.group(1)) if (m := re.search(r"PART\s+(\d+)", v["title"], re.I)) else 0
+    hof = [s for s in (keep(item(yt(v["id"]), v["title"], v["date"], "North Carolina Music Hall of Fame",
+                                 "NC Music Hall of Fame: " + re.sub(r"^NC Music Hall of Fame\s+|\s*\|.*$|\s+-\s+\d{4} North Carolina Music Hall of Fame Inductee$", "", v["title"]))
+                            for v in sorted(slot, key=part)) for slot in hof) if s]
+    hof = [[x for x in s if x["dur"] >= 60] for s in hof]  # not a 30-second promo
+    hof = [s for s in hof if s]
     music = []
-    for i in range(max(len(songs) // 3 + (len(songs) % 3 > 0), len(sets))):
-        music += songs[i * 3:i * 3 + 3] + sets[i:i + 1]
+    for i in range(max(len(songs) // 3 + (len(songs) % 3 > 0), len(sets), len(hof))):
+        music += songs[i * 3:i * 3 + 3] + sets[i:i + 1] + (hof[i] if i < len(hof) else [])
     # ---- 3 Earnhardt: Kannapolis's own, vintage NASCAR footage in the file's order
     EARN = json.loads((MANUAL / "ktv_earn.json").read_text())
     earn = keep(item(x["url"], x["title"], None, "NASCAR", x.get("gl")) for x in EARN["videos"])
     # ---- 12 History: Cabarrus County's Historical Moments, in the playlist's order
     HIST = json.loads((MANUAL / "ktv_hist.json").read_text())
-    hist = keep(item(x["url"], x["title"], None, "Cabarrus County (CabCoTV)", x.get("gl")) for x in HIST["videos"])
+    hist = keep(item(x["url"], x["title"], None, x.get("meta", "Cabarrus County (CabCoTV)"), x.get("gl")) for x in HIST["videos"])
     swap = swap_pages()
     swap_loop = keep([{"host": "cg", "id": "swap", "title": "What's for sale in Kannapolis shops", "dur": PAGE * (len(swap) + EBAY_PAGES),
                        "meta": "The shops' own websites"} if swap else None])
@@ -336,8 +361,8 @@ def main() -> None:
         {"id": "gov", "num": 5, "call": "GOVT", "name": "Government", "loop": council[:2] + cab[:1] + howto, "coming": up, "live": live},
         {"id": "schools", "num": 6, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
         {"id": "church", "num": 7, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
-        {"id": "ontv", "num": 8, "call": "KTV", "name": "Kannapolis on TV", "loop": ontv},
-        {"id": "music", "num": 9, "call": "MUSC", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
+        {"id": "ontv", "num": 8, "call": "NEWS", "name": "Kannapolis on TV", "loop": ontv},
+        {"id": "music", "num": 9, "call": "TUNE", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
         {"id": "gem", "num": 10, "call": "GEM", "name": "The Gem", "loop": gem},
         {"id": "swap", "num": 11, "call": "SWAP", "name": "Swap 'N Shop", "loop": swap_loop, "pages": swap},
         {"id": "hist", "num": 12, "call": "HIST", "name": "Historical Moments", "loop": hist},

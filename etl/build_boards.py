@@ -183,8 +183,8 @@ def rss(prev: dict, th: Thumbs, hand: dict) -> dict:
     if not cap:
         raise RuntimeError("rss board: no member caption on the board page; its layout may have changed")
     members = []
-    for part in re.findall(r"(?:Dr\. )?[A-Z][a-z]+ [A-Z][\w'-]+(?: \((?:Chair|Vice-Chair)\))?", cap.group(1)):
-        office = re.search(r"\((Chair|Vice-Chair)\)", part)
+    for part in re.findall(r"(?:Dr\. )?[A-Z][a-z]+ [A-Z][\w'-]+(?: \((?:Chair|Vice[- ]Chair)\))?", cap.group(1)):  # the page has written it both ways
+        office = re.search(r"\((Chair|Vice[- ]Chair)\)", part)
         members.append({"name": re.sub(r"\s*\(.*?\)", "", part).strip(), "title": "Board Chair" if office and office.group(1) == "Chair" else "Board Vice Chair" if office else "Board Member"})
     if len(members) != 7:
         raise RuntimeError(f"rss board: read {len(members)} names from the caption, expected 7: {cap.group(1)}")
