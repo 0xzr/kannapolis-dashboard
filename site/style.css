@@ -5823,3 +5823,6 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .mp-alerts { margin-bottom: 18px; }
 .mp-mini-alert .mp-mphoto, .mp-fp-alert .mp-fp-photo { outline: 3px solid #d6334a; outline-offset: -3px; }
 .mp-clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.mp-lines li { align-items: center; border-bottom: 0; padding-bottom: 0; }
+.mp-lines .mp-call { white-space: nowrap; }
+.mp-lines-tile .mp-call { padding: 4px 10px; font-size: .8rem; }

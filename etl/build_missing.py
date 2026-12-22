@@ -210,6 +210,97 @@ def alerts() -> list[dict]:
     return sorted(out, key=lambda a: (a["issued"] or "", a["id"]), reverse=True)
 
 
+# ---- The person in a news story (Brad, Dec. 21, 2026: "extract a name and other info from a news story so the tile shows
+# the name and info like the others"). The story is read once, only where the outlet's robots.txt allows it, and only
+# what the reporting says in so many words is kept: the name after "the disappearance of", "searching for" and the like
+# (and only if the surname comes up again in the story), an age given in years, the "last seen" sentence, and the
+# number to call. Anything not found stays out, and the card falls back to the headline.
+FACTS = OUT / "missing_story_facts.json"
+_W = r"(?:[A-Z][a-z'’-]+|[A-Z]\.)"
+NAME = rf"({_W}(?: {_W}){{0,2}} [A-Z][a-z'’-]+)"  # two to four words, a middle initial allowed; never runs past a period
+_LEAD = r"(?:a |the )?(?:missing )?(?:\d{1,3}-year-old )?(?:(?:man|woman|teen(?:ager)?|girl|boy|person|child|adult),? (?:identified as |named )?)?"
+WHO = re.compile(rf"(?:(?:disappearance of|searching for|search for|looking for|trying to find|help (?:finding|locating|to find|to locate)|identified as) {_LEAD}{NAME}"
+                 rf"|{NAME},? (?:\d{{1,3}}, )?(?:was|who was) last seen)")
+STOP = {"The", "Kannapolis", "Police", "Department", "Concord", "Rowan", "Cabarrus", "County", "North", "Carolina", "Sheriff", "Crime", "Stoppers"}
+
+
+def robots_ok(url: str) -> bool:
+    import urllib.robotparser
+    from urllib.parse import urlsplit
+    u = urlsplit(url)
+    rp = urllib.robotparser.RobotFileParser()
+    try:
+        rp.parse(get(f"{u.scheme}://{u.netloc}/robots.txt").decode("utf-8", "replace").splitlines())
+    except Exception:  # noqa: BLE001  no robots.txt to read: don't guess
+        return False
+    return rp.can_fetch(USER_AGENT, url)
+
+
+def story_text(url: str) -> str:
+    page = get(url).decode("utf-8", "replace")
+    paras = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", x))).strip() for x in re.findall(r"(?s)<p\b[^>]*>(.*?)</p>", page)]
+    return " ".join(x for x in paras if len(x) > 40)
+
+
+ABBR = re.compile(r"(?:\b[A-Z]|\b(?:St|Dr|Mr|Mrs|Ms|Rd|Ave|Blvd|Hwy|Jr|Sr|Sgt|Lt|Capt|Det|Ofc|Inv|Dept|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|N|S|E|W|U\.S))\.$")
+
+
+def sentences(text: str) -> list[str]:
+    out = []
+    for piece in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“])", text):
+        if out and ABBR.search(out[-1]):  # "A.L. Brown", "Glenwood St. in": not the end of a sentence
+            out[-1] += " " + piece
+        else:
+            out.append(piece)
+    return out
+
+
+def story_facts(text: str) -> dict:
+    out = {}
+    for m in WHO.finditer(text):
+        name = (m.group(1) or m.group(2)).strip()
+        words = name.split()
+        if any(w in STOP for w in words) or len(words) < 2:
+            continue
+        if text.count(words[-1]) >= 2:  # the surname again, as a story does after naming someone
+            out["name"] = name
+            break
+    sent = sentences(text)
+    seen = next((x for x in sent if re.search(r"\blast seen\b", x, re.I)), None)
+    if seen and len(seen) < 300:
+        out["last_seen"] = seen
+        short = re.search(r"\blast seen (.+?)(?:,? (?:but|and|according|police said|police say)\b|[.!?]?$)", seen, re.I)
+        if short:
+            out["seen"] = "Last seen " + short.group(1).rstrip(",. ")  # for the card: "Last seen in January 2022 near Glenwood Street in Kannapolis"
+    age = next((x for x in sent if re.search(r"\b\d{1,3}[- ]years?[- ]old\b", x)), None)
+    if age and "name" in out and (out["name"].split()[-1] in age or re.search(r"\b(he|she|they)\b", age, re.I)):
+        n = re.search(r"\b(\d{1,3})[- ]years?[- ]old\b", age).group(1)
+        out["age"] = f"{n} at the time" if re.search(r"at the time|when (he|she|they) (disappeared|went missing|was last seen)", age, re.I) else n
+    call = next((x for x in sent if re.search(r"\b(call|contact)\b", x, re.I) and re.search(r"\(?\d{3}\)?[ .-]?\d{3}-\d{4}", x)), None)
+    if call:
+        out["phone"] = re.search(r"\(?\d{3}\)?[ .-]?\d{3}-\d{4}", call).group(0)
+        out["call"] = call
+    return out
+
+
+def facts_for(story: dict, cache: dict) -> dict:
+    for link in story.get("links", []):
+        url = link["url"]
+        if url in cache:
+            return cache[url]
+        try:
+            if not robots_ok(url):
+                cache[url] = {}
+                continue
+            time.sleep(0.5)
+            cache[url] = story_facts(story_text(url))
+            log(f"missing: read {link['outlet']}'s story for its facts: {cache[url] or 'none found'}")
+            return cache[url]
+        except Exception as e:  # noqa: BLE001  try the next outlet's story; the headline is shown either way
+            log(f"missing: couldn't read {link['outlet']}'s story ({type(e).__name__}: {e})")
+    return {}
+
+
 def news() -> list[dict]:
     path = OUT / "alerts.json"
     if not path.exists():
@@ -218,6 +309,15 @@ def news() -> list[dict]:
     for s in json.loads(path.read_text()).get("stories", []):
         if NEWS.search(s["title"]) and not OVER.search(s["title"]):
             out.append({k: s[k] for k in ("title", "date", "excerpt", "links", "image", "focus") if s.get(k)})
+    cache = json.loads(FACTS.read_text()) if FACTS.exists() else {}
+    for s in out:
+        f = facts_for(s, cache)
+        if f:
+            s["person"] = f
+    used = {l["url"] for s in out for l in s["links"]}
+    cache = {k: v for k, v in cache.items() if k in used}  # stories no longer shown are forgotten
+    if not FACTS.exists() or json.loads(FACTS.read_text()) != cache:
+        FACTS.write_text(json.dumps(cache))
     return out
 
 
