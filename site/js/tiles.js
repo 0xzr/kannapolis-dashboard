@@ -76,6 +76,7 @@ import { ncmhofTile } from "./sections/ncmhof.js";
 import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
 import { quarryTile } from "./sections/quarry.js";
+import { missingTile } from "./sections/missing.js";
 import { oldArmor, oldArmorTile } from "./sections/oldarmor.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { eatCakesTile } from "./sections/eatcakes.js";
@@ -647,6 +648,7 @@ export function tileDefs(data, COLORS) {
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
     data.crossword?.puzzles?.length && { id: "crossword", opens: "crossword", size: "l", label: "Kannapolis Crossword", build: (size) => crosswordTile(data.crossword, size, head) },
     data.slide?.puzzles?.length && { id: "slide", opens: "slide", size: "l", label: "Kannapolis Slide Puzzle", build: (size) => slideTile(data.slide, size, head) },
+    data.missing && { id: "missing", opens: "missing", size: "m", label: "Kannapolis Missing", build: (size) => missingTile(data.missing, size, head) },
     data.quarry?.wave && { id: "quarry", opens: "quarry", size: "l", label: "Kannapolis Quarry", build: (size) => quarryTile(data.quarry, size, head) },
     data.ncmhof?.inductees?.length && { id: "ncmhof", opens: "ncmhof", size: "xl", label: "NC Music Hall of Fame", build: (size) => ncmhofTile(data.ncmhof, size, head) },
     data.romanda?.galleries?.length && { id: "romanda", opens: "romanda", size: "l", label: "RomanDA Photography", build: (size) => romandaTile(data.romanda, size, head) },

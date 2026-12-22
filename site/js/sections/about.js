@@ -78,6 +78,7 @@ export function datasets(D) {
     ["Rowan-Cabarrus Community College calendar", "rccc", D.rccc, "Hand-transcribed, each academic year", null],
     ["School District Map", "districts", D.districts, WEEKLY, 8],
     ["Local headlines (news alerts)", "alerts", D.alerts, DAILY, 2],
+    ["Kannapolis Missing (NCMEC's list and missing-person news)", "missing", D.missing, "Every 30 minutes", 2],
     ["The Cabarrus Compass", "compass", D.compass, DAILY, 2],
     ["City notices", "notices", D.notices, DAILY, 2],
     ["Cabarrus County Commissioners", "commissioners", D.commissioners, DAILY, 2],

@@ -36,7 +36,7 @@ jobs:
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
         run: |
           status=0  # a failed news step still fails the run, after KTV is rebuilt (about 1 run in 8 fails, Dec. 2026)
-          python etl/run_all.py meetings notices news compass alerts newsvideos frontpage sky || status=$?
+          python etl/run_all.py meetings notices news compass alerts newsvideos missing frontpage sky || status=$?
           # a new Kannapolis news video goes on KTV's channel 8 now, not at the daily run, even when another news step failed:
           # it is committed either way, and the next run, finding the file unchanged, would leave channel 8 without it
           git diff --quiet -- data/generated/newsvideos.json && [ -z "$(git status --porcelain -- data/generated/newsvideos.json)" ] || python etl/run_all.py ktv || status=1

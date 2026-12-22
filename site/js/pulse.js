@@ -430,6 +430,17 @@ const RULES = {
     if (notice) return { score: 55, reason: notice };
     return count ? { score: 34, reason: `${count} event${count > 1 ? "s" : ""} at the Kannapolis library today` } : null;
   },
+  missing(D, now) {
+    // Kannapolis Missing (Dec. 21, 2026): a child NCMEC added in the last week, else a missing-person story from the last three days
+    const M = D.missing; if (!M) return null;
+    // an active state alert for our towns leads everything (Brad, Dec. 21, 2026)
+    const a = (M.alerts || [])[0];
+    if (a) return { score: 95, reason: `${a.kind}: ${a.name}${a.age ? `, ${a.age}` : ""}. Have you seen them?` };
+    const c = M.children.find((x) => (x.posted && daysAgo(x.posted, now) <= 7) || daysAgo(x.missing, now) <= 7);
+    if (c) return { score: 46, reason: `Have you seen ${c.name}? ${c.age}, missing from ${c.town}` };
+    const s = M.news.find((x) => daysAgo(x.date, now) <= 3);
+    return s ? { score: 36, reason: s.title } : null;
+  },
   drought(D, now) {
     const c = D.drought?.city; if (!c) return null;
     const fresh = c.effective && daysAgo(c.effective, now) <= 7;
@@ -677,7 +688,7 @@ export const BASE = {
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, ktv: 14, compass: 28, districts: 12, winterbreak: 20, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, oldarmor: 12, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
   roads: 8, incidents: 14, pickleball: 9, sundial: 8, dixie: 9, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, eatcakes: 12, putthaus: 14, foxfire: 14, romanda: 12, marlowe: 12, clinton: 12, ncmhof: 12, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
-  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10, quarry: 10,
+  "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6, crossword: 10, slide: 10, quarry: 10, missing: 14,
 };
 
 /** Smart mode's stories, one per tab that has one: chapters in reading order. The chapter holding the most
@@ -702,6 +713,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  missing: "2026-12-21",
   ktv: "2026-12-21",
   sundial: "2026-12-19",
   pickleball: "2026-12-19",
@@ -745,7 +757,7 @@ export const STORIES = {
     { id: "night", name: "Tonight's Night Sky", blurb: "What you can see from Kannapolis tonight", ids: ["sky"], xl: ["sky"], phoneTall: ["sky"], when: 30, nightOnly: true, tab: "news" },
     // At Home: Weather always, anything timely (a trash holiday, rain on the way), and the rest taking turns, four in all (Brad, Dec. 8, 2026);
     // Police, Fire and Public Notices joined the turns (Brad, Dec. 16, 2026: "widen the pool"), so Home's Safety chapter went away
-    { id: "home", name: "At Home", blurb: "Weather, trash, water, bills, safety and public notices", ids: ["weather", "waste", "utility", "drought", "water", "stormwater", "police", "fire", "notices"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
+    { id: "home", name: "At Home", blurb: "Weather, trash, water, bills, safety and public notices", ids: ["weather", "waste", "utility", "drought", "water", "stormwater", "police", "fire", "missing", "notices"], noSmall: true, cap: 4, rotate: true, always: ["weather"], tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Sights & Sounds until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "eatcakes", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
@@ -815,7 +827,7 @@ export const STORIES = {
   // at least in part by City data (sources.csv), plus the weather and community context the City tab carries.
   city: [
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
-    { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
+    { id: "safety", name: "Public Safety", blurb: "Police, fire, and children missing from Kannapolis and next door", ids: ["police", "fire", "missing"], big: ["missing"], phoneTall: ["missing"] }, // the photos need two rows on a phone
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here, how the city is changing and what's being built", ids: ["people", "growth", "development", "land", "g-owners"], big: ["development"] },
@@ -844,6 +856,7 @@ export const STORIES = {
     { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
     { id: "ours", name: "Dug Up Here", blurb: "Stories Kannapolis Talk found in public data and checked with the source", ids: ["quarry"], big: ["quarry"] },
     { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
+    { id: "missing", name: "Kannapolis Missing", blurb: "Have you seen them? Children NCMEC lists as missing from Kannapolis and the towns next door", ids: ["missing"], big: ["missing"] },
     { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
     { id: "obits", name: "Obituaries", blurb: "From Kannapolis' funeral homes, and the services coming up", ids: ["obits"], big: ["obits"] },
   ],
