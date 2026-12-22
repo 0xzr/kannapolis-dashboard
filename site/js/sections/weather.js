@@ -4,6 +4,7 @@ import { h, plotBase, dataTable, fill } from "../ui.js";
 import { tokens } from "../theme.js";
 import { wxIcon } from "../weather.js";
 import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
+import { ktvWeatherTV } from "./ktv.js";
 
 // ---------- Animated radar (NOAA national mosaic over a basemap) ----------
 const RADAR_WMS = "https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&version=1.3.0&request=GetMap"
@@ -117,7 +118,7 @@ export function alertDetails(alerts, { short = false } = {}) {
     h("dl", {}, row("What", p.what || (p.when ? null : a.headline)), short ? null : row("Impacts", p.impacts), row("What to do", todo)));
 }
 
-export function renderWeather(w, boundaries) {
+export function renderWeather(w, boundaries, ktv, sky) {
   const root = document.getElementById("weather-body");
   if (!w) { fill(root, h("p", { class: "loading" }, "Weather is unavailable.")); return; }
   const t = tokens();
@@ -160,8 +161,8 @@ export function renderWeather(w, boundaries) {
     h("span", { class: "wx-strip-icon", "aria-hidden": "true", title: x.text }, wxIcon(x.text, x.isDay)),
     h("b", {}, `${x.temp}°`),
     h("span", { class: "wx-strip-pop" }, x.pop >= 10 ? `${x.pop}%` : ""))));
-  const chartBox = h("div", { class: "chart" });
-  const hourly = h("div", { class: "card" },
+  const chartBox = h("div", { class: "chart wx-chart" });
+  const hourly = h("div", { class: "card wx-hourly" },
     h("h3", {}, "Next 24 hours"), h("p", { class: "sub" }, "Temperature (°F); chance of rain shown under each hour when 10% or more."),
     strip, chartBox,
     dataTable([{ key: "time", label: "Hour", format: (d) => hourLabel(d) }, { key: "temp", label: "Temp (°F)", num: true },
@@ -191,7 +192,7 @@ export function renderWeather(w, boundaries) {
 
   fill(root, 
     alertsBlock,
-    h("div", { class: "wx-top" }, hero, hourly),
+    h("div", { class: "wx-top" }, h("div", { class: "wx-left" }, hero, ktv ? ktvWeatherTV(ktv, sky) : null), hourly),
     radarCard(boundaries),
     week,
     h("p", { class: "note" }, "Forecast and alerts from the ",
@@ -201,8 +202,10 @@ export function renderWeather(w, boundaries) {
 
   // Draw the line after it's in the DOM so it can measure its width.
   const width = chartBox.clientWidth || 600;
+  // beside the current conditions and KTV's set the chart takes the card's spare height, so the three end level
+  const tall = Math.max(170, Math.min(chartBox.clientHeight, 420));
   chartBox.append(Plot.plot({
-    ...plotBase(width, { height: 170, marginLeft: 36, marginBottom: 28 }),
+    ...plotBase(width, { height: tall, marginLeft: 36, marginBottom: 28 }),
     x: { type: "time", label: null, ticks: width < 520 ? 4 : 6, tickFormat: (d) => hourLabel(d) },
     y: { label: null, grid: true, ticks: 4, tickFormat: (v) => `${v}°`, domain: [Math.min(...next.map((x) => x.temp)) - 3, Math.max(...next.map((x) => x.temp)) + 3] },
     marks: [

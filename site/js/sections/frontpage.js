@@ -111,12 +111,14 @@ export function frontPage(D, { open }) {
   const second = rest.slice(0, 10).filter((s) => !s.topic || (s.civic === 2 && !s.cityOnly && civicPass-- > 0) || !seenTopics.has(s.topic) && seenTopics.add(s.topic))
     .slice(0, 6).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || b.score - a.score).slice(0, 3);
   const after = rest.filter((s) => !second.includes(s));
-  // In Brief takes up to 12; fitRail() keeps as many as fit beside the lead and the stories under it, and More News shows
-  // the rest (each story once), so the rail never ends in an empty block.
-  const briefs = [...pinned, ...after.slice(0, 12 - pinned.length)], more = after.slice(4 - pinned.length).slice(0, 20); // the rail always shows four, pins among them; // an event that has happened isn't news any more (Brad, Dec. 13, 2026)
+  // In Brief: a band of four across the page under the lead (Brad, Dec. 22, 2026: "In Brief on News tab is way longer
+  // than other columns, making a huge space. make In Brief an horizontal element"), pins first; More News the next 12.
+  const briefs = [...pinned, ...after].slice(0, 4), more = after.filter((s) => !briefs.includes(s)).slice(0, 12); // the rail always shows four, pins among them; // an event that has happened isn't news any more (Brad, Dec. 13, 2026)
   // From City Hall: the City's four newest releases (older ones too, so the box stays full), service notices first.
   const city = all.filter((s) => s.cityOnly && !s.past).sort((a, b) => (b.service && b.age <= 3) - (a.service && a.age <= 3) || a.age - b.age).slice(0, 4);
-  const columns = all.filter((s) => s.column).sort((a, b) => a.age - b.age).slice(0, 2);
+  // each columnist's newest only (Brad, Dec. 22, 2026: "only show newest Plemmons column"), two columnists at most
+  const columns = all.filter((s) => s.column).sort((a, b) => a.age - b.age)
+    .filter((s, i, arr) => arr.findIndex((x) => (x.column.columnist || x.column.name) === (s.column.columnist || s.column.name)) === i).slice(0, 2);
   const outlets = new Set(all.flatMap((s) => s.links.map((l) => l.outlet)));
   const sectionLink = (label, id) => h("button", { type: "button", class: "fp-section-link", onclick: () => open(id) }, label, " ›");
 
@@ -137,12 +139,12 @@ export function frontPage(D, { open }) {
   // our own story (the Kannapolis Quarry) above it for its first week
   const quarryEl = D.quarry?.published && ageOf(D.quarry.published, now) < QUARRY_FRONT_DAYS ? quarryBox(D.quarry, () => open("quarry")) : null;
   const missingEl = missingBox(D.missing, () => open("missing")); // the photos first, whenever NCMEC lists a child from our towns
-  const rail = h("aside", { class: "fp-rail" }, missingEl, quarryEl, puzzleEl,
-    h("h3", { class: "fp-section" }, "In Brief"),
+  const rail = h("aside", { class: "fp-rail" }, missingEl, quarryEl, puzzleEl);
+  const briefsEl = briefs.length ? h("section", { class: "fp-briefband" },
+    h("div", { class: "fp-bandhead" }, h("h3", { class: "fp-section" }, "In Brief"), sectionLink("Local TV & papers", "alerts")),
     h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id, class: s.pinned ? "fp-pinned" : null },
       s.pinned ? h("span", { class: "fp-pin", role: "img", "aria-label": "Pinned", title: "Pinned: this story stays on the front page" }, "📌") : null,
-      kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true })))),
-    sectionLink("Local TV & papers", "alerts"));
+      kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true }))))) : null;
 
   const secondEl = h("div", { class: "fp-second" }, second.map((s) => h("article", { class: "fp-story" },
     kicker(s), pic(s), head(s, "h3", "fp-h2"), s.dek ? h("p", { class: "fp-dek small" }, s.dek) : null, credit(s, "fp-credit small"), when(s))));
@@ -212,6 +214,7 @@ export function frontPage(D, { open }) {
   const page = h("div", { class: "fp" },
     masthead,
     h("div", { class: "fp-top" }, mainEl, rail),
+    briefsEl,
     h("div", { class: "fp-boxes" }, cityEl, noticesEl || slideEl ? h("div", { class: "fp-stack" }, noticesEl, slideEl) : null, colEl, gradesEl),
     obitEl,
     moreEl,
@@ -220,32 +223,6 @@ export function frontPage(D, { open }) {
     h("p", { class: "fp-note" }, "Headlines, summaries and pictures are the newsrooms' own; each links to the full story. ",
       "This page arranges itself, with no editor: Kannapolis stories fill the front, ranked by how recent they are, how much they're about Kannapolis, how many newsrooms covered them, original reporting and pictures, with City notices about closures, water and roads moved up; the county's and other towns' stories are in Around Cabarrus. ",
       "The same story from several newsrooms is shown once, crediting each."));
-  fitRail(mainEl, rail, moreEl);
   return page;
 }
 
-/** In Brief as tall as the lead and the stories under it: briefs that would run past the main column's bottom are
- *  hidden (at least 4 stay), and More News shows whatever the rail isn't (12 at most). Re-fit when the width changes
- *  (pictures load, a phone turns); on one-column phones the rail keeps 6. */
-function fitRail(main, rail, moreEl) {
-  const items = [...rail.querySelectorAll(".fp-briefs > li")], moreItems = moreEl ? [...moreEl.querySelectorAll(".fp-cols > li")] : [];
-  const fit = () => {
-    items.forEach((li) => { li.hidden = false; });
-    const stacked = getComputedStyle(rail.parentElement).gridTemplateColumns.split(" ").length < 2;
-    // where the main column's content ends (its box is stretched to the rail's height by the grid, so not the box)
-    const bottom = Math.max(...[...main.children].map((el) => el.getBoundingClientRect().bottom));
-    let shown = items.length;
-    if (stacked) shown = Math.min(6, items.length);
-    else if (main.offsetHeight) {
-      const link = rail.querySelector(":scope > .fp-section-link"), extra = link ? link.offsetHeight + 12 : 0;
-      while (shown > 4 && items[shown - 1].getBoundingClientRect().bottom + extra > bottom + 4) items[--shown].hidden = true;
-    }
-    items.slice(shown).forEach((li) => { li.hidden = true; });
-    const inRail = new Set(items.slice(0, shown).map((li) => li.dataset.id));
-    let n = 0;
-    moreItems.forEach((li) => { li.hidden = inRail.has(li.dataset.id) || ++n > 12; });
-    if (moreEl) moreEl.hidden = !n; // every story already in In Brief: no empty More News heading (Brad, Dec. 13, 2026)
-  };
-  if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => requestAnimationFrame(fit)); [...main.children].forEach((el) => ro.observe(el)); }
-  requestAnimationFrame(fit);
-}

@@ -486,6 +486,7 @@
       "scraper": "lowesfoods.LowesFoodsScraper",
       "where": "Kannapolis",
       "careers": "https://careers-lowesfoods.icims.com/jobs/search?ss=1&searchLocation=12781-12817-Kannapolis",
+      "notice_page": "https://www.lowesfoods.com/careers",
       "logo": "photos/local/jobs/lowesfoods.svg",
       "logo_source": "https://commons.wikimedia.org/wiki/File:Lowesfoods.svg",
       "color": "#145b1f"

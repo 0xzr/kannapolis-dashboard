@@ -21,10 +21,11 @@ clients not to fetch; they're harvested anyway, once a week, by the owner's deci
 marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026: everyone else daily)."""
 from __future__ import annotations
 
+import urllib.request
+import html
 import ast
 import contextlib
 import datetime as dt
-import html
 import importlib
 import json
 import os
@@ -34,7 +35,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import MANUAL, OUT, kannapolis_today, log, write_json  # noqa: E402
+from common import USER_AGENT, MANUAL, OUT, kannapolis_today, log, write_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KJ = Path(os.environ.get("KANNAPOLIS_JOBS", ROOT / ".kannapolis-jobs"))
@@ -184,6 +185,32 @@ def recent_read(old: dict, today: str) -> bool:
     return 0 <= age.days <= STALE_DAYS
 
 
+# An employer's own careers page can say its job board is down (Brad, Dec. 22, 2026, from Lowes Foods' page: "Our
+# careers site is temporarily unavailable. Please click here to complete a candidate interest form"). When a read fails,
+# that page (the employer's `notice_page`) is read for such a notice; the sentence is kept word for word, with its link.
+NOTICE = re.compile(r"(?is)([^<>.]*careers? (?:site|page|portal) is (?:temporarily |currently )?(?:unavailable|down|offline)[^<>]*?\.)(.{0,600})")
+
+
+def site_notice(emp: dict) -> dict | None:
+    if not emp.get("notice_page"):
+        return None
+    try:
+        req = urllib.request.Request(emp["notice_page"], headers={"User-Agent": USER_AGENT})
+        page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001  no notice to read: the failure is shown as usual
+        return None
+    m = NOTICE.search(page)
+    if not m:
+        return None
+    flat = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+    rest = m.group(2)
+    link = re.search(r'href="([^"]+)"[^>]*>(.*?)</a>', rest, re.S)
+    tail = flat(re.split(r"</p>|</div>", rest, maxsplit=1)[0])
+    text = re.sub(r"\s+([.,])", r"\1", f"{flat(m.group(1))} {tail}").strip()
+    return {"text": text, "url": html.unescape(link.group(1)) if link else emp["notice_page"], "link_text": flat(link.group(2)) if link else None,
+            "page": emp["notice_page"]}
+
+
 def main(only: list[str] | None = None, daily: bool = False) -> None:
     if not (KJ / "scrapers" / "base.py").exists():
         raise SystemExit(f"jobs: no kannapolis-jobs checkout at {KJ} (git clone https://github.com/bradspry/kannapolis-jobs {KJ})")
@@ -237,7 +264,12 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             # widget then links the careers site, and the next good read brings it back.
             fresh = recent_read(old, today)
             keep = old.get("jobs", []) if fresh else []
-            out.append({**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]})
+            row = {**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]}
+            note = site_notice(emp)
+            if note:  # the employer says its job board is down: say so, in its words, with its own way in; no old openings
+                row.update(jobs=[], notice=note)
+                log(f"jobs: {emp['name']}: its careers page says \"{note['text']}\"")
+            out.append(row)
             log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); "
                 + (f"keeping results from {old['fetched']} ({len(keep)} openings)" if fresh else f"last good read {old.get('fetched') or 'never'}, outside the {STALE_DAYS}-day window: its openings are dropped, the careers site is linked"))
     for e in out:

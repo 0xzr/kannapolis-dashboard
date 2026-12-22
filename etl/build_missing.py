@@ -321,8 +321,27 @@ def news() -> list[dict]:
     return out
 
 
+def keep_listed(kids: list[dict]) -> list[dict]:
+    """A child stays listed until NCMEC's feed has left them out through the whole next day (Dec. 22, 2026: the feed
+    GitHub's servers read dropped Rylei Morrow at 03:00, listed her at 03:30 and dropped her at 05:00 UTC, while it listed
+    her every time from here). `listed` is the last day, in Kannapolis, the feed had them. Nothing is said about why a
+    child leaves the list: never "found" (missing-persons-idea)."""
+    from zoneinfo import ZoneInfo
+    today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+    path = OUT / "missing.json"
+    prev = json.loads(path.read_text()).get("children", []) if path.exists() else []
+    now = {k.get("poster") or k["name"] for k in kids}  # NCMEC's poster link carries the case number
+    out = [{**k, "listed": today.isoformat()} for k in kids]
+    for k in prev:
+        key = k.get("poster") or k["name"]
+        if key not in now and k.get("listed") and (today - dt.date.fromisoformat(k["listed"])).days <= 1:
+            out.append(k)
+            log(f"missing: {k['name']} not in NCMEC's feed this time; kept (last listed {k['listed']})")
+    return out
+
+
 def main() -> None:
-    kids = children()
+    kids = keep_listed(children())
     try:
         state = alerts()
     except Exception as e:  # noqa: BLE001  the alerts must not take the children down with them

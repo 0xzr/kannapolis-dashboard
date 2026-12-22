@@ -5078,6 +5078,15 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sl-goal img { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; flex: none; }
 .sl-goal .tile-meta { font-size: 15px; margin: 0; max-width: 260px; }
 .fp-rail > .fp-puzzle { margin-bottom: 28px; }
+/* In Brief: a band of four across the page under the lead and the right column (frontpage.js) */
+.fp-briefband { margin-top: 22px; }
+.fp-bandhead { position: relative; } /* the heading's rules run the page's width, the link at their right end between them */
+.fp-bandhead .fp-section-link { position: absolute; right: 0; top: 3px; bottom: 1px; padding: 0; display: flex; align-items: center; }
+.fp-briefband .fp-briefs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; padding-top: 6px; }
+.fp-briefband .fp-briefs li { padding: 4px 0 0; border-bottom: 0; }
+.fp-briefband .fp-briefs li + li { border-left: 1px solid var(--hair); padding-left: 28px; margin-left: -14px; }
+@media (max-width: 1100px) { .fp-briefband .fp-briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; } .fp-briefband .fp-briefs li:nth-child(odd) { border-left: 0; padding-left: 0; margin-left: 0; } }
+@media (max-width: 600px) { .fp-briefband .fp-briefs { grid-template-columns: minmax(0, 1fr); gap: 0; } .fp-briefband .fp-briefs li { border-left: 0 !important; padding: 9px 0 !important; margin: 0 !important; border-bottom: 1px solid var(--hair); } }
 .fp-briefs > li.fp-pinned { position: relative; padding-right: 26px; }
 .fp-pin { position: absolute; right: 0; top: 14px; font-size: 20px; line-height: 1; transform: rotate(18deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
 .about-press { display: flex; flex-direction: column; gap: 6px; }
@@ -5826,3 +5835,19 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .mp-lines li { align-items: center; border-bottom: 0; padding-bottom: 0; }
 .mp-lines .mp-call { white-space: nowrap; }
 .mp-lines-tile .mp-call { padding: 4px 10px; font-size: .8rem; }
+/* the Weather window's little set playing KTV channel 13 (ktv.js ktvWeatherTV), under the current conditions */
+.wx-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wx-ktvtv { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; border: 0; border-radius: var(--radius); background: #000; color: #fff; cursor: pointer; text-align: left; font: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+/* the three line up as one rectangle (Brad, Dec. 21, 2026): the current conditions over KTV's set, full width at 4:3,
+   set the height; Next 24 hours matches it, its chart taking the spare room (weather.js draws it to that height) */
+.wx-top { align-items: stretch; }
+.wx-ktvtv { flex: 1; justify-content: center; }
+.wx-ktvtv .kv-wxmini { border-radius: 10px; cursor: inherit; }
+.wx-hourly { display: flex; flex-direction: column; }
+.wx-hourly .wx-chart { flex: 1; min-height: 170px; display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 860px) { .wx-hourly .wx-chart { flex: none; } }
+.wx-ktvtv:hover .kv-wxmini, .wx-ktvtv:focus-visible .kv-wxmini { outline: 2px solid #f5d010; outline-offset: 2px; }
+.wx-ktvcap { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.wx-ktvcap b { font-size: 15px; }
+.wx-ktvcap span { font-size: 13px; color: #c9c9d6; }

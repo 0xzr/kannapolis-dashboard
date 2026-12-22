@@ -458,7 +458,7 @@ def main() -> None:
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024:.0f} KB)")
     # A page per tab (Brad, Dec. 8, 2026): /city/, /food/ … each opens the dashboard on its tab.
     jobs_file = OUT / "jobs.json"
-    n_emp = sum(1 for e in json.loads(jobs_file.read_text())["employers"] if e.get("jobs")) if jobs_file.exists() else 0  # those with openings: the Jobs tab hides the rest (main.js)
+    n_emp = sum(1 for e in json.loads(jobs_file.read_text())["employers"] if e.get("jobs")) if jobs_file.exists() else 0  # as the site shows them: an employer with no openings (Lowes Foods while its careers site is down) is left out
     for slug, p in TAB_PAGES.items():
         p = {**p, "description": p["description"].replace("{employers}", str(n_emp or "dozens of"))}
         (DIST / slug).mkdir(parents=True, exist_ok=True)

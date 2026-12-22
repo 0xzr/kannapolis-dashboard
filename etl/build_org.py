@@ -25,7 +25,9 @@ from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_j
 STAFF_DIR = SITE / "photos" / "staff"
 ADMIN_PAGE = "https://www.kannapolisnc.gov/Government-Departments/Administration"
 CITY = "https://www.kannapolisnc.gov"
-CHART_LINK = re.compile(r'href="([^"]*Organizational[^"]*\.(?:png|pdf|jpe?g)[^"]*)"', re.I)
+# the chart file, however a fresh one is named (Brad, Dec. 22, 2026: "the city must be updating the org chart; keep an eye
+# out for a freshened one"; the link left the Administration page that week): "Organizational", "Org Chart", "Organization"
+CHART_LINK = re.compile(r'href="([^"]*(?:Organi[sz]ation|Org[ _%20-]*Chart)[^"]*\.(?:png|pdf|jpe?g|webp)[^"]*)"', re.I)
 POSITION_NEWS = re.compile(
     r"\b(named|appointed|appoints|promoted|retires|retiring|hired|selected|sworn in|"
     r"announces? (?:(?:his|her|their) )?retirement(?=$|[^\w\s]| (?:after|from|effective|following|in|on|as)\b)|"

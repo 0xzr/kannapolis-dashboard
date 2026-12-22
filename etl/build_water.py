@@ -184,35 +184,54 @@ def noaa(cfg: dict) -> dict:
     return out
 
 
+# Cube Hydro's full pools, from its own page while it still printed "feet below full": the reading plus the feet below came
+# to these in every reading (Dec. 2026). The page has since dropped that column (Dec. 16-21, 2026) and calls Badin "Narrows".
+CUBE_FULL = {"High Rock": 655.0, "Tuckertown": 596.0, "Badin (Narrows)": 541.1}
+CUBE_ALIAS = {"Narrows": "Badin (Narrows)", "Badin": "Badin (Narrows)"}
+
+
 def cube(cfg: dict) -> tuple[dict, str | None]:
     page = get(cfg["CUBE_HYDRO_URL"], timeout=20, retries=2)
     ts = re.search(r'id="FormView1_timestmpLabel"[^>]*>([^<]*)<', page)
-    # The page stopped updating on 2/16/2026 but still answers with that hour's table; an old hour fails the source
-    # (marked stale, reported) rather than passing it off as today's level. 2 days covers the UTC runner vs Eastern time.
-    when = None
-    if ts:
+    table = re.search(r'(?is)<table[^>]*>.*?</table>', page)
+    out, head, stamp = {}, [], ts.group(1).strip() if ts else None
+    for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
+        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", row)]
+        if not head and any(re.search(r"level", c, re.I) for c in cells):
+            head = [c.lower() for c in cells]
+            continue
+        if len(cells) < 2:
+            continue
+        name = CUBE_ALIAS.get(cells[0], cells[0])
+        if name not in cfg["CUBE_LAKES"]:
+            continue
+        col = lambda pat: next((i for i, x in enumerate(head) if re.search(pat, x)), None)
+        lv, below, when = col(r"level|elev") or 1, col(r"below|full"), col(r"date|time")
+        if not head and len(cells) >= 3:  # no header row: the old table's columns (lake, level, feet below full)
+            below = 2
         try:
-            when = dt.datetime.strptime(ts.group(1).strip(), "%m/%d/%Y %I:%M %p")
+            elev = float(cells[lv])
+            ft = float(cells[below]) if below is not None and below < len(cells) and cells[below] else round(CUBE_FULL[name] - elev, 2)
+        except (ValueError, IndexError, KeyError):
+            continue  # A single unavailable row does not invalidate the rest of the table.
+        if when is not None and when < len(cells) and cells[when]:
+            stamp = cells[when]
+        c = cfg["CUBE_LAKES"][name]
+        out[name] = {"id": name, "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
+                     "elevation_ft": elev, "ft_below_full": ft, "source": "Cube Hydro Carolinas", "url": cfg["CUBE_HYDRO_URL"]}
+    # The old page stopped updating on 2/16/2026 but still answered with that hour's table; an old hour fails the source
+    # (marked stale, reported) rather than passing it off as today's level. 2 days covers the UTC runner vs Eastern time.
+    taken = None
+    if stamp:
+        try:
+            taken = dt.datetime.strptime(stamp, "%m/%d/%Y %I:%M %p")
         except ValueError:
             pass
-    if when and dt.datetime.now() - when > dt.timedelta(days=2):
-        raise RuntimeError(f"Cube Hydro's levels are from {ts.group(1).strip()}")
-    table = re.search(r'(?is)<table[^>]*id="GridView1".*?</table>', page)
-    out = {}
-    for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
-        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", row)]
-        if len(cells) >= 3 and cells[0] in cfg["CUBE_LAKES"]:
-            try:
-                elevation, below = float(cells[1]), float(cells[2])
-            except ValueError:
-                continue  # A single unavailable row does not invalidate the rest of the table.
-            c = cfg["CUBE_LAKES"][cells[0]]
-            out[cells[0]] = {"id": cells[0], "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
-                             "elevation_ft": elevation, "ft_below_full": below, "source": "Cube Hydro Carolinas",
-                             "url": cfg["CUBE_HYDRO_URL"]}
+    if taken and dt.datetime.now() - taken > dt.timedelta(days=2):
+        raise RuntimeError(f"Cube Hydro's levels are from {stamp}")
     if not out:
         raise RuntimeError("no reservoirs in the Cube Hydro table")
-    return out, ts.group(1).strip() if ts else None
+    return out, stamp
 
 
 def trend(history: list[dict], key: str, today: str, value: float | None) -> float | None:
