@@ -1,5 +1,5 @@
 {
-  "_source": "KTV channel 12 HIST: Cabarrus County's \"Historical Moments - Cabarrus County NC\" playlist (https://www.youtube.com/playlist?list=PL18A597C83AC1E059; its description: 'Cabarrus County North Carolina, Historical Moments with Clarence Horton') on the County's own YouTube channel, Cabarrus County (CabCoTV). Each video checked on its YouTube page on Dec 21, 2026 (owner, running time, that the County lets it play on other sites). In the playlist's order; the 27-second courthouse trailer (rbNyuhi5X4M) left out; the playlist counts 30 videos, one not shown publicly. Titles are the County's; gl is the shorter guide label. Hand-kept (Brad's pick, Dec 21, 2026).",
+  "_source": "KTV channel 12 HIST: Cabarrus County's \"Historical Moments - Cabarrus County NC\" playlist (https://www.youtube.com/playlist?list=PL18A597C83AC1E059; its description: 'Cabarrus County North Carolina, Historical Moments with Clarence Horton') on the County's own YouTube channel, Cabarrus County (CabCoTV). Each video checked on its YouTube page on Dec 21, 2026 (owner, running time, that the County lets it play on other sites). In the playlist's order; the 27-second courthouse trailer (rbNyuhi5X4M) left out; the playlist counts 30 videos, one not shown publicly. Titles are the County's; gl is the shorter guide label. Hand-kept (Brad's pick, Dec 21, 2026). After the County's series (Brad, Dec 21, 2026): H. Lee Waters' film \"Kannapolis, N.C., 1941\", reels 1-3, posted by Duke University Libraries' digital collections channel (DukeLibDigitalColl); each checked on its YouTube page Dec 21 (owner, running time 34:41, 55:02, 47:02, plays on other sites).",
   "videos": [
     { "url": "https://www.youtube.com/watch?v=Lo3sEcAGv_Q", "title": "Historical Moments - Reed Gold Mine", "gl": "Reed Gold Mine" },
     { "url": "https://www.youtube.com/watch?v=IKMPU2Gru8k", "title": "Historical Moments - Stonewall Jackson", "gl": "Stonewall Jackson" },
@@ -28,6 +28,9 @@
     { "url": "https://www.youtube.com/watch?v=P5BfHvqYOE8", "title": "Historical Moments Stephen Cabarrus", "gl": "Stephen Cabarrus" },
     { "url": "https://www.youtube.com/watch?v=FyDNuGxwKu4", "title": "Historical Moments - Bost Mill", "gl": "Bost Mill" },
     { "url": "https://www.youtube.com/watch?v=4Ru6QwSrcu4", "title": "Historical Moments, In Search of Benjamin Patton 5.21.2013", "gl": "In Search of Benjamin Patton" },
-    { "url": "https://www.youtube.com/watch?v=KmD6wgeqZEE", "title": "Historical Moments 25th Episode Premiere Event Panel", "gl": "25th Episode Premiere Panel" }
+    { "url": "https://www.youtube.com/watch?v=KmD6wgeqZEE", "title": "Historical Moments 25th Episode Premiere Event Panel", "gl": "25th Episode Premiere Panel" },
+    { "url": "https://www.youtube.com/watch?v=p6ZZFLMA468", "title": "H. Lee Waters - Kannapolis, N.C., 1941 reel 1", "gl": "Kannapolis, 1941 (reel 1)", "meta": "Duke University Libraries (DukeLibDigitalColl on YouTube)" },
+    { "url": "https://www.youtube.com/watch?v=l2Qo0vxha20", "title": "H. Lee Waters - Kannapolis, N.C., 1941 reel 2", "gl": "Kannapolis, 1941 (reel 2)", "meta": "Duke University Libraries (DukeLibDigitalColl on YouTube)" },
+    { "url": "https://www.youtube.com/watch?v=e3zkiAsOWKw", "title": "H. Lee Waters - Kannapolis, N.C., 1941 reel 3", "gl": "Kannapolis, 1941 (reel 3)", "meta": "Duke University Libraries (DukeLibDigitalColl on YouTube)" }
   ]
 }

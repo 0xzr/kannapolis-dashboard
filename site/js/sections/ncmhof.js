@@ -7,7 +7,7 @@
 import { h, fill } from "../ui.js";
 import { openWindow } from "../os.js";
 import { makeMap, maplibregl } from "../maps.js";
-import { playBtn } from "./marlowe.js";
+import { playBtn, video } from "./marlowe.js";
 
 // Apple's 30-second previews (Brad, Dec. 14, 2026: "tastefully integrate apple music previews"): a small ▶ beside an
 // inductee's name wherever names are listed, the song named in the map's popups, with a link to Apple Music.
@@ -254,10 +254,16 @@ export function renderNcmhof(N) {
     h("div", { class: "card" }, N.events?.length ? h("ul", { class: "nh-news", role: "list" }, N.events.map((e) => h("li", {}, h("b", {}, new Date(`${e.date}T12:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })), " ", ext(e.url, e.title), e.venue ? h("small", {}, ` · ${e.venue}${e.cost ? ` · ${e.cost}` : ""}`) : null)))
       : h("p", { class: "tile-meta" }, "Nothing on the Hall's calendar right now. ", ext(`${N.site}/events/`, "Its events page ↗"))),
 
+    // Watch (Brad, Dec 21, 2026): the Hall's newest YouTube videos, a series in part order; tap to play here
+    N.videos?.length ? [h("h3", { class: "about-h" }, "Watch"), h("div", { class: "card" }, h("div", { class: "km-videos" },
+      [...N.videos].map((v, i) => ({ v, i, part: +(v.title.match(/PART\s+(\d+)/i)?.[1] || 0) }))
+        .sort((a, b) => (a.v.date === b.v.date && a.part && b.part ? a.part - b.part : a.i - b.i)).slice(0, 8)
+        .map(({ v }) => video({ ...v, title: v.title.replace(/\s*\|.*$/, "") }))),
+      h("p", { class: "tile-meta" }, "From ", ext(N.youtube, "the Hall's YouTube channel ↗"), ". Also on KTV's Hometown Music, channel 9."))] : null,
     N.news?.length ? [h("h3", { class: "about-h" }, "News from the Hall"), h("div", { class: "card" }, h("ul", { class: "nh-news", role: "list" }, N.news.map((n) => h("li", {},
       h("b", {}, new Date(`${n.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })), " ", ext(n.url, n.title)))))] : null,
 
-    h("p", { class: "note" }, "Inductees, photos, years, events and news from ", ext(N.site, "the Hall's site"), ", read once a day; the 2024–2026 classes from its announcements until its site lists them. Each hometown is the North Carolina place the Hall's own biography gives (born, grew up, formed, or lived there); dots for unincorporated communities sit at their county's center. Places: the Census Bureau's Gazetteer. ▶ plays a 30-second preview from Apple Music, for the inductees whose recordings we could confirm on Apple are theirs (not a same-name artist), each a song picked by hand; others have none. Visiting details: ",
+    h("p", { class: "note" }, "Inductees, photos, years, events and news from ", ext(N.site, "the Hall's site"), ", and videos from ", ext(N.youtube, "its YouTube channel"), ", read once a day; the 2024–2026 classes from its announcements until its site lists them. Each hometown is the North Carolina place the Hall's own biography gives (born, grew up, formed, or lived there); dots for unincorporated communities sit at their county's center. Places: the Census Bureau's Gazetteer. ▶ plays a 30-second preview from Apple Music, for the inductees whose recordings we could confirm on Apple are theirs (not a same-name artist), each a song picked by hand; others have none. Visiting details: ",
       N.visit_sources.flatMap((s, i) => [i ? "; " : null, ext(s.url, s.label)]), "."));
 
   const feats = [...byPlace].map(([k, rows]) => { const [lat, lon] = k.split(",").map(Number); return { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { key: k, n: rows.length } }; });

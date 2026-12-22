@@ -5743,10 +5743,11 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 /* full screen: the header floats over the top and slides away when idle; the sources and "More" fade out */
 .os-window.win-full .win-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; background: rgb(11 11 12 / .88); transition: transform .35s ease, opacity .35s ease; }
 .os-window.win-full .win-body { padding-top: 16px; }
-.os-window.win-full .win-body .sources-foot, .os-window.win-full .win-more { transition: opacity .35s ease; }
+.os-window.win-full .win-body .sources-foot, .os-window.win-full .win-more { transition: opacity .35s ease, visibility 0s; }
 .os-window.win-full .win-share { position: absolute; left: 0; right: 0; z-index: 10; }
 .os-window.win-full.win-idle .win-bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-.os-window.win-full.win-idle .win-body .sources-foot, .os-window.win-full.win-idle .win-more { opacity: 0; pointer-events: none; }
+/* hidden outright once faded, not just see-through: an iPhone kept drawing them at full strength (Safari, Dec 21) */
+.os-window.win-full.win-idle .win-body .sources-foot, .os-window.win-full.win-idle .win-more { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s .35s; }
 @media (prefers-reduced-motion: reduce) { .os-window.win-full .win-bar { transition: opacity .2s; } .os-window.win-full.win-idle .win-bar { transform: none; } }
 
 /* KTV's MUTE button: a little square lamp, lit red while the sound is off (Brad, Dec 21, 2026) */
