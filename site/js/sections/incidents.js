@@ -106,6 +106,10 @@ export function signsNear(e, inc) {
   return (inc?.signs || []).filter((m) => m.phases?.length).map((m) => ({ m, mi: miles(e.lat, e.lon, m.lat, m.lon) }))
     .filter((x) => x.mi <= 5).sort((a, b) => a.mi - b.mi).map((x) => x.m);
 }
+/** DriveNC's camera list searched for one camera's name, so a tap opens that camera's row with its live video
+ *  (Brad, Dec. 22, 2026: the plain list is "daunting", hundreds of cameras); the plain list for an old copy without names. */
+const camPage = (c, page) => c?.name
+  ? `https://www.drivenc.gov/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=${encodeURIComponent(c.name)}` : page;
 const near = (mi) => (mi < 0.15 ? "at the spot" : `${mi < 1 ? mi.toFixed(1) : Math.round(mi * 10) / 10} mi away`);
 
 /** Under an event in the window: the nearest camera's current frame, any lit signs nearby, and DriveNC's page for it. */
@@ -115,7 +119,7 @@ function eventExtras(e, inc) {
   return h("div", { class: "ic-extras" },
     cam || sg.length ? h("div", { class: "ic-ex-media" },
       cam ? h("figure", { class: "ic-cam ic-ex-cam" },
-        h("a", { href: page, target: "_blank", rel: "noopener" },
+        h("a", { href: camPage(cam.cam, page), target: "_blank", rel: "noopener" },
           h("img", { src: `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`, alt: `NCDOT camera ${cam.n} near this ${KIND[e.kind].short.toLowerCase()}, ${cameraLabel(cam.cam)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 }),
           h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(cam.n))),
         h("figcaption", {}, `Camera ${cam.n} · ${cameraLabel(cam.cam)} · ${near(cam.mi)}`)) : null,
@@ -275,7 +279,7 @@ export function cameraCard(inc) {
   const figs = cams.map((c, i) => {
     const img = h("img", { src: src(c), alt: `NCDOT traffic camera ${i + 1}, ${cameraLabel(c)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 });
     const fig = h("figure", { class: "ic-cam" },
-      h("a", { href: page, target: "_blank", rel: "noopener" }, img, h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(i + 1))),
+      h("a", { href: camPage(c, page), target: "_blank", rel: "noopener" }, img, h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(i + 1))),
       h("figcaption", {}, cameraLabel(c)));
     img.addEventListener("error", () => fig.classList.add("off"));
     img.addEventListener("load", () => fig.classList.remove("off"));

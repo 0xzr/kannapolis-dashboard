@@ -177,7 +177,10 @@ def cameras(key: str) -> list:
             if v.get("Status") != "Enabled" or not img.startswith("https://www.drivenc.gov/"):
                 continue
             mile, near = camera_label(c.get("Location") or "")
-            out.append({"id": v.get("Id"), "road": (c.get("Roadway") or "").strip(), "direction": (c.get("Direction") or "").strip(),
+            # its name in DriveNC's camera list ("CCTV09-I85-66S_PINERIDGE"): the site links the list searched for it,
+            # so a tap opens that one camera, not all of them (Brad, Dec. 22, 2026)
+            out.append({"id": v.get("Id"), "name": (v.get("Description") or c.get("Location") or "").strip(),
+                        "road": (c.get("Roadway") or "").strip(), "direction": (c.get("Direction") or "").strip(),
                         "mile": mile, "near": near, "exit": nearest_exit(mile), "lat": lat, "lon": lon, "img": img})
     out.sort(key=lambda c: -float(c["mile"] or 0))  # north to south: camera 1 is the northernmost (Brad, Dec. 17, 2026)
     return out
