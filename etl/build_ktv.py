@@ -183,7 +183,11 @@ def swap_pages() -> list[dict]:
         things = [{k: v for k, v in t.items() if v} for t in things[:PER_SHOP]]
         if things:
             name = d.get("name") or d.get("short") or sid
-            shops.append((name.lower(), [{"shop": name, "w": sid, "call": where(d), "ads": things[i:i + 2]} for i in range(0, len(things), 2)]))
+            # up to three to a page, spread evenly so no page is left with one when two could share (Brad, Dec. 22, 2026:
+            # "there is more room for another item or so")
+            n = -(-len(things) // 3)
+            cut = [round(i * len(things) / n) for i in range(n + 1)]
+            shops.append((name.lower(), [{"shop": name, "w": sid, "call": where(d), "ads": things[cut[i]:cut[i + 1]]} for i in range(n)]))
     shops.sort()
     pages: list[dict] = []
     for r in range(max((len(p) for _, p in shops), default=0)):  # one page from each shop a round
