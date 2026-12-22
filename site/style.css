@@ -5763,3 +5763,63 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 /* KTV's videos with rounded corners, like a picture tube's: the preview box, and the picture once tuned (Brad, Dec 21, 2026) */
 .kv-vid { border-radius: 1.6cqw; }
 .kv.tuned .kv-vid iframe, .kv-vm iframe { border-radius: 2.2cqw; }
+
+/* ---- Kannapolis Missing (Dec. 21, 2026): NCMEC's photos, large, in the window and on the tile ---- */
+.mp-lede { margin: 0 0 14px; font-size: 1.02rem; }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.mp-card { display: flex; flex-direction: column; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 14px; overflow: hidden; background: var(--card, transparent); }
+.mp-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; background: rgba(127,127,127,.15); }
+.mp-nophoto { min-height: 160px; }
+.mp-info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; }
+.mp-name { margin: 0 0 2px; font-size: 1.2rem; }
+.mp-facts { margin: 0; }
+.mp-ask { margin: 6px 0 0; font-size: .9rem; opacity: .85; }
+.mp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mp-call { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 999px; background: #2f6db5; color: #fff !important; font-weight: 600; text-decoration: none; }
+.mp-poster { display: inline-flex; align-items: center; padding: 7px 4px; font-weight: 600; }
+.mp-none { margin: 4px 0 10px; }
+.mp-sub { margin: 22px 0 8px; font-size: 1.05rem; }
+.mp-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 520px; }
+.mp-lines li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px dashed rgba(127,127,127,.3); padding-bottom: 4px; }
+.mp-num { font-weight: 700; white-space: nowrap; }
+.mp-lines-tile { font-size: .85rem; margin-top: 6px; }
+
+/* the tile: photos first, a column each */
+.mp-tlede { margin: 2px 0 6px; font-weight: 600; }
+.mp-minis { display: grid; gap: 10px; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+.mp-mini { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mp-mini > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mp-mini b { font-size: .95rem; line-height: 1.2; }
+.mp-mphoto { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 180px; object-fit: cover; object-position: center 25%; border-radius: 10px; background: rgba(127,127,127,.15); }
+.mp-minis-s .mp-mini { flex-direction: row; align-items: center; }
+.mp-minis-s .mp-mphoto { width: 42%; max-height: 130px; }
+.mp-call-s { align-self: flex-start; margin-top: 4px; padding: 4px 10px; font-size: .8rem; }
+.mp-tnews { margin-top: 10px; }
+.mp-tstory { margin: 2px 0; font-size: .9rem; }
+/* the front page's box: NCMEC's photos side by side */
+.mp-fp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.mp-fp-kid { display: flex; flex-direction: column; gap: 1px; text-align: left; min-width: 0; }
+.mp-fp-kid b { font-size: .95rem; line-height: 1.2; margin-top: 4px; }
+.mp-fp-kid span { font-size: .8rem; opacity: .85; }
+.mp-fp-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; border-radius: 6px; background: rgba(127,127,127,.15); }
+.mp-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.mp-headline { font-size: 1.05rem; line-height: 1.3; }
+.mp-story .mp-photo { aspect-ratio: 4 / 3; }
+.mp-when { font-size: .85rem; opacity: .85; }
+/* phones: one per row, the photo at the left, so three fit without squeezing */
+@media (max-width: 520px) {
+  .mp-minis { grid-template-columns: 1fr; gap: 6px; }
+  .mp-minis .mp-mini { flex-direction: row; align-items: center; gap: 10px; }
+  .mp-minis .mp-mphoto { width: 64px; flex: 0 0 64px; max-height: none; }
+  .mp-minis .mp-mini > div { gap: 0; }
+  .mp-minis .mp-mini b { font-size: .92rem; }
+  .mp-minis .mp-call-s { margin-top: 3px; }
+}
+/* state alerts: red, first */
+.mp-sub-red, .mp-red { color: #d6334a; }
+.mp-alert { border: 2px solid #d6334a; }
+.mp-kind { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .06em; color: #d6334a; text-transform: uppercase; }
+.mp-call-red { background: #c62839; }
+.mp-alerts { margin-bottom: 18px; }
+.mp-mini-alert .mp-mphoto, .mp-fp-alert .mp-fp-photo { outline: 3px solid #d6334a; outline-offset: -3px; }
+.mp-clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
