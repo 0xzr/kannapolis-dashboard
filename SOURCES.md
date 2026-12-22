@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-624 sources.
+625 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -634,3 +634,4 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Main Street Carolina: Christmas in Kannapolis stands the test of time (video)](https://www.youtube.com/watch?v=vT2655Ymfno) | WSOC-TV (WSOCTV9 on YouTube) | Video | KTV channel 8, Kannapolis on TV: WSOC-TV's feature on Christmas in downtown Kannapolis, posted Dec 15, 2026 (4:54); its story: https://www.wsoctv.com/news/local/main-street-carolina-christmas-kannapolis-stands-test-time/2SPHJ6J6RZEIVGKIISY6UYDS6Y/ |
 | [RCA Indian Head Test Pattern.svg](https://commons.wikimedia.org/wiki/File:RCA_Indian_Head_Test_Pattern.svg) | Wikimedia Commons (Alex Microbe; public domain: PD-US-no notice) | Image | KTV's test pattern (off the air for now): the test card itself, drawn at 1024x768 (site/photos/ktv/indian-head-test-pattern.jpg) |
 | [Indian-head test pattern](https://en.wikipedia.org/wiki/Indian-head_test_pattern) | Wikipedia | Web page | KTV's test pattern (off the air for now): what the card was (RCA, 1939, for its TK-1 monoscope; widespread in North America until color TV in the 1960s; often accompanied by an audio test tone) |
+| [Kannapolis news videos (YouTube channel feeds: WBTV, WSOC-TV, WCNC, Queen City News, WFAE)](https://www.youtube.com/feeds/videos.xml?channel_id=UCXezD8l3_YFKIYlH5jBxvjA) | WBTV, WSOC-TV, WCNC, Queen City News and WFAE (their YouTube channels) | RSS/Atom | KTV channel 8, Kannapolis on TV: each newsroom's public YouTube feed of its 15 newest uploads (channels @WBTVNews, @WSOC, @wcnc, @QueenCityNews, @WFAENews; the address shown is WBTV's, the others differ only in channel_id), read every 30 minutes; a video is taken when its title or its description's first sentence names Kannapolis, Shorts left out; kept 90 days |
