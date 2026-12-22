@@ -293,10 +293,21 @@ def main() -> None:
             if it:
                 trailers.append((day or "9", it))
     gem = [it for _, it in sorted(trailers, key=lambda t: t[0])]
+    # after the trailers, the TV feature about the Gem that its widget cites (moved here from channel 8: Brad, Dec. 21, 2026)
+    for f, place in (("gem", "The Gem"),):
+        t = (OUT / f"{f}.json").read_text() if (OUT / f"{f}.json").exists() else ""
+        for m in re.finditer(r'\{[^{}]*"channel":\s*"[^"]+"[^{}]*\}', t):
+            o = json.loads(m.group(0))
+            if "youtu" in o.get("url", ""):
+                gem.append(item(o["url"], o["title"], o.get("date"), f"{o['channel']} · {place}"))
+                break
+    gem = keep(gem)
 
-    # ---- 8 Kannapolis on TV: the TV features about Kannapolis places that their widgets cite
-    ontv = []
-    for f, place in (("gem", "The Gem"), ("made", "Old Armor Beer Company"), ("jems", "3 Jems Boutique")):
+    # ---- 8 Kannapolis on TV: Kannapolis news videos from the area's newsrooms (build_newsvideos.py watches their YouTube
+    # feeds; Brad, Dec. 21, 2026), newest first, then the TV features about Kannapolis places that their widgets cite (the Gem's is on 10)
+    ontv = [item(v["url"], v["title"], None, f"{v['outlet']} · {nice(v['date'])}", f"{v['outlet']}: {v['title']}")
+            for v in read("newsvideos").get("videos", [])] if (OUT / "newsvideos.json").exists() else []
+    for f, place in (("made", "Old Armor Beer Company"), ("jems", "3 Jems Boutique")):  # the Gem's is on channel 10
         t = (OUT / f"{f}.json").read_text() if (OUT / f"{f}.json").exists() else ""
         for m in re.finditer(r'\{[^{}]*"channel":\s*"[^"]+"[^{}]*\}', t):
             o = json.loads(m.group(0))
