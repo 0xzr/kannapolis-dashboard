@@ -35,7 +35,7 @@ jobs:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
         run: |
-          python etl/run_all.py meetings notices news compass alerts newsvideos frontpage sky
+          python etl/run_all.py meetings notices news compass alerts newsvideos missing frontpage sky
           # a new Kannapolis news video goes on KTV's channel 8 now, not at the daily run
           git diff --quiet -- data/generated/newsvideos.json && [ -z "$(git status --porcelain -- data/generated/newsvideos.json)" ] || python etl/run_all.py ktv
       - name: Commit changed news
