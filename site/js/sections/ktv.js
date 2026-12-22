@@ -492,11 +492,21 @@ function power(on = S.off, now = false) { // now: off at once, no sign-off
   const b = $("[data-act=power]"); b.textContent = S.off ? "ON" : "OFF"; b.title = S.off ? "Turn on" : "Turn off";
   music();
   if (S.off) { yt("pauseVideo"); vm("pause"); }
-  else { void tv.offsetWidth; tv.classList.add("waking"); S.key = ""; if (S.tuned) playNow(); yt("playVideo"); vm("play"); }
+  else { void tv.offsetWidth; tv.classList.add("waking"); S.key = ""; if (S.tuned) playNow(); if (ytOn()) yt("playVideo"); vm("play"); }
+}
+/** Whether YouTube's player is the picture right now: the guide's preview, a YouTube show, the sign-off. Not on a
+ *  Vimeo show, a text channel (Swap 'N Shop, Weather), the test pattern, an empty number or "coming soon", where
+ *  it's paused and must stay so: playing it there would bring the last channel's sound back under this one (Brad, Dec 21). */
+function ytOn() {
+  if (S.signing || !S.tuned) return true;
+  if (isStatic()) return false;
+  const c = chan(S.tuned); if (!c || c.soon) return false;
+  const it = S.hold && S.hold.c.id === c.id ? S.hold.it : onAt(c)?.item;
+  return !!it && it.host === "youtube";
 }
 function setSound(on) {
   S.sound = on;
-  if (on) { yt("unMute"); yt("setVolume", [S.vol]); yt("playVideo"); } else yt("mute");
+  if (on) { yt("unMute"); yt("setVolume", [S.vol]); if (ytOn()) yt("playVideo"); } else yt("mute");
   vm("setMuted", !on); vm("setVolume", on ? S.vol / 100 : 0); music(on); // Vimeo by its own commands: reloading it would blank the picture
   sync();
 }
