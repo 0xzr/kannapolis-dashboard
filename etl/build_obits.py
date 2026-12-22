@@ -322,6 +322,7 @@ def main() -> None:
     known = {o["url"]: o for o in old.get("obits", [])}
     screened = old.get("screened", {})  # nearby homes' obituaries already checked for a Kannapolis connection: url -> modified
     leads_seen = set(old.get("leads_seen", []))
+    lead_names = set(old.get("lead_names", []))
     today = kannapolis_today()
     for home in HOMES:
         if home["kind"] == "link":
@@ -418,6 +419,16 @@ def main() -> None:
         named = re.match(r"(.+?) Obituary\b", hit["title"])
         if u in known or u in screened or u in leads_seen or host in our_hosts or (named and who(named.group(1)) in known_people):
             continue  # already shown, already checked, or a funeral home this step reads anyway
+        # An old obituary the alert turned up ("Stanley Winn Obituary - January 20, 2007 - Kannapolis", Dec. 21, 2026):
+        # a year in the title before last year isn't news; and one person under a second Legacy address (Barbara Howard,
+        # Dec. 20 and 22) is flagged once.
+        years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", hit["title"])]
+        if years and max(years) < today.year - 1:
+            continue
+        if named and who(named.group(1)) in lead_names:
+            continue
+        if named:
+            lead_names.add(who(named.group(1)))
         if host.endswith("legacy.com"):
             leads_seen.add(u)
             log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\" ({hit['date']}): Legacy.com can't be read, "
@@ -462,7 +473,7 @@ def main() -> None:
         o["thumb"] = th.get(o.get("photo")) if o.get("photo") else None
     th.prune()
     write_json("obits.json", {"homes": [{k: h[k] for k in ("id", "name", "site", "obits")} for h in HOMES if not h.get("roots_only")],
-                              "obits": keep, "screened": screened, "leads_seen": sorted(leads_seen)})
+                              "obits": keep, "screened": screened, "leads_seen": sorted(leads_seen), "lead_names": sorted(lead_names)})
 
 
 if __name__ == "__main__":

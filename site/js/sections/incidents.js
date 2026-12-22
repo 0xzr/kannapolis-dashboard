@@ -138,7 +138,7 @@ export function row(e, { compact = false, now = new Date(), inc = null } = {}) {
 export const list = (events, n, o) => h("ul", { class: "ic-list", role: "list" }, events.slice(0, n).map((e) => row(e, o)));
 
 /** The base maps draw main roads faintly (Brad, Dec. 17, 2026: "major roads aren't marked clearly", then "I just
- *  want the ones in the possible affected area"): inside the box (I-85 exits 54 to 65 and the city), the interstate,
+ *  want the ones in the possible affected area"): inside the box (I-85 exits 52 to 65 and the city), the interstate,
  *  US and NC routes and main streets are redrawn brighter and labeled ("I-85", "US 29", "Lane St"); roads outside it
  *  stay as the base map draws them. The base map's own road lines, cut to the box, once its tiles have loaded. */
 export function areaRoads(map, bbox) {
@@ -433,7 +433,7 @@ export function renderIncidents(inc) {
     h("section", { class: "card" }, h("h3", {}, "Right now"),
       on.length ? list(on, on.length, { now, inc }) : h("p", { class: "tile-meta" }, "No crashes, closures or work zones reported around Kannapolis.")),
     h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend([...on, ...soon]),
-      h("p", { class: "tile-meta" }, "I-85 from Kannapolis Parkway (exit 54) to Old Beatty Ford Road (exit 65), and the streets in and around the city.")),
+      h("p", { class: "tile-meta" }, "I-85 from Poplar Tent Road (exit 52) to Old Beatty Ford Road (exit 65), and the streets in and around the city.")),
     signsCard(inc),
     cameraCard(inc),
     restCard(inc),

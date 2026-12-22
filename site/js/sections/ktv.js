@@ -222,11 +222,11 @@ function ebayPages(t) {
 function cgPage(p) {
   const up = (x) => esc(String(x).toUpperCase());
   const top = `<div class="cg-hd">${esc(AD_TOP)}</div>`;
-  if (p.slate === "title") return `${top}<div class="cg-big">SWAP 'N' SHOP</div><div class="cg-body"><div>WHAT'S FOR SALE IN KANNAPOLIS SHOPS.</div><div>NEW ARRIVALS AND FAVORITES</div><div>FROM THE SHOPS' OWN WEBSITES.</div><div>TAP AN AD TO SEE IT.</div></div><div class="cg-big cg-mid">SHOP LOCAL</div><div class="cg-small">LIMIT... 2 ITEMS... PER PAGE</div>`;
+  if (p.slate === "title") return `${top}<div class="cg-big">SWAP 'N' SHOP</div><div class="cg-body"><div>WHAT'S FOR SALE IN KANNAPOLIS SHOPS.</div><div>NEW ARRIVALS AND FAVORITES</div><div>FROM THE SHOPS' OWN WEBSITES.</div><div>TAP AN AD TO SEE IT.</div></div><div class="cg-big cg-mid">SHOP LOCAL</div><div class="cg-small">LIMIT... 3 ITEMS... PER PAGE</div>`;
   if (p.slate === "notice") return `${top}<div class="cg-rule">SPECIAL NOTICE...</div><div class="cg-plain">K-TOWN CABLE SHALL NOT BE HELD RESPONSIBLE FOR TYPOGRAPHICAL OR ANY OTHER ERRORS OR OMISSIONS. PRICES ARE THE SHOPS' OWN, FROM THEIR WEBSITES, AND MAY HAVE CHANGED.</div><div class="cg-rule"></div>`;
   if (p.slate === "ebay") return `${top}<div class="cg-big">PICKERS' CORNER</div><div class="cg-body"><div>VINTAGE KANNAPOLIS</div><div>AND CANNON MILLS FINDS</div><div>FOR SALE ON EBAY.</div><div>KTV DOESN'T SELL THEM.</div></div><div class="cg-big cg-mid">AS OF ${esc(p.asOf)}</div>`;
   const ad = (a) => `<${a.u ? `a class="cg-ad" href="${esc(a.u)}" target="_blank" rel="noopener"` : 'div class="cg-ad"'}><span>${up(a.t)}</span>, ${up(a.p)}</${a.u ? "a" : "div"}>`;
-  return `${top}<div class="cg-rule"></div><div class="cg-ads">${p.ads.map(ad).join("")}</div><div class="cg-call">${up(p.shop)}${p.call ? `<br>${p.call.split(" · ").map((x) => `<span class="nw">${up(x)}</span>`).join(" · ")}` : ""}</div><div class="cg-rule"></div>`;
+  return `${top}<div class="cg-rule"></div><div class="cg-ads">${p.ads.map(ad).join("")}</div><div class="cg-call"><b class="cg-shop">${up(p.shop)}</b>${p.call ? `<br>${p.call.split(" · ").map((x) => `<span class="nw">${up(x)}</span>`).join(" · ")}` : ""}</div><div class="cg-rule"></div>`;
 }
 // ---- Local Weather (channel 13): the old cable weather channel's text pages, with the music under them. Drawn here
 // from the live National Weather Service forecast the Weather widget reads (weather.js: the latest observation at

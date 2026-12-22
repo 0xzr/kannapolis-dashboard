@@ -994,6 +994,7 @@ body.editing .size-picker { display: flex; }
 .council-next { display: flex; gap: 10px; align-items: flex-start; }
 .council-next .mini-head { margin: 0; }
 .council-next-when { font-size: 13.5px; font-weight: 600; }
+.council-next-when span { white-space: nowrap; } /* "Monday, Jan 11" and "6:00 PM" each stay whole */
 .council-next .pill { margin-top: 3px; }
 .date-block.sm { width: 46px; padding: 4px 0; border-radius: 11px; }
 .date-block.sm span { font-size: 10px; }
@@ -5620,7 +5621,8 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cg .cg-c3 { --ad: #6a4aa3; --call: #2f8a68; }
 .kv-cg .cg-c4 { --ad: #b0602a; --call: #3a68a6; }
 .kv-cg .cg-c5 { --ad: #8a2a3e; --call: #6f8a2c; }
-.kv-cg .cg-hd { padding: 0 4cqw 1.6cqw; font-size: 4.9cqw; }
+.kv-cg .cg-hd { padding: 0 4cqw 1.6cqw; font-size: 4.9cqw; font-weight: 700; }
+.kv-cg .cg-shop { font-weight: 700; } /* the title and each shop's name bold (Brad, Dec. 22, 2026) */
 .kv-cg .cg-rule { background: #bdbcc4; color: #e9e8ef; min-height: 2.6cqw; font-size: 2.6cqw; line-height: 1; text-align: left; padding: .1cqw 9cqw; letter-spacing: .3em; }
 .kv-cg .cg-ads { background: var(--ad); padding: 1.2cqw 5cqw; display: grid; gap: 2cqw; }
 .kv-cg .cg-ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; color: inherit; text-decoration: none; }
