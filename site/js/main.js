@@ -262,7 +262,7 @@ function main() {
   if (D.food?.kannapolis) win("food", { title: "Food Resources", icon: "basket", color: FOOD_COLOR, render: () => renderFood(D.food, D.boundaries) });
   if (D.homeless?.districts) win("homeless", { title: "Homeless Students", icon: "school", color: HOMELESS_COLOR, render: () => renderHomeless(D.homeless) });
   if (D.drought) win("drought", { title: "Current Drought Conditions", icon: "drop", color: "var(--icon-1)", render: () => renderDrought(D.drought) });
-  if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries) });
+  if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries, D.ktv, D.sky) });
   if (D.parade) win("parade", { title: "Kannapolis Christmas Parade", icon: "parade", color: "var(--icon-2)", render: () => renderParade(D.parade, D.editions) });
   if (D.parade) win("parade-roads", { title: "Parade Road Closures", icon: "cone", color: "#d62c2c", render: () => renderParadeRoads(D.parade) });
   if (D.events) win("events", { title: "Upcoming Events", icon: "events", color: "var(--icon-8)", render: () => renderEvents(D.events) });

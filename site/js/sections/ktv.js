@@ -6,6 +6,7 @@
 // channel that's on stays down; numbers with nothing on them are static. One YouTube player is used throughout and
 // handed each video, so sound once turned on stays on (phones mute a new player). The lineup is etl/build_ktv.py.
 import { h, fill, CARD } from "../ui.js";
+import { openWindow } from "../os.js";
 import { fresh as ebayFresh } from "./pickers.js";
 import { weather } from "../weather.js";
 import { wxPix, moonAge, moonIcon, sunUp } from "../pixwx.js";
@@ -622,6 +623,32 @@ addEventListener("keydown", (e) => {
     S.digT = setTimeout(() => { const n = +S.digits; S.digits = ""; if (n >= 2 && n <= 13) goNum(n); else osd(`${n} --`, 1800); }, could ? 1600 : 700);
   }
 });
+
+/** Channel 13 on a little set in the Weather window (Brad, Dec. 21, 2026: "Put the TV playing KTV 13 in the blank
+ *  spot"): the same pages the channel shows, turning on the same clock, the crawl along the bottom, no sound. A tap
+ *  tunes KTV to 13. */
+export function ktvWeatherTV(data, sky) {
+  setup(data); if (sky) SKY = sky;
+  const c = CH.find((x) => x.id === "wx"); if (!c) return null;
+  const pg = h("div", { class: "kw-pg" }), tk = h("span", { class: "kw-tk" });
+  const screen = h("div", { class: "kv kv-wxmini", "aria-hidden": "true" },
+    h("div", { class: "kv-cg" }, h("div", { class: "kw" }, pg, h("div", { class: "kw-ft" }, tk))));
+  const set = h("button", { type: "button", class: "wx-ktvtv", "aria-label": `Watch ${c.name} on KTV channel ${c.num}`,
+    onclick: () => { ktvPart(String(c.num)); openWindow("ktv"); } }, screen,
+    h("span", { class: "wx-ktvcap" }, h("b", {}, `📺 KTV channel ${c.num}, ${c.name}`), h("span", {}, "Tap to watch with the music ›")));
+  let shown = "", ticker = "";
+  const draw = () => {
+    if (!set.isConnected) { clearInterval(t); return; }
+    const pages = wxPages(c), n = pages.length, i = Math.floor(Date.now() / 1000 / PAGE) % n, key = pages[i].keep ? `keep:${pages[i].keep}/${n}` : `${i}/${n}`; // a page on two pages' time (the radar loop) stays
+    if (key !== shown) { shown = key; pg.innerHTML = wxPage(pages[i]); } else { const k = pg.querySelector(".kw-clk"); if (k) k.innerHTML = wxClock(); }
+    radarTick(set);
+    const words = `${wxTicker()}  \u2022  `;
+    if (words !== ticker && pg.offsetWidth) { ticker = words; tk.textContent = words + words; tk.style.animationDuration = `${(tk.offsetWidth / 2 / (tk.parentElement.offsetWidth * 0.08)).toFixed(1)}s`; }
+  };
+  const t = setInterval(draw, 1000);
+  requestAnimationFrame(draw);
+  return set;
+}
 
 /** A link to one channel (#ktv/3) tunes it when the window opens. */
 export function ktvPart(slug) { S.start = +slug || null; }

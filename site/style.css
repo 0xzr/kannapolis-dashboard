@@ -5826,3 +5826,19 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .mp-lines li { align-items: center; border-bottom: 0; padding-bottom: 0; }
 .mp-lines .mp-call { white-space: nowrap; }
 .mp-lines-tile .mp-call { padding: 4px 10px; font-size: .8rem; }
+/* the Weather window's little set playing KTV channel 13 (ktv.js ktvWeatherTV), under the current conditions */
+.wx-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wx-ktvtv { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; border: 0; border-radius: var(--radius); background: #000; color: #fff; cursor: pointer; text-align: left; font: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+/* the three line up as one rectangle (Brad, Dec. 21, 2026): the current conditions over KTV's set, full width at 4:3,
+   set the height; Next 24 hours matches it, its chart taking the spare room (weather.js draws it to that height) */
+.wx-top { align-items: stretch; }
+.wx-ktvtv { flex: 1; justify-content: center; }
+.wx-ktvtv .kv-wxmini { border-radius: 10px; cursor: inherit; }
+.wx-hourly { display: flex; flex-direction: column; }
+.wx-hourly .wx-chart { flex: 1; min-height: 170px; display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 860px) { .wx-hourly .wx-chart { flex: none; } }
+.wx-ktvtv:hover .kv-wxmini, .wx-ktvtv:focus-visible .kv-wxmini { outline: 2px solid #f5d010; outline-offset: 2px; }
+.wx-ktvcap { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.wx-ktvcap b { font-size: 15px; }
+.wx-ktvcap span { font-size: 13px; color: #c9c9d6; }
