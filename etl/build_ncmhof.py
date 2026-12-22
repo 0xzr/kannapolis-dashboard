@@ -6,7 +6,9 @@ Read daily from the Hall's own site (its robots.txt allows all; its public WordP
   - their photos' smaller copies (/wp-json/wp/v2/media);
   - Apple's 30-second preview for the inductees on a hand-checked list (data/manual/ncmhof.json "apple": name -> the
     Apple track id, each confirmed as the inductee, not a same-name artist), in one lookup (the iTunes Search API);
-  - the events calendar (/wp-json/tribe/events/v1/events) and the newest news posts (/wp-json/wp/v2/posts).
+  - the events calendar (/wp-json/tribe/events/v1/events) and the newest news posts (/wp-json/wp/v2/posts);
+  - its YouTube channel's public feed (the newest videos: inductee features, ceremonies, documentaries), for the
+    widget's Watch section and KTV's Hometown Music (Brad, Dec. 21, 2026).
 Hand-kept in data/manual/ncmhof.json: each inductee's North Carolina place (from the Hall's bios), the 2024-2026
 classes the site doesn't list yet (from its announcements), the visiting details, and birthdays (the Hall's bios, else
 Wikidata; "birthdays_source").
@@ -133,6 +135,19 @@ def events() -> list[dict]:
              "cost": e.get("cost") or None} for e in j.get("events", [])]
 
 
+def videos(channel: str) -> list[dict]:
+    """The Hall's newest YouTube videos from the channel's public feed (no Shorts)."""
+    s = get(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel}")
+    out = []
+    for e in re.findall(r"<entry>(.*?)</entry>", s, re.S):
+        link = re.search(r'<link rel="alternate" href="([^"]+)"', e)
+        if link and "/shorts/" in link.group(1):
+            continue
+        out.append({"id": re.search(r"<yt:videoId>(.*?)<", e).group(1), "title": html.unescape(re.search(r"<title>(.*?)</title>", e, re.S).group(1)),
+                    "date": re.search(r"<published>(.{10})", e).group(1)})
+    return out
+
+
 def news() -> list[dict]:
     j = get_json(f"{B}/wp-json/wp/v2/posts?per_page=6&_fields=date,title,link")
     return [{"date": p["date"][:10], "title": html.unescape(plain(p["title"]["rendered"])), "url": p["link"]} for p in j]
@@ -181,7 +196,7 @@ def main() -> None:
             log(f"ncmhof: Apple lookup for {sp['name']}'s song failed ({e})")
             sp["song"] = (old.get("spotlight") or {}).get("song")
         out["spotlight"] = sp
-    for key, fn in (("events", events), ("news", news)):
+    for key, fn in (("events", events), ("news", news), ("videos", lambda: videos(info["youtube_channel"]))):
         try:
             out[key] = fn()
         except Exception as e:  # noqa: BLE001

@@ -71,7 +71,7 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'gaelicalley meetings cityboards notices videos news obits inspections unemployment commute sky explore events weather gem swanee editions ccm romanda marlowe clinton ncmhof crossword slide quarry pickleball dixie sundial ev drought library train made ktown compass alerts frontpage stocks water shops baseball provisions commissioners rowan legislators federal sessions boards food org ktv' || github.event.inputs.steps }}
+        run: python etl/run_all.py ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'gaelicalley meetings cityboards notices videos news newsvideos obits inspections unemployment commute sky explore events weather gem swanee editions ccm romanda marlowe clinton ncmhof crossword slide quarry pickleball dixie sundial ev drought library train made ktown compass alerts frontpage stocks water shops baseball provisions commissioners rowan legislators federal sessions boards food org ktv' || github.event.inputs.steps }}
       - name: Commit changed data
         if: always()
         run: |
@@ -83,7 +83,9 @@ jobs:
           else
             git commit -m "Refresh open data ($(date -u +%Y-%m-%d))"
             # A full run takes about half an hour and other jobs push meanwhile (gas, jobs): retry (Nov 30, 2026: a lost race lost the week's property data)
-            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
+            # A step can leave a file outside data/generated changed, which stops a plain pull (Dec 21, 2026: the day's data went unsaved): name it, and set it aside
+            git status --short | grep -v '^[MADR] ' || true
+            for i in 1 2 3; do git pull --rebase --autostash && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
       - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()

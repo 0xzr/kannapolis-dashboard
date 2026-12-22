@@ -39,6 +39,7 @@ STEPS = [
     ("federal", _step("build_federal")),
     ("sessions", _step("build_sessions")),
     ("alerts", _step("build_alerts")),
+    ("newsvideos", _step("build_newsvideos")),
     ("explore", _step("build_explore")),  # Explore Cabarrus: Kannapolis events (for events) and the ballpark's (for baseball)
     ("events", _step("build_events")),  # after explore: merges its Kannapolis events
     ("gem", _step("build_gem")),
