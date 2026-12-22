@@ -68,6 +68,7 @@ import build_schools
 import build_boards
 import build_school_districts
 import build_alerts
+import build_newsvideos
 import build_frontpage
 import build_notices
 import build_flights
@@ -106,6 +107,7 @@ STEPS = [
     ("federal", build_federal.main),
     ("sessions", build_sessions.main),
     ("alerts", build_alerts.main),
+    ("newsvideos", build_newsvideos.main),
     ("explore", build_explore.main),  # Explore Cabarrus: Kannapolis events (for events) and the ballpark's (for baseball)
     ("events", build_events.main),  # after explore: merges its Kannapolis events
     ("gem", build_gem.main),
