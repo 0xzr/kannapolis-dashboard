@@ -1120,7 +1120,7 @@ export function tileDefs(data, COLORS) {
                   h("div", { class: "date-block sm" }, h("span", {}, next._d.toLocaleDateString("en-US", { month: "short" })), h("b", {}, next._d.getDate())),
                   h("div", {},
                     h("div", { class: "mini-head" }, "Next Council meeting"),
-                    h("div", { class: "council-next-when" }, `${next._d.toLocaleDateString("en-US", { weekday: "long" })} · ${next._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`),
+                    h("div", { class: "council-next-when" }, h("span", {}, next._d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })), " · ", h("span", {}, next._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))),
                     h("span", { class: `pill ${next.agenda ? "ok" : ""}` }, next.agenda ? "Agenda posted" : "No agenda yet"))) : null,
                 h("ul", { class: "council-leaders" }, leaders.map((m) => h("li", {}, avatar(m),
                   h("div", {}, h("b", {}, m.name), h("span", {}, m.role)), ...contactLinks(m)))))));
