@@ -139,21 +139,39 @@ def noaa(cfg: dict) -> dict:
     return out
 
 
+# Cube Hydro's full pools, from its own page while it still printed "feet below full": the reading plus the feet below came
+# to these in every reading (Dec. 2026). The page has since dropped that column (Dec. 16-21, 2026) and calls Badin "Narrows".
+CUBE_FULL = {"High Rock": 655.0, "Tuckertown": 596.0, "Badin (Narrows)": 541.1}
+CUBE_ALIAS = {"Narrows": "Badin (Narrows)", "Badin": "Badin (Narrows)"}
+
+
 def cube(cfg: dict) -> tuple[dict, str | None]:
     page = get(cfg["CUBE_HYDRO_URL"], timeout=20, retries=2)
     ts = re.search(r'id="FormView1_timestmpLabel"[^>]*>([^<]*)<', page)
-    table = re.search(r'(?is)<table[^>]*id="GridView1".*?</table>', page)
-    out = {}
+    table = re.search(r'(?is)<table[^>]*>.*?</table>', page)
+    out, head, stamp = {}, [], ts.group(1).strip() if ts else None
     for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
-        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", row)]
-        if len(cells) >= 3 and cells[0] in cfg["CUBE_LAKES"]:
-            c = cfg["CUBE_LAKES"][cells[0]]
-            out[cells[0]] = {"id": cells[0], "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
-                             "elevation_ft": float(cells[1]), "ft_below_full": float(cells[2]), "source": "Cube Hydro Carolinas",
-                             "url": cfg["CUBE_HYDRO_URL"]}
+        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", row)]
+        if not head and any(re.search(r"level", c, re.I) for c in cells):
+            head = [c.lower() for c in cells]
+            continue
+        if len(cells) < 2:
+            continue
+        name = CUBE_ALIAS.get(cells[0], cells[0])
+        if name not in cfg["CUBE_LAKES"]:
+            continue
+        col = lambda pat: next((i for i, x in enumerate(head) if re.search(pat, x)), None)
+        lv, below, when = col(r"level|elev") or 1, col(r"below|full"), col(r"date|time")
+        elev = float(cells[lv])
+        ft = float(cells[below]) if below is not None and below < len(cells) and cells[below] else round(CUBE_FULL[name] - elev, 2)
+        if when is not None and when < len(cells) and cells[when]:
+            stamp = cells[when]
+        c = cfg["CUBE_LAKES"][name]
+        out[name] = {"id": name, "name": c["display"], "lat": c["lat"], "lon": c["lon"], "hidden": c.get("hidden", False),
+                     "elevation_ft": elev, "ft_below_full": ft, "source": "Cube Hydro Carolinas", "url": cfg["CUBE_HYDRO_URL"]}
     if not out:
         raise RuntimeError("no reservoirs in the Cube Hydro table")
-    return out, ts.group(1).strip() if ts else None
+    return out, stamp
 
 
 def trend(history: list[dict], key: str, today: str, value: float | None) -> float | None:
