@@ -303,6 +303,9 @@ def main() -> None:
             if "youtu" in o.get("url", ""):
                 ontv.append(item(o["url"], o["title"], o.get("date"), f"{o['channel']} · {place}"))
                 break
+    # WSOC-TV's "Main Street Carolina" on Christmas in downtown Kannapolis (Brad, Dec 21, 2026)
+    ontv.append(item("https://www.youtube.com/watch?v=vT2655Ymfno", "Main Street Carolina: Christmas in Kannapolis stands the test of time", None,
+                     "WSOC-TV · Downtown Kannapolis", "WSOC-TV: Christmas in Kannapolis"))
     # and Cabarrus County's broadcast of the Kannapolis Christmas Parade (Brad, Dec 21, 2026), from where his link starts it
     ontv.append(item("https://www.youtube.com/watch?v=8wBWNYDi8ns", "The 88th Annual Kannapolis Christmas Parade (2026)", None,
                      "Cabarrus County (CabCoTV) · Downtown Kannapolis", "Kannapolis Christmas Parade 2026", skip=491))
@@ -358,8 +361,8 @@ def main() -> None:
         {"id": "gov", "num": 5, "call": "GOVT", "name": "Government", "loop": council[:2] + cab[:1] + howto, "coming": up, "live": live},
         {"id": "schools", "num": 6, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
         {"id": "church", "num": 7, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
-        {"id": "ontv", "num": 8, "call": "KTV", "name": "Kannapolis on TV", "loop": ontv},
-        {"id": "music", "num": 9, "call": "MUSC", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
+        {"id": "ontv", "num": 8, "call": "NEWS", "name": "Kannapolis on TV", "loop": ontv},
+        {"id": "music", "num": 9, "call": "TUNE", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
         {"id": "gem", "num": 10, "call": "GEM", "name": "The Gem", "loop": gem},
         {"id": "swap", "num": 11, "call": "SWAP", "name": "Swap 'N Shop", "loop": swap_loop, "pages": swap},
         {"id": "hist", "num": 12, "call": "HIST", "name": "Historical Moments", "loop": hist},

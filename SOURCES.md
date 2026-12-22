@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-622 sources.
+624 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -630,5 +630,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Approximate Solar Coordinates; Computing Greenwich Apparent Sidereal Time](https://aa.usno.navy.mil/faq/sun_approx) | U.S. Naval Observatory | Web page | How KTV's Local Weather tells day from night for its condition icon (the Sun above -0.833 degrees at Kannapolis); sidereal time from https://aa.usno.navy.mil/faq/GAST |
 | [Historical Moments - Cabarrus County NC (YouTube playlist: Historical Moments with Clarence Horton)](https://www.youtube.com/playlist?list=PL18A597C83AC1E059) | Cabarrus County (CabCoTV) (YouTube) | Video | KTV channel 12 HIST: the series' videos in the playlist's order (titles, running times, that the County lets them play on other sites; each checked Dec 21, 2026), listed in data/manual/ktv_hist.json |
 | [H. Lee Waters - Kannapolis, N.C., 1941 (film, reels 1-3)](https://www.youtube.com/watch?v=p6ZZFLMA468) | Duke University Libraries (DukeLibDigitalColl on YouTube) | Video | KTV channel 12, after the County's series: reel 1 (34:41), reel 2 https://www.youtube.com/watch?v=l2Qo0vxha20 (55:02), reel 3 https://www.youtube.com/watch?v=e3zkiAsOWKw (47:02); played in Duke's own YouTube player, which it allows on other sites |
+| [2026 Kannapolis Christmas Parade (video)](https://www.youtube.com/watch?v=8wBWNYDi8ns) | Cabarrus County (CabCoTV) (YouTube) | Video | KTV channel 8, Kannapolis on TV: the 88th Annual Kannapolis Christmas Parade in Downtown Kannapolis (its description), posted Dec 15, 2026; played from 8:11 in |
+| [Main Street Carolina: Christmas in Kannapolis stands the test of time (video)](https://www.youtube.com/watch?v=vT2655Ymfno) | WSOC-TV (WSOCTV9 on YouTube) | Video | KTV channel 8, Kannapolis on TV: WSOC-TV's feature on Christmas in downtown Kannapolis, posted Dec 15, 2026 (4:54); its story: https://www.wsoctv.com/news/local/main-street-carolina-christmas-kannapolis-stands-test-time/2SPHJ6J6RZEIVGKIISY6UYDS6Y/ |
 | [RCA Indian Head Test Pattern.svg](https://commons.wikimedia.org/wiki/File:RCA_Indian_Head_Test_Pattern.svg) | Wikimedia Commons (Alex Microbe; public domain: PD-US-no notice) | Image | KTV's test pattern (off the air for now): the test card itself, drawn at 1024x768 (site/photos/ktv/indian-head-test-pattern.jpg) |
 | [Indian-head test pattern](https://en.wikipedia.org/wiki/Indian-head_test_pattern) | Wikipedia | Web page | KTV's test pattern (off the air for now): what the card was (RCA, 1939, for its TK-1 monoscope; widespread in North America until color TV in the 1960s; often accompanied by an audio test tone) |
