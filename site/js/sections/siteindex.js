@@ -31,7 +31,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Christmas": [["parade"], "tree", "#2e8b57"], "Coffee": [["tab:food"], "mug", "#7a5236"], "Congress": [["tab:city"], "landmark", "#3d5a99"],
   "Construction": [["development"], "cone", "#e07b24"], "Flooding": [["stormwater"], "waves", "#2a7fb8"], "Garbage": [["waste"], "trash", "#4c8a5c"],
   "Golf, mini": [["putthaus"], "flag", "#3f9b5a"], "Health inspections": [["inspections"], "clipboard", "#4d8a6d"], "Jewelry": [["falls"], "gem", "#7b5cc4"],
-  "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
+  "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], "Missing persons": [["missing"], "search", "#2f6db5"], "Missing children": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],

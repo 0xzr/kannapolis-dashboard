@@ -28,6 +28,7 @@ import { moonSvg } from "./sky.js";
 import { crosswordBox } from "./crossword.js";
 import { slideBox } from "./slide.js";
 import { quarryBox, QUARRY_FRONT_DAYS } from "./quarry.js";
+import { missingBox } from "./missing.js";
 
 const DAY = 864e5;
 const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
@@ -135,7 +136,8 @@ export function frontPage(D, { open }) {
   const puzzleEl = D.crossword?.puzzles?.length ? crosswordBox(D.crossword, () => open("crossword")) : null;
   // our own story (the Kannapolis Quarry) above it for its first week
   const quarryEl = D.quarry?.published && ageOf(D.quarry.published, now) < QUARRY_FRONT_DAYS ? quarryBox(D.quarry, () => open("quarry")) : null;
-  const rail = h("aside", { class: "fp-rail" }, quarryEl, puzzleEl,
+  const missingEl = missingBox(D.missing, () => open("missing")); // the photos first, whenever NCMEC lists a child from our towns
+  const rail = h("aside", { class: "fp-rail" }, missingEl, quarryEl, puzzleEl,
     h("h3", { class: "fp-section" }, "In Brief"),
     h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", { "data-id": s.id, class: s.pinned ? "fp-pinned" : null },
       s.pinned ? h("span", { class: "fp-pin", role: "img", "aria-label": "Pinned", title: "Pinned: this story stays on the front page" }, "📌") : null,
