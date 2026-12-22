@@ -5648,9 +5648,13 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cg .kw-big { font-size: 12cqw; line-height: 1; grid-row: span 2; }
 .kv-cg .kw-big { display: flex; align-items: center; gap: 2.4cqw; }
 .kv-cg .pix { display: block; width: 14cqw; height: 14cqw; filter: drop-shadow(.5cqw .5cqw 0 #000); }
-.kv-cg .kw-ext .pix { width: 8cqw; height: 8cqw; justify-self: center; margin: .6cqw 0; }
+.kv-cg .kw-ext .pix { width: 7cqw; height: 7cqw; justify-self: center; margin: .4cqw 0; }
 .kv-cg .kw-ext > div { grid-template-rows: auto auto 1fr auto auto; padding: 1cqw; gap: 0; }
 .kv-cg .kw-ext:not(.kw-moon) i { font-size: 5.2cqw; line-height: 1.05; }
+/* a card never grows past the panel: at most three lines of forecast, smaller letters for the long ones */
+.kv-cg .kw-ext > div { min-height: 0; overflow: hidden; }
+.kv-cg .kw-ext span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.kv-cg .kw-ext span.long { font-size: 3.9cqw; }
 .kv-cg .kw-moon > div { grid-template-rows: auto 1fr auto; align-items: center; }
 .kv-cg .kw-moon .pix { width: 15cqw; height: 15cqw; }
 .kv-cg .kw-moon b { font-size: 5.4cqw; white-space: nowrap; } .kv-cg .kw-moon i { font-size: 5.6cqw; }
@@ -5659,17 +5663,19 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cg .kw-now dt { color: #a9b6ff; } .kv-cg .kw-now dd { margin: 0; }
 .kv-cg .kw-now small { grid-column: 1 / -1; text-align: center; margin-top: 2cqw; font-size: 4.4cqw; color: #a9b6ff; }
 .kv-cg .kw-text { font-size: 6.8cqw; line-height: 1.12; text-align: left; }
-.kv-cg .kw-hrs > div { display: grid; grid-template-columns: 12cqw 8cqw 1fr 7cqw; gap: 1.6cqw; font-size: 5.4cqw; line-height: 1.2; text-align: left; white-space: nowrap; }
+.kv-cg .kw-hrs { display: grid; grid-template-columns: 12cqw 8cqw fit-content(34cqw) auto; column-gap: 1.6cqw; font-size: 5.4cqw; line-height: 1.2; text-align: left; white-space: nowrap; }
+.kv-cg .kw-hrs > div { display: contents; } .kv-cg .kw-hrs .kw-key { grid-column: 1 / -1; }
 .kv-cg .kw-hrs b { color: #ffe100; font-weight: 400; } .kv-cg .kw-hrs i { font-style: normal; text-align: right; }
 .kv-cg .kw-hrs span { overflow: hidden; text-overflow: ellipsis; } .kv-cg .kw-hrs em { font-style: normal; color: #7fe0ff; text-align: right; }
-.kv-cg .kw-hrly { display: grid; grid-template-columns: 1fr 24cqw; gap: 3cqw; align-items: center; }
+.kv-cg .kw-hrly { display: grid; grid-template-columns: max-content 1fr; gap: 3cqw; align-items: center; }
+.kv-cg .kw-sum { justify-self: center; min-width: 22cqw; } /* centered in the room the hours leave */
 .kv-cg .kw-sum { display: grid; justify-items: center; gap: 1cqw; text-align: center; padding: 1.6cqw 1cqw; border: .6cqw solid; border-color: #8593ff #0a0e4a #0a0e4a #8593ff; background: linear-gradient(180deg, #3343c9, #1c2696); }
 .kv-cg .kw-sum b { color: #ffe100; font-weight: 400; font-size: 5.6cqw; line-height: 1; } .kv-cg .kw-sum .pix { width: 13cqw; height: 13cqw; } .kv-cg .kw-sum span { font-size: 4.6cqw; line-height: 1; }
 .kv-cg .kw-key { margin-top: 1cqw; font-size: 4cqw; color: #a9b6ff; text-align: right; }
 .kv-cg .kw-ext { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; }
 .kv-cg .kw-ext > div { display: grid; grid-template-rows: auto 1fr auto auto; gap: .6cqw; padding: 1.6cqw 1cqw; text-align: center;
   border: .6cqw solid; border-color: #8593ff #0a0e4a #0a0e4a #8593ff; background: linear-gradient(180deg, #3343c9, #1c2696); }
-.kv-cg .kw-ext b { color: #ffe100; font-weight: 400; font-size: 6.2cqw; line-height: 1; } .kv-cg .kw-ext span { font-size: 4.6cqw; line-height: 1; align-self: center; }
+.kv-cg .kw-ext b { color: #ffe100; font-weight: 400; font-size: 5.6cqw; line-height: 1; } .kv-cg .kw-ext span { font-size: 4.6cqw; line-height: 1; align-self: center; }
 .kv-cg .kw-ext i { font-style: normal; font-size: 7cqw; } .kv-cg .kw-ext i small { font-size: 4.4cqw; color: #a9b6ff; }
 .kv-cg .kw-alert { text-align: center; display: grid; gap: 1.4cqw; font-size: 6cqw; }
 .kv-cg .kw-alert .kw-ev { background: #b0121e; color: #fff; font-size: 8cqw; padding: .6cqw 2cqw; border: .6cqw solid; border-color: #ff7a7a #4a0006 #4a0006 #ff7a7a; }

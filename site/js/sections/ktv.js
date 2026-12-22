@@ -296,6 +296,10 @@ function moonHTML() {
   return `<div class="kw-ext kw-moon">${card("Tonight", moonIcon(age, `Tonight's Moon, ${now.name}, ${now.lit}% lit`), `${now.lit}% LIT`)}${next.map((p) => card(p.phase.replace(" Quarter", " Qtr"), moonIcon(PH_AGE[p.phase] ?? 0, p.phase), d8(p.date))).join("")}</div>`;
 }
 const WX_TITLE = { moon: "MOON PHASES", radar: "DOPPLER RADAR", off: "LOCAL WEATHER", alert: "WEATHER BULLETIN", now: "CURRENT CONDITIONS", local: "LOCAL FORECAST", hourly: "HOURLY FORECAST", ext: "EXTENDED FORECAST", credit: "LOCAL WEATHER" };
+/** The NWS's longer short forecasts cut down to fit a card, the way the old weather screens abbreviated ("Mostly Sunny
+ *  then Slight Chance Light Rain" is MOSTLY SUNNY / CHANCE RAIN). */
+const wxShort = (t = "") => t.replace(/Slight Chance/gi, "Chance").replace(/\bLight (Rain|Snow)/gi, "$1")
+  .replace(/(Showers And )?Thunderstorms/gi, "T-Storms").replace(/Rain Showers/gi, "Showers").replace(/\s+then\s+/gi, " / ");
 const wxDay = (d) => d.toLocaleDateString("en-US", { timeZone: TZ }) === new Date().toLocaleDateString("en-US", { timeZone: TZ }) ? "TODAY" : d.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ });
 /** The crawl along the bottom: now, then the next few forecasts in brief. */
 function wxTicker() {
@@ -327,7 +331,7 @@ function wxPage(p) {
   }
   if (p.wx === "local") body = `<div class="kw-text"><span class="kw-y">${up(p.name)}...</span>${up(p.t)}</div>`;
   if (p.wx === "hourly") body = `<div class="kw-hrly"><div class="kw-hrs">${p.hrs.map((x) => `<div><b>${up(wxTime(x.time).replace(":00", ""))}</b><i>${deg(x.temp)}</i><span>${up(x.text)}</span><em>${x.pop ? `${x.pop}%` : ""}</em></div>`).join("")}${p.hrs.some((x) => x.pop) ? '<small class="kw-key">CHANCE OF RAIN AT RIGHT</small>' : ""}</div>${p.sum ? `<div class="kw-sum"><b>${up(p.sum.name)}</b>${wxPix(p.sum.text, sunUp(35.4874, -80.6217, p.sum.t.getTime()), moonAge(SKY?.phases, p.sum.t.getTime()))}<span>${up(p.sum.text)}</span></div>` : ""}</div>`;
-  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b>${wxPix(d.day.text, true)}<span>${up(d.day.text)}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
+  if (p.wx === "ext") body = `<div class="kw-ext">${p.days.map((d) => `<div><b>${up(wxDay(d.day.start))}</b>${wxPix(d.day.text, true)}<span class="${wxShort(d.day.text).length > 14 ? "long" : ""}">${up(wxShort(d.day.text))}</span><i><small>HI</small> ${deg(d.hi)}</i><i><small>LO</small> ${deg(d.lo)}</i></div>`).join("")}</div>`;
   if (p.wx === "credit") {
     const w = p.w, off = OFFICE[w.meta?.office] || w.meta?.office || "";
     body = `<div class="kw-msg">FORECASTS FROM THE<br>NATIONAL WEATHER SERVICE<br>${off ? `${up(off)} OFFICE<br>` : ""}<small>${w.source === "live" ? `UPDATED ${up(wxTime(w.fetched))}` : "SAVED FORECAST: LIVE DATA UNAVAILABLE"}</small></div>`;
