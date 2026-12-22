@@ -3,7 +3,8 @@
 GitHub Actions secret. The key is a query parameter, so it never goes in a log line or the output.
 
 The feed is statewide; this keeps events inside a box around the city limits (the same box as kannapolis-spider:
-I-85 from Kannapolis Pkwy, exit 54, to Old Beatty Ford Rd, exit 65, and the Rowan County side of the city), plus
+I-85 from Kannapolis Pkwy, exit 54, to Old Beatty Ford Rd, exit 65, and the Rowan County side of the city), and I-85
+south to Poplar Tent Rd, exit 52 (a second, narrow box on the interstate), plus
 any that name Kannapolis. Incidents change by the minute: the Deploy workflow runs this step on every build
 (about every half hour while timer/refresh_timer.py runs; GitHub's own schedule alone is hours apart).
 
@@ -53,6 +54,11 @@ def nearest_exit(mile: str) -> dict | None:
     at, n, road = min(EXITS, key=lambda e: abs(e[0] - m))
     return {"exit": n, "road": road, "off": round(abs(at - m), 2)} if abs(at - m) <= 1.5 else None
 BBOX = (35.415, 35.570, -80.720, -80.540)  # lat_min, lat_max, lon_min, lon_max (kannapolis-spider's)
+# I-85 south to Poplar Tent Rd, exit 52 (Brad, Dec. 22, 2026, after a reader's report of a wreck there): about mile 51
+# to 54, just the interstate corridor, so downtown Concord stays out. DriveNC's cameras 51.8S and 53.1N are in it.
+POPLAR_BOX = (35.390, 35.415, -80.720, -80.660)
+BOXES = (BBOX, POPLAR_BOX)
+FRAME = (min(b[0] for b in BOXES), max(b[1] for b in BOXES), min(b[2] for b in BOXES), max(b[3] for b in BOXES))
 EASTERN = dt.timezone(dt.timedelta(hours=-5))  # labels only; the site shows times in the viewer's zone
 
 
@@ -88,7 +94,7 @@ def decode_polyline(enc: str, most: int = 200) -> list:
 def in_area(ev: dict) -> bool:
     lat, lon = ev.get("Latitude"), ev.get("Longitude")
     if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
-        if BBOX[0] <= lat <= BBOX[1] and BBOX[2] <= lon <= BBOX[3]:
+        if in_boxes(lat, lon):
             return True
     return "kannapolis" in (ev.get("Description") or "").lower()
 
@@ -152,15 +158,19 @@ def inside(box, lat, lon) -> bool:
     return isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
 
 
+def in_boxes(lat, lon) -> bool:
+    return any(inside(b, lat, lon) for b in BOXES)
+
+
 def cameras(key: str) -> list:
-    """Working DriveNC cameras inside BBOX, north to south along I-85."""
+    """Working DriveNC cameras inside the boxes, north to south along I-85."""
     data, kept = get_or_last(key, CAMERAS_URL, "cameras", "cameras", [])
     if data is None:
         return kept
     out = []
     for c in data:
         lat, lon = c.get("Latitude"), c.get("Longitude")
-        if not inside(BBOX, lat, lon):
+        if not in_boxes(lat, lon):
             continue
         for v in c.get("Views") or []:
             img = v.get("Url") or ""
@@ -270,7 +280,7 @@ def main() -> None:
         f"road conditions {[(c['county'], c['overall']) for c in cond]}, {len(rest)} rest areas")
     write_json("incidents.json", {
         "fetched": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-        "bbox": BBOX,
+        "bbox": FRAME,  # the map's frame: both boxes
         "source": "https://www.drivenc.gov/",
         "logo": "photos/local/ncdot-logo.svg",  # public domain (Wikimedia Commons); embedded by the site build
         "events": out,
