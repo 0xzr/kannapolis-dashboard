@@ -54,7 +54,9 @@ const CLUSTERS = [
       const today = up.filter((e) => +e._next === +t0), at = (e) => `${evTitle(e)}${e.time ? `, ${fmtTime(e.time)}` : ""}`;
       return [today[0] ? `${at(today[0])}.` : up[0] ? `Next up: ${at(up[0])}.` : "", today[1] ? `Also today: ${at(today[1])}.` : ""];
     } },
-  { id: "transportation", chapters: "transportation", // the bridge: the transportation tab's own chapters on its page
+  { id: "transportation", chapters: "transportation",
+    // full width on Home (Brad, Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
+    band: { lead: "tall", tiles: [["gas", "m"], ["trainTall", "tall", SHAPED.trainTall, "train"], ["incidents", "m"]], areas: '"st a b b" "st a c c"' }, // the bridge: the transportation tab's own chapters on its page
     row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
     big: () => { const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null; },
     home: [["trainTall", "tall", SHAPED.trainTall, "train"], ["gas", "m"], ["incidents", "m"]], page: "transportation",
@@ -63,7 +65,9 @@ const CLUSTERS = [
       const t = D("train") ? nextTrains(D("train"), { n: 1, now: NOW() })[0] : null;
       return [t ? `Next train: ${clock(t.time)} to ${t.to}.` : "Trains, buses, roads and gas."];
     } },
-  { id: "schools", chapters: "schools", // the bridge: the schools tab's own chapters on its page
+  { id: "schools", chapters: "schools",
+    // full width on Home (Brad, Dec. 23, 2026): the lead-in, the KCS calendar in a tall tile, Winter Break large
+    band: { lead: "tall", tiles: [["winterbreak", "l"], ["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"]], areas: '"st a b b" "st a b b"' }, // the bridge: the schools tab's own chapters on its page
     duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
     big: () => { const t = NOW().toISOString().slice(0, 10), e = D("kcs")?.events?.find((x) => x.date > t);
       return e ? { n: day(new Date(`${e.date}T12:00`), { month: "short", day: "numeric" }), label: `next on the KCS calendar: ${e.title}` } : null; },
@@ -115,7 +119,11 @@ const CLUSTERS = [
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
     lede: () => { const o = openNow(EAT); return ["Where to eat, and where to get food help."]; } },
-  { id: "shopping", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
+  { id: "shopping", // full width on Home (Brad, Dec. 23, 2026: "on home, Shop cluster should be full width"): the lead-in
+    // and three shops, each a tall tile
+    band: { lead: "tall", tiles: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
+      ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]], areas: '"st b a c" "st b a c"' },
+    duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
     big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them downtown` }; },
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
@@ -392,6 +400,14 @@ function draw() {
     return blockEl(c, "solo", place([[tall, "a"], [big && [big[0], "l", big[2], big[3]], "b"], [small, "c"]]),
       ['"st a b b" "c a b b"', '"b b a st" "b b a c"', '"c a b b" "st a b b"', '"b b st a" "b b c a"'][soloTurn++ % 4]);
   };
+  // a cluster with a band of its own (Entertainment: tall, large, tall; Shop: three tall shops), full width
+  const bandSection = (c) => {
+    const st = leadIn(c, c.band.lead);
+    if (st) st.style.setProperty("--a", "st");
+    const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-band-grid" }, st, place(c.band.tiles.map((t, i) => [t, ["b", "a", "c"][i]])));
+    grid.style.setProperty("--areas", c.band.areas);
+    return h("section", { class: "cl cl-compact cl-band", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
+  };
   const canSolo = (c) => c.duo && !c.band && !c.glance && c.home.some(([id, , b]) => id !== c.duo[0][3] && !b);
   const compactEls = [];
   const queue = [...rest];
@@ -399,14 +415,7 @@ function draw() {
   let form = 0, last = null;
   while (queue.length) {
     if (queue[0].glance) { compactEls.push(glanceSection(queue.shift())); last = "glance"; continue; }
-    if (queue[0].band) { // a cluster with a band of its own (Hometown: tall, large, tall)
-      const c = queue.shift(), st = leadIn(c, c.band.lead);
-      if (st) st.style.setProperty("--a", "st");
-      const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-band-grid" }, st, place(c.band.tiles.map((t, i) => [t, ["b", "a", "c"][i]])));
-      grid.style.setProperty("--areas", c.band.areas);
-      compactEls.push(h("section", { class: "cl cl-compact cl-band", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid));
-      last = "band"; continue;
-    }
+    if (queue[0].band) { compactEls.push(bandSection(queue.shift())); last = "band"; continue; } // a band of its own, full width
     let f = FORMS[form++ % FORMS.length];
     if (f === last) f = FORMS[form++ % FORMS.length];
     if (queue.length === 1) f = canSolo(queue[0]) && last !== "solo" ? "solo" : "row1"; // the last one: never a second solo running
@@ -433,7 +442,7 @@ function draw() {
     take.forEach((c) => queue.splice(queue.indexOf(c), 1));
     compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
-  const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : section(c, false)));
+  const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : c.band ? bandSection(c) : section(c, false)));
   root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
 }
 
