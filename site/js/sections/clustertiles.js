@@ -10,6 +10,7 @@ import { upcomingEvents, whenLabel, evTitle, fmtTime } from "./events.js";
 import { nextTrains, trainRow } from "./train.js";
 import { trackGlance } from "../analytics.js";
 import { moonSvg } from "./sky.js";
+import { ledSign, roadLabel, place, subtypeLabel, timeLabel, cameraLabel } from "./incidents.js";
 
 export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
 export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, title), extra);
@@ -160,6 +161,11 @@ export const VIZ = {
   /** Every day of something as a little mark, the ones done lit (the school year's 175 days). */
   ticks(done, total) {
     return h("span", { class: "gl-viz gl-ticks", "aria-hidden": "true", "data-viz": "ticks" }, Array.from({ length: Math.min(total, 400) }, (_, i) => h("i", { class: i < done ? "on" : null })));
+  },
+  /** An NCDOT overhead sign with its message, flipping like the real one (the window's own drawing). Read aloud: the
+   *  sign keeps its "Sign says: …" label, so this one isn't hidden from screen readers. */
+  sign(m) {
+    const s = h("span", { class: "gl-viz gl-sign", "data-viz": "sign" }); s.append(ledSign(m)); return s;
   },
   /** Ten people, `lit` of them in color: "9 in 10". */
   people(lit, of = 10) {
@@ -368,6 +374,35 @@ export const SHAPED = {
       : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
     label ? h("span", { class: "gl-label" }, label) : null,
     action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
+  // A crash or full closure, all of it in one big tile (Brad, Dec. 23, 2026): what and where, since when, NCDOT's own
+  // words, the lit sign nearest it, the nearest camera's latest frame (DriveNC, refreshed each minute like the window's)
+  roadAlert: ({ e, inc, sign, cam, now, more = 0 }) => {
+    const what = e.full_closure && e.kind !== "roadwork" ? "All lanes closed" : subtypeLabel(e);
+    const img = cam ? h("img", { src: `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`, alt: `NCDOT camera, ${cameraLabel(cam.cam)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 }) : null;
+    if (img) { const t = setInterval(() => { if (!img.isConnected) return clearInterval(t); img.src = `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`; }, 60e3); }
+    // what else NCDOT says about it, each only when NCDOT fills it in (Brad, Dec. 23, 2026: "use remaining room for more
+    // relevant information")
+    const at = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : ""; };
+    const desc = (e.description || "").toLowerCase();
+    const facts = [
+      at(e.start) && ["Started", at(e.start)],
+      e.lanes && !desc.includes(e.lanes.toLowerCase()) && ["Lanes", e.lanes],
+      e.severity && ["Severity", e.severity],
+      e.detour_how?.length && ["Detour", e.detour_how[0]],
+      more > 0 && ["Signs", `${more} more lit nearby`],
+      at(e.updated || inc.fetched) && ["NCDOT update", at(e.updated || inc.fetched)],
+    ].filter(Boolean);
+    const factList = facts.length ? h("dl", { class: "gl-alert-facts" }, facts.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))) : null;
+    const left = sign || factList ? h("div", { class: "gl-alert-col" },
+      sign ? h("figure", { class: "gl-alert-fig" }, h("span", { class: "gl-viz gl-sign", "data-viz": "sign" }, ledSign(sign)), h("figcaption", {}, `Sign · ${cameraLabel(sign)}`)) : null, factList) : null;
+    return h("div", { class: "tile-body gl gl-alert" },
+      head("cone", "#e07b24", "Heads up!", h("span", { class: "gl-alert-when" }, timeLabel(e, now))),
+      h("b", { class: "gl-alert-what" }, what, h("span", {}, ` · ${[roadLabel(e), place(e)].filter(Boolean).join(", ")}`)),
+      e.description ? h("p", { class: "gl-alert-desc" }, e.description) : null,
+      h("div", { class: `gl-alert-media${left && img ? " two" : ""}` }, left,
+        img ? h("figure", { class: "gl-alert-fig" }, h("div", { class: "gl-alert-cam" }, img), h("figcaption", {}, `Camera · ${cameraLabel(cam.cam)}`)) : null),
+      h("span", { class: "gl-label" }, "From NCDOT's DriveNC · tap for the map and every camera"));
+  },
   // the water's one fact, in the words and source the City Water & Sewer tile uses (its badge)
   waterGlance: () => {
     const ws = D("watersewer"); if (!ws) return null;

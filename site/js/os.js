@@ -127,6 +127,8 @@ export function windowList() { return [...windows].map(([id, w]) => ({ id, ...w 
 /** A tab drawn as a page of its own in Smart mode instead of tiles (Mine and Edit still show its tiles). */
 export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
 export function definePulse(fn, quiet = null, countdown = null) { pulseFn = fn; quietFn = quiet; countdownFn = countdown; }
+/** { tileId: { score, reason } } for what's timely now (pulse.js), for Clusters' rising and growing tiles. */
+export function timelyNow() { try { return pulseFn?.() || {}; } catch { return {}; } }
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
 const storied = () => !!pulseFn && !!STORIES[tab]; // this tab has a Smart story (pulse.js STORIES)
 // "Mine" (your own saved arrangement) is off for now (Brad, Dec. 9, 2026: "no more 'mine' arrangement for now"): every
