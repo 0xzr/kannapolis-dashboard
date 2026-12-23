@@ -411,3 +411,9 @@ a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in
 .st-abc > :last-child:hover { background: #93282e !important; }
 .st-abc > :first-child { background: #143f27 !important; } .st-abc > :first-child:hover { background: #1b5233 !important; }
 .st-abc > :last-child { background: #521418 !important; } .st-abc > :last-child:hover { background: #691a1f !important; }
+.cl-story-tile.size-m .cl-big b { font-size: 40px; } .cl-story-tile.size-m .cl-kicker::before { margin-bottom: 7px; } .cl-story-tile.size-m .cl-lede { margin-top: 2px; }
+/* a lead-in's list (News: the newspaper's sections) */
+.cl-list-head { margin-top: 12px; }
+.cl-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; font-size: 13px; line-height: 1.3; color: var(--text-secondary); }
+.cl-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-list { font-size: 12.5px; gap: 3px 10px; }

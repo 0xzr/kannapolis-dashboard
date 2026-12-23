@@ -75,26 +75,34 @@ const CLUSTERS = [
   // Each cluster answers one question a person asks, with its best tiles (Brad, Dec. 23, 2026: "make sure clusters contain
   // the best, most logical tiles"): Jobs near Kannapolis first; Utilities the trash, the bill, the water; Food what's open
   // and the health grades; City the Council, its meetings, its notices.
-  { id: "house", duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "Utilities", color: "#1f8a8a",
+  { id: "house", big: () => {
+      const w = D("waste"); if (!w) return null;
+      const t = new Date(NOW()); t.setHours(0, 0, 0, 0); const day = (d) => new Date(`${d}T12:00`), soon = (d) => day(d) >= t && day(d) - t < 14 * 864e5;
+      const next = [...(w.delay_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: pickups run a day late`]),
+        ...(w.yard_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: no yard-waste pickup`])].sort()[0];
+      if (next) return { n: day(next[0]).toLocaleDateString("en-US", { month: "short", day: "numeric" }), label: next[1] };
+      return { n: w.phone, label: "to report a missed pickup" };
+    },
+    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "Utilities", color: "#1f8a8a",
     home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: ["waste", "utility", "water", "drought", "stormwater"],
     when: ({ hour, weekend }) => (nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3),
-    lede: () => [nowLine(/pickup|trash|recycl/i) ? `${nowLine(/pickup|trash|recycl/i)}.` : "Trash and recycling, water, and paying the bill.", "Drought and water restrictions too."] },
+    lede: () => ["Trash and recycling, water, and paying the bill."] },
   { id: "eat", // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["food", "s"]],
     row: [["inspections", "m"], ["food", "s"]], name: "Food", slug: "food", color: "#d9822b",
-    pic: () => { const g = D("eatcakes")?.gallery; const x = g?.[3] || g?.at(-1); return x ? [{ src: x.src, alt: x.alt }] : null; },
+    big: () => { const o = openNow(EAT).length, n = EAT.filter(D).length; return o ? { n: o, label: `of ${n} local places to eat open now` } : { n, label: "local places to eat" }; },
     home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["inspections", "m"], ["food", "m"]], page: "food",
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
-    lede: () => { const o = openNow(EAT); return [o.length ? `Open now: ${listOf(o.slice(0, 3).map((s) => s.short || s.name))}.` : "Where to eat, and where to get food help."]; } },
+    lede: () => { const o = openNow(EAT); return ["Where to eat, and where to get food help."]; } },
   { id: "shops", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shops"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping",
-    pic: () => ["jems", "falls", "cookcattle", "sweetest"].map((id) => D(id)?.arrivals?.find((a) => a.image)).filter(Boolean).map((a) => ({ src: a.image, alt: a.name })), // shops not among the tiles beside it
+    big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them downtown` }; },
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
     lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
-      return [`${n} local shops, ${d} of them downtown on West Avenue and Main.`, o.length ? `${o.length} open right now.` : ""]; } },
+      return [o.length ? `${o.length} open right now, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
   { id: "work", duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
     big: () => { const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length); return { n: e.reduce((n, x) => n + x.jobs.length, 0).toLocaleString(), label: `openings at the ${e.length} employers we follow` }; },
     home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
@@ -113,7 +121,10 @@ const CLUSTERS = [
     duo: [["frontTall", "tall", () => SHAPED.frontTile("tall"), "frontpage"], ["obits", "s"]], row: [["frontM", "m", () => SHAPED.frontTile("m"), "frontpage"], ["compass", "s"]],
     home: [["frontL", "l", () => SHAPED.frontTile("l"), "frontpage"], ["missingTall", "tall"]],
     big: () => { const f = frontPicks(); return f.count ? { n: f.count, label: `stories from ${f.outlets} local newsrooms` } : null; }, // the newspaper's own ears
-    lede: () => ["Have you seen them? Call the number on their card."] },
+    // its sections, as today's newspaper has them (drawn out of sight, read from its own headings; Brad, Dec. 23, 2026: "you
+    // could mention the various sections within news"); the Missing tile beside it asks "Have you seen them?" itself
+    lede: () => (newsSections().length ? [] : ["Today's front page, arranged automatically from local newsrooms."]),
+    list: () => newsSections() },
   { id: "play", // the things to do, and the games (Tonight's crossword, slide puzzle and KTV, Dec. 23, 2026: a cluster per
     // question a person asks: "what's there to do?"); its tall tile a menu, not the events Today already shows
     duo: [["funTall", "tall", SHAPED.funTall, "parks"], ["baseball", "s"]], row: [["parks", "m"], ["crossword", "s"]], name: "Fun", slug: "entertainment", color: "#2e7dd1",
@@ -126,7 +137,8 @@ const CLUSTERS = [
     duo: [["hometownTall", "tall", SHAPED.hometownTall, "clinton"], ["clinton", "s"]], row: [["ncmhof", "m"], ["clinton", "s"]], name: "Hometown", color: "#a0522d",
     home: [["ncmhof", "l"], ["clinton", "s"], ["made", "s"]], page: ["made", "clinton", "marlowe", "ncmhof", "romanda", "ktown"],
     when: () => 2,
-    lede: () => ["George Clinton, the Godfather of Funk, was born here.", "Local music, art and things made in town."] },
+    big: () => { const n = D("ncmhof")?.inductees?.length; return n ? { n, label: "inductees in the NC Music Hall of Fame, right here in Kannapolis" } : null; },
+    lede: () => ["George Clinton, the Godfather of Funk, was born here."] },
 ];
 const byId = new Map(CLUSTERS.map((c) => [c.id, c]));
 
@@ -149,6 +161,22 @@ function pageTiles(c, defs) {
 }
 
 /** The clusters in order for now: the two always-there ones in their places, the rest by how much they matter. */
+/** The newspaper's sections today, in its order: its own section headings, from a copy drawn out of sight. */
+let newsSecs = null;
+function newsSections() {
+  if (newsSecs) return newsSecs;
+  try {
+    const data = new Proxy({}, { get: (_, k) => (typeof k === "string" ? D(k) : undefined) });
+    const page = frontPage(data, { open: () => {} });
+    const skip = /Have You Seen Them/i; // beside it already, in its own tile
+    const found = [...new Set([...page.querySelectorAll(".fp-section")].map((e) => e.textContent.trim()).filter((t) => t && !skip.test(t)))];
+    const ORDER = ["In Brief", "More News", "From City Hall", "Around Cabarrus", "Columns", "Obituaries", "Public Notices", "Restaurant Grades"]; // a reader's order: news first, then the rest as drawn
+    newsSecs = [...ORDER.filter((t) => found.includes(t)), ...found.filter((t) => !ORDER.includes(t))];
+    newsSecs = newsSecs.map((t) => t.replace(/^Tonight's /, ""));
+  } catch { newsSecs = []; }
+  return newsSecs;
+}
+
 function ordered() {
   const n = NOW(), ctx = { hour: n.getHours(), dow: n.getDay(), weekend: n.getDay() === 0 || n.getDay() === 6 };
   const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, c.when?.(ctx) ?? 0]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
@@ -158,16 +186,18 @@ function ordered() {
 // ---- tiles ----
 // A lead-in carries the cluster's one big fact (a number from the data) or a picture already on the site (Brad, Dec. 23,
 // 2026: lead-ins that earn their space), then a sentence, then the way into its page.
+// Every lead-in alike (Brad, Dec. 23, 2026: "the Shop and Food lead-ins have images and aren't like the other info related
+// lead-ins. I want them all to be consistent, ultimately leading people to the larger pages"): its name, one big fact, a
+// sentence, "See all →". No pictures.
 function leadIn(c, size) {
   const lines = c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
   const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, String(big.n)), big.unit ? h("span", { class: "cl-big-unit" }, big.unit) : null, h("span", { class: "cl-big-label" }, big.label)) : null;
   const picEl = pics?.length ? h("div", { class: `cl-pics n${Math.min(pics.length, 4)}` }, pics.slice(0, 4).map((p) => h("img", { src: /^(https?:|\/)/.test(p.src) ? p.src : `/${p.src}`, alt: p.alt || "", loading: "lazy" }))) : null;
-  const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, size === "s" ? "→" : "See all →");
-  const body = size === "m"
-    ? h("div", { class: "tile-body cl-story cl-story-m" }, h("div", { class: "cl-m-text" }, kicker, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null, more), picEl || bigEl)
-    : size === "s"
+  const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Brad, Dec. 23, 2026)
+  const body = size === "s"
       ? h("div", { class: "tile-body cl-story" }, kicker, picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
-      : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
+      : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
+        c.list?.()?.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list" }, c.list().map((t) => h("li", {}, t)))] : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
   const el = buildTile({ id: `story-${c.id}`, opens: "about", label: c.name, build: () => body }, size);
   if (!el) return null;
   el.classList.add("cl-story-tile");
