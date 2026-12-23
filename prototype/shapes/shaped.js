@@ -4,6 +4,7 @@ import { h } from "kdash/ui.js";
 import { items, shopStatus, shopButton, where, shopLogo, shopOpen } from "kdash/sections/shop.js";
 import { nearby, birthdays } from "kdash/sections/ncmhof.js";
 import { rankStories, facePic } from "kdash/sections/frontpage.js";
+import { qualityBadges } from "kdash/sections/watersewer.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "kdash/sections/events.js";
 import { nextTrains, trainRow } from "kdash/sections/train.js";
 
@@ -196,6 +197,18 @@ export const SHAPED = {
     ].filter(([id]) => D(id));
     return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Things to do"),
       h("ul", { class: "sx-rows sx-now" }, rows.map(([id, e, name, sub]) => h("li", {}, opener(id, h("span", { class: "sx-emoji", "aria-hidden": "true" }, e), h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
+  },
+  // A glance tile (Brad, Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
+  // its name, one fact, a few words, at most one action; everything else is in the window it opens
+  glance: ({ icon, color, title, big, label, action }) => h("div", { class: "tile-body gl" }, head(icon, color, title),
+    big ? h("b", { class: "gl-big" }, big) : null, label ? h("span", { class: "gl-label" }, label) : null,
+    action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => e.stopPropagation() }, action.label) : null),
+  // the water's one fact, in the words and source the City Water & Sewer tile uses (its badge)
+  waterGlance: () => {
+    const ws = D("watersewer"); if (!ws) return null;
+    let big = null, label = null;
+    try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
+    return SHAPED.glance({ icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report a problem, 24/7" } });
   },
   // trains: the next six, both ways
   trainTall: () => {

@@ -75,7 +75,24 @@ const CLUSTERS = [
   // Each cluster answers one question a person asks, with its best tiles (Brad, Dec. 23, 2026: "make sure clusters contain
   // the best, most logical tiles"): Jobs near Kannapolis first; Utilities the trash, the bill, the water; Food what's open
   // and the health grades; City the Council, its meetings, its notices.
-  { id: "house", big: () => {
+  { id: "house",
+    // the trial of glance tiles (Brad, Dec. 23, 2026: "try it on one cluster first"): six small tiles, one fact each
+    glance: () => {
+      const w = D("waste"), u = D("utility"), dr = D("drought"), rec = w?.services?.find((x) => x.id === "recycling");
+      const t = new Date(NOW()), ymdNow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      const leaf = w?.leaf_season && ymdNow >= w.leaf_season.start && ymdNow <= w.leaf_season.end ? w.leaf_season : null;
+      const g = (id, opens, o) => [id, "s", () => SHAPED.glance(o), opens];
+      return [
+        w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Missed a pickup?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
+        u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
+        ["gl-water", "s", SHAPED.waterGlance, "water"],
+        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water restrictions", big: dr.city.level === 0 ? "None" : dr.city.name, label: `since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        rec && g("gl-recycle", "waste", { icon: "trash", color: "#c9a227", title: "Recycling", big: "Every 2 weeks", label: "Yellow-lid cart" }),
+        leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake to the curb, no bags" })
+          : g("gl-bulky", "waste", { icon: "trash", color: "#8a6d3b", title: "Bulky items", big: "Every 2 weeks", label: "At the curb" }),
+      ].filter(Boolean);
+    },
+    big: () => {
       const w = D("waste"); if (!w) return null;
       const t = new Date(NOW()); t.setHours(0, 0, 0, 0); const day = (d) => new Date(`${d}T12:00`), soon = (d) => day(d) >= t && day(d) - t < 14 * 864e5;
       const next = [...(w.delay_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: pickups run a day late`]),
@@ -375,12 +392,13 @@ function draw() {
     return blockEl(c, "solo", place([[tall, "a"], [big && [big[0], "l", big[2], big[3]], "b"], [small, "c"]]),
       ['"st a b b" "c a b b"', '"b b a st" "b b a c"', '"c a b b" "st a b b"', '"b b st a" "b b c a"'][soloTurn++ % 4]);
   };
-  const canSolo = (c) => c.duo && !c.band && c.home.some(([id, , b]) => id !== c.duo[0][3] && !b);
+  const canSolo = (c) => c.duo && !c.band && !c.glance && c.home.some(([id, , b]) => id !== c.duo[0][3] && !b);
   const compactEls = [];
   const queue = [...rest];
   const FORMS = ["pair", "solo", "rows"];
   let form = 0, last = null;
   while (queue.length) {
+    if (queue[0].glance) { compactEls.push(glanceSection(queue.shift())); last = "glance"; continue; }
     if (queue[0].band) { // a cluster with a band of its own (Hometown: tall, large, tall)
       const c = queue.shift(), st = leadIn(c, c.band.lead);
       if (st) st.style.setProperty("--a", "st");
@@ -397,8 +415,8 @@ function draw() {
       if (i < 0) f = "rows"; else { compactEls.push(soloSection(queue.splice(i, 1)[0])); last = f; continue; }
     }
     if (f === "pair") {
-      const i = queue.findIndex((c) => c.duo && !c.band); // the tall half needs a tall tile
-      const j = queue.findIndex((c, k) => k !== i && !c.band);
+      const i = queue.findIndex((c) => c.duo && !c.band && !c.glance); // the tall half needs a tall tile
+      const j = queue.findIndex((c, k) => k !== i && !c.band && !c.glance);
       if (i >= 0 && j >= 0) {
         const [t, m] = [queue[i], queue[j]];
         queue.splice(Math.max(i, j), 1); queue.splice(Math.min(i, j), 1);
@@ -410,12 +428,19 @@ function draw() {
     }
     // rows (or the one left over without a tall tile): one-row clusters, stacked; never the one with a band of its own
     const take = [];
-    for (let k = 0; k < queue.length && take.length < (f === "row1" ? 1 : 2); k++) if (!queue[k].band) take.push(queue[k]);
+    for (let k = 0; k < queue.length && take.length < (f === "row1" ? 1 : 2); k++) if (!queue[k].band && !queue[k].glance) take.push(queue[k]);
     if (!take.length) { queue.push(queue.shift()); continue; }
     take.forEach((c) => queue.splice(queue.indexOf(c), 1));
     compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
-  const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : section(c, false)));
+  const glanceSection = (c) => {
+    const names = ["a", "b", "c", "d", "e", "f"], els = c.glance().slice(0, 6).map((t, i) => { const el = tileFor(t, defs); if (el) el.style.setProperty("--a", names[i]); return el; }).filter(Boolean);
+    const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
+    const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-glance-grid" }, st, els);
+    grid.style.setProperty("--areas", fullTurn++ % 2 ? '"a b c st" "d e f st"' : '"st a b c" "st d e f"');
+    return h("section", { class: "cl cl-glance", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
+  };
+  const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : section(c, false)));
   root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
   document.body.classList.add("proto-cl");
 }
