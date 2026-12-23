@@ -1,7 +1,8 @@
 // The new shapes' builders (tall and banner), shared by the New tile shapes and Clusters prototypes.
-import { chip } from "kdash/os.js";
+import { chip, openWindow } from "kdash/os.js";
 import { h } from "kdash/ui.js";
-import { items, shopStatus, shopButton, where, shopLogo } from "kdash/sections/shop.js";
+import { items, shopStatus, shopButton, where, shopLogo, shopOpen } from "kdash/sections/shop.js";
+import { nearby, birthdays } from "kdash/sections/ncmhof.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "kdash/sections/events.js";
 import { nextTrains, trainRow } from "kdash/sections/train.js";
 
@@ -11,6 +12,12 @@ const src = (p) => (/^(https?:|\/)/.test(p) ? p : `/${p}`);
 export const short = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 // ---- the new shapes, one builder per widget ----
+
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hm = (t) => { const [a, b] = t.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")} ${a < 12 ? "AM" : "PM"}`; };
+// a row that opens its own window (the tile's own tap opens the cluster's main one)
+const opener = (id, ...kids) => h("button", { type: "button", class: "sx-open", onclick: (ev) => { ev.stopPropagation(); openWindow(id, null); } }, ...kids);
+
 export const SHAPED = {
   // a shop as a banner: who and where on the left, six things it sells across
   shopBanner: (id) => {
@@ -48,6 +55,100 @@ export const SHAPED = {
       h("ul", { class: "sx-rows sx-hl" }, a.stories.slice(0, 6).map((st) => h("li", {},
         h("span", { class: "tile-meta" }, short(new Date(`${st.date}T12:00`)), " · ", (st.links || []).map((l) => l.outlet).slice(0, 2).join(" · ")),
         h("b", {}, st.title)))));
+  },
+  // City Council: every face, name and role, in a column
+  councilTall: () => {
+    const c = D("council"); if (!c?.members?.length) return null;
+    return h("div", { class: "tile-body" }, head("council", "var(--icon-1)", "Your City Council"),
+      h("ul", { class: "sx-rows sx-faces" }, c.members.map((m) => h("li", {},
+        h("img", { src: src(m.photo), alt: "", loading: "lazy" }), h("span", {}, h("b", {}, m.name), h("small", {}, m.role))))));
+  },
+  // jobs: the employers with the most openings, each opening its own window
+  jobsTall: () => {
+    const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length).sort((a, b) => b.jobs.length - a.jobs.length).slice(0, 7);
+    if (!e.length) return null;
+    return h("div", { class: "tile-body" }, head("briefcase", "var(--icon-7)", "Most openings"),
+      h("ul", { class: "sx-rows sx-emp" }, e.map((x) => h("li", {}, h("button", { type: "button", onclick: (ev) => { ev.stopPropagation(); openWindow(`job-${x.slug}`, null); } },
+        h("span", {}, x.name), h("b", {}, x.jobs.length))))));
+  },
+  // a school district's calendar: what's next, six deep
+  calendarTall: (id = "kcs") => {
+    const k = D(id); if (!k?.events?.length) return null;
+    const t = new Date().toISOString().slice(0, 10), next = k.events.filter((e) => e.date >= t).slice(0, 6);
+    return h("div", { class: "tile-body" }, head("school", k.color, k.name),
+      h("ul", { class: "sx-rows sx-cal" }, next.map((e) => h("li", {}, h("b", {}, short(new Date(`${e.date}T12:00`))), h("span", {}, e.title)))));
+  },
+  // food help in Kannapolis: the places and their hours
+  foodTall: () => {
+    const f = D("food"); const k = (f?.kannapolis || []).filter((p) => p.locations?.some((l) => l.hours));
+    if (!k.length) return null;
+    return h("div", { class: "tile-body" }, head("food", "var(--icon-8)", "Food help in Kannapolis"),
+      h("ul", { class: "sx-rows sx-food" }, k.slice(0, 6).map((p) => h("li", {}, h("b", {}, p.name), h("small", {}, p.locations.find((l) => l.hours).hours)))));
+  },
+  // trash and recycling: what goes out, and the holiday changes in the next two weeks
+  pickupsTall: () => {
+    const w = D("waste"); if (!w) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0); const soon = (d) => { const x = new Date(`${d}T12:00`); return x >= t && x - t < 14 * 864e5; };
+    const changes = [...(w.delay_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: pickups run a day late`]),
+      ...(w.yard_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: no yard waste`])].sort();
+    const leaf = w.leaf_season && ymd(t) >= w.leaf_season.start && ymd(t) <= w.leaf_season.end ? `Loose-leaf season, through ${short(new Date(`${w.leaf_season.end}T12:00`))}` : null;
+    return h("div", { class: "tile-body" }, head("trash", "#1f8a8a", "Trash & recycling"),
+      changes.length ? h("div", { class: "mini-head" }, "Holiday changes") : null,
+      h("ul", { class: "sx-rows sx-cal" }, changes.map(([d, txt]) => h("li", {}, h("b", {}, short(new Date(`${d}T12:00`))), h("span", {}, txt)))),
+      h("div", { class: "mini-head" }, "What goes out"),
+      h("ul", { class: "sx-rows sx-food" }, (w.services || []).slice(0, 4).map((x) => h("li", {}, h("b", {}, `${x.emoji || ""} ${x.short_name || x.name}`), h("small", {}, x.short || x.every || "")))),
+      leaf ? h("p", { class: "tile-meta" }, "🍂 ", leaf) : null);
+  },
+  // open now, or when: every place in a list, open ones first; a tap opens that place
+  openNowTall: (ids, title, icon, color) => {
+    const rows = ids.map((id) => [id, D(id)]).filter(([, s]) => s?.hours).map(([id, s]) => { let o = null; try { o = shopOpen(s); } catch { /* no hours today */ } return [id, s, o]; })
+      .filter(([, , o]) => o).sort((a, b) => (b[2].open ? 1 : 0) - (a[2].open ? 1 : 0));
+    if (!rows.length) return null;
+    const anyOpen = rows.some(([, , o]) => o.open);
+    return h("div", { class: "tile-body" }, head(icon, color, anyOpen ? title : "Hours today"),
+      h("ul", { class: "sx-rows sx-now" }, rows.slice(0, 8).map(([id, s, o]) => h("li", {}, opener(id, h("span", { class: `sx-dot${o.open ? " on" : ""}`, "aria-hidden": "true" }), h("span", {}, h("b", {}, s.short || s.name), h("small", {}, o.label)))))));
+  },
+  // tonight's sky, in order: sunset, dark, the planets, the next space station pass
+  skyTall: () => {
+    const k = D("sky"); if (!k) return null;
+    const pass = k.passes?.[0];
+    const rows = [["🌇", "Sunset", hm(k.sunset)], ["🌌", "Dark", hm(k.dark)], ["🌕", k.moon.phase, `${k.moon.lit} lit`],
+      ...(k.evening_planets || []).map((p) => ["🪐", `${p.name}, evening`, p.dir]), ...(k.morning_planets || []).slice(0, 2).map((p) => ["✨", `${p.name}, before dawn`, p.dir]),
+      pass ? ["🛰️", "Space Station", `${short(new Date(pass.start))}, ${new Date(pass.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`] : null].filter(Boolean);
+    return h("div", { class: "tile-body sx-night" }, head("moon", "var(--icon-6)", "Tonight's sky"),
+      h("ul", { class: "sx-rows sx-sky" }, rows.slice(0, 7).map(([e, a, b]) => h("li", {}, h("span", { "aria-hidden": "true" }, e), h("b", {}, a), h("small", {}, b)))));
+  },
+  // out and about: the week's events, then the Cannon Ballers' next home games
+  playTall: () => {
+    const ev = D("events") ? upcomingEvents(D("events")).filter((e) => e._next - new Date() < 7 * 864e5).slice(0, 4) : [];
+    const today = ymd(new Date()), games = (D("baseball")?.games || []).filter((g) => g.home && g.date >= today).slice(0, 3);
+    return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Out and about"),
+      ev.length ? h("div", { class: "mini-head" }, "This week") : null,
+      h("ul", { class: "sx-rows sx-cal" }, ev.map((e) => h("li", {}, h("b", {}, e._onNow ? "On now" : short(e._next)), opener("events", h("span", {}, evTitle(e)))))),
+      games.length ? h("div", { class: "mini-head" }, "Cannon Ballers at home") : null,
+      h("ul", { class: "sx-rows sx-cal" }, games.map((g) => h("li", {}, h("b", {}, short(new Date(`${g.date}T12:00`))), opener("baseball", h("span", {}, `vs ${D("baseball").teams?.[g.opp] || g.opp}${g.time ? `, ${hm(g.time)}` : ""}`))))));
+  },
+  // Hall of Famers from right around here, and the next Hall of Fame birthday
+  madeTall: () => {
+    const N = D("ncmhof"); if (!N?.inductees) return null;
+    const near = nearby(N).slice(0, 6), b = birthdays(N)[0];
+    return h("div", { class: "tile-body" }, head("trophy", N.color, "From right around here"),
+      h("ul", { class: "sx-rows sx-food" }, near.map((r) => h("li", {}, h("b", {}, r.p.name), h("small", {}, `${r.x.town}${r.p.year ? ` · inducted ${r.p.year}` : ""}`)))),
+      b ? h("p", { class: "tile-meta sx-bd" }, "🎂 ", b.days ? `Next Hall of Fame birthday: ${b.name}, ${short(b.on)}` : `Happy birthday, ${b.name}`) : null);
+  },
+  // Hometown: its own widgets, each with one live line, a tap to each (the Hall of Fame has its own tile beside it)
+  hometownTall: () => {
+    const al = D("marlowe")?.album, k = D("ktown")?.episodes?.[0], r = D("romanda"), m = D("made");
+    const rows = [
+      ["marlowe", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : D("marlowe") ? "Country singer from Kannapolis" : null],
+      ["clinton", "George Clinton", D("clinton")?.tagline],
+      ["ktown", "K-Town Connection", k ? `Ep. ${k.ep}: ${k.title}` : null],
+      ["gem", "The Gem Theatre", D("gem")?.tagline],
+      ["romanda", r?.name || "RomanDA Photography", r?.photographer ? `Photographs by ${r.photographer}` : null],
+      ["made", "Made in Kannapolis", m?.name || null],
+    ].filter(([id, , sub]) => D(id) && sub !== undefined);
+    return h("div", { class: "tile-body" }, head("star", "#a0522d", "From Kannapolis"),
+      h("ul", { class: "sx-rows sx-now" }, rows.map(([id, name, sub]) => h("li", {}, opener(id, h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
   },
   // trains: the next six, both ways
   trainTall: () => {
