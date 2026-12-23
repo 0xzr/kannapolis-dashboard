@@ -9,6 +9,7 @@ import { qualityBadges } from "./watersewer.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "./events.js";
 import { nextTrains, trainRow } from "./train.js";
 import { trackGlance } from "../analytics.js";
+import { moonSvg } from "./sky.js";
 
 export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
 export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, title), extra);
@@ -35,6 +36,126 @@ export function frontPicks() {
   return { lead, rest: main.filter((s) => s !== lead), count: all.length, outlets: new Set(all.flatMap((s) => s.links.map((l) => l.outlet))).size };
 }
 const extA = (s, kids) => h("a", { href: s.links[0].url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, kids);
+
+// Glance pictures (Brad, Dec. 23, 2026: glance tiles "beautiful and possibly gauges and graphs and useful"). Each is a
+// small SVG or a few spans, drawn from numbers the widget's window shows, in the tile's color (--gc), labeled for
+// screen readers by the words beside it (the pictures themselves are aria-hidden).
+const svgEl = (kind, markup, cls = "") => { const s = h("span", { class: `gl-viz gl-${kind} ${cls}`, "aria-hidden": "true", "data-viz": kind }); s.innerHTML = markup; return s; };
+export const VIZ = {
+  /** A line of values over time, the last one dotted: [number…] (oldest first). */
+  spark(values) {
+    const v = values.filter((x) => typeof x === "number"); if (v.length < 2) return null;
+    const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1, W = 100, H = 28;
+    const pts = v.map((x, i) => [(i / (v.length - 1)) * W, H - 3 - ((x - lo) / span) * (H - 6)]);
+    const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "), [ex, ey] = pts.at(-1);
+    return svgEl("spark", `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polygon points="0,${H} ${line} ${W},${H}" class="gl-area"/><polyline points="${line}" class="gl-line" vector-effect="non-scaling-stroke"/></svg><i class="gl-dot" style="left:${ex}%;top:${(ey / H) * 100}%"></i>`);
+  },
+  /** How near something is: 0 (far) to 1 (now), as a ring filling clockwise. */
+  ring(frac) {
+    const f = Math.max(0.04, Math.min(1, frac)), r = 16, c = 2 * Math.PI * r;
+    return svgEl("ring", `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="${r}" class="gl-track"/><circle cx="20" cy="20" r="${r}" class="gl-fill" stroke-dasharray="${(f * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 20 20)"/></svg>`);
+  },
+  /** Short bars from zero, ours lit: [{ label, value, text, mine }]. stack: each label and number over its bar (names). */
+  bars(rows, { stack = false } = {}) {
+    const max = Math.max(...rows.map((r) => r.value)); if (!(max > 0)) return null;
+    const el = h("span", { class: `gl-viz gl-bars${stack ? " gl-bars-stack" : ""}`, "aria-hidden": "true", "data-viz": "bars" });
+    for (const r of rows) el.append(h("span", { class: `gl-bar${r.mine ? " mine" : ""}` }, h("span", { class: "gl-bar-l" }, r.label),
+      h("span", { class: "gl-bar-t" }, h("i", { style: `width:${((r.value / max) * 100).toFixed(1)}%` })), h("span", { class: "gl-bar-v" }, r.text)));
+    return el;
+  },
+  /** Counts side by side, oldest first, the last lit (today): [number…]. */
+  cols(values) {
+    const max = Math.max(...values, 1);
+    return h("span", { class: "gl-viz gl-cols", "aria-hidden": "true", "data-viz": "cols" },
+      values.map((v, i) => h("i", { class: i === values.length - 1 ? "now" : null, style: `height:${Math.max(6, (v / max) * 100).toFixed(1)}%` })));
+  },
+  /** A level on a known scale: n segments, the first `level + 1` lit (level 0 lights the first). */
+  steps(n, level) {
+    return h("span", { class: "gl-viz gl-steps", "aria-hidden": "true", "data-viz": "steps" }, Array.from({ length: n }, (_, i) => h("i", { class: i <= level ? "on" : null })));
+  },
+  /** Today as a bar, midnight to midnight: the hours something runs filled, now as a tick. [open, close] in minutes,
+   *  or several: [[open, close], …] (none: an empty day). */
+  day(span, nowMin) {
+    const pc = (m) => `${((m / 1440) * 100).toFixed(1)}%`, spans = Array.isArray(span[0]) ? span : [span];
+    return h("span", { class: "gl-viz gl-day", "aria-hidden": "true", "data-viz": "day" },
+      spans.map(([o, c]) => h("i", { class: "gl-day-on", style: `left:${pc(o)};width:${pc(c - o)}` })), h("i", { class: "gl-day-now", style: `left:${pc(nowMin)}` }),
+      h("span", { class: "gl-day-ticks" }, h("span", {}, "6a"), h("span", {}, "noon"), h("span", {}, "6p")));
+  },
+  /** A month as a little calendar: its days in a grid, `on` circled, today outlined (City Council, KCS Board). */
+  month(on, today = new Date()) {
+    const y = on.getFullYear(), m = on.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    const same = (d) => today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+    return h("span", { class: "gl-viz gl-month", "aria-hidden": "true", "data-viz": "month" },
+      h("span", { class: "gl-month-name" }, on.toLocaleDateString("en-US", { month: "short" }).toUpperCase()),
+      h("span", { class: "gl-month-grid" }, [..."SMTWTFS"].map((d) => h("b", {}, d)), Array.from({ length: first }, () => h("i", { class: "pad" })),
+        Array.from({ length: days }, (_, i) => h("i", { class: i + 1 === on.getDate() ? "on" : same(i + 1) ? "today" : null }))));
+  },
+  /** A traffic light, lit by tone: "ok" green, "warn" yellow, "bad" red; dark when unknown. */
+  lights(tone) {
+    return h("span", { class: "gl-viz gl-lights", "aria-hidden": "true", "data-viz": "lights" },
+      ["bad", "warn", "ok"].map((t) => h("i", { class: `l-${t}${t === tone ? " on" : ""}` })));
+  },
+  /** n dots, one for each thing counted (the places, the courts): style "dot" or "court". */
+  dots(n, style = "dot") {
+    return h("span", { class: `gl-viz gl-dots gl-dots-${style}`, "aria-hidden": "true", "data-viz": "dots" }, Array.from({ length: Math.min(n, 40) }, () => h("i")));
+  },
+  /** A ticket stub: ADMIT ONE and the price. */
+  ticket(price) {
+    return h("span", { class: "gl-viz gl-ticket", "aria-hidden": "true", "data-viz": "ticket" }, h("span", {}, "ADMIT ONE"), h("b", {}, price));
+  },
+  /** A life on a timeline from `from` to this year: born to died (or to now, still with us), the years at its ends. */
+  life(born, died, from = 1900, to = new Date().getFullYear()) {
+    const pc = (y) => `${(((y - from) / (to - from)) * 100).toFixed(1)}%`, end = died || to;
+    return h("span", { class: "gl-viz gl-life", "aria-hidden": "true", "data-viz": "life" },
+      h("span", { class: "gl-life-track" }, h("i", { class: died ? null : "living", style: `left:${pc(born)};width:calc(${pc(end)} - ${pc(born)})` })),
+      h("span", { class: "gl-life-yrs" }, h("span", { style: `left:${pc(born)}` }, String(born)), h("span", { style: `left:${pc(end)}` }, died ? String(died) : "now")));
+  },
+  /** A remote's buttons, one for each channel, the first lit. */
+  keys(n) {
+    return h("span", { class: "gl-viz gl-keys", "aria-hidden": "true", "data-viz": "keys" }, Array.from({ length: Math.min(n, 16) }, (_, i) => h("i", { class: i === 0 ? "on" : null })));
+  },
+  /** The moon as it looks tonight (the Sky widget's own drawing). */
+  moon(phase, lit) {
+    const s = h("span", { class: "gl-viz gl-moon", "aria-hidden": "true", "data-viz": "moon" }); s.append(moonSvg(phase, lit, 52)); return s;
+  },
+  /** The sky as a dome seen from below (the horizon the edge, straight up the middle, north at the top): a pass's path,
+   *  from [altitude, azimuth] points, an arrow at its end. */
+  dome(track) {
+    const pt = ([alt, az]) => { const r = (90 - alt) / 90 * 18, a = az * Math.PI / 180; return [20 + r * Math.sin(a), 20 - r * Math.cos(a)]; };
+    const pts = track.map(pt), d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" "), [ex, ey] = pts.at(-1);
+    return svgEl("dome", `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" class="gl-dome-sky"/><circle cx="20" cy="20" r="9" class="gl-dome-ring"/><text x="20" y="6.5" class="gl-dome-n">N</text><path d="${d}" class="gl-dome-path"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2" class="gl-dome-iss"/></svg>`);
+  },
+  /** The sun's day as an arc: its height from sunrise to sunset ([0–1 of the day, altitude] points), the sun where it is now
+   *  (or set, under the horizon line). */
+  sun(points, nowAt, nowAlt) {
+    const W = 60, H = 30, top = Math.max(...points.map((p) => p[1]), 1), x = (f) => f * W, y = (a) => H - 4 - Math.max(a, 0) / top * (H - 8);
+    const d = points.map(([f, a], i) => `${i ? "L" : "M"}${x(f).toFixed(1)},${y(a).toFixed(1)}`).join(" ");
+    const up = nowAlt > 0, sx = x(Math.min(1, Math.max(0, nowAt))), sy = up ? y(nowAlt) : H - 1;
+    return svgEl("sun", `<svg viewBox="0 0 ${W} ${H}"><line x1="0" y1="${H - 4}" x2="${W}" y2="${H - 4}" class="gl-sun-ground"/><path d="${d}" class="gl-sun-arc"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" class="gl-sun-dot${up ? "" : " down"}"/></svg>`);
+  },
+  /** A tear-off calendar page: the month on its red band, the day big, the weekday under it. */
+  page(d) {
+    return h("span", { class: "gl-viz gl-page", "aria-hidden": "true", "data-viz": "page" },
+      h("span", { class: "gl-page-mon" }, d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()),
+      h("b", { class: "gl-page-day" }, String(d.getDate())), h("span", { class: "gl-page-wd" }, d.toLocaleDateString("en-US", { weekday: "long" })));
+  },
+  /** A whole split in two: part of total lit. */
+  split(part, total) {
+    return h("span", { class: "gl-viz gl-split", "aria-hidden": "true", "data-viz": "split" }, h("i", { style: `width:${((part / total) * 100).toFixed(1)}%` }));
+  },
+};
+
+/** Glance pictures come in once as they scroll into view: a ring turns in, bars and columns grow, a sparkline sweeps out,
+ *  the traffic light blinks on (Brad, Dec. 23, 2026). Only transform and opacity, so scrolling stays smooth; nothing moves
+ *  for someone who has asked for less motion, or where IntersectionObserver isn't there (everything simply shows). */
+let vizIO = null;
+export function watchViz(root) {
+  if (typeof IntersectionObserver !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("gl-anim");
+  vizIO ||= new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("gl-go"); vizIO.unobserve(e.target); } }), { threshold: 0.35 });
+  // hidden only while watched ("gl-wait"): a picture drawn later (a tile redrawn) just shows, without the motion
+  root.querySelectorAll(".gl-viz:not(.gl-go):not(.gl-wait)").forEach((v) => { v.classList.add("gl-wait"); vizIO.observe(v); });
+}
 
 export const SHAPED = {
   // a shop as a banner: who and where on the left, six things it sells across
@@ -202,8 +323,15 @@ export const SHAPED = {
   // A glance tile (Brad, Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
   // its name, one fact, a few words, at most one action; everything else is in the window it opens
   // (a phone number as the fact gets gl-phone: it never breaks across lines)
-  glance: ({ icon, color, title, big, label, action, opens = "" }) => h("div", { class: "tile-body gl" }, head(icon, color, title),
-    big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}` }, big) : null, label ? h("span", { class: "gl-label" }, label) : null,
+  // viz: one small picture of the fact (VIZ below: a sparkline, a ring, bars, steps, the day), under the fact or, a
+  // ring, beside it; tone: "ok" | "warn" | "bad" colors the fact (Traffic)
+  // hero: the picture first (Brad, Dec. 23, 2026: "do all three and let me see"): a sparkline the tile's whole width under
+  // the number, a big ring with `inside` (the number) in its middle, a calendar page
+  glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
+    hero && inside != null && viz ? h("div", { class: "gl-ringhero" }, viz, h("b", { class: "gl-in-ring" }, inside), big ? h("b", { class: "gl-big" }, big) : null)
+    : ["ring", "moon", "dome", "sun"].includes(viz?.dataset.viz) ? h("div", { class: "gl-ringrow" }, viz, big ? h("b", { class: "gl-big" }, big) : null)
+      : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
+    label ? h("span", { class: "gl-label" }, label) : null,
     action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
   // the water's one fact, in the words and source the City Water & Sewer tile uses (its badge)
   waterGlance: () => {

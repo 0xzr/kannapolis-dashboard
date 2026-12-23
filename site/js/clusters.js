@@ -8,13 +8,21 @@
 //   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip, setTab } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday } from "./os.js";
 import { h } from "./ui.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
-import { nextTrains } from "./sections/train.js";
-import { SHAPED, D, fpFonts, frontPicks } from "./sections/clustertiles.js";
+import { nextTrains, countdown } from "./sections/train.js";
+import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz } from "./sections/clustertiles.js";
+import { sunDay, sunAt } from "./sections/sundial.js";
+import { trendText, usd } from "./sections/gas.js";
+import { status as roadStatus } from "./sections/incidents.js";
+import { serviceStatus } from "./sections/transit.js";
+import { pantryStatus } from "./sections/ccm.js";
+import { gemLineup } from "./sections/gem.js";
+import { albumState } from "./sections/marlowe.js";
+import { birthdays } from "./sections/ncmhof.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
 import { trackCluster, trackLetter, trackPageView } from "./analytics.js";
@@ -55,6 +63,34 @@ const CLUSTERS = [
       return [today[0] ? `${at(today[0])}.` : up[0] ? `Next up: ${at(up[0])}.` : "", today[1] ? `Also today: ${at(today[1])}.` : ""];
     } },
   { id: "transportation", chapters: "transportation",
+    // glance tiles with pictures, the trial (Brad, Dec. 23, 2026: "beautiful and possibly gauges and graphs and useful";
+    // "yes" to Transit first): each fact and picture from what its window shows. While it has glance(), Home draws
+    // these in place of the band below.
+    glance: () => {
+      const now = NOW(), g = D("gas"), tr = D("train"), inc = D("incidents"), t = D("transit"), cm = D("commute");
+      const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
+      const reg = g?.grades?.regular, nc = g?.area?.["North Carolina"]?.average_price, us = g?.area?.["United States"]?.average_price;
+      const train = tr ? nextTrains(tr, { n: 1, now })[0] : null, mins = train ? (train.at - now) / 60e3 : 0;
+      const road = inc ? roadStatus(inc, now) : null, [roadBig, roadSub] = road ? road.text.split(" · ") : [];
+      const bus = t?.rider?.hours ? serviceStatus(t.rider.hours, now) : null, hrs = t?.rider?.hours?.[[0, 6].includes(now.getDay()) ? "weekend" : "weekday"];
+      const toMin = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
+      const dayShort = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const out = cm?.totals, share = out ? out.commute_out / out.residents_working : 0;
+      return [
+        reg?.average && g.history?.length > 1 && tile("gl-gas", "gas", { hero: true, icon: "fuel", color: "#c0563a", title: "Fill 'er up", big: `$${(reg.average * 15).toFixed(2)}`,
+          viz: VIZ.spark(g.history.map((d) => d.regular)), label: `15 gallons at ${usd(reg.average)}` }),
+        reg?.average && nc && tile("gl-gasvs", "gas", { icon: "fuel", color: "#c0563a", title: reg.average < nc ? "Cheaper here" : "Pricier here", big: reg.average < nc ? `Save $${((nc - reg.average) * 15).toFixed(2)}` : `$${((reg.average - nc) * 15).toFixed(2)} more`, label: "a fill-up here vs. NC's average",
+          viz: VIZ.bars([{ label: "Here", value: reg.average, text: usd(reg.average), mine: true }, { label: "NC", value: nc, text: usd(nc) }, us ? { label: "U.S.", value: us, text: usd(us) } : null].filter(Boolean)) }),
+        train && tile("gl-train", "train", { hero: true, inside: mins < 60 ? `${Math.max(0, Math.round(mins))}m` : train.at.getDate() !== now.getDate() ? "Tmrw" : `${Math.floor(mins / 60)}:${String(Math.round(mins % 60)).padStart(2, "0")}`, icon: "train", color: "#1d4e89", title: "All aboard!", viz: VIZ.ring(1 - mins / 180),
+          label: `${train.service} to ${train.to}, ${train.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` }),
+        road && tile("gl-roads", "incidents", { icon: "cone", color: "#e07b24", title: "Roads", viz: VIZ.lights(road.tone), big: road.tone === "unknown" ? "No update" : road.tone === "ok" ? "Smooth sailing" : roadBig, tone: road.tone,
+          label: road.tone === "unknown" ? "NCDOT not read lately" : road.tone === "ok" ? `${road.text}, says NCDOT` : roadSub || "Kannapolis area, from NCDOT" }),
+        bus && hrs && tile("gl-bus", "rider", { icon: "bus", color: "#041a71", title: "Rider buses", big: bus.running ? `Hop on, ${t.rider.fare || "$2"}` : bus.holiday ? "Holiday" : "Parked",
+          viz: bus.holiday ? null : VIZ.day(hrs.map(toMin), now.getHours() * 60 + now.getMinutes()), label: bus.running ? `a ride, ${bus.short.replace(/^Running /, "")}` : bus.short.replace(/^Not running · /, "") }),
+        out && tile("gl-commute", "commuting", { icon: "road", color: "#6a5acd", title: "Out the door", big: out.commute_out.toLocaleString(), viz: VIZ.split(out.commute_out, out.residents_working),
+          label: `of us work out of town; ${out.commute_in.toLocaleString()} come in (Census, ${cm.year})` }),
+      ].filter(Boolean);
+    },
     // full width on Home (Brad, Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
     band: { lead: "tall", tiles: [["gas", "m"], ["trainTall", "tall", SHAPED.trainTall, "train"], ["incidents", "m"]], areas: '"st a b b" "st a c c"' }, // the bridge: the transportation tab's own chapters on its page
     row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
@@ -66,6 +102,46 @@ const CLUSTERS = [
       return [t ? `Next train: ${clock(t.time)} to ${t.to}.` : "Trains, buses, roads and gas."];
     } },
   { id: "schools", chapters: "schools",
+    // glance tiles with pictures (Brad, Dec. 23, 2026: "Continue on with glance tile work"): each district's next change
+    // (back in class, or the next day off), the year's progress, the school day's hours, the KCS Board's next meeting.
+    // A day without students: a weekend, or inside a holiday, break or workday on the district's own calendar.
+    glance: () => {
+      const now = NOW(), key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
+      const off = (K, d) => { const k = key(d); return d.getDay() === 0 || d.getDay() === 6 || k < K.first_day || k > K.last_day
+        || K.events.some((e) => ["holiday", "break", "workday"].includes(e.kind) && k >= e.date && k <= (e.end || e.date)); };
+      const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+      const short = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), wd = (d) => d.toLocaleDateString("en-US", { weekday: "long" });
+      const t0 = new Date(now); t0.setHours(12, 0, 0, 0);
+      const district = (k, icon) => {
+        const K = D(k); if (!K?.events || key(t0) > K.last_day) return null;
+        const color = K.color || "#13914a", name = K.id?.toUpperCase?.() || k.toUpperCase();
+        if (off(K, t0) && key(t0) >= K.first_day) { // out now: back when, and how much of the time off is gone
+          let a = t0; while (off(K, add(a, -1)) && key(add(a, -1)) >= K.first_day) a = add(a, -1);
+          let b = t0; while (off(K, b)) b = add(b, 1);
+          const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
+          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`, viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
+        }
+        let b = t0; while (!off(K, b) || [0, 6].includes(b.getDay())) b = add(b, 1); // the next weekday off
+        const ev = K.events.find((e) => key(b) >= e.date && key(b) <= (e.end || e.date)), left = Math.round((b - t0) / 864e5);
+        return tile(`gl-${k}`, k, { icon, color, title: `${name}: next day off`, big: md(b), viz: VIZ.ring(1 - Math.min(left, 30) / 30), label: `${wd(b)}: ${ev?.title || "no school"}` });
+      };
+      const kcs = D("kcs"), board = D("kcsboard");
+      const nextIn = (K) => { let b = add(t0, 1); while (off(K, b)) b = add(b, 1); return b; }; // the next day with students
+      let done = 0; if (kcs?.first_day) for (let d = new Date(`${kcs.first_day}T12:00`); d < t0; d = add(d, 1)) if (!off(kcs, d)) done++;
+      const total = kcs?.student_days, elem = kcs?.times?.find((x) => /elementary/i.test(x.school)), high = kcs?.times?.find((x) => /high/i.test(x.school));
+      const hm = (x) => { const [a, b] = x.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")}`; }, mins = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
+      const meet = board?.meetings?.find((m) => m.date >= key(t0));
+      return [
+        district("kcs", "school"), district("ccs", "school"), district("rss", "school"),
+        total && done <= total && tile("gl-schoolyear", "kcs", { icon: "events", color: "#13914a", title: "School year", big: Math.abs(done / total - 0.5) < 0.03 ? "Halfway there!" : `${Math.round((done / total) * 100)}% done`,
+          viz: VIZ.split(done, total), label: `KCS: ${done} of ${total} days` }),
+        elem && tile("gl-bell", "kcs", { icon: "school", color: "#13914a", title: "School bells", big: off(kcs, t0) ? "Silent" : `${hm(elem.start)}–${hm(elem.end)}`,
+          viz: VIZ.day([mins(elem.start), mins(elem.end)], now.getHours() * 60 + now.getMinutes()), label: off(kcs, t0) ? `ring again ${md(nextIn(kcs))} at ${hm(elem.start)} (KCS elementary)` : `KCS elementary${high ? `; high ${hm(high.start)}–${hm(high.end)}` : ""}` }),
+        meet && tile("gl-kcsboard", "kcsboard", { icon: "gavel", color: "#5c6bc0", title: "KCS Board", viz: VIZ.month(new Date(`${meet.date}T12:00`), now), big: short(new Date(`${meet.date}T12:00`)), label: `${meet.kind}, ${hm(meet.time)} PM` }),
+      ].filter(Boolean);
+    },
     // full width on Home (Brad, Dec. 23, 2026): the lead-in, the KCS calendar in a tall tile, Winter Break large
     band: { lead: "tall", tiles: [["winterbreak", "l"], ["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"]], areas: '"st a b b" "st a b b"' }, // the bridge: the schools tab's own chapters on its page
     duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
@@ -88,12 +164,12 @@ const CLUSTERS = [
       const leaf = w?.leaf_season && ymdNow >= w.leaf_season.start && ymdNow <= w.leaf_season.end ? w.leaf_season : null;
       const g = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
       return [
-        w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Missed a pickup?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
+        w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Trash left behind?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
         u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
         ["gl-water", "s", SHAPED.waterGlance, "water"],
-        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water restrictions", big: dr.city.level === 0 ? "None" : dr.city.name, label: `since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
-        cm && g("gl-council", "meetings", { icon: "gavel", color: "#5c6bc0", title: "City Council", big: day(new Date(cm.start), { weekday: "short", month: "short", day: "numeric" }), label: `Next meeting, ${clock(cm.start.slice(11, 16))}` }),
-        leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake to the curb, no bags" })
+        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water the lawn?", viz: VIZ.steps(Object.keys(dr.levels || {}).length || 5, dr.city.level), big: dr.city.level === 0 ? "Go for it" : dr.city.name, label: `${dr.city.level === 0 ? "no water restrictions " : ""}since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        cm && g("gl-council", "meetings", { icon: "gavel", color: "#5c6bc0", title: "City Council", hero: true, viz: VIZ.page(new Date(cm.start)), label: `Pull up a chair, ${clock(cm.start.slice(11, 16))}` }),
+        leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", viz: VIZ.split(NOW() - new Date(`${leaf.start}T00:00`), new Date(`${leaf.end}T23:59`) - new Date(`${leaf.start}T00:00`)), big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake 'em to the curb, no bags" })
           : g("gl-bulky", "waste", { icon: "trash", color: "#8a6d3b", title: "Bulky items", big: "Every 2 weeks", label: "At the curb" }),
       ].filter(Boolean);
     },
@@ -110,6 +186,37 @@ const CLUSTERS = [
     when: ({ hour, weekend }) => { const m = nextCouncil(); return Math.max(m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3, nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3); },
     lede: () => ["Trash, water and your bill, the Council, and who to call."] },
   { id: "food", chapters: "food", // the bridge: the food tab's own chapters on its page
+    // glance tiles with pictures (Brad, Dec. 23, 2026): the lead-in has what's open; these the health grades, and food
+    // help (CCM's pantry by its own status, closings honored; the pantries in Kannapolis; what CCM did last year)
+    glance: () => {
+      const now = NOW(), ins = D("inspections"), ccm = D("ccm"), food = D("food");
+      const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
+      const last = (ins?.places || []).filter((p) => p.inspections?.length).map((p) => ({ p, i: p.inspections[0] }));
+      const A = last.filter((x) => x.i.score >= 90).length, avg = last.length ? last.reduce((n, x) => n + x.i.score, 0) / last.length : 0;
+      const hist = Array.from({ length: 11 }, (_, k) => last.filter((x) => Math.floor(x.i.score) === 90 + k).length);
+      const top = last.filter((x) => x.i.score >= 97).length, newest = [...last].sort((a, b) => b.i.date.localeCompare(a.i.date))[0];
+      const ps = ccm?.crisis_center ? pantryStatus(ccm, now) : null, mins = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
+      const todayHours = ccm?.crisis_center?.hours.filter((r) => r.days.includes(now.getDay())).map((r) => [mins(r.open), mins(r.close)]) || [];
+      const fed = ccm?.stats?.find((x) => /people fed/.test(x.label)), pop = D("census")?.geographies?.Kannapolis?.population;
+      // after a closing, the first day with hours and no posted closing, by its date ("opens Mon, Jan 4")
+      const reopen = () => { for (let i = 1; i <= 30; i++) { const d = new Date(now); d.setDate(d.getDate() + i);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        if (ccm.crisis_center.hours.some((r) => r.days.includes(d.getDay())) && !(ccm.closings || []).some((c) => c.start <= k && k <= c.end))
+          return `opens ${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`; } return "see the window"; };
+      return [
+        last.length && tile("gl-grades", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Straight A's", big: `${A} of ${last.length}`, viz: VIZ.split(A, last.length),
+          label: "local kitchens got an A at their last inspection" }),
+        last.length && tile("gl-scores", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Class average", big: avg.toFixed(1), viz: VIZ.cols(hist),
+          label: `out of 100; ${Math.round((top / last.length) * 100)}% scored 97 or better` }),
+        newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect score!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
+          viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}${newest.i.score === 100 ? " aced it" : ""}, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.open ? "Open" : ps.closing ? "Closed" : "Closed now",
+          viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
+        food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
+        fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
+          viz: pop ? VIZ.bars([{ label: "Fed", value: Number(fed.value.replace(/[^0-9]/g, "")), text: fed.value, mine: true }, { label: "Town", value: pop, text: pop.toLocaleString() }]) : null, label: pop && Number(fed.value.replace(/[^0-9]/g, "")) > pop ? `people in a year: more than live in Kannapolis (${pop.toLocaleString()})` : `people fed in ${ccm.impact?.year || "a year"}` }),
+      ].filter(Boolean);
+    },
     // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
@@ -131,6 +238,36 @@ const CLUSTERS = [
     lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
       return [o.length ? `${o.length} open right now, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
   { id: "jobs", chapters: "jobs", // the bridge: the jobs tab's own chapters on its page
+    // glance tiles with pictures (Brad, Dec. 23, 2026: "Transit looks amazing! Continue on with glance tile work"); the
+    // lead-in has the total, so these: what's new, in which fields, where most, part-time, the jobless rate, KANDEX
+    glance: () => {
+      const now = NOW(), j = D("jobs"), u = D("unemployment"), st = D("stocks");
+      const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens: opens.replace(/^page:/, ""), color: "#3a8f6a", ...o }), opens];
+      const emps = (j?.employers || []).filter((e) => e.jobs?.length), all = emps.flatMap((e) => e.jobs);
+      const day0 = new Date(now); day0.setHours(12, 0, 0, 0);
+      const dayKey = (k) => { const d = new Date(day0); d.setDate(d.getDate() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+      const perDay = Array.from({ length: 14 }, (_, i) => all.filter((x) => x.first_seen === dayKey(13 - i)).length);
+      const week = perDay.slice(7).reduce((a, b) => a + b, 0);
+      const bySector = Object.entries(emps.reduce((m, e) => ((m[e.sector] = (m[e.sector] || 0) + e.jobs.length), m), {})).sort((a, b) => b[1] - a[1]);
+      const sectorName = (k) => j.sectors[k]?.label || k, top = [...emps].sort((a, b) => b.jobs.length - a.jobs.length);
+      const pt = all.filter((x) => x.part_time).length, eve = all.filter((x) => x.evening).length;
+      const kan = u?.areas?.find((a) => a.id === "kannapolis"), last = (n) => u?.areas?.find((a) => a.name === n)?.rates.at(-1)?.rate;
+      const monthName = (m) => new Date(`${m}-15T12:00`).toLocaleDateString("en-US", { month: "short" });
+      const pct = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}%`;
+      return [
+        all.length && tile("gl-jobsnew", "page:jobs", { icon: "briefcase", title: "Fresh jobs", big: `${week} new`, viz: VIZ.cols(perDay), label: `this week, about ${Math.round(week / 7)} a day` }),
+        bySector.length && tile("gl-jobsfield", "page:jobs", { icon: "briefcase", title: "By field", big: `${bySector[0][1].toLocaleString()} in ${sectorName(bySector[0][0]).toLowerCase()}`,
+          viz: VIZ.bars(bySector.slice(0, 3).map(([k, n], i) => ({ label: sectorName(k), value: n, text: n.toLocaleString(), mine: i === 0 })), { stack: true }) }),
+        top.length && tile("gl-jobsmost", `job-${top[0].slug}`, { icon: "briefcase", title: "Hiring the most", big: top[0].jobs.length.toLocaleString(), label: `jobs open at ${top[0].name}`,
+          viz: VIZ.split(top[0].jobs.length, all.length) }),
+        all.length && tile("gl-jobspt", "page:jobs", { icon: "briefcase", title: "Part-time", big: `${pt.toLocaleString()} gigs`, viz: VIZ.split(pt, all.length),
+          label: `of ${all.length.toLocaleString()}; ${eve.toLocaleString()} on evenings` }),
+        kan?.rates?.length > 1 && tile("gl-unemp", "unemployment", { icon: "chart", color: "#3f7cc4", title: "Jobless rate", big: `${kan.rates.at(-1).rate}%`, tone: kan.rates.at(-1).rate < last("United States") ? "ok" : null,
+          viz: VIZ.spark(kan.rates.slice(-24).map((r) => r.rate)), label: `${kan.rates.at(-1).rate < last("United States") ? "beats the U.S." : "vs. the U.S."} (${last("United States")}%); NC ${last("North Carolina")}%, ${monthName(kan.rates.at(-1).month)}` }),
+        st?.index?.length > 1 && tile("gl-kandex", "stocks", { icon: "growth", color: "#2e8b57", title: "KANDEX", big: `$${Math.round((st.index.at(-1) / st.baseline) * 1000).toLocaleString()}`,
+          viz: VIZ.spark(st.index), label: "$1,000 that rode KANDEX since Jan. 2" }),
+      ].filter(Boolean);
+    },
     duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
     big: () => { const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length); return { n: e.reduce((n, x) => n + x.jobs.length, 0).toLocaleString(), label: `openings at the ${e.length} employers we follow` }; },
     home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
@@ -148,7 +285,36 @@ const CLUSTERS = [
     // could mention the various sections within news"); the Missing tile beside it asks "Have you seen them?" itself
     lede: () => (newsSections().length ? [] : ["Today's front page, arranged automatically from local newsrooms."]),
     list: () => newsSections() },
-  { id: "fun", // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
+  { id: "fun",
+    // glance tiles, the fun ones (Brad, Dec. 23, 2026: "think fun"; "more fun now. the target audience is always every day
+    // citizens"): movie night at the Gem, the hometown album countdown, a Hall of Famer's birthday, the newest K-Town Connection, KTV,
+    // pickleball. Each from its widget's own data.
+    glance: () => {
+      const now = NOW(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+      const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
+      const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), wd = (d) => d.toLocaleDateString("en-US", { weekday: "long" });
+      const sleeps = (n) => `${n} sleep${n === 1 ? "" : "s"}`;
+      const gem = D("gem"), M = D("marlowe"), N = D("ncmhof"), ktv = D("ktv"), pb = D("pickleball");
+      let film = null; try { film = gem ? gemLineup(gem).now : null; } catch { /* the window has it */ }
+      const adult = gem?.prices?.find((p) => /adult/i.test(p.who))?.price, kid = gem?.prices?.find((p) => /kid/i.test(p.who))?.price;
+      const al = M?.album?.date ? albumState(M.album, now) : null;
+      let bd = null; try { bd = N?.inductees ? birthdays(N, now)[0] : null; } catch { /* the window has it */ }
+      const kt = D("ktown")?.episodes?.[0], eps = (D("ktown")?.episodes || []).slice(0, 8).reverse(); // the last eight, oldest first: views of each
+      return [
+        film && tile("gl-gem", "gem", { icon: "film", color: "#b83b5e", title: "Movie night", viz: adult ? VIZ.ticket(adult) : null, big: film.title,
+          label: [adult && `${adult} a ticket`, kid && `${kid} kids`].filter(Boolean).join(", ") + " at the Gem" }),
+        al && !al.out && tile("gl-album", "marlowe", { hero: true, inside: String(al.days), icon: "guitar", color: "#b5651d", title: "Kameron's new album",
+          viz: VIZ.ring(1 - Math.min(al.days, 60) / 60), label: `${al.days === 1 ? "sleep" : "sleeps"} till ${wd(new Date(`${M.album.date}T12:00`))}, ${md(new Date(`${M.album.date}T12:00`))}` }),
+        bd && bd.days <= 31 && tile("gl-bday", "ncmhof", { icon: "cake", color: "#a0522d", title: bd.days === 0 ? "Happy birthday!" : "Birthday in the Hall", viz: VIZ.life(+bd.born.slice(0, 4), bd.died ? +String(bd.died).slice(0, 4) : null, 1900, now.getFullYear()), big: bd.name,
+          label: `${bd.days === 0 ? "today" : bd.days === 1 ? "tomorrow" : `${wd(bd.on)}, ${md(bd.on)}`}${bd.died ? `, would be ${bd.years}` : `, turns ${bd.years}`}` }),
+        kt && tile("gl-ktown", "ktown", { icon: "mic", color: "#7b2cbf", title: "Press play", big: `Episode ${kt.ep}`, viz: VIZ.cols(eps.map((e) => e.video?.views || 0)),
+          label: `${kt.title.split(" | ")[0]}${kt.video?.views ? `: ${kt.video.views.toLocaleString()} views` : ""}` }),
+        ktv?.channels?.length && tile("gl-ktv", "ktv", { icon: "tv", color: "#1b2f9e", title: "Grab the remote", viz: VIZ.keys(ktv.channels.length), big: `${ktv.channels.length} channels`,
+          label: "of hometown TV: Earnhardt, K-Town, Swap 'N Shop…" }),
+        pb && tile("gl-pickle", "pickleball", { icon: "paddle", color: pb.color || "#2e7d5b", title: "Pickleball", viz: VIZ.dots(+pb.courts || 10, "court"), big: `${pb.courts || 10} courts`, label: "indoors, so rain can't stop you" }),
+      ].filter(Boolean);
+    },
+     // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
     // Entertainment cluster"): its chapters on its page as the tab has them; Hometown folded back in
     band: { lead: "tall", tiles: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall
     duo: [["funTall", "tall", SHAPED.funTall, "page:fun"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Entertainment", slug: "entertainment", color: "#2e7dd1",
@@ -181,6 +347,18 @@ function pageTiles(c, defs) {
 /** The clusters in order for now: the two always-there ones in their places, the rest by how much they matter. */
 /** The newspaper's sections today, in its order: its own section headings, from a copy drawn out of sight. */
 let newsSecs = null;
+/** What's inside a cluster's page: its tab's chapters as they are today (pulse.js STORIES, via os.js), those with a
+ *  widget the site has, a leading chapter first (Brad, Dec. 23, 2026: "the news lead-in shows what's inside; I think that
+ *  is an effective strategy for lead-ins"). */
+function inside(c) {
+  try {
+    const now = NOW(), day = now.toLocaleDateString("en-CA"), have = new Set(windowList().map((w) => w.id));
+    const leads = (ch) => ch.leads === true || (ch.leads?.from && day >= ch.leads.from && day <= ch.leads.to);
+    const chs = storyToday(c.page, now).filter((ch) => ch.ids?.some((id) => have.has(id)) && !/^About This Site$/.test(ch.name));
+    return [...new Set([...chs.filter(leads), ...chs.filter((ch) => !leads(ch))].map((ch) => ch.name))];
+  } catch { return []; }
+}
+
 function newsSections() {
   if (newsSecs) return newsSecs;
   try {
@@ -208,14 +386,15 @@ function ordered() {
 // lead-ins. I want them all to be consistent, ultimately leading people to the larger pages"): its name, one big fact, a
 // sentence, "See all →". No pictures.
 function leadIn(c, size) {
-  const lines = c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
+  const list = c.list ? c.list() : c.page ? inside(c) : [];
+  const lines = list.length ? [] : c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
   const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, String(big.n)), big.unit ? h("span", { class: "cl-big-unit" }, big.unit) : null, h("span", { class: "cl-big-label" }, big.label)) : null;
   const picEl = pics?.length ? h("div", { class: `cl-pics n${Math.min(pics.length, 4)}` }, pics.slice(0, 4).map((p) => h("img", { src: /^(https?:|\/)/.test(p.src) ? p.src : `/${p.src}`, alt: p.alt || "", loading: "lazy" }))) : null;
   const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Brad, Dec. 23, 2026)
   const body = size === "s"
       ? h("div", { class: "tile-body cl-story" }, kicker, picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
       : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
-        c.list?.()?.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list" }, c.list().map((t) => h("li", {}, t)))] : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
+        list.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list" }, list.map((t) => h("li", {}, t)))] : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
   // opens "cluster-<id>": no window by that name (the tap goes to the page), but its showings count as the lead-in's
   const el = buildTile({ id: `story-${c.id}`, opens: `cluster-${c.id}`, label: c.name, build: () => body }, size);
   if (!el) return null;
@@ -293,6 +472,37 @@ function nowLists() {
 
 // Today: Right now is its lead-in, Coming up joins it (Brad, Dec. 23, 2026: "It seems Right Now tile and Today cluster are
 // related").
+/** Today's sky, three glance tiles (Brad, Dec. 23, 2026: "do all three and let me see"): the sun's day as an arc, the
+ *  moon as it looks tonight, the space station's next pass across the sky. Sun times are worked out here (sundial.js,
+ *  for the real sundial's spot downtown); the moon and the passes are the Sky widget's (sky.json, read each day). */
+function skyTiles() {
+  const now = NOW(), sky = D("sky"), S = D("sundial"), out = [];
+  const t = (d) => d.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  const hm = (x) => { const [a, b] = x.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")} ${a < 12 ? "AM" : "PM"}`; };
+  if (S?.lat) {
+    const lat = +S.lat, lon = +S.lon, day = sunDay(now, lat, lon);
+    if (day.rise && day.set) {
+      const len = day.set - day.rise, pts = Array.from({ length: 25 }, (_, i) => [i / 24, sunAt(new Date(+day.rise + (len * i) / 24), lat, lon).alt]);
+      const after = now > day.set, tomorrow = after ? sunDay(new Date(+now + 864e5), lat, lon) : null;
+      const light = `${Math.floor(len / 36e5)} hr ${Math.round((len % 36e5) / 6e4)} min of daylight`;
+      out.push(["gl-sun", "sundial", { icon: "sundial", color: "#e0a020", title: after ? "Sunrise" : now < day.rise ? "Sunrise" : "Sunset",
+        big: t(after ? tomorrow.rise : now < day.rise ? day.rise : day.set), viz: VIZ.sun(pts, (now - day.rise) / len, sunAt(now, lat, lon).alt),
+        label: after ? "tomorrow morning" : now < day.rise ? light : `${sky?.date === now.toLocaleDateString("en-CA") && sky.dark ? `dark by ${hm(sky.dark)}; ` : ""}${light}` }]);
+    }
+  }
+  if (sky?.moon && sky.date === now.toLocaleDateString("en-CA"))
+    out.push(["gl-moon", "sky", { icon: "moon", color: "#8a9bd6", title: "Tonight's moon", big: sky.moon.phase, viz: VIZ.moon(sky.moon.phase, sky.moon.lit),
+      label: `${sky.moon.lit} lit${sky.moon.rise ? `, rises ${hm(sky.moon.rise)}` : ""}` }]);
+  const pass = (sky?.passes || []).find((p) => new Date(p.start) > now);
+  if (pass?.track?.length > 1) {
+    const at = new Date(pass.start);
+    out.push(["gl-iss", "sky", { icon: "ufo", color: "#4f8fd6", title: "Wave at the space station", viz: VIZ.dome(pass.track),
+      big: `${at.toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" })} ${t(at)}`,
+      label: `${pass.minutes} min overhead, from the ${pass.from}` }]);
+  }
+  return out;
+}
+
 function todaySection(c, defs) {
   const { now, cd } = nowLists();
   // built like every other lead-in (Brad, Dec. 23, 2026: "the today tile, should look like other lead-in tiles"): the cluster's
@@ -307,10 +517,11 @@ function todaySection(c, defs) {
     h("div", { class: "tile-body" }, h("div", { class: "now-tile-head" }, h("span", { class: "now-tile-dot", "aria-hidden": "true" }), h("h2", {}, "Coming up")), cd)) : null;
   const w = tileFor(["weather", "s"], defs), ev = tileFor(["eventsTall", "tall", SHAPED.eventsTall, "events"], defs);
   if (w) w.style.setProperty("--a", "a"); if (ev) ev.style.setProperty("--a", "b");
-  const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-today-grid" }, lead, w, coming, ev);
+  const sky = skyTiles().map(([id, opens, o], i) => { const el = tileFor([id, "s", () => SHAPED.glance({ opens, ...o }), opens], defs); if (el) el.style.setProperty("--a", "def"[i]); return el; }).filter(Boolean);
+  const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-today-grid${sky.length === 3 ? " cl-today-sky" : ""}` }, lead, w, coming, ev, sky.length === 3 ? sky : null);
   // mixed sizes (Brad, Dec. 23, 2026: "change up the today tile sizes"), two rows like every other full cluster (".. the today
   // cluster seems twice as tall as other clusters"): Today large, the weather and Coming up small, the events tall
-  grid.style.setProperty("--areas", '"st st a b" "st st c b"');
+  grid.style.setProperty("--areas", sky.length === 3 ? '"st st a b" "st st c b" "d e f b"' : '"st st a b" "st st c b"');
   return h("section", { class: "cl cl-today", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
 }
 
@@ -455,6 +666,7 @@ function draw() {
   }
   const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : c.band ? bandSection(c) : section(c, false)));
   root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
+  watchViz(root); // the glance pictures come in as they scroll into view
 }
 
 // ---- cluster pages ----

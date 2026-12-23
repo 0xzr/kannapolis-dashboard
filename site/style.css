@@ -6420,3 +6420,179 @@ html.clusters body.cl-on-tab #stories { display: none !important; }
   /* Local Headlines' newsroom buttons: 32px tall */
   .al-outlet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; }
 }
+/* Glance pictures (Brad, Dec. 23, 2026: "beautiful and possibly gauges and graphs"): each in the tile's color (--gc) */
+.gl-viz { display: block; margin-top: 8px; color: var(--gc, var(--cl)); }
+.gl-spark { position: relative; height: 30px; }
+.gl-spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gl-spark .gl-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gl-spark .gl-area { fill: color-mix(in srgb, currentColor 18%, transparent); }
+.gl-spark .gl-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--surface, #1c1c1e); }
+.gl-ringrow { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.gl-ringrow .gl-big { margin-top: 0 !important; }
+.gl-ring { margin: 0; width: 46px; height: 46px; flex: none; }
+.gl-ring svg { width: 100%; height: 100%; display: block; }
+.gl-ring .gl-track { fill: none; stroke: color-mix(in srgb, currentColor 22%, transparent); stroke-width: 5; }
+.gl-ring .gl-fill { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.gl-bars { display: grid; gap: 4px; }
+.gl-bar { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.gl-bar-t { height: 7px; border-radius: 4px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.gl-bar-t i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--gc) 45%, transparent); }
+.gl-bar.mine { color: var(--text); font-weight: 650; }
+.gl-bar.mine .gl-bar-t i { background: var(--gc); }
+.gl-bar-v { font-variant-numeric: tabular-nums; }
+.gl-steps { display: flex; gap: 4px; }
+.gl-steps i { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--gc) 16%, transparent); }
+.gl-steps i.on { background: var(--gc); }
+.gl-day { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--gc) 14%, transparent); margin-bottom: 14px; }
+.gl-day-on { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: color-mix(in srgb, var(--gc) 75%, #fff 10%); }
+.gl-day-now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); }
+.gl-day-ticks { position: absolute; left: 0; right: 0; top: 13px; font-size: 10px; color: var(--text-muted); }
+.gl-day-ticks span { position: absolute; transform: translateX(-50%); }
+.gl-day-ticks span:nth-child(1) { left: 25%; } .gl-day-ticks span:nth-child(2) { left: 50%; } .gl-day-ticks span:nth-child(3) { left: 75%; }
+.gl-split { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--gc) 18%, transparent); overflow: hidden; }
+.gl-split i { display: block; height: 100%; background: var(--gc); border-radius: 5px 0 0 5px; }
+.gl-ok { color: #3aa76d; } .gl-warn { color: #e0a020; } .gl-bad { color: #e5534b; }
+/* the dark colors (Rider's navy) are too dark for a picture on the dark page */
+html[data-theme="dark"] .gl, html:not([data-theme]) .gl { --gc-lift: 1; }
+.gl[style*="#041a71"] { --gc: #4a6fd8 !important; }
+.gl[style*="#1d4e89"] { --gc: #4f8fd6 !important; }
+@media (max-width: 400px) { /* narrow phones: each bar's label and price over it, the bar the tile's full width */
+  .gl-bar { grid-template-columns: 1fr auto; row-gap: 2px; font-size: 11.5px; }
+  .gl-bar-t { grid-column: 1 / -1; grid-row: 2; }
+  .gl-bars { gap: 5px; }
+}
+.gl-cols { display: flex; align-items: flex-end; gap: 2px; height: 30px; }
+.gl-cols i { flex: 1; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--gc) 40%, transparent); }
+.gl-cols i.now { background: var(--gc); }
+.gl-bars-stack .gl-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; font-size: 11.5px; }
+.gl-bars-stack .gl-bar-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-bars-stack .gl-bar-t { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+@media (max-width: 720px) { .gl-bars-stack .gl-bar:nth-child(n+3) { display: none; } } /* phones: the top two */
+@media (max-width: 400px) { .gl-ring { width: 36px; height: 36px; } .gl-ringrow { gap: 8px; } .gl-ringrow .gl-big { white-space: nowrap; } } /* ring tiles on narrow phones: the date on one line */
+.cl-list li { white-space: normal; overflow: visible; text-overflow: clip; } /* a long chapter name wraps (Work in the Schools), never "…" */
+@media (max-width: 720px) { .gl-bars:not(.gl-bars-stack) .gl-bar:nth-child(n+3) { display: none; } } /* phones: here and NC */
+@media (max-width: 400px) { .gl-ringrow .gl-big { font-size: 18px; } }
+@media (max-width: 360px) { /* the narrowest phones (SE first gen.): the ring over its number; "Cheaper here" without its small print */
+  .gl-ringrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .gl-has-bars .gl-label { display: none; }
+}
+/* More glance pictures (Brad, Dec. 23, 2026: "be sure add fun graphs and other visualizations when possible") */
+.gl-month { display: flex; align-items: flex-start; gap: 8px; }
+.gl-month-name { font-size: 10px; font-weight: 750; letter-spacing: .06em; color: var(--gc); padding-top: 1px; }
+.gl-month-grid { display: grid; grid-template-columns: repeat(7, 7px); gap: 3px; }
+.gl-month-grid i { width: 7px; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--gc) 18%, transparent); }
+.gl-month-grid i.pad { background: none; }
+.gl-month-grid i.on { background: var(--gc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gc) 40%, transparent); }
+.gl-month-grid i.today { background: none; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.gl-lights { display: inline-flex; gap: 6px; padding: 5px 7px; border-radius: 999px; background: #111; align-self: flex-start; width: max-content; }
+.gl-lights i { width: 12px; height: 12px; border-radius: 50%; opacity: .22; }
+.gl-lights .l-bad { background: #e5534b; } .gl-lights .l-warn { background: #e0a020; } .gl-lights .l-ok { background: #3aa76d; }
+.gl-lights i.on { opacity: 1; box-shadow: 0 0 8px currentColor; }
+.gl-lights .l-ok.on { color: #3aa76d; } .gl-lights .l-warn.on { color: #e0a020; } .gl-lights .l-bad.on { color: #e5534b; }
+.gl-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.gl-dots-dot i { width: 9px; height: 9px; border-radius: 50%; background: var(--gc); opacity: .85; }
+.gl-dots-court i { width: 16px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--gc) 70%, transparent);
+  background-image: linear-gradient(90deg, transparent calc(50% - .5px), rgba(255,255,255,.8) calc(50% - .5px), rgba(255,255,255,.8) calc(50% + .5px), transparent calc(50% + .5px)); }
+.gl-ticket { display: inline-flex; align-items: center; gap: 10px; width: max-content; padding: 4px 12px; border-radius: 5px; background: var(--gc); color: #fff;
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.gl-ticket span { font-size: 9.5px; font-weight: 750; letter-spacing: .1em; border-right: 1.5px dashed rgba(255,255,255,.6); padding-right: 10px; }
+.gl-ticket b { font-size: 14px; }
+.gl-life { position: relative; padding-bottom: 14px; }
+.gl-life-track { display: block; position: relative; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--gc) 16%, transparent); }
+.gl-life-track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--gc); }
+.gl-life-track i.living { border-radius: 3px 0 0 3px; }
+.gl-life-yrs span { position: absolute; top: 9px; font-size: 10px; color: var(--text-muted); transform: translateX(-50%); }
+.gl-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.gl-keys i { width: 14px; height: 10px; border-radius: 3px 3px 4px 4px; background: linear-gradient(180deg, #4a4946, #1d1c1b); box-shadow: 0 2px 0 #050505; }
+.gl-keys i.on { background: linear-gradient(180deg, color-mix(in srgb, var(--gc) 70%, #fff 20%), var(--gc)); }
+@media (max-width: 400px) { /* narrow phones: a long fact or line keeps to two lines, ending "…" (a film title, an episode) */
+  .gl-big, .gl-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .gl-phone { display: block; }
+  .gl-bar-l { min-width: 0; }
+}
+@media (max-width: 400px) { .gl-ticket { gap: 6px; padding: 3px 9px; } .gl-ticket span { font-size: 8.5px; padding-right: 6px; letter-spacing: .06em; } .gl-ticket b { font-size: 13px; } }
+.gl-month { flex-direction: column; gap: 3px; }
+.gl-month-grid { grid-template-columns: repeat(7, 10px); gap: 2px 3px; }
+.gl-month-grid b { font-size: 7.5px; font-weight: 700; line-height: 1; text-align: center; color: var(--text-muted); }
+.gl-month-grid i { width: 10px; height: 8px; }
+.gl-month-name { display: none; } /* the big date above it already names the month */
+@media (min-width: 721px) { /* desktop: the little calendar beside the date and its words */
+  .gl.gl-has-month { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 10px; }
+  .gl.gl-has-month > .tile-head { grid-column: 1 / -1; }
+  .gl.gl-has-month > .gl-big { grid-column: 1; grid-row: 2; margin-top: 14px !important; }
+  .gl.gl-has-month > .gl-month { grid-column: 2; grid-row: 2 / 4; margin-top: 14px; }
+  .gl.gl-has-month > .gl-label { grid-column: 1; grid-row: 3; align-self: start; }
+}
+/* ---- Glance, round three (Brad, Dec. 23, 2026: "do all three and let me see") ---- */
+/* Hero tiles: the picture first. A sparkline across the tile's whole width at its foot, the number big above it */
+.gl-hero { position: static; }
+.gl-hero.gl-has-spark .gl-big { font-size: 34px; letter-spacing: -.02em; }
+.gl-hero .gl-spark { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; margin: 0; z-index: 0; pointer-events: none; }
+.gl-hero .gl-spark .gl-area { fill: color-mix(in srgb, currentColor 30%, transparent); }
+.gl-hero .gl-spark .gl-line { stroke-width: 2.5; }
+.gl-hero .gl-spark .gl-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.gl-hero.gl-has-spark .gl-label { position: relative; z-index: 1; }
+/* a big ring with the number in its middle */
+.gl-ringhero { position: relative; width: 92px; height: 92px; margin-top: auto; align-self: flex-start; }
+.gl-ringhero .gl-ring { width: 92px; height: 92px; margin: 0; }
+.gl-ringhero .gl-ring .gl-track, .gl-ringhero .gl-ring .gl-fill { stroke-width: 4; }
+.gl-in-ring { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gl-hero.gl-has-ring .gl-label { margin-top: 6px; }
+/* a tear-off calendar page */
+.gl-page { display: inline-flex; flex-direction: column; align-items: center; width: 74px; margin-top: auto; border-radius: 8px; overflow: hidden; background: #f6f3ea; color: #1b1b1b; box-shadow: 0 3px 0 #cfc8b6, 0 6px 14px rgba(0,0,0,.35); }
+.gl-page-mon { align-self: stretch; text-align: center; background: #d8432f; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .12em; padding: 3px 0 2px; }
+.gl-page-day { font-size: 34px; line-height: 1; font-weight: 800; padding-top: 4px; }
+.gl-page-wd { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #6b6458; padding-bottom: 5px; }
+.gl.gl-has-page .gl-label { margin-top: 10px; }
+/* the sky */
+.gl-moon { margin: 0; width: 52px; height: 52px; flex: none; }
+.gl-moon svg { display: block; filter: drop-shadow(0 0 8px rgba(255, 244, 200, .35)); }
+.gl-dome { margin: 0; width: 56px; height: 56px; flex: none; }
+.gl-dome svg { width: 100%; height: 100%; display: block; }
+.gl-dome-sky { fill: #0c1633; stroke: color-mix(in srgb, var(--gc) 60%, transparent); stroke-width: .8; }
+.gl-dome-ring { fill: none; stroke: rgba(255,255,255,.12); stroke-width: .5; }
+.gl-dome-n { font-size: 4px; fill: rgba(255,255,255,.55); text-anchor: middle; font-weight: 700; }
+.gl-dome-path { fill: none; stroke: #9cc7ff; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 2 1.5; }
+.gl-dome-iss { fill: #fff; }
+.gl-sun { margin: 0; width: 64px; height: 34px; flex: none; }
+.gl-sun svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gl-sun-ground { stroke: rgba(255,255,255,.25); stroke-width: .8; }
+.gl-sun-arc { fill: none; stroke: color-mix(in srgb, var(--gc) 70%, transparent); stroke-width: 1.4; stroke-dasharray: 2 2; }
+.gl-sun-dot { fill: var(--gc); filter: drop-shadow(0 0 3px var(--gc)); }
+.gl-sun-dot.down { fill: #6b5a2a; filter: none; }
+/* Today with its sky row: three rows on a desktop */
+@media (min-width: 1001px) { .cl-today-grid.cl-today-sky { grid-template-rows: 196px 196px 196px; } }
+
+/* Motion: each picture comes in once (html.gl-anim is set only where it can run; transform and opacity only) */
+@keyframes gl-fade { from { opacity: 0; } }
+@keyframes gl-grow-x { from { transform: scaleX(0); } }
+@keyframes gl-grow-y { from { transform: scaleY(0); } }
+@keyframes gl-turn { from { transform: rotate(-140deg) scale(.7); opacity: 0; } }
+@keyframes gl-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } }
+@keyframes gl-blink { 0%, 30%, 60% { opacity: .22; } 15%, 45%, 100% { opacity: 1; } }
+@keyframes gl-drop { from { transform: translateY(-14px) rotate(-6deg); opacity: 0; } }
+@keyframes gl-rise { from { transform: translateY(10px); opacity: 0; } }
+html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
+.gl-go { animation: gl-fade .3s ease-out both; }
+.gl-go.gl-spark svg { transform-origin: left center; animation: gl-grow-x .9s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go.gl-spark .gl-dot { animation: gl-pop .35s .85s both; }
+.gl-go.gl-ring svg { animation: gl-turn .8s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go .gl-bar-t i, .gl-go.gl-split i, .gl-go .gl-day-on, .gl-go.gl-steps i.on { transform-origin: left center; animation: gl-grow-x .8s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go.gl-cols i { transform-origin: bottom center; animation: gl-grow-y .7s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go.gl-cols i:nth-child(odd) { animation-delay: .06s; } .gl-go.gl-cols i:nth-child(3n) { animation-delay: .12s; }
+.gl-go.gl-lights i.on { animation: gl-blink .9s .2s both; }
+.gl-go.gl-dots i { animation: gl-pop .4s both; }
+.gl-go.gl-dots i:nth-child(2n) { animation-delay: .08s; } .gl-go.gl-dots i:nth-child(3n) { animation-delay: .16s; } .gl-go.gl-dots i:nth-child(5n) { animation-delay: .24s; }
+.gl-go.gl-keys i { animation: gl-rise .35s both; } .gl-go.gl-keys i:nth-child(even) { animation-delay: .06s; } .gl-go.gl-keys i.on { animation: gl-pop .45s .3s both; }
+.gl-go.gl-month i.on, .gl-go.gl-life i { animation: gl-pop .5s .25s both; }
+.gl-go.gl-life i { animation-name: gl-grow-x; transform-origin: left center; }
+.gl-go.gl-ticket { animation: gl-drop .55s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go.gl-page { animation: gl-drop .6s cubic-bezier(.2,.7,.2,1) both; }
+.gl-go.gl-moon, .gl-go.gl-dome, .gl-go.gl-sun { animation: gl-rise .7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { html.gl-anim .gl-viz.gl-wait { opacity: 1; } .gl-go, .gl-go * { animation: none !important; } }
+@media (max-width: 400px) { .gl-has-dome .gl-ringrow .gl-big, .gl-has-sun .gl-ringrow .gl-big, .gl-has-moon .gl-ringrow .gl-big { white-space: normal; } }
+.gl-hero .gl-spark { height: 36%; right: 9px; }
+.gl-in-ring { white-space: nowrap; }
+@media (max-width: 720px) { .gl-has-bars:has(.gl-bar:nth-child(3)) .gl-label { display: none; } }
+.gl-has-bars .gl-big { margin-top: 4px !important; } .gl-has-bars .gl-viz { margin-top: 6px; } .gl-has-bars .gl-bars { gap: 3px; } .gl-has-bars .gl-label { margin-top: 4px; }

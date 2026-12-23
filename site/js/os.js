@@ -431,7 +431,7 @@ function trim(c, items, day) {
 /** A tab's chapters as they are today: a chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or
  *  widget list for those dates; its `weekday` ({ 3: { ...changes } }) does the same on that day of the week (Home's
  *  Marketing Monday, Work Wednesday, and the weekend's Sights & Sounds, Eat & Drink, Shop Local). */
-function storyToday(tab, now = new Date()) {
+export function storyToday(tab, now = new Date()) { // exported for Clusters' lead-ins (what's inside each page)
   const day = now.toLocaleDateString("en-CA");
   return STORIES[tab].map((c) => {
     const on = c.during && day >= c.during.from && day <= c.during.to, wd = c.weekday?.[now.getDay()];
