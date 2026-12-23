@@ -17,6 +17,7 @@ import socket
 import socketserver
 import sys
 import traceback
+import urllib.parse
 
 import build_site
 from common import DIST, MANUAL, OUT, SITE, log
@@ -100,7 +101,19 @@ def lan_ip() -> str:
         return "127.0.0.1"
 
 
+PROTOTYPE = SITE.parent / "prototype"  # design prototypes, served here only (never built into dist/, never deployed)
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        """/prototype/… comes from the repo's prototype/ folder (Brad, Dec. 22, 2026: a separate Home prototype);
+        everything else from dist/."""
+        p = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
+        if p == "/prototype" or p.startswith("/prototype/"):
+            target = (PROTOTYPE / p[len("/prototype"):].lstrip("/")).resolve()
+            return str(target) if target == PROTOTYPE.resolve() or PROTOTYPE.resolve() in target.parents else str(PROTOTYPE / "__none__")
+        return super().translate_path(path)
+
     def send_json(self, code: int, obj) -> None:
         body = json.dumps(obj).encode()
         self.send_response(code)

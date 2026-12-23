@@ -148,6 +148,9 @@ function countOpen(id) {
 
 /** Register home tiles in order. build() returns the tile's inner content. */
 export function defineTiles(defs) { tileDefs = defs; }
+/** For layout prototypes (prototype/bento2, local only): every widget's tile definition, and one tile built at a size. */
+export const tileDefList = () => (typeof tileDefs === "function" ? tileDefs() : tileDefs || []).filter(Boolean);
+export const buildTile = (t, size) => makeTile(t, size);
 
 // ---------- home screen ----------
 export function renderHome() {

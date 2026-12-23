@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Kannapolis Talk · Home prototype: Bento grid</title>
+<link rel="stylesheet" href="/prototype/floor.css" />
+</head>
+<body>
+<header class="top">
+  <img src="/icons/icon-192.png" alt="" onerror="this.remove()" />
+  <h1>Kannapolis Talk<small>Home · bento grid prototype</small></h1>
+  <span class="proto">Prototype, local only · tiles open the real widgets</span>
+</header>
+<div class="floor-wrap"><div class="floor" id="floor"></div></div>
+<footer id="foot"></footer>
+<script>
+// A bento grid (Apple-style feature pages): rounded cards on a 12-column grid (8 on tablets, 4 on phones), the top story
+// and the Council 4x4, wide content 4x2, tall content 2x4, glances 1x1, packed densely in priority order.
+window.PATTERN = {
+  name: "bento grid", layout: "bento",
+  foot: (cell, cols) => `A bento grid: ${cols} columns of ${cell}px; glances one cell, wide and tall cards eight, the biggest sixteen.`,
+};
+</script>
+<script src="/prototype/floor.js"></script>
+</body>
+</html>

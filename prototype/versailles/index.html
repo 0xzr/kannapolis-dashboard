@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Kannapolis Talk · Home prototype: Cyprus</title>
+<link rel="stylesheet" href="/prototype/floor.css" />
+</head>
+<body>
+<header class="top">
+  <img src="/icons/icon-192.png" alt="" onerror="this.remove()" />
+  <h1>Kannapolis Talk<small>Home · Cyprus prototype</small></h1>
+  <span class="proto">Prototype, local only · tiles open the real widgets</span>
+</header>
+<div class="floor-wrap"><div class="floor" id="floor"></div></div>
+<footer id="foot"></footer>
+<script>
+// Daltile's Cyprus (Brad's picture, Dec. 22, 2026; its pattern guide gives 16"x24", 16"x16", 8"x16" and 8"x8"), measured on a grid: one 6x6 repeat of twelve
+// tiles (four 2x2, a 2x3, a 3x2, a 1x2, a 2x1 and four 1x1 dots), repeating every 6 across and down. 12 (desktop) or 6
+// (phone) wide, starting a row down: the edges cut one tile per repeat.
+window.PATTERN = {
+  name: "Cyprus",
+  trim: true, // the floor ends just past the last widget (the bottom edge cuts tiles there)
+  vectors: [[6, 0], [0, 6]],
+  pieces: [[0, 0, 2, 2], [5, 0, 1, 1], [2, 1, 2, 2], [4, 1, 2, 3], [0, 2, 1, 2], [1, 2, 1, 1],
+           [1, 3, 2, 2], [3, 3, 1, 1], [3, 4, 2, 1], [5, 4, 2, 2], [1, 5, 1, 1], [2, 5, 3, 2]],
+  deskW: 12, phoneW: 6, base: 0, step: 6, y0: 1,
+  foot: (u, W) => `Laid like Daltile's Cyprus: 16"×16" tiles (here ${2 * u}px), 16"×24", 8"×16" and 8"×8" (${u}px), ${W} units wide.`,
+};
+</script>
+<script src="/prototype/floor.js"></script>
+</body>
+</html>

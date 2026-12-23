@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Kannapolis Talk · Home prototype: Bento grid 2</title></head>
+<body style="background:#121212;color:#c3c2b7;font-family:system-ui,sans-serif">
+<p id="msg" style="padding:24px">Loading the real dashboard…</p>
+<script>
+// Bento grid 2 (Brad, Dec. 22, 2026: "more better", real content, shops with items, maximum usefulness): the real dashboard
+// page and app from the local build, with Home's real tiles laid out by bento2.js as one bento grid. The app's loader is
+// the build's own, changed only to start bento2.js after main.js.
+(async () => {
+  try {
+    let html = await (await fetch("/", { cache: "no-store" })).text();
+    const app = (html.match(/<script defer src="(\/assets\/app-[a-f0-9]+\.js)"><\/script>/) || [])[1];
+    if (!app) throw new Error("no app on the local build");
+    let loader = await (await fetch(app)).text();
+    const start = `start.textContent = 'import "kdash/main.js";'`;
+    if (!loader.includes(start)) throw new Error("the app's start line changed");
+    loader = loader.replace(start, `start.textContent = 'import "kdash/main.js"; import "/prototype/bento2/bento2.js";'`);
+    const url = URL.createObjectURL(new Blob([loader], { type: "text/javascript" }));
+    html = html.replace(`<script defer src="${app}"><\/script>`, `<script defer src="${url}"><\/script>`)
+      .replace("</head>", `<link rel="stylesheet" href="/prototype/bento2/bento2.css" />\n<title>Kannapolis Talk · Home prototype: Bento grid 2</title>\n</head>`);
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.getElementById("msg").textContent = "Couldn't load the local dashboard: " + e.message; }
+})();
+</script>
+</body>
+</html>
