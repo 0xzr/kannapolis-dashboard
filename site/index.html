@@ -6,6 +6,9 @@
   <meta name="color-scheme" content="dark light" />
   <!-- Apply the theme before first paint (dark unless the visitor chose light). -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("kdash-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+  <!-- Clusters (site/js/clusters.js), before first paint: off until ?clusters=1 turns them on in this browser (?clusters=0
+       turns them off). Brad, Dec. 23, 2026: the preview before they're the default. -->
+  <script>try { var cq = new URLSearchParams(location.search).get("clusters"); if (cq === "1") localStorage.setItem("kdash-clusters", "1"); if (cq === "0") localStorage.removeItem("kdash-clusters"); if (localStorage.getItem("kdash-clusters") === "1") document.documentElement.classList.add("clusters"); } catch (e) { /* tabs */ }</script>
   <title>Kannapolis Talk · Kannapolis, NC Civic Dashboard</title>
   <!-- Google Analytics (G-WD0E0MXCJ0). Not loaded on the local preview (./serve.sh, localhost or the LAN),
        so testing doesn't count as visits. -->

@@ -8,6 +8,7 @@ import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startReloadCheck } from "./reload.js";
 import { initHomeScreen } from "./homescreen.js";
+import { startClusters } from "./clusters.js";
 import { renderWeather } from "./sections/weather.js";
 import { renderPolice } from "./sections/police.js";
 import { renderFire } from "./sections/fire.js";
@@ -326,6 +327,9 @@ function main() {
   if (gen) document.getElementById("updated").textContent = `Data last refreshed ${gen}.`;
 
   // Charts bake in literal colors and widths: redraw on theme change and real width changes.
+  // Clusters, when they're switched on (index.html sets html.clusters): Home as clusters, each tab a cluster page.
+  if (document.documentElement.classList.contains("clusters")) startClusters();
+
   onThemeChange(invalidate);
   let lastW = window.innerWidth, timer;
   window.addEventListener("resize", () => {

@@ -1,24 +1,23 @@
-// Clusters: Home told as a few short stories, picked for the time and day, and a door to everything else.
-// (Brad, Dec. 22–23, 2026: "telling a story with clusters"; "home probably has too many tiles, making it hard to read
-// and use": about 20 tiles and five or six phone screens, not 77 and twenty.)
+// Clusters (Brad, Dec. 22–23, 2026): Home told as a few short stories, picked for the time and day, and every tab a
+// cluster of the same name, its page the tab's own chapters (the bridge: "by using a bridge from the current to the
+// future"). Off until switched on (?clusters=1 here; ?clusters=0 off again): index.html sets html.clusters, and main.js
+// starts this when it's set. The tab bar and top bar are hidden then; the tab's own address (/city/ …) shows its cluster
+// page. ?at=2026-12-26T12:00 previews another time.
 //
-//   - Right now and Coming up: two tiles side by side at the top.
-//   - Full clusters: Today and Have you seen them? always, plus the three that matter most right now. Each is its lead-in
-//     (the cluster's name and a sentence or two from the data) and three tiles, in one 4×2 rectangle.
-//   - Every other cluster: a compact cluster, one row of its lead-in, a medium tile and a small one (Brad, Dec. 23, 2026:
-//     "I don't like the Everything Else at the bottom. make everything clusters").
-//   - Any lead-in opens its cluster's page: all of the cluster's widgets, at the tab's address on the real site
-//     (?page=<slug> here). Pages are built from the tabs' own widget lists (tabs.js DEFAULT_MEMBERS), so nothing is lost.
-//   - ?at=2026-12-26T12:00 previews another time (Saturday lunch, a weekday morning).
-import { tileDefList, buildTile, windowList, openWindow, chip } from "kdash/os.js";
-import { h } from "kdash/ui.js";
-import { DEFAULT_MEMBERS } from "kdash/tabs.js";
-import { shopOpen } from "kdash/sections/shop.js";
-import { upcomingEvents, evTitle, fmtTime } from "kdash/sections/events.js";
-import { nextTrains } from "kdash/sections/train.js";
-import { SHAPED, D, fpFonts, frontPicks } from "/prototype/shapes/shaped.js";
-import { frontPage } from "kdash/sections/frontpage.js";
-import { renderIndex } from "kdash/sections/siteindex.js";
+//   - The site cluster first: the name, the Facebook Group, Feedback, the A–Z letters (the top bar's things).
+//   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
+//     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
+//   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
+import { tileDefList, buildTile, windowList, openWindow, chip } from "./os.js";
+import { h } from "./ui.js";
+import { STORIES } from "./pulse.js";
+import { DEFAULT_MEMBERS, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
+import { shopOpen } from "./sections/shop.js";
+import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
+import { nextTrains } from "./sections/train.js";
+import { SHAPED, D, fpFonts, frontPicks } from "./sections/clustertiles.js";
+import { frontPage } from "./sections/frontpage.js";
+import { renderIndex } from "./sections/siteindex.js";
 
 const AT = new URLSearchParams(location.search).get("at");
 const NOW = () => (AT ? new Date(AT) : new Date());
@@ -55,7 +54,8 @@ const CLUSTERS = [
       const today = up.filter((e) => +e._next === +t0), at = (e) => `${evTitle(e)}${e.time ? `, ${fmtTime(e.time)}` : ""}`;
       return [today[0] ? `${at(today[0])}.` : up[0] ? `Next up: ${at(up[0])}.` : "", today[1] ? `Also today: ${at(today[1])}.` : ""];
     } },
-  { id: "around", row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
+  { id: "transportation", chapters: "transportation", // the bridge: the transportation tab's own chapters on its page
+    row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
     big: () => { const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null; },
     home: [["trainTall", "tall", SHAPED.trainTall, "train"], ["gas", "m"], ["incidents", "m"]], page: "transportation",
     when: ({ hour, weekend }) => (weekend ? 4 : hour >= 6 && hour < 9 ? 9 : hour >= 15 && hour < 18 ? 8 : 5),
@@ -63,7 +63,8 @@ const CLUSTERS = [
       const t = D("train") ? nextTrains(D("train"), { n: 1, now: NOW() })[0] : null;
       return [t ? `Next train: ${clock(t.time)} to ${t.to}.` : "Trains, buses, roads and gas."];
     } },
-  { id: "schools", duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
+  { id: "schools", chapters: "schools", // the bridge: the schools tab's own chapters on its page
+    duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
     big: () => { const t = NOW().toISOString().slice(0, 10), e = D("kcs")?.events?.find((x) => x.date > t);
       return e ? { n: day(new Date(`${e.date}T12:00`), { month: "short", day: "numeric" }), label: `next on the KCS calendar: ${e.title}` } : null; },
     home: [["winterbreak", "l"], ["kcs", "s"], ["ccs", "s"]], page: "schools",
@@ -75,10 +76,10 @@ const CLUSTERS = [
   // Each cluster answers one question a person asks, with its best tiles (Brad, Dec. 23, 2026: "make sure clusters contain
   // the best, most logical tiles"): Jobs near Kannapolis first; Utilities the trash, the bill, the water; Food what's open
   // and the health grades; City the Council, its meetings, its notices.
-  { id: "house",
+  { id: "city",
     // the trial of glance tiles (Brad, Dec. 23, 2026: "try it on one cluster first"): six small tiles, one fact each
     glance: () => {
-      const w = D("waste"), u = D("utility"), dr = D("drought"), rec = w?.services?.find((x) => x.id === "recycling");
+      const w = D("waste"), u = D("utility"), dr = D("drought"), cm = nextCouncil();
       const t = new Date(NOW()), ymdNow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
       const leaf = w?.leaf_season && ymdNow >= w.leaf_season.start && ymdNow <= w.leaf_season.end ? w.leaf_season : null;
       const g = (id, opens, o) => [id, "s", () => SHAPED.glance(o), opens];
@@ -87,7 +88,7 @@ const CLUSTERS = [
         u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
         ["gl-water", "s", SHAPED.waterGlance, "water"],
         dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water restrictions", big: dr.city.level === 0 ? "None" : dr.city.name, label: `since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
-        rec && g("gl-recycle", "waste", { icon: "trash", color: "#c9a227", title: "Recycling", big: "Every 2 weeks", label: "Yellow-lid cart" }),
+        cm && g("gl-council", "meetings", { icon: "gavel", color: "#5c6bc0", title: "City Council", big: day(new Date(cm.start), { weekday: "short", month: "short", day: "numeric" }), label: `Next meeting, ${clock(cm.start.slice(11, 16))}` }),
         leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake to the curb, no bags" })
           : g("gl-bulky", "waste", { icon: "trash", color: "#8a6d3b", title: "Bulky items", big: "Every 2 weeks", label: "At the curb" }),
       ].filter(Boolean);
@@ -100,36 +101,33 @@ const CLUSTERS = [
       if (next) return { n: day(next[0]).toLocaleDateString("en-US", { month: "short", day: "numeric" }), label: next[1] };
       return { n: w.phone, label: "to report a missed pickup" };
     },
-    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "Utilities", color: "#1f8a8a",
-    home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: ["waste", "utility", "water", "drought", "stormwater"],
-    when: ({ hour, weekend }) => (nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3),
-    lede: () => ["Trash and recycling, water, and paying the bill."] },
-  { id: "eat", // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
+    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#1f8a8a",
+    home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: "city", chapters: "city", // the City tab, whole (Brad, Dec. 23, 2026: Utilities renamed City, then the two City clusters merged)
+    when: ({ hour, weekend }) => { const m = nextCouncil(); return Math.max(m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3, nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3); },
+    lede: () => ["Trash, water and your bill, the Council, and who to call."] },
+  { id: "food", chapters: "food", // the bridge: the food tab's own chapters on its page
+    // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
-    duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["food", "s"]],
-    row: [["inspections", "m"], ["food", "s"]], name: "Food", slug: "food", color: "#d9822b",
+    duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
+    row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d9822b",
     big: () => { const o = openNow(EAT).length, n = EAT.filter(D).length; return o ? { n: o, label: `of ${n} local places to eat open now` } : { n, label: "local places to eat" }; },
-    home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["inspections", "m"], ["food", "m"]], page: "food",
+    home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["inspections", "m"], ["food", "m"]], page: "food",
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
     lede: () => { const o = openNow(EAT); return ["Where to eat, and where to get food help."]; } },
-  { id: "shops", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shops"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping",
+  { id: "shopping", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
     big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them downtown` }; },
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
     lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
       return [o.length ? `${o.length} open right now, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
-  { id: "work", duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
+  { id: "jobs", chapters: "jobs", // the bridge: the jobs tab's own chapters on its page
+    duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
     big: () => { const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length); return { n: e.reduce((n, x) => n + x.jobs.length, 0).toLocaleString(), label: `openings at the ${e.length} employers we follow` }; },
     home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
     when: ({ hour, weekend, dow }) => (dow === 3 ? 9 : weekend ? 2 : hour < 12 ? 6 : 4), // Wednesdays: Work Wednesday
     lede: () => ["Checked every day, from each employer's own job board."] },
-  { id: "government", duo: [["councilTall", "tall", SHAPED.councilTall, "council"], ["meetings", "s"]], row: [["meetings", "m"], ["notices", "s"]], name: "City", slug: "city", color: "var(--icon-4)", page: "city",
-    big: () => { const m = nextCouncil(); return m ? { n: day(new Date(m.start), { month: "short", day: "numeric" }), label: `next City Council meeting, ${clock(m.start.slice(11, 16))}` } : null; },
-    home: [["council", "l"], ["meetings", "s"], ["notices", "s"]], extra: ["development"],
-    when: () => { const m = nextCouncil(); return m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3; },
-    lede: () => { const m = nextCouncil(); return [m ? `${day(new Date(m.start), { weekday: "long" })}. The Council, the county boards, and who to call.` : "The Council, the county boards, and who to call."]; } },
   { id: "news", // the front page in a tile, and the News page the live site's newspaper (Brad, Dec. 23, 2026: "my live site news
     // tab is a beautiful newspaper layout. I want to keep that. maybe we need a new news widget"). Missing joined it (Brad,
     // Dec. 23, 2026: "I don't understand the Missing cluster, which also contains news"): the newspaper has its own Have You
@@ -142,20 +140,15 @@ const CLUSTERS = [
     // could mention the various sections within news"); the Missing tile beside it asks "Have you seen them?" itself
     lede: () => (newsSections().length ? [] : ["Today's front page, arranged automatically from local newsrooms."]),
     list: () => newsSections() },
-  { id: "play", // the things to do, and the games (Tonight's crossword, slide puzzle and KTV, Dec. 23, 2026: a cluster per
-    // question a person asks: "what's there to do?"); its tall tile a menu, not the events Today already shows
-    duo: [["funTall", "tall", SHAPED.funTall, "parks"], ["baseball", "s"]], row: [["parks", "m"], ["crossword", "s"]], name: "Fun", slug: "entertainment", color: "#2e7dd1",
+  { id: "fun", // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
+    // Entertainment cluster"): its chapters on its page as the tab has them; Hometown folded back in
+    band: { lead: "tall", tiles: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall
+    duo: [["funTall", "tall", SHAPED.funTall, "page:fun"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Entertainment", slug: "entertainment", color: "#2e7dd1",
     big: () => { const c = cdLine(/Ballers|opener/i); const m = c?.[1]?.match(/(\d+)\s*(\w+)/); return m ? { n: m[1], unit: m[2], label: `to the ${c[0]}` } : null; },
-    home: [["parks", "l"], ["funTall", "tall", SHAPED.funTall, "parks"]],
-    page: ["parks", "baseball", "pickleball", "putthaus", "skateland", "foxfire", "gem", "swanee", "oldarmor", "crossword", "slide", "ktv"],
+    home: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]],
+    page: "fun", chapters: "fun",
     when: ({ hour, weekend }) => (hour >= 17 ? 9 : weekend ? 8 : hour >= 15 ? 5 : 2),
-    lede: () => ["Parks, ball games, movies, puzzles and TV."] },
-  { id: "made", band: { lead: "tall", tiles: [["ncmhof", "l"], ["hometownTall", "tall", SHAPED.hometownTall, "clinton"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall (Brad, Dec. 23, 2026)
-    duo: [["hometownTall", "tall", SHAPED.hometownTall, "clinton"], ["clinton", "s"]], row: [["ncmhof", "m"], ["clinton", "s"]], name: "Hometown", color: "#a0522d",
-    home: [["ncmhof", "l"], ["clinton", "s"], ["made", "s"]], page: ["made", "clinton", "marlowe", "ncmhof", "romanda", "ktown"],
-    when: () => 2,
-    big: () => { const n = D("ncmhof")?.inductees?.length; return n ? { n, label: "inductees in the NC Music Hall of Fame, right here in Kannapolis" } : null; },
-    lede: () => ["George Clinton, the Godfather of Funk, was born here."] },
+    lede: () => ["KTV, shows, hometown music, games and getting out."] },
 ];
 const byId = new Map(CLUSTERS.map((c) => [c.id, c]));
 
@@ -353,6 +346,13 @@ function draw() {
   if (!root) document.getElementById("home").after(root = h("div", { id: "stories", "aria-label": "Widgets, in groups" }));
   const { full, rest } = ordered();
   let fullTurn = 0, compactTurn = 0, prevFull = null, prevCompact = null;
+  const glanceSection = (c) => {
+    const names = ["a", "b", "c", "d", "e", "f"], els = c.glance().slice(0, 6).map((t, i) => { const el = tileFor(t, defs); if (el) el.style.setProperty("--a", names[i]); return el; }).filter(Boolean);
+    const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
+    const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-glance-grid" }, st, els);
+    grid.style.setProperty("--areas", fullTurn++ % 2 ? '"a b c st" "d e f st"' : '"st a b c" "st d e f"');
+    return h("section", { class: "cl cl-glance", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
+  };
   const section = (c, compact) => {
     const tiles = compact ? c.row : c.home;
     const lay = compact ? arrange(tiles, COMPACT, compactTurn++, ["c1", "c3", "c2"], prevCompact) : arrange(tiles, FULL, fullTurn++, FULL_ORDER, prevFull);
@@ -433,28 +433,26 @@ function draw() {
     take.forEach((c) => queue.splice(queue.indexOf(c), 1));
     compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
-  const glanceSection = (c) => {
-    const names = ["a", "b", "c", "d", "e", "f"], els = c.glance().slice(0, 6).map((t, i) => { const el = tileFor(t, defs); if (el) el.style.setProperty("--a", names[i]); return el; }).filter(Boolean);
-    const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
-    const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-glance-grid" }, st, els);
-    grid.style.setProperty("--areas", fullTurn++ % 2 ? '"a b c st" "d e f st"' : '"st a b c" "st d e f"');
-    return h("section", { class: "cl cl-glance", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
-  };
   const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : section(c, false)));
   root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
-  document.body.classList.add("proto-cl");
 }
 
 // ---- cluster pages ----
-// No navigation bar (Brad, Dec. 23, 2026: "No bar at all"): Home scrolls, and a lead-in is the door to its cluster's page.
-const pageNow = () => new URLSearchParams(location.search).get("page");
+// No navigation bar (Brad, Dec. 23, 2026: "No bar at all"): Home scrolls, and a lead-in is the door to its cluster's page,
+// at its tab's own address (/city/, /food/ …; Today, with no tab of its own, at /?page=today).
+const pathOf = (c) => (c.slug ? `/${c.slug}/` : `/?page=${c.id}`);
+const pageNow = () => {
+  const q = new URLSearchParams(location.search).get("page");
+  if (q && byId.has(q)) return q;
+  const t = tabFromUrl();
+  return t && t !== "home" && byId.has(t) ? t : null;
+};
+const START_HOME = !pageNow(); // opened on Home (its Right now and Coming up are Home's)
 let homeY = 0, entered = false;
 function go(page) {
   if (page && !pageNow()) { homeY = scrollY; entered = true; }
-  const url = new URL(location.href);
-  if (page) url.searchParams.set("page", page); else url.searchParams.delete("page");
-  url.hash = "";
-  history.pushState(null, "", url);
+  if (!page && !START_HOME && !entered) { location.assign("/"); return; } // opened on a tab's page: Home fresh, with its own Right now
+  history.pushState(null, "", page ? pathOf(byId.get(page)) : "/");
   route({ fresh: true });
 }
 const back = () => (entered ? history.back() : go(null)); // came from Home: back to it, where you were
@@ -467,7 +465,6 @@ function pageHead(c, extra = null) {
 
 /** A cluster's page: its lead-in sentences, then all of its widgets at their usual sizes; a tap opens the full window. */
 function clusterPage(c) {
-  if (c.id === "shops") return shopPage(c);
   if (c.id === "news" && D("frontpage")?.stories?.length) { // the live News tab's newspaper, as it is
     fpFonts();
     const data = new Proxy({}, { get: (_, k) => (typeof k === "string" ? D(k) : undefined) });
@@ -475,33 +472,19 @@ function clusterPage(c) {
       frontPage(data, { open: (id) => openWindow(id, null) }));
   }
   const defs = new Map(tileDefList().map((t) => [t.id, t]));
+  if (c.chapters && STORIES[c.chapters]) { // the tab's own chapters, in its order, each under its heading
+    const size = (ch, id) => (ch.xl?.includes(id) ? "xl" : ch.big?.includes(id) || ch.allLarge ? "l" : defs.get(id).size || "m");
+    let groups = STORIES[c.chapters].map((ch) => [ch, ch.ids.filter((id) => defs.has(id))]).filter(([, ids]) => ids.length);
+    const pin = DEFAULT_PINNED[c.chapters]; // as on the live tab: its pinned widget first, its chapter at the top
+    if (pin) groups = [...groups.filter(([, ids]) => ids.includes(pin)).map(([ch, ids]) => [ch, [pin, ...ids.filter((id) => id !== pin)]]), ...groups.filter(([, ids]) => !ids.includes(pin))];
+    return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
+      groups.map(([ch, ids]) => h("section", { class: "pg-group", id: `pg-g-${ch.id}` }, h("h2", {}, ch.name), ch.blurb ? h("p", { class: "pg-blurb" }, ch.blurb) : null,
+        h("div", { class: "home-grid pg-grid" }, ids.map((id) => buildTile(defs.get(id), size(ch, id))).filter(Boolean)))));
+  }
   const ids = pageTiles(c, defs);
   return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
     h("p", { class: "pg-count" }, `${ids.length} widget${ids.length === 1 ? "" : "s"}`),
     h("div", { class: "home-grid pg-grid" }, ids.map((id) => buildTile(defs.get(id), defs.get(id).size || "m")).filter(Boolean)));
-}
-
-function shopPage(c) {
-  const defs = new Map(tileDefList().map((t) => [t.id, t]));
-  const groups = [["downtown", "Downtown", DOWNTOWN], ["around", "Around town", AROUND.filter((id) => !D(id)?.online)], ["online", "Online, shipped to you", AROUND.filter((id) => D(id)?.online)]]
-    .map(([g, name, ids]) => [g, name, ids.filter((id) => defs.has(id))]);
-  // West Avenue's storefronts in street-number order (from their addresses: no map coordinates in the data)
-  const west = DOWNTOWN.map((id) => [id, D(id)]).filter(([, s]) => s && /West Ave/.test(s.address))
-    .map(([id, s]) => [id, s, parseInt(s.address, 10)]).sort((a, b) => a[2] - b[2]);
-  const jump = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
-  // each shop at a middle depth: a banner (details and six products) or its own extra-large tile; a tap opens the full window
-  const shopCard = (id) => {
-    const el = D(id)?.arrivals?.length ? buildTile({ id, opens: id, label: defs.get(id)?.label, build: () => SHAPED.shopBanner(id) }, "banner") : buildTile(defs.get(id), "xl");
-    if (el) el.id = `pg-${id}`;
-    return el;
-  };
-  return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
-    h("nav", { class: "pg-jumps", "aria-label": "On this page" }, groups.map(([g, name]) => h("a", { href: `#pg-g-${g}`, onclick: jump(`pg-g-${g}`) }, name))),
-    west.length ? h("section", { class: "pg-street", "aria-label": "West Avenue, by street number" },
-      h("div", { class: "pg-street-h" }, "West Avenue, by street number"),
-      h("ol", { class: "pg-fronts" }, west.map(([id, s, n]) => h("li", {}, h("a", { href: `#pg-${id}`, onclick: jump(`pg-${id}`) },
-        s.logo ? h("img", { src: /^(https?:|\/)/.test(s.logo) ? s.logo : `/${s.logo}`, alt: "" }) : null, h("b", {}, n), h("span", {}, s.short || s.name)))))) : null,
-    groups.map(([g, name, ids]) => h("section", { class: "pg-group", id: `pg-g-${g}` }, h("h2", {}, name), h("div", { class: "home-grid pg-grid" }, ids.map(shopCard).filter(Boolean)))));
 }
 
 function route({ fresh = false } = {}) {
@@ -510,6 +493,7 @@ function route({ fresh = false } = {}) {
   let pg = document.getElementById("cl-pagewrap");
   if (c) {
     if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
+    document.title = `${c.name} | Kannapolis Talk`;
     pg.replaceChildren(clusterPage(c));
     root.hidden = true; pg.hidden = false;
     document.body.classList.add("cl-on-page");
@@ -521,9 +505,10 @@ function route({ fresh = false } = {}) {
   }
 }
 
-// no prototype bar here (Brad, Dec. 23, 2026: "remove this bar"): the page looks like the site would
-draw();
-addEventListener("popstate", () => route());
-route();
-setInterval(() => { if (!pageNow()) draw(); }, 10 * 60e3);
-window.__protoIds = () => tileDefList().map((t) => t.id); // a check: which widgets no page holds
+/** Clusters on: Home's stories, the page the address names, and a fresh Home every ten minutes. */
+export function startClusters() {
+  draw();
+  addEventListener("popstate", () => route());
+  route();
+  setInterval(() => { if (!pageNow()) draw(); }, 10 * 60e3);
+}

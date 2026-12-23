@@ -184,16 +184,15 @@ export const SHAPED = {
   },
   // Fun: a menu of things to do and play, each with its newest or next, a tap to each
   funTall: () => {
-    const newest = (id) => [...(D(id)?.puzzles || [])].sort((a, b) => (b.published || "").localeCompare(a.published || ""))[0];
-    const cw = newest("crossword"), sl = newest("slide"), today = ymd(new Date());
+    const today = ymd(new Date()), al = D("marlowe")?.album, kt = D("ktown")?.episodes?.[0]; // the Entertainment tab's own (the puzzles are News's; KTV has its own tile beside it)
     const home = (D("baseball")?.games || []).find((g) => g.home && g.date >= today), adult = D("gem")?.prices?.find((p) => /adult/i.test(p.who));
     const rows = [
-      ["crossword", "🧩", "Kannapolis Crossword", cw ? `Newest: ${cw.title}` : null],
-      ["slide", "🖼️", "Slide Puzzle", sl ? `Newest: ${sl.title}` : null],
-      ["ktv", "📺", "KTV", D("ktv")?.channels?.length ? `${D("ktv").channels.length} channels` : null],
       ["gem", "🎬", "The Gem Theatre", adult ? `Movies, ${adult.price} for adults` : D("gem")?.tagline],
       ["baseball", "⚾", "Cannon Ballers", home ? `Next home game ${short(new Date(`${home.date}T12:00`))}` : null],
+      ["marlowe", "🎸", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : "Country singer from Kannapolis"],
+      ["ncmhof", "🎵", "NC Music Hall of Fame", "Right here in Kannapolis, free to visit"],
       ["pickleball", "🏓", D("pickleball")?.name || "Pickleball", D("pickleball")?.kind],
+      ["ktown", "🎙️", "K-Town Connection", kt ? `Ep. ${kt.ep}: ${kt.title.split(" | ")[0]}` : null],
     ].filter(([id]) => D(id));
     return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Things to do"),
       h("ul", { class: "sx-rows sx-now" }, rows.map(([id, e, name, sub]) => h("li", {}, opener(id, h("span", { class: "sx-emoji", "aria-hidden": "true" }, e), h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));

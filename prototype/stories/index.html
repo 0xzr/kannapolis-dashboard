@@ -1,26 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Kannapolis Talk · Home prototype: Clusters</title></head>
-<body style="background:#121212;color:#c3c2b7;font-family:system-ui,sans-serif">
-<p id="msg" style="padding:24px">Loading the real dashboard…</p>
-<script>
-// Clusters (Brad, Dec. 22, 2026: "telling a story with clusters"): Home as groups of tiles, each a rectangle with
-// a lead-in tile, laid out by stories.js. The real page and app from the local build; the loader also starts stories.js.
-(async () => {
-  try {
-    let html = await (await fetch("/", { cache: "no-store" })).text();
-    const app = (html.match(/<script defer src="(\/assets\/app-[a-f0-9]+\.js)"><\/script>/) || [])[1];
-    if (!app) throw new Error("no app on the local build");
-    let loader = await (await fetch(app)).text();
-    const start = `start.textContent = 'import "kdash/main.js";'`;
-    if (!loader.includes(start)) throw new Error("the app's start line changed");
-    loader = loader.replace(start, `start.textContent = 'import "kdash/main.js"; import "/prototype/stories/stories.js";'`);
-    const url = URL.createObjectURL(new Blob([loader], { type: "text/javascript" }));
-    html = html.replace(`<script defer src="${app}"><\/script>`, `<script defer src="${url}"><\/script>`)
-      .replace("</head>", `<link rel="stylesheet" href="/prototype/shapes/shapes.css" /><link rel="stylesheet" href="/prototype/stories/stories.css" />\n<title>Kannapolis Talk · Home prototype: Clusters</title>\n</head>`);
-    document.open(); document.write(html); document.close();
-  } catch (e) { document.getElementById("msg").textContent = "Couldn't load the local dashboard: " + e.message; }
-})();
-</script>
-</body>
+<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Kannapolis Talk · Clusters</title>
+<!-- The Clusters prototype moved into the site (site/js/clusters.js, Dec. 23, 2026): this link turns them on. -->
+<meta http-equiv="refresh" content="0; url=/?clusters=1" /></head>
+<body><p><a href="/?clusters=1">Kannapolis Talk with clusters</a></p></body>
 </html>

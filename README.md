@@ -63,6 +63,10 @@ Gas Prices has its own card: **https://kannapolistalk.com/gas/** previews with a
 
 *The Upcoming City Council Meeting's share picture, taken during the Dec. 14, 2026 meeting: the stream's button and the agenda item picked by hand.*
 
+### Clusters (preview)
+
+The site's next layout, off until it's switched on: **https://kannapolistalk.com/?clusters=1** turns it on in that browser (remembered), `?clusters=0` turns it off. Home becomes clusters: each tab is one cluster with the tab's name, a **lead-in** tile (the name, one big fact from the data, a sentence, **See all →**) and a few of its tiles beside it. **See all** opens the cluster's page at the tab's own address (`/city/`, `/food/` …), with the tab's own chapters, widgets and pinned widget, in the tab's order, so everything on a tab is on its cluster's page. News's page is the newspaper; **Today** (Right now, Coming up, the weather and events) is the one cluster with no tab, at `/?page=today`. The top bar becomes the first cluster (the name, the Facebook Group, Feedback, and the A–Z Index as letter buttons, dimmed where it has no entries); the tab bar, Edit and the light/dark switch are hidden. Today and News always show in full; the three clusters that matter most at that hour (Jobs on Wednesdays, Food & Drink at lunch, Transit at rush hour, a City Council meeting within two days) do too, and the rest take turns in compact forms. Some tiles are drawn for clusters only (`site/js/sections/clustertiles.js`): **tall** lists (Things to do, Most openings, Open now, NC By Train) and **glance** tiles (City's: one fact, a few words, at most one button, the detail in the window they open). `?at=2026-12-26T12:00` previews another time. Code: `site/js/clusters.js`; `prototype/stories/LIVE-SITE-MAP.md` maps every tab's chapters and widgets to their cluster.
+
 ### Smart tabs
 
 Every tab arranges itself for the moment, as a story told in chapters. The rules live in `site/js/pulse.js`.
@@ -282,7 +286,7 @@ etl/               Python pipeline (standard library only)
   serve.py         Wi-Fi server with rebuild-on-reload (run via ./serve.sh)
 data/manual/       machine-parsed inputs (snapshots of PDFs and web pages), each citing its source
 data/generated/    pipeline output (committed, so the site rebuilds offline)
-site/              index.html, style.css, js/ (os.js shell, tiles.js home screen, sections/ windows), photos/
+site/              index.html, style.css, js/ (os.js shell, tiles.js home screen, clusters.js the clusters preview, sections/ windows), photos/
 dist/index.html    the finished dashboard (git-ignored; rebuild any time)
 ```
 
