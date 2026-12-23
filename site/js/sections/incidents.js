@@ -334,7 +334,10 @@ export function ledSign(m, { big = false } = {}) {
   const face = h("div", { class: "led-face" });
   const show = (ph) => face.replaceChildren(...[0, 1, 2].map((i) => h("div", { class: "led-line" }, ph[i] || "\u00a0")));
   show(phases[0]);
-  const board = h("div", { class: `led${m.phases?.length ? " lit" : ""}${big ? " big" : ""}`, role: "img",
+  // letters sized to fit the longest line of every phase (Brad, Dec. 23, 2026: "text cut off on overhead ncdot signs"),
+  // so a long line like "ALL LANES CLOSED" fits and the size holds steady as the sign flips
+  const longest = Math.max(12, ...phases.flat().map((l) => String(l || "").length));
+  const board = h("div", { class: `led${m.phases?.length ? " lit" : ""}${big ? " big" : ""}`, style: `--n:${longest}`, role: "img",
     "aria-label": m.phases?.length ? `Sign says: ${m.phases.map((ph) => ph.join(" ")).join(" / ")}` : "Sign is blank" }, face);
   if (phases.length > 1) {
     let i = 0;
