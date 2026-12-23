@@ -6677,3 +6677,5 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .led-line { font-size: min(25px, calc(100cqi / (var(--n, 16) * .68))); }
 .led.big .led-line { font-size: min(32px, calc(100cqi / (var(--n, 16) * .68))); }
 .ic-tile-sign .led-line { font-size: min(17px, calc(100cqi / (var(--n, 16) * .68))); }
+/* every board the same height whatever its letters: each line keeps the full-size line height */
+.led-line { line-height: 30px; } .led.big .led-line { line-height: 38px; } .ic-tile-sign .led-line { line-height: 20px; }

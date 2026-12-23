@@ -123,7 +123,7 @@ function eventExtras(e, inc) {
           h("img", { src: `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`, alt: `NCDOT camera ${cam.n} near this ${KIND[e.kind].short.toLowerCase()}, ${cameraLabel(cam.cam)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 }),
           h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(cam.n))),
         h("figcaption", {}, `Camera ${cam.n} · ${cameraLabel(cam.cam)} · ${near(cam.mi)}`)) : null,
-      sg.map((m) => h("figure", { class: "led-fig ic-ex-sign" }, ledSign(m), h("figcaption", {}, `Sign · ${cameraLabel(m)}`)))) : null,
+      sg.map((m) => h("figure", { class: "led-fig ic-ex-sign" }, ledSign(m, { n: Math.max(...sg.map(signLongest)) }), h("figcaption", {}, `Sign · ${cameraLabel(m)}`)))) : null,
     e.detour_how?.length ? h("div", { class: "ic-detour" }, h("b", {}, "Detour: "), e.detour_how.join(" ")) : null,
     e.url ? ext(e.url, "Details on DriveNC ↗", "ic-ex-link") : null);
 }
@@ -329,14 +329,15 @@ export function cameraCard(inc) {
 
 /** One overhead sign, drawn like NCDOT's amber LED message boards: up to three lines, flipping between phases
  *  every 3 seconds the way the real ones do. A blank sign is a dark board. */
-export function ledSign(m, { big = false } = {}) {
+export function ledSign(m, { big = false, n = 0 } = {}) {
   const phases = m.phases?.length ? m.phases : [[]];
   const face = h("div", { class: "led-face" });
   const show = (ph) => face.replaceChildren(...[0, 1, 2].map((i) => h("div", { class: "led-line" }, ph[i] || "\u00a0")));
   show(phases[0]);
   // letters sized to fit the longest line of every phase (Brad, Dec. 23, 2026: "text cut off on overhead ncdot signs"),
   // so a long line like "ALL LANES CLOSED" fits and the size holds steady as the sign flips
-  const longest = Math.max(12, ...phases.flat().map((l) => String(l || "").length));
+  // (n: a shared longest line, so every sign in a row has the same letters; Brad, Dec. 23: "the different sized signs look odd")
+  const longest = n || signLongest(m);
   const board = h("div", { class: `led${m.phases?.length ? " lit" : ""}${big ? " big" : ""}`, style: `--n:${longest}`, role: "img",
     "aria-label": m.phases?.length ? `Sign says: ${m.phases.map((ph) => ph.join(" ")).join(" / ")}` : "Sign is blank" }, face);
   if (phases.length > 1) {
@@ -346,6 +347,9 @@ export function ledSign(m, { big = false } = {}) {
   return board;
 }
 
+/** A sign's longest line, across all its phases (at least 12, so short messages keep full-size letters). */
+export const signLongest = (m) => Math.max(12, ...(m.phases || []).flat().map((l) => String(l || "").length));
+
 export function signsCard(inc) {
   const signs = inc?.signs || [];
   if (!signs.length) return null;
@@ -353,7 +357,7 @@ export function signsCard(inc) {
   return h("section", { class: "card" }, h("h3", {}, "Overhead signs"),
     h("p", { class: "tile-meta" }, lit.length ? `${lit.length} of ${signs.length} I-85 message signs around Kannapolis are showing a message.` : `All ${signs.length} I-85 message signs around Kannapolis are blank right now.`),
     h("div", { class: "led-grid" }, [...lit, ...signs.filter((m) => !m.phases?.length)].map((m) =>
-      h("figure", { class: "led-fig" }, ledSign(m), h("figcaption", {}, cameraLabel(m))))),
+      h("figure", { class: "led-fig" }, ledSign(m, { n: Math.max(...signs.map(signLongest)) }), h("figcaption", {}, cameraLabel(m))))),
     h("p", { class: "tile-meta" }, "What NCDOT's electronic signs on I-85, from about mile 51 to mile 70, say as of the last check (signs that flip between messages flip here too). From the ",
       ext("https://www.drivenc.gov/help/endpoint/messagesigns", "DriveNC message signs feed"), "."));
 }
@@ -417,7 +421,7 @@ export function liveMedia(e, inc, { signs = 2, cams = 2 } = {}) {
       h("div", { class: "ic-cam-box" }, h("img", { src: `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`, alt: `NCDOT camera ${cam.n}, ${cameraLabel(cam.cam)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 }),
         h("span", { class: "ic-cam-n", "aria-hidden": "true" }, String(cam.n))),
       h("figcaption", {}, `Camera · ${cameraLabel(cam.cam)} · ${near(cam.mi)}`)) : null,
-    sg.map((m) => h("figure", { class: "led-fig ic-tile-sign" }, ledSign(m), h("figcaption", {}, `Sign · ${cameraLabel(m)}`))));
+    sg.map((m) => h("figure", { class: "led-fig ic-tile-sign" }, ledSign(m, { n: Math.max(...sg.map(signLongest)) }), h("figcaption", {}, `Sign · ${cameraLabel(m)}`))));
 }
 /** Winter conditions, one line per county, for the tile. */
 export function conditionsMini(inc, now = new Date()) {
