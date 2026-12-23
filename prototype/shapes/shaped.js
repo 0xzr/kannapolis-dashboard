@@ -3,6 +3,7 @@ import { chip, openWindow } from "kdash/os.js";
 import { h } from "kdash/ui.js";
 import { items, shopStatus, shopButton, where, shopLogo, shopOpen } from "kdash/sections/shop.js";
 import { nearby, birthdays } from "kdash/sections/ncmhof.js";
+import { rankStories, facePic } from "kdash/sections/frontpage.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "kdash/sections/events.js";
 import { nextTrains, trainRow } from "kdash/sections/train.js";
 
@@ -17,6 +18,20 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0
 const hm = (t) => { const [a, b] = t.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")} ${a < 12 ? "AM" : "PM"}`; };
 // a row that opens its own window (the tile's own tap opens the cluster's main one)
 const opener = (id, ...kids) => h("button", { type: "button", class: "sx-open", onclick: (ev) => { ev.stopPropagation(); openWindow(id, null); } }, ...kids);
+
+// The News front page's serif faces (main.js loads them the first time the News tab shows)
+export const fpFonts = () => { if (!document.getElementById("fp-fonts")) document.head.append(Object.assign(document.createElement("link"), { id: "fp-fonts", rel: "stylesheet",
+  href: "https://fonts.googleapis.com/css2?family=Jacquard+12+Charted&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Display&display=swap" })); };
+// the front page's own picks, by its rules (frontpage.js): local news, not columns or City-only releases, two weeks at most;
+// the lead is the top story unless one with a picture scores at least 60% of it
+export function frontPicks() {
+  const all = rankStories(D("frontpage")?.stories || []);
+  const local = (s) => s.here == null ? true : (s.here >= 1 && !s.elsewhere) || s.civic >= 1;
+  const main = all.filter((s) => !s.column && !s.cityOnly && s.age <= 14 && !s.superseded_by && !s.pinned && !s.past && local(s));
+  const top = main[0], lead = (top && !top.image && main.find((s) => s.image && s.score >= top.score * 0.6)) || top;
+  return { lead, rest: main.filter((s) => s !== lead), count: all.length, outlets: new Set(all.flatMap((s) => s.links.map((l) => l.outlet))).size };
+}
+const extA = (s, kids) => h("a", { href: s.links[0].url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, kids);
 
 export const SHAPED = {
   // a shop as a banner: who and where on the left, six things it sells across
@@ -149,6 +164,23 @@ export const SHAPED = {
     ].filter(([id, , sub]) => D(id) && sub !== undefined);
     return h("div", { class: "tile-body" }, head("star", "#a0522d", "From Kannapolis"),
       h("ul", { class: "sx-rows sx-now" }, rows.map(([id, name, sub]) => h("li", {}, opener(id, h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
+  },
+  // The front page, small: the News tab's newspaper in a tile (nameplate, the lead with its picture, the next headlines)
+  frontTile: (size = "l") => {
+    const { lead, rest } = frontPicks(); if (!lead) return null;
+    fpFonts();
+    const n = size === "tall" ? 1 : size === "m" ? 0 : 2; // as many as fit whole
+    const outlet = (s) => s.links.map((l) => l.outlet).slice(0, 2).join(" · ");
+    return h("div", { class: `tile-body fp fp-tile fp-tile-${size}` },
+      h("div", { class: "fp-tile-mast" }, h("span", { class: "fp-tile-name" }, "Kannapolis Talk"),
+        h("span", { class: "fp-tile-date" }, new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))),
+      h("div", { class: "fp-tile-lead" },
+        lead.image && size !== "m" ? h("div", { class: "fp-tile-pic" }, facePic(lead.image, lead.focus)) : null,
+        h("div", {}, lead.topic ? h("div", { class: "fp-kicker" }, lead.topic) : null,
+          h("h3", { class: "fp-tile-hed" }, extA(lead, lead.title)),
+          size === "l" && lead.dek ? h("p", { class: "fp-tile-dek" }, lead.dek) : null,
+          h("p", { class: "fp-tile-src" }, outlet(lead)))),
+      n ? h("ul", { class: "fp-tile-more" }, rest.slice(0, n).map((s) => h("li", {}, extA(s, s.title), h("small", {}, outlet(s))))) : null);
   },
   // trains: the next six, both ways
   trainTall: () => {

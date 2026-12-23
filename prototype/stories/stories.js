@@ -10,13 +10,14 @@
 //   - Any lead-in opens its cluster's page: all of the cluster's widgets, at the tab's address on the real site
 //     (?page=<slug> here). Pages are built from the tabs' own widget lists (tabs.js DEFAULT_MEMBERS), so nothing is lost.
 //   - ?at=2026-12-26T12:00 previews another time (Saturday lunch, a weekday morning).
-import { tileDefList, buildTile, windowList } from "kdash/os.js";
+import { tileDefList, buildTile, windowList, openWindow } from "kdash/os.js";
 import { h } from "kdash/ui.js";
 import { DEFAULT_MEMBERS } from "kdash/tabs.js";
 import { shopOpen } from "kdash/sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "kdash/sections/events.js";
 import { nextTrains } from "kdash/sections/train.js";
-import { SHAPED, D } from "/prototype/shapes/shaped.js";
+import { SHAPED, D, fpFonts, frontPicks } from "/prototype/shapes/shaped.js";
+import { frontPage } from "kdash/sections/frontpage.js";
 
 const AT = new URLSearchParams(location.search).get("at");
 const NOW = () => (AT ? new Date(AT) : new Date());
@@ -61,9 +62,6 @@ const CLUSTERS = [
       const t = D("train") ? nextTrains(D("train"), { n: 1, now: NOW() })[0] : null;
       return [t ? `Next train: ${clock(t.time)} to ${t.to}.` : "Trains, buses, roads and gas."];
     } },
-  { id: "missing", name: "Missing", color: "var(--icon-2)", always: 2,
-    home: [["missing", "l"], ["headlinesTall", "tall", SHAPED.headlinesTall, "alerts"]], page: ["missing", "alerts"],
-    lede: () => ["People from around Kannapolis are missing.", "If you have seen one of them, call the number on their card."] },
   { id: "schools", duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
     big: () => { const t = NOW().toISOString().slice(0, 10), e = D("kcs")?.events?.find((x) => x.date > t);
       return e ? { n: day(new Date(`${e.date}T12:00`), { month: "short", day: "numeric" }), label: `next on the KCS calendar: ${e.title}` } : null; },
@@ -99,10 +97,15 @@ const CLUSTERS = [
     home: [["council", "l"], ["debt-service", "s"], ["commissioners", "s"]], extra: ["development"],
     when: () => { const m = nextCouncil(); return m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3; },
     lede: () => { const m = nextCouncil(); return [m ? `${day(new Date(m.start), { weekday: "long" })}. The Council, the county boards, and who to call.` : "The Council, the county boards, and who to call."]; } },
-  { id: "news", duo: [["headlinesTall", "tall", SHAPED.headlinesTall, "alerts"], ["obits", "s"]], row: [["alerts", "m"], ["compass", "s"]], name: "News", slug: "news", color: "var(--icon-5)", page: "news",
-    home: [["compass", "l"], ["quarry", "s"], ["obits", "s"]],
-    when: ({ hour }) => (hour >= 6 && hour < 10 ? 6 : 5),
-    lede: () => { const a = D("alerts")?.stories?.[0]; return [a ? `Latest: ${a.title}.` : "Local stories, the City's news, and obituaries."]; } },
+  { id: "news", // the front page in a tile, and the News page the live site's newspaper (Brad, Dec. 23, 2026: "my live site news
+    // tab is a beautiful newspaper layout. I want to keep that. maybe we need a new news widget"). Missing joined it (Brad,
+    // Dec. 23, 2026: "I don't understand the Missing cluster, which also contains news"): the newspaper has its own Have You
+    // Seen Them? box, so the faces sit beside the front page, in Missing's old place near the top, all day
+    always: 2, name: "News", slug: "news", color: "var(--icon-5)",
+    duo: [["frontTall", "tall", () => SHAPED.frontTile("tall"), "frontpage"], ["obits", "s"]], row: [["frontM", "m", () => SHAPED.frontTile("m"), "frontpage"], ["compass", "s"]],
+    home: [["frontL", "l", () => SHAPED.frontTile("l"), "frontpage"], ["missingTall", "tall"]],
+    big: () => { const f = frontPicks(); return f.count ? { n: f.count, label: `stories from ${f.outlets} local newsrooms` } : null; }, // the newspaper's own ears
+    lede: () => ["Have you seen them? Call the number on their card."] },
   { id: "help", duo: [["foodTall", "tall", SHAPED.foodTall, "food"], ["ccm", "s"]], row: [["food", "m"], ["ccm", "s"]], name: "Help", color: "#6d8f3a",
     big: () => { const k = D("food")?.kannapolis; return k?.length ? { n: k.length, label: "places for food help in Kannapolis" } : null; },
     home: [["food", "l"], ["ccm", "s"], ["homeless", "s"]], page: ["food", "ccm", "homeless", "paratransit"],
@@ -148,7 +151,7 @@ function pageTiles(c, defs) {
 function ordered() {
   const n = NOW(), ctx = { hour: n.getHours(), dow: n.getDay(), weekend: n.getDay() === 0 || n.getDay() === 6 };
   const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, c.when?.(ctx) ?? 0]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  return { full: [byId.get("today"), ranked[0], byId.get("missing"), ranked[1], ranked[2]].filter(Boolean), rest: ranked.slice(3) };
+  return { full: [byId.get("today"), ranked[0], byId.get("news"), ranked[1], ranked[2]].filter(Boolean), rest: ranked.slice(3) };
 }
 
 // ---- tiles ----
@@ -204,6 +207,16 @@ function arrange(tiles, kinds, turn, order, prev) {
 }
 
 function tileFor([id, size, build, opens], defs) {
+  if (id === "missingTall") { // the Missing widget at its large size (three people), stacked in a tall tile
+    const el = defs.has("missing") ? buildTile(defs.get("missing"), "l") : null;
+    if (el) { el.classList.replace("size-l", "size-tall"); el.classList.add("cl-mp-tall"); }
+    return el;
+  }
+  if (opens === "frontpage") { // the front page tile opens the News page (its headlines open their stories)
+    const el = buildTile({ id, opens: "alerts", label: "Front page", build }, size);
+    if (el) el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go("news"); } }, true);
+    return el;
+  }
   if (build) { const el = buildTile({ id, opens, label: defs.get(opens)?.label, build }, size); if (el) el.dataset.tile = opens; return el; }
   return defs.has(id) ? buildTile(defs.get(id), size) : null;
 }
@@ -345,6 +358,12 @@ function pageHead(c, extra = null) {
 /** A cluster's page: its lead-in sentences, then all of its widgets at their usual sizes; a tap opens the full window. */
 function clusterPage(c) {
   if (c.id === "shops") return shopPage(c);
+  if (c.id === "news" && D("frontpage")?.stories?.length) { // the live News tab's newspaper, as it is
+    fpFonts();
+    const data = new Proxy({}, { get: (_, k) => (typeof k === "string" ? D(k) : undefined) });
+    return h("div", { class: "cl-page cl-page-news", style: `--cl:${c.color}` }, h("button", { class: "pg-back", type: "button", onclick: back }, "← Home"),
+      frontPage(data, { open: (id) => openWindow(id, null) }));
+  }
   const defs = new Map(tileDefList().map((t) => [t.id, t]));
   const ids = pageTiles(c, defs);
   return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
