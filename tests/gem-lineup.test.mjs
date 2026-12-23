@@ -224,3 +224,28 @@ test("the compact tile stops watching after unmount and never builds a hidden cl
   assert.equal(tile.writes, 1);
   assert.equal(document.head.children.length, 0);
 });
+
+// Special screenings ("12 p.m. Dec. 21 - Elf") list only the ones still to come (Brad, Dec. 23, 2026), and a run from
+// December into January dates its January screenings in the next year.
+const playing = { title: "Feature", start: "2026-12-03", end: "2027-01-15", rating: "PG" };
+const withSpecial = (special) => ({ ...schedule, films: [playing, special] });
+
+test("the tile's Coming soon drops special screenings that are already past", t => {
+  clock(t, "2026-12-22T15:00:00");
+  localDOM(t);
+  const matinees = { title: "Christmas Movie Matinees", start: "2026-12-21", end: "2026-12-23",
+    schedule: ["12 p.m. Dec. 21 - Grinch", "12 p.m. Dec. 22 - Polar Express", "12 p.m. Dec. 23 - Elf"] };
+  const text = buildGemTile(withSpecial(matinees), "l", new Node()).text;
+  assert.doesNotMatch(text, /Grinch/);
+  assert.match(text, /Polar Express.*Elf/); // today's screening still shows all day
+});
+
+test("a special running into January keeps its January screenings", t => {
+  clock(t, "2026-12-31T12:00:00");
+  localDOM(t);
+  const run = { title: "New Year Matinees", start: "2026-12-30", end: "2027-01-02",
+    schedule: ["2 p.m. Dec. 30 - Old Year Show", "2 p.m. Jan. 2 - New Year Show"] };
+  const text = buildGemTile(withSpecial(run), "l", new Node()).text;
+  assert.doesNotMatch(text, /Old Year Show/);
+  assert.match(text, /New Year Show/);
+});
