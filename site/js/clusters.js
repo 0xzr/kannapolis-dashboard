@@ -143,8 +143,9 @@ const CLUSTERS = [
           let a = t0; while (off(K, add(a, -1)) && key(add(a, -1)) >= K.first_day) a = add(a, -1);
           let b = t0; while (off(K, b)) b = add(b, 1);
           const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
-          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, ...(k === "kcs" ? { hero: true, inside: String(left) } : { big: `${left} sleep${left === 1 ? "" : "s"}` }),
-            viz: VIZ.ring(1 - left / all), label: k === "kcs" ? `sleep${left === 1 ? "" : "s"} till ${wd(b)}, ${md(b)}` : `till ${wd(b)}, ${md(b)}` });
+          // all three districts alike (Brad, Dec. 23, 2026: "KCS looks slightly different than other two. Fix.")
+          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`,
+            viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
         }
         let b = t0; while (!off(K, b) || [0, 6].includes(b.getDay())) b = add(b, 1); // the next weekday off
         const ev = K.events.find((e) => key(b) >= e.date && key(b) <= (e.end || e.date)), left = Math.round((b - t0) / 864e5);
