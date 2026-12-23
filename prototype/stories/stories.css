@@ -257,3 +257,157 @@ body.proto-cl #folder { background: transparent !important; border-color: transp
 .cl-mp-tall .mp-mini b { font-size: 14px; }
 .cl-mp-tall .mp-call-s { margin-top: 3px; align-self: flex-start; }
 .cl-mp-tall .mp-tlede { margin: 2px 0 4px; }
+.sx-emoji { flex: none; width: 22px; text-align: center; font-size: 16px; }
+
+/* narrower gaps between clusters (Brad, Dec. 23, 2026: "narrow the horizontal gaps between clusters"): one even 14px
+   everywhere, above, below and between side-by-side clusters */
+#stories { gap: 14px !important; }
+#stories > .cl-compact + .cl-compact, #stories > .cl-pair + .cl-compact, #stories > .cl-compact + .cl-pair, #stories > .cl-pair + .cl-pair,
+.cl-pair + .cl-compact, .cl-compact + .cl-pair, .cl-pair + .cl-pair { margin-top: 0 !important; }
+.cl-pair { gap: 14px; }
+@media (max-width: 720px) { #stories { gap: 12px !important; } .cl-pair { gap: 12px; } }
+
+/* the top bar as a cluster (experiment): the bar hidden, its things as four small tiles, first on the page */
+body.proto-cl .topbar { display: none !important; }
+.cl-site-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto !important; }
+.st-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 104px !important; height: auto !important;
+  padding: 16px 18px; border-radius: 22px; background: var(--card, #232220); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); color: var(--text-primary); }
+a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cl) 60%, transparent); }
+.st-brand { cursor: default; justify-content: space-between; gap: 10px; }
+.st-brand-row { display: flex; align-items: center; gap: 12px; }
+.st-name { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+.st-sub { margin: 2px 0 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+.st-theme { all: unset; cursor: pointer; align-self: flex-start; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / .08); color: var(--text-secondary); }
+.st-theme:hover { background: rgb(255 255 255 / .14); }
+.st-big { font-family: "Libre Caslon Display", Georgia, serif; font-size: 34px; line-height: 1; color: var(--text-primary); font-weight: 400; }
+.st-label { font-size: 16px; font-weight: 700; }
+.st-tile small { font-size: 12.5px; color: var(--text-muted); }
+.st-icon { display: block; width: 26px; height: 26px; margin-bottom: 6px; font-size: 22px; line-height: 26px; }
+.st-fb .st-icon svg { width: 26px; height: 26px; color: #1877f2; }
+.st-fb { background: color-mix(in srgb, #1877f2 14%, var(--card, #232220)); }
+@media (max-width: 720px) { .cl-site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .st-tile { min-height: 88px !important; padding: 12px 14px; } .st-name { font-size: 17px; } }
+#stories { margin-top: 18px; }
+@media (max-width: 720px) {
+  .cl-site-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .cl-site-grid > .st-brand { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0 !important; }
+  .cl-site-grid > .st-tile:not(.st-brand) { min-height: 0 !important; padding: 12px; align-items: center; text-align: center; }
+  .cl-site-grid .st-tile small { display: none; }
+  .cl-site-grid .st-label { font-size: 13.5px; }
+  .cl-site-grid .st-big { font-size: 26px; }
+  .cl-site-grid .st-icon { margin: 0 auto 4px; }
+  .st-theme { align-self: center; }
+}
+.st-theme { display: none !important; } /* hidden for now (Brad, Dec. 23, 2026: "hide the light/dark control for now") */
+
+/* the logo tile medium (Brad, Dec. 23, 2026: "make logo tile medium tile"): 2 wide, 196px tall; Index and Facebook Group
+   beside it, Feedback wide under them */
+@media (min-width: 721px) {
+  .cl-site-grid { grid-template-areas: "b b i f" "b b e e"; grid-template-rows: 93px 93px; }
+  .cl-site-grid > .st-brand { grid-area: b; min-height: 0 !important; justify-content: center; padding: 20px 24px; }
+  .cl-site-grid > .st-index { grid-area: i; } .cl-site-grid > .st-fb { grid-area: f; } .cl-site-grid > .st-feedback { grid-area: e; }
+  .cl-site-grid > .st-tile:not(.st-brand) { min-height: 0 !important; padding: 12px 16px; }
+  .st-brand .brand-mark { width: 72px; height: 72px; border-radius: 18px; }
+  .st-brand .brand-mark svg { width: 72px; height: 72px; }
+  .st-brand-row { gap: 18px; }
+  .st-name { font-size: 32px; }
+  .st-sub { font-size: 12.5px; margin-top: 6px; }
+  .cl-site-grid .st-icon { width: 22px; height: 22px; margin-bottom: 2px; font-size: 18px; line-height: 22px; }
+  .st-fb .st-icon svg { width: 22px; height: 22px; }
+  .cl-site-grid .st-big { font-size: 26px; }
+  .st-feedback { flex-direction: row !important; align-items: center; justify-content: flex-start !important; gap: 12px !important; }
+  .st-feedback .st-icon { margin: 0; }
+  .st-feedback small { margin-left: 4px; }
+}
+
+/* the logo tile the Feedback tile's size, 2 wide and half a row tall (Brad, Dec. 23, 2026: "make logo tile that size"),
+   and the other three alike: a 2-by-2 of wide, short tiles */
+@media (min-width: 721px) {
+  .cl-site-grid { grid-template-areas: "b b i i" "f f e e"; grid-template-rows: 93px 93px; }
+  .cl-site-grid > .st-brand { padding: 12px 18px; }
+  .st-brand .brand-mark, .st-brand .brand-mark svg { width: 56px; height: 56px; }
+  .st-brand .brand-mark { border-radius: 14px; }
+  .st-name { font-size: 24px; } .st-sub { margin-top: 3px; font-size: 11px; }
+  .cl-site-grid > .st-tile:not(.st-brand) { flex-direction: row !important; align-items: center; justify-content: flex-start !important; gap: 12px !important; }
+  .cl-site-grid > .st-tile:not(.st-brand) .st-icon, .cl-site-grid .st-big { margin: 0; width: auto; min-width: 26px; }
+  .cl-site-grid .st-tile small { margin-left: 4px; }
+}
+
+/* one row at the logo tile's height (Brad, Dec. 23, 2026: "the other three need to fall to its right"): the logo half the
+   width, Index, Facebook Group and Feedback sharing the other half */
+@media (min-width: 721px) {
+  .cl-site-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-template-areas: "b b b i f e"; grid-template-rows: 93px; }
+  .cl-site-grid > .st-tile:not(.st-brand) { flex-direction: column !important; align-items: flex-start; justify-content: center !important; gap: 2px !important; padding: 10px 14px; }
+  .cl-site-grid .st-tile small { margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cl-site-grid .st-label { font-size: 14.5px; white-space: nowrap; }
+  .cl-site-grid > .st-index .st-big { font-size: 22px; }
+}
+@media (min-width: 721px) and (max-width: 1000px) { .cl-site-grid .st-tile small { display: none; } }
+
+/* the Facebook Group inside the logo tile, at its right; Index and Feedback the other half */
+.st-brand-row { width: 100%; }
+.st-fb-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: #1877f2; color: #fff; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.st-fb-btn:hover { background: #2d86f5; }
+.st-fb-btn svg { width: 16px; height: 16px; color: #fff; flex: none; }
+@media (min-width: 721px) { .cl-site-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-areas: "b b i e"; } }
+@media (max-width: 720px) {
+  .cl-site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .st-fb-btn { padding: 7px 11px; font-size: 13px; }
+  .st-fb-btn span { display: none; } /* the Facebook mark alone on phones, the name beside it */
+}
+@media (max-width: 400px) { .st-brand .brand-mark, .st-brand .brand-mark svg { width: 40px; height: 40px; } }
+
+/* Feedback a button beside the Facebook Group; the logo tile three quarters, the Index the last quarter */
+.st-fb-btn + .st-fd-btn { margin-left: 8px; }
+.st-fd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / .09); color: var(--text-primary); font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.st-fd-btn:hover { background: rgb(255 255 255 / .15); }
+@media (min-width: 721px) { .cl-site-grid { grid-template-areas: "b b b i"; } }
+@media (max-width: 720px) {
+  .cl-site-grid > .st-index { grid-column: 1 / -1; flex-direction: row !important; justify-content: center !important; gap: 10px !important; }
+  .st-fd-btn { padding: 7px 11px; font-size: 13px; } .st-fd-btn span:last-child { display: none; }
+}
+.st-brand-row > .st-fd-btn { margin-left: -8px; } /* sit close to the Facebook button (the row has an 18px gap) */
+
+/* the Index tile: its letters, each a button */
+.cl-site-grid > .st-index { cursor: default; justify-content: center !important; gap: 5px !important; padding: 10px 14px !important; }
+.st-ix-head { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; }
+.st-ix-head .st-label { font-size: 14px; } .st-ix-head small { font-size: 12px; color: var(--text-muted); }
+.st-abc { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
+@media (max-width: 720px) { .cl-site-grid > .st-index { flex-direction: column !important; align-items: stretch; } .st-abc button { font-size: 17px; line-height: 28px; } }
+.ix-letter { scroll-margin-top: 84px; } /* opened at a letter: below the sticky strip */
+@media (max-width: 720px) { .cl-site-grid > .st-index { align-items: stretch !important; } .st-abc { width: 100%; } .st-abc button { font-size: 20px; line-height: 38px; } .st-ix-head { justify-content: center; } }
+
+/* the Index tile's letters as the Index window's own buttons (Brad, Dec. 23, 2026: "the same black and white buttons as
+   found on the window"): bold sans, white on a soft dark square */
+.st-abc { gap: 3px; }
+.st-abc button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; min-height: 26px; border-radius: 6px;
+  font-family: inherit; font-weight: 700; font-size: 12.5px; line-height: 1; color: var(--text-primary); background: color-mix(in oklab, var(--text-primary) 7%, transparent); }
+.st-abc button:hover, .st-abc button:focus-visible { background: color-mix(in oklab, var(--text-primary) 16%, transparent); color: var(--text-primary); }
+@media (max-width: 720px) { .st-abc button { min-height: 36px; font-size: 1rem; border-radius: 8px; line-height: 1; } }
+@media (min-width: 721px) { .cl-site-grid { grid-template-areas: "b b i i" !important; } .cl-site-grid > .st-index { padding: 9px 14px !important; } .st-abc button { min-height: 28px; font-size: 14px; } }
+@media (min-width: 721px) and (max-width: 1000px) { .st-fb-btn span, .st-fd-btn span:last-child { display: none; } }
+.cl-site-grid > .st-index { align-items: stretch !important; } .st-abc { width: 100%; }
+.st-name { white-space: nowrap; }
+@media (min-width: 721px) and (max-width: 1240px) { .st-fd-btn span:last-child { display: none; } .st-fd-btn { padding: 8px 11px; } }
+.st-fd-btn span:last-child { display: none; } .st-fd-btn { padding: 8px 11px; } /* the envelope alone, beside the Facebook Group */
+@media (min-width: 721px) { .st-brand .brand-mark, .st-brand .brand-mark svg { width: 50px; height: 50px; } .st-brand-row { gap: 14px; } }
+@media (min-width: 721px) and (max-width: 1150px) { .st-fb-btn span { display: none; } .st-fb-btn { padding: 8px 11px; } }
+.st-fd-btn span:first-child { font-size: 17px; line-height: 1; }
+/* all 26 letters on one line (Brad, Dec. 23, 2026), on desktop; phones keep two rows of 13, wide enough for a finger */
+@media (min-width: 721px) { .st-abc { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 2px; } .st-abc button { min-height: 34px; font-size: 13px; border-radius: 5px; } .cl-site-grid > .st-index { gap: 8px !important; } }
+.st-abc span { display: grid; place-items: center; min-height: 34px; font-weight: 700; font-size: 13px; color: color-mix(in oklab, var(--text-primary) 25%, transparent); } @media (max-width: 720px) { .st-abc span { min-height: 36px; font-size: 1rem; } }
+@media (min-width: 721px) and (max-width: 1150px) { .st-fb-btn span { display: inline; } .st-fb-btn { padding: 8px 14px; } } /* "Group" fits at every width */
+.st-ix-head:hover .st-label { text-decoration: underline; text-underline-offset: 3px; } /* no gold (Brad, Dec. 23, 2026) */
+.st-ix-head.tile-head { margin: 0; gap: 8px; align-items: center; } .st-ix-head:hover .tile-title { color: var(--text-primary); }
+.st-ix-head .tile-title { font-size: 12px; font-weight: 700; } /* smaller and bold (Brad, Dec. 23, 2026) */
+.st-ix-head .tile-title { font-size: 13px; }
+@media (min-width: 721px) { .cl-site-grid > .st-index { justify-content: center !important; } .st-abc button, .st-abc span { min-height: 52px; font-size: 15px; border-radius: 7px; } } /* just the letters (Brad, Dec. 23, 2026) */
+/* one button height (Brad, Dec. 23, 2026): the letters, Group and Feedback all 37px */
+.st-fb-btn, .st-fd-btn { box-sizing: border-box; height: 37px; padding-top: 0 !important; padding-bottom: 0 !important; }
+@media (min-width: 721px) { .st-abc button, .st-abc span { min-height: 37px; height: 37px; } }
+/* A dark green, Z dark red (Brad, Dec. 23, 2026): start and end of the alphabet */
+.st-abc > :first-child { background: #1f5e3a !important; color: #fff !important; }
+.st-abc > :first-child:hover { background: #28734a !important; }
+.st-abc > :last-child { background: #7a1f24 !important; color: #fff !important; }
+.st-abc > :last-child:hover { background: #93282e !important; }
+.st-abc > :first-child { background: #143f27 !important; } .st-abc > :first-child:hover { background: #1b5233 !important; }
+.st-abc > :last-child { background: #521418 !important; } .st-abc > :last-child:hover { background: #691a1f !important; }

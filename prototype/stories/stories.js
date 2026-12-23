@@ -10,7 +10,7 @@
 //   - Any lead-in opens its cluster's page: all of the cluster's widgets, at the tab's address on the real site
 //     (?page=<slug> here). Pages are built from the tabs' own widget lists (tabs.js DEFAULT_MEMBERS), so nothing is lost.
 //   - ?at=2026-12-26T12:00 previews another time (Saturday lunch, a weekday morning).
-import { tileDefList, buildTile, windowList, openWindow } from "kdash/os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip } from "kdash/os.js";
 import { h } from "kdash/ui.js";
 import { DEFAULT_MEMBERS } from "kdash/tabs.js";
 import { shopOpen } from "kdash/sections/shop.js";
@@ -18,6 +18,7 @@ import { upcomingEvents, evTitle, fmtTime } from "kdash/sections/events.js";
 import { nextTrains } from "kdash/sections/train.js";
 import { SHAPED, D, fpFonts, frontPicks } from "/prototype/shapes/shaped.js";
 import { frontPage } from "kdash/sections/frontpage.js";
+import { renderIndex } from "kdash/sections/siteindex.js";
 
 const AT = new URLSearchParams(location.search).get("at");
 const NOW = () => (AT ? new Date(AT) : new Date());
@@ -47,7 +48,7 @@ const CLUSTERS = [
     big: () => { const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0); const n = D("events") ? upcomingEvents(D("events")).filter((e) => +e._next === +t0).length : 0;
       return n ? { n, label: n === 1 ? "thing happening today" : "things happening today" } : null; },
     home: [["weather", "l"], ["eventsTall", "tall", SHAPED.eventsTall, "events"]],
-    page: ["weather", "events", "library", "sundial", "parade"],
+    page: ["weather", "events", "sky", "sundial", "library", "parade"],
     lede: () => {
       const up = D("events") ? upcomingEvents(D("events")) : [];
       const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0);
@@ -71,30 +72,37 @@ const CLUSTERS = [
       const k = D("kcs"), t = NOW().toISOString().slice(0, 10), e = k?.events?.find((x) => x.date > t);
       return ["Calendars, boards and buses for three school districts."];
     } },
-  { id: "house", duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["drought", "s"]], row: [["waste", "m"], ["drought", "s"]], name: "Utilities", color: "#1f8a8a",
-    home: [["waste", "l"], ["water", "s"], ["drought", "s"]], page: ["waste", "utility", "water", "drought", "stormwater", "roads"],
+  // Each cluster answers one question a person asks, with its best tiles (Brad, Dec. 23, 2026: "make sure clusters contain
+  // the best, most logical tiles"): Jobs near Kannapolis first; Utilities the trash, the bill, the water; Food what's open
+  // and the health grades; City the Council, its meetings, its notices.
+  { id: "house", duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "Utilities", color: "#1f8a8a",
+    home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: ["waste", "utility", "water", "drought", "stormwater"],
     when: ({ hour, weekend }) => (nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3),
     lede: () => [nowLine(/pickup|trash|recycl/i) ? `${nowLine(/pickup|trash|recycl/i)}.` : "Trash and recycling, water, and paying the bill.", "Drought and water restrictions too."] },
-  { id: "eat", duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "eatcakes"], ["editions", "s"]], row: [["eatcakes", "m"], ["editions", "s"]], name: "Food", slug: "food", color: "#d9822b",
-    pic: () => { const g = D("eatcakes")?.gallery; const x = g?.[3] || g?.at(-1); return x ? [{ src: x.src, alt: x.alt }] : null; }, // not one the Eat Cakes tile beside it shows
-    home: [["eatcakes", "l"], ["editions", "s"], ["bktea", "s"]], page: "food",
+  { id: "eat", // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
+    // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
+    duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["food", "s"]],
+    row: [["inspections", "m"], ["food", "s"]], name: "Food", slug: "food", color: "#d9822b",
+    pic: () => { const g = D("eatcakes")?.gallery; const x = g?.[3] || g?.at(-1); return x ? [{ src: x.src, alt: x.alt }] : null; },
+    home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:eat"], ["inspections", "m"], ["food", "m"]], page: "food",
+    extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
-    lede: () => { const o = openNow(EAT); return [o.length ? `Open now: ${listOf(o.slice(0, 3).map((s) => s.short || s.name))}.` : "Bakeries, bubble tea, a deli, and coffee with books."]; } },
-  { id: "shops", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "ellestique"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping",
+    lede: () => { const o = openNow(EAT); return [o.length ? `Open now: ${listOf(o.slice(0, 3).map((s) => s.short || s.name))}.` : "Where to eat, and where to get food help."]; } },
+  { id: "shops", duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shops"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping",
     pic: () => ["jems", "falls", "cookcattle", "sweetest"].map((id) => D(id)?.arrivals?.find((a) => a.image)).filter(Boolean).map((a) => ({ src: a.image, alt: a.name })), // shops not among the tiles beside it
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
     lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
       return [`${n} local shops, ${d} of them downtown on West Avenue and Main.`, o.length ? `${o.length} open right now.` : ""]; } },
-  { id: "work", duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-federal", "s"]], row: [["job-uncc", "m"], ["job-federal", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
+  { id: "work", duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
     big: () => { const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length); return { n: e.reduce((n, x) => n + x.jobs.length, 0).toLocaleString(), label: `openings at the ${e.length} employers we follow` }; },
-    home: [["job-uncc", "l"], ["job-federal", "s"], ["job-ccs", "s"]],
+    home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
     when: ({ hour, weekend, dow }) => (dow === 3 ? 9 : weekend ? 2 : hour < 12 ? 6 : 4), // Wednesdays: Work Wednesday
     lede: () => ["Checked every day, from each employer's own job board."] },
-  { id: "government", duo: [["councilTall", "tall", SHAPED.councilTall, "council"], ["debt-service", "s"]], row: [["meetings", "m"], ["debt-service", "s"]], name: "City", slug: "city", color: "var(--icon-4)", page: "city",
+  { id: "government", duo: [["councilTall", "tall", SHAPED.councilTall, "council"], ["meetings", "s"]], row: [["meetings", "m"], ["notices", "s"]], name: "City", slug: "city", color: "var(--icon-4)", page: "city",
     big: () => { const m = nextCouncil(); return m ? { n: day(new Date(m.start), { month: "short", day: "numeric" }), label: `next City Council meeting, ${clock(m.start.slice(11, 16))}` } : null; },
-    home: [["council", "l"], ["debt-service", "s"], ["commissioners", "s"]], extra: ["development"],
+    home: [["council", "l"], ["meetings", "s"], ["notices", "s"]], extra: ["development"],
     when: () => { const m = nextCouncil(); return m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3; },
     lede: () => { const m = nextCouncil(); return [m ? `${day(new Date(m.start), { weekday: "long" })}. The Council, the county boards, and who to call.` : "The Council, the county boards, and who to call."]; } },
   { id: "news", // the front page in a tile, and the News page the live site's newspaper (Brad, Dec. 23, 2026: "my live site news
@@ -106,24 +114,17 @@ const CLUSTERS = [
     home: [["frontL", "l", () => SHAPED.frontTile("l"), "frontpage"], ["missingTall", "tall"]],
     big: () => { const f = frontPicks(); return f.count ? { n: f.count, label: `stories from ${f.outlets} local newsrooms` } : null; }, // the newspaper's own ears
     lede: () => ["Have you seen them? Call the number on their card."] },
-  { id: "help", duo: [["foodTall", "tall", SHAPED.foodTall, "food"], ["ccm", "s"]], row: [["food", "m"], ["ccm", "s"]], name: "Help", color: "#6d8f3a",
-    big: () => { const k = D("food")?.kannapolis; return k?.length ? { n: k.length, label: "places for food help in Kannapolis" } : null; },
-    home: [["food", "l"], ["ccm", "s"], ["homeless", "s"]], page: ["food", "ccm", "homeless", "paratransit"],
-    when: () => (nowLine(/food help|pantry/i) ? 5 : 2),
-    lede: () => [nowLine(/food help/i) ? `${nowLine(/food help/i)}.` : "Food, shelter and rides, and who to call."] },
-  { id: "tonight", duo: [["skyTall", "tall", SHAPED.skyTall, "sky"], ["crossword", "s"]], row: [["sky", "m"], ["crossword", "s"]], name: "Tonight", color: "var(--icon-6)",
-    big: () => { const s = D("sky"); if (!s) return null; const [t, ap] = clock(s.sunset).split(" "); return { n: t, unit: ap, label: "sunset tonight" }; },
-    home: [["sky", "l"], ["crossword", "s"], ["slide", "s"]], page: ["sky", "ktv", "crossword", "slide", "sundial"],
-    when: ({ hour }) => (hour >= 17 ? 9 : hour >= 14 ? 4 : 2),
-    lede: () => { const s = D("sky"); return s ? [`Dark by ${clock(s.dark)}. The moon is ${s.moon.phase.toLowerCase()}, ${s.moon.lit} lit.`] : []; } },
-  { id: "play", duo: [["playTall", "tall", SHAPED.playTall, "events"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Fun", slug: "entertainment", color: "#2e7dd1",
+  { id: "play", // the things to do, and the games (Tonight's crossword, slide puzzle and KTV, Dec. 23, 2026: a cluster per
+    // question a person asks: "what's there to do?"); its tall tile a menu, not the events Today already shows
+    duo: [["funTall", "tall", SHAPED.funTall, "parks"], ["baseball", "s"]], row: [["parks", "m"], ["crossword", "s"]], name: "Fun", slug: "entertainment", color: "#2e7dd1",
     big: () => { const c = cdLine(/Ballers|opener/i); const m = c?.[1]?.match(/(\d+)\s*(\w+)/); return m ? { n: m[1], unit: m[2], label: `to the ${c[0]}` } : null; },
-    home: [["parks", "l"], ["pickleball", "s"], ["baseball", "s"]], page: ["parks", "baseball", "pickleball", "putthaus", "skateland", "foxfire", "gem", "swanee", "oldarmor", "parade", "events"],
-    when: ({ hour, weekend }) => (weekend ? 8 : hour >= 15 ? 5 : 2),
-    lede: () => ["Parks, pickleball, putt-putt, skating and baseball."] },
+    home: [["parks", "l"], ["funTall", "tall", SHAPED.funTall, "parks"]],
+    page: ["parks", "baseball", "pickleball", "putthaus", "skateland", "foxfire", "gem", "swanee", "oldarmor", "crossword", "slide", "ktv"],
+    when: ({ hour, weekend }) => (hour >= 17 ? 9 : weekend ? 8 : hour >= 15 ? 5 : 2),
+    lede: () => ["Parks, ball games, movies, puzzles and TV."] },
   { id: "made", band: { lead: "tall", tiles: [["ncmhof", "l"], ["hometownTall", "tall", SHAPED.hometownTall, "clinton"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall (Brad, Dec. 23, 2026)
     duo: [["hometownTall", "tall", SHAPED.hometownTall, "clinton"], ["clinton", "s"]], row: [["ncmhof", "m"], ["clinton", "s"]], name: "Hometown", color: "#a0522d",
-    home: [["ncmhof", "l"], ["clinton", "s"], ["made", "s"]], page: ["made", "clinton", "marlowe", "ncmhof", "romanda", "ktown", "gem"],
+    home: [["ncmhof", "l"], ["clinton", "s"], ["made", "s"]], page: ["made", "clinton", "marlowe", "ncmhof", "romanda", "ktown"],
     when: () => 2,
     lede: () => ["George Clinton, the Godfather of Funk, was born here.", "Local music, art and things made in town."] },
 ];
@@ -212,6 +213,11 @@ function tileFor([id, size, build, opens], defs) {
     if (el) { el.classList.replace("size-l", "size-tall"); el.classList.add("cl-mp-tall"); }
     return el;
   }
+  if (opens?.startsWith("page:")) { // a list of places (each row opens its own): the tile opens its cluster's page
+    const el = buildTile({ id, opens: "about", label: "Open now", build }, size);
+    if (el) el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go(opens.slice(5)); } }, true);
+    return el;
+  }
   if (opens === "frontpage") { // the front page tile opens the News page (its headlines open their stories)
     const el = buildTile({ id, opens: "alerts", label: "Front page", build }, size);
     if (el) el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go("news"); } }, true);
@@ -249,6 +255,49 @@ function todaySection(c, defs) {
   // cluster seems twice as tall as other clusters"): Today large, the weather and Coming up small, the events tall
   grid.style.setProperty("--areas", '"st st a b" "st st c b"');
   return h("section", { class: "cl cl-today", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
+}
+
+// The top bar's things as a cluster of their own, first on the page (Brad, Dec. 23, 2026: "let's experiment with taking the
+// things from the top bar and making them into a cluster"): the name and its dial, the A–Z Index, the Facebook Group and
+// Feedback, each a small tile; the theme switch rides in the name's tile. The bar itself is hidden. Each tile works the
+// bar's own button (the Index keeps its analytics, the theme its label).
+/** Open the Index at a letter (the window's own "open at" for a link to one part of a window), or at the next letter that
+ *  has entries (the Index has none under I, X or Y today). */
+function indexAt(L) {
+  openWindow("index", null, { via: "topbar", at: `ix-${L}` });
+  if (document.getElementById(`ix-${L}`)) return;
+  const next = [...document.querySelectorAll(".ix-letter")].map((e) => e.id.slice(3)).find((x) => x > L && x !== "#");
+  if (next) openWindow("index", null, { via: "topbar", push: false, at: `ix-${next}` });
+}
+
+function siteSection() {
+  // which letters have entries: the Index drawn once, out of sight, as its window draws it (Brad, Dec. 23, 2026: "just like
+  // index window, letters in the tile should be disabled/dimmed if no entries exist for the letter")
+  if (!document.querySelector(".ix-letter")) { try { renderIndex(); } catch { /* the Index draws when opened */ } }
+  const lettered = new Set([...document.querySelectorAll(".ix-letter")].map((e) => e.id.slice(3)));
+  const has = (L) => !lettered.size || lettered.has(L);
+  const bar = (id) => document.getElementById(id);
+  const mark = document.querySelector(".topbar .brand-mark")?.cloneNode(true);
+  const themeLabel = () => bar("theme-toggle")?.querySelector(".theme-label")?.textContent || "Theme";
+  const themeBtn = h("button", { type: "button", class: "st-theme", onclick: (e) => { bar("theme-toggle")?.click(); e.currentTarget.lastChild.textContent = themeLabel(); } },
+    h("span", { "aria-hidden": "true" }, "◐ "), themeLabel());
+  const tile = (cls, kids, attrs = {}) => h(attrs.href ? "a" : "button", { class: `tile-w size-s st-tile ${cls}`, ...(attrs.href ? {} : { type: "button" }), ...attrs }, kids);
+  const fb = bar("group-btn"), fbIcon = fb?.querySelector("svg")?.cloneNode(true);
+  return h("section", { class: "cl cl-site", id: "cl-site", "aria-label": "Kannapolis Talk", style: "--cl:var(--accent)" },
+    h("div", { class: "home-grid cl-grid cl-site-grid" },
+      h("div", { class: "tile-w size-s st-tile st-brand cl-story-tile" },
+        h("div", { class: "st-brand-row" }, mark, h("div", {}, h("h1", { class: "st-name" }, "Kannapolis Talk"), h("p", { class: "st-sub" }, "Civic Dashboard")),
+          // the Facebook Group inside the logo tile, right of the name (Brad, Dec. 23, 2026)
+          h("a", { class: "st-fb-btn", href: fb?.href || "https://www.facebook.com/groups/ktalk", target: "_blank", rel: "noopener", "aria-label": "Kannapolis Talk Facebook Group (opens Facebook)" },
+            fbIcon, h("span", {}, "Group")),
+          // Feedback a button too, right of the Facebook Group (Brad, Dec. 23, 2026)
+          h("a", { class: "st-fd-btn", href: bar("feedback-btn")?.href || "#", "aria-label": "Feedback (email)", title: "Feedback: email an idea or a fix" }, h("span", { "aria-hidden": "true" }, "📬"), h("span", {}, "Feedback"))), themeBtn),
+// the A–Z Index tile: every letter, each opening the Index at its letter (Brad, Dec. 23, 2026: "A-Z index tile should
+      // contain the clickable letters of the index"); a letter with no entries goes to the next one that has some
+      h("div", { class: "tile-w size-s st-tile st-index" },
+        h("nav", { class: "st-abc", "aria-label": "A–Z Index: jump to a letter" }, [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((L) => has(L)
+          ? h("button", { type: "button", "aria-label": `Index: ${L}`, onclick: () => indexAt(L) }, L)
+          : h("span", { "aria-hidden": "true" }, L))))));
 }
 
 function draw() {
@@ -289,13 +338,14 @@ function draw() {
   const medHalf = (c) => { const [m, small] = c.row;
     return blockEl(c, "medhalf", place([[m, "a"], [small, "b"]]), ['"a a" "st b"', '"st b" "a a"', '"a a" "b st"', '"b st" "a a"'][medTurn++ % 4]); };
   const soloSection = (c) => {
-    const [tall] = c.duo, big = c.home.find(([, z]) => z === "l");
+    const [tall] = c.duo, notTall = ([id, , b]) => id !== tall[3] && id !== tall[0] && !b; // a widget the tall tile isn't already
+    const big = c.home.find((t) => t[1] === "l" && notTall(t)) || c.home.find(notTall);
     const shown = new Set([big?.[0], tall[3], tall[0]]);
-    const small = !shown.has(c.duo[1][0]) ? c.duo[1] : c.home.find(([id, z]) => z === "s" && !shown.has(id)) || c.duo[1]; // never one the block already shows
+    const small = [c.duo[1], ...c.home.filter(([, z]) => z === "s"), [c.row[1][0], "s"]].find((t) => t && !shown.has(t[0])) || null; // never one the block already shows
     return blockEl(c, "solo", place([[tall, "a"], [big && [big[0], "l", big[2], big[3]], "b"], [small, "c"]]),
       ['"st a b b" "c a b b"', '"b b a st" "b b a c"', '"c a b b" "st a b b"', '"b b st a" "b b c a"'][soloTurn++ % 4]);
   };
-  const canSolo = (c) => c.duo && c.home.some(([, z]) => z === "l");
+  const canSolo = (c) => c.duo && !c.band && c.home.some(([id, , b]) => id !== c.duo[0][3] && !b);
   const compactEls = [];
   const queue = [...rest];
   const FORMS = ["pair", "solo", "rows"];
@@ -317,21 +367,26 @@ function draw() {
       if (i < 0) f = "rows"; else { compactEls.push(soloSection(queue.splice(i, 1)[0])); last = f; continue; }
     }
     if (f === "pair") {
-      const i = queue.findIndex((c) => c.duo); // the tall half needs a tall tile
-      if (i >= 0) {
-        const t = queue.splice(i, 1)[0], m = queue.shift();
+      const i = queue.findIndex((c) => c.duo && !c.band); // the tall half needs a tall tile
+      const j = queue.findIndex((c, k) => k !== i && !c.band);
+      if (i >= 0 && j >= 0) {
+        const [t, m] = [queue[i], queue[j]];
+        queue.splice(Math.max(i, j), 1); queue.splice(Math.min(i, j), 1);
         const halves = [tallHalf(t), medHalf(m)];
         if (pairTurn++ % 2) halves.reverse(); // the tall half on the left, then on the right
         compactEls.push(h("div", { class: "cl-pair" }, halves)); last = f; continue;
       }
       f = "rows";
     }
-    // rows (or the one left over without a tall tile): one-row clusters, stacked
-    const two = queue.splice(0, f === "row1" ? 1 : 2);
-    compactEls.push(...two.map((c) => section(c, true))); last = "rows";
+    // rows (or the one left over without a tall tile): one-row clusters, stacked; never the one with a band of its own
+    const take = [];
+    for (let k = 0; k < queue.length && take.length < (f === "row1" ? 1 : 2); k++) if (!queue[k].band) take.push(queue[k]);
+    if (!take.length) { queue.push(queue.shift()); continue; }
+    take.forEach((c) => queue.splice(queue.indexOf(c), 1));
+    compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
   const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : section(c, false)));
-  root.replaceChildren(...fullEls, ...compactEls);
+  root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
   document.body.classList.add("proto-cl");
 }
 

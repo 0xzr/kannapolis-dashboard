@@ -158,7 +158,6 @@ export const SHAPED = {
       ["marlowe", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : D("marlowe") ? "Country singer from Kannapolis" : null],
       ["clinton", "George Clinton", D("clinton")?.tagline],
       ["ktown", "K-Town Connection", k ? `Ep. ${k.ep}: ${k.title}` : null],
-      ["gem", "The Gem Theatre", D("gem")?.tagline],
       ["romanda", r?.name || "RomanDA Photography", r?.photographer ? `Photographs by ${r.photographer}` : null],
       ["made", "Made in Kannapolis", m?.name || null],
     ].filter(([id, , sub]) => D(id) && sub !== undefined);
@@ -181,6 +180,22 @@ export const SHAPED = {
           size === "l" && lead.dek ? h("p", { class: "fp-tile-dek" }, lead.dek) : null,
           h("p", { class: "fp-tile-src" }, outlet(lead)))),
       n ? h("ul", { class: "fp-tile-more" }, rest.slice(0, n).map((s) => h("li", {}, extA(s, s.title), h("small", {}, outlet(s))))) : null);
+  },
+  // Fun: a menu of things to do and play, each with its newest or next, a tap to each
+  funTall: () => {
+    const newest = (id) => [...(D(id)?.puzzles || [])].sort((a, b) => (b.published || "").localeCompare(a.published || ""))[0];
+    const cw = newest("crossword"), sl = newest("slide"), today = ymd(new Date());
+    const home = (D("baseball")?.games || []).find((g) => g.home && g.date >= today), adult = D("gem")?.prices?.find((p) => /adult/i.test(p.who));
+    const rows = [
+      ["crossword", "🧩", "Kannapolis Crossword", cw ? `Newest: ${cw.title}` : null],
+      ["slide", "🖼️", "Slide Puzzle", sl ? `Newest: ${sl.title}` : null],
+      ["ktv", "📺", "KTV", D("ktv")?.channels?.length ? `${D("ktv").channels.length} channels` : null],
+      ["gem", "🎬", "The Gem Theatre", adult ? `Movies, ${adult.price} for adults` : D("gem")?.tagline],
+      ["baseball", "⚾", "Cannon Ballers", home ? `Next home game ${short(new Date(`${home.date}T12:00`))}` : null],
+      ["pickleball", "🏓", D("pickleball")?.name || "Pickleball", D("pickleball")?.kind],
+    ].filter(([id]) => D(id));
+    return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Things to do"),
+      h("ul", { class: "sx-rows sx-now" }, rows.map(([id, e, name, sub]) => h("li", {}, opener(id, h("span", { class: "sx-emoji", "aria-hidden": "true" }, e), h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
   },
   // trains: the next six, both ways
   trainTall: () => {
