@@ -330,7 +330,7 @@ function main() {
   if (gen) document.getElementById("updated").textContent = `Data last refreshed ${gen}.`;
 
   // Charts bake in literal colors and widths: redraw on theme change and real width changes.
-  // Clusters, when they're switched on (index.html sets html.clusters): Home as clusters, each tab a cluster page.
+  // Clusters, the default (index.html sets html.clusters unless a visitor chose tabs with ?clusters=0): Home as clusters, each tab a cluster page.
   if (document.documentElement.classList.contains("clusters")) startClusters();
 
   onThemeChange(invalidate);

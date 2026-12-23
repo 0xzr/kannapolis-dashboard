@@ -6,9 +6,10 @@
   <meta name="color-scheme" content="dark light" />
   <!-- Apply the theme before first paint (dark unless the visitor chose light). -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("kdash-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
-  <!-- Clusters (site/js/clusters.js), before first paint: off until ?clusters=1 turns them on in this browser (?clusters=0
-       turns them off). Brad, Dec. 23, 2026: the preview before they're the default. -->
-  <script>try { var cq = new URLSearchParams(location.search).get("clusters"); if (cq === "1") localStorage.setItem("kdash-clusters", "1"); if (cq === "0") localStorage.removeItem("kdash-clusters"); if (localStorage.getItem("kdash-clusters") === "1") document.documentElement.classList.add("clusters"); } catch (e) { /* tabs */ }</script>
+  <!-- Clusters (site/js/clusters.js), before first paint: the default layout since Dec. 23, 2026 (Brad: "make clusters
+       default"). ?clusters=0 brings back the tabs in this browser (remembered), ?clusters=1 clusters again. Share-card
+       pictures (?card, ?cards) keep the classic look. Reverting the commit that made this the default brings tabs back. -->
+  <script>try { var q = new URLSearchParams(location.search), cq = q.get("clusters"); if (cq === "1") localStorage.removeItem("kdash-clusters"); if (cq === "0") localStorage.setItem("kdash-clusters", "0"); if (localStorage.getItem("kdash-clusters") !== "0" && !q.has("card") && !q.has("cards")) document.documentElement.classList.add("clusters"); } catch (e) { document.documentElement.classList.add("clusters"); }</script>
   <title>Kannapolis Talk · Kannapolis, NC Civic Dashboard</title>
   <!-- Google Analytics (G-WD0E0MXCJ0). Not loaded on the local preview (./serve.sh, localhost or the LAN),
        so testing doesn't count as visits. -->
