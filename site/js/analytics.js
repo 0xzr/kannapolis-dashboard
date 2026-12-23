@@ -3,6 +3,10 @@
 // loads a new page and GA would count everything as "/". Each widget opened is sent as its own page view at
 // /<widget id>/ (the same address as its share page), plus a widget_open event saying how it was opened.
 const send = (...args) => { if (typeof window.gtag === "function") window.gtag(...args); };
+// Clusters (the preview, html.clusters): every event carries the layout the visitor saw, so the reports can compare
+// clusters with tabs (Brad, Dec. 23, 2026: analytics for the clusters before they're the default). A parameter on
+// each event, read by GA's event-scoped Layout dimension; tabs visitors' events have none.
+if (document.documentElement.classList.contains("clusters")) send("set", { layout: "clusters" });
 const site = "Kannapolis Talk";
 
 /** via: "tile" (a home tile), "link" (a button or link inside the site), "url" (a shared link or bookmark
@@ -10,6 +14,11 @@ const site = "Kannapolis Talk";
 export function trackWidget(id, title, { via = "link", tab = "home" } = {}) {
   send("event", "page_view", { page_location: `${location.origin}/${id}/`, page_title: `${title} | ${site}` });
   send("event", "widget_open", { widget_id: id, widget_title: title, via, tab });
+}
+
+/** A page with no tab of its own (Clusters' Today), as a page view at its address. */
+export function trackPageView(name) {
+  send("event", "page_view", { page_location: `${location.origin}${location.pathname}${location.search}`, page_title: `${name} | ${site}` });
 }
 
 export function trackTab(id, name) {
@@ -53,4 +62,20 @@ export function trackEvent(name, params = {}) {
 /** method: "native" (the phone's share sheet), "facebook", "copy". GA's standard share event. */
 export function trackShare(id, method) {
   send("event", "share", { method, content_type: "widget", item_id: id });
+}
+
+/** Clusters: a cluster's page opened. via: "lead-in" (its lead-in tile), "list" (an Open now or Things to do tile),
+ *  "front-page" (News's front page tile), "see-all" (Today's See all). The tab's own page view follows (trackTab). */
+export function trackCluster(cluster, via) {
+  send("event", "cluster_open", { cluster, via });
+}
+
+/** Clusters: a glance tile's one button (Call, Pay, Report 24/7), with the widget it's for. */
+export function trackGlance(id, action) {
+  send("event", "glance_action", { widget_id: id, action });
+}
+
+/** Clusters: a letter in the A–Z tile. */
+export function trackLetter(letter) {
+  send("event", "index_letter", { letter });
 }

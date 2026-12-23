@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Kannapolis Talk · Home prototype: Treemap</title>
+<link rel="stylesheet" href="/prototype/floor.css" />
+</head>
+<body>
+<header class="top">
+  <img src="/icons/icon-192.png" alt="" onerror="this.remove()" />
+  <h1>Kannapolis Talk<small>Home · treemap prototype</small></h1>
+  <span class="proto">Prototype, local only · tiles open the real widgets</span>
+</header>
+<div class="floor-wrap"><div class="floor" id="floor"></div></div>
+<footer id="foot"></footer>
+<script>
+// A treemap: one rectangle, each widget's area how much it matters today. Weights (a judgment, from today's data):
+// a person missing and the top story most; weather more when rain is likely or an alert is out; the next public meeting
+// more as it nears; road trouble more when NCDOT reports a crash or closure; the rest by Home's order; glances small.
+window.PATTERN = {
+  name: "treemap", layout: "treemap",
+  weight(it, i, D) {
+    const wx = D["weather.json"]?.snapshot, now = new Date();
+    const rain = Math.max(0, ...(wx?.hourly || []).filter((p) => new Date(p.endTime) > now).slice(0, 12).map((p) => p.probabilityOfPrecipitation?.value || 0));
+    const alerts = (wx?.alerts || []).length;
+    const mtg = (D["meetings.json"]?.meetings || []).map((m) => new Date(m.start)).filter((d) => d > now).sort((a, b) => a - b)[0];
+    const days = mtg ? (mtg - now) / 864e5 : 99;
+    const inc = D["incidents.json"], crashes = (inc?.events || []).filter((e) => e.kind !== "roadwork" && (!e.start || new Date(e.start) <= now) && (!e.end || new Date(e.end) > now)).length;
+    if (it.kinds.includes("d")) return 1;
+    const base = { "/#missing": 9, "/news/": 9, "/#weather": 4 + rain / 20 + alerts * 4, "/#meetings": days < 2 ? 8 : days < 8 ? 5 : 3,
+      "/#incidents": crashes ? 7 : 2.5, "/#council": 5, "/#sky": 3.5, "/#gas": 3, "/jobs/": 3.5, "/#events": 4 }[it.href];
+    return base ?? Math.max(1.8, 4.5 - i * 0.08);
+  },
+  foot: () => "A treemap: each widget's area is how much it matters today (a missing person and the top story most; weather grows with the chance of rain; a meeting grows as it nears; roads grow when NCDOT reports a crash).",
+};
+</script>
+<script src="/prototype/floor.js"></script>
+</body>
+</html>

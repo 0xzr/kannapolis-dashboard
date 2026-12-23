@@ -1,0 +1,9 @@
+/* Bento grid 2: the real Home tiles in one grid; the chapter view and the tab bar hidden (Home only). */
+body.proto-b2 #home, body.proto-b2 #folder-tabs, body.proto-b2 #hidden-tray { display: none !important; }
+#bento2 { margin-top: 14px; gap: 14px; }
+#bento2 > .tile-w { border-radius: 22px; }
+.b2-protos { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 12px; }
+.b2-protos a { font-size: 12.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border, #3a3935); color: var(--text-secondary); text-decoration: none; }
+.b2-protos a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.b2-badge { font-size: 12px; color: var(--text-muted); border: 1px dashed var(--border, #55534d); border-radius: 999px; padding: 4px 10px; }
+@media (max-width: 700px) { .b2-protos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .b2-protos > * { flex: none; } }

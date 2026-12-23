@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Kannapolis Talk · Home prototype: Modular Pinwheel</title>
+<link rel="stylesheet" href="/prototype/floor.css" />
+</head>
+<body>
+<header class="top">
+  <img src="/icons/icon-192.png" alt="" onerror="this.remove()" />
+  <h1>Kannapolis Talk<small>Home · Modular Pinwheel prototype</small></h1>
+  <span class="proto">Prototype, local only · tiles open the real widgets</span>
+</header>
+<div class="floor-wrap"><div class="floor" id="floor"></div></div>
+<footer id="foot"></footer>
+<script>
+// Daltile's Modular Pinwheel (its pattern guide, the same drawing as Modular Versailles): 18"x18", 12"x18", 12"x12" and
+// 6"x6", one of each per repeat. Unit = 6": 3x3, 3x2, 2x2, 1x1. Measured from Daltile's drawing; the repeat runs along
+// (2,3) and (6,-1), checked to cover the floor exactly once. It repeats across only every 20, so the start is the offset
+// whose edges cut the least.
+window.PATTERN = {
+  name: "Modular Pinwheel",
+  vectors: [[2, 3], [6, -1]],
+  pieces: [[0, 0, 3, 2], [3, 0, 3, 3], [0, 2, 2, 2], [2, 2, 1, 1]],
+  deskW: 13, phoneW: 6, base: 0, step: 1, trim: true, search: [20, 10],
+  foot: (u, W) => `Laid like Daltile's Modular Pinwheel: 18"×18" tiles (here ${3 * u}px), 12"×18", 12"×12" and 6"×6" (${u}px), ${W} units wide.`,
+};
+</script>
+<script src="/prototype/floor.js"></script>
+</body>
+</html>

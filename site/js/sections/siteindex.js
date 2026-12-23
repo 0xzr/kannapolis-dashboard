@@ -42,19 +42,35 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
   "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"],
   "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
+  // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
+  "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],
+  "Today": [["page:today"], "weather", "#e0a020"],
 };
+/** With clusters on (html.clusters) the tabs are pages: "Food & Drink page", the cluster's own short names
+ *  (Transit, Shop), and a tap goes through clusters.js ("cl-go"), which puts the page's heading over it. */
+const clusters = () => document.documentElement.classList.contains("clusters");
+const PAGE_NAMES = { transportation: "Transit", shopping: "Shop" };
+const pageName = (t) => PAGE_NAMES[t.id] || t.name;
 
 export function renderIndex() {
   const body = document.getElementById("index-body");
   const wins = windowList().filter((w) => w.id !== "index" && document.getElementById(w.id)), byId = new Map(wins.map((w) => [w.id, w]));
   /** A word's destination: a widget, or a whole tab ("tab:food"), named on the right as "Food & Drink tab". */
-  const dest = (id) => id.startsWith("tab:") ? (tabById(id.slice(4)) && { id, tab: id.slice(4), title: `${tabById(id.slice(4)).name} tab` }) : byId.get(id);
+  const dest = (id) => {
+    if (id === "page:today") return clusters() ? { id, href: "/?page=today", title: "Today page" } : null;
+    if (!id.startsWith("tab:")) return byId.get(id);
+    const t = tabById(id.slice(4));
+    return t && { id, tab: t.id, href: `/${t.slug ? `${t.slug}/` : ""}`, title: clusters() ? `${pageName(t)} page` : `${t.name} tab` };
+  };
   const terms = Object.entries(TERMS).map(([title, [ids, icon, color]]) => ({ term: true, title, icon, color, see: ids.map(dest).filter(Boolean) })).filter((t) => t.see.length);
   const list = [...wins, ...terms].sort((a, b) => key(a.title).localeCompare(key(b.title), "en", { sensitivity: "base" }));
   const open = (id) => (e) => {
     e.preventDefault();
-    if (!id.startsWith("tab:")) return openWindow(id, null, { via: "index" });
-    closeWindow({ animate: false, pop: false }); setTab(id.slice(4)); window.scrollTo(0, 0);
+    if (!/^(tab|page):/.test(id)) return openWindow(id, null, { via: "index" });
+    closeWindow({ animate: false, pop: false });
+    if (clusters()) document.dispatchEvent(new CustomEvent("cl-go", { detail: id.slice(id.indexOf(":") + 1) }));
+    else setTab(id.slice(4));
+    window.scrollTo(0, 0);
   };
   const groups = new Map();
   for (const w of list) { const L = letterOf(w.title); if (!groups.has(L)) groups.set(L, []); groups.get(L).push(w); }
@@ -74,7 +90,7 @@ export function renderIndex() {
       h("h3", { class: "ix-big" }, L),
       h("ul", { class: "ix-list", role: "list" }, ws.flatMap((w) => w.term
         ? w.see.map((x) => h("li", {}, // a word goes straight to its widget, one line for each (the widget's name on the right)
-            h("a", { href: x.tab ? `/${tabById(x.tab).slug ? `${tabById(x.tab).slug}/` : ""}` : `#${x.id}`, class: "ix-item ix-term", onclick: open(x.id) },
+            h("a", { href: x.href || `#${x.id}`, class: "ix-item ix-term", onclick: open(x.id) },
               chip(w.icon, w.color), h("span", { class: "ix-name ix-term-name" }, w.title),
               h("span", { class: "ix-dots", "aria-hidden": "true" }), h("span", { class: "ix-tab ix-to" }, x.title))))
         : h("li", {},
@@ -82,5 +98,5 @@ export function renderIndex() {
           chip(w.icon, w.color, w.ink),
           h("span", { class: "ix-name" }, w.title),
           h("span", { class: "ix-dots", "aria-hidden": "true" }),
-          h("span", { class: "ix-tab" }, tabById(categoryOf(w.id))?.short || tabById(categoryOf(w.id))?.name || "")))))))));
+          h("span", { class: "ix-tab" }, ((t) => !t ? "" : clusters() ? pageName(t) : t.short || t.name)(tabById(categoryOf(w.id))))))))))));
 }

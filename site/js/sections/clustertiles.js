@@ -1,0 +1,386 @@
+// The clusters' own tiles (Brad, Dec. 22–23, 2026: tall tiles, glance tiles, the front page in a tile): shapes Home's
+// clusters use beside the widgets' own tiles. Each draws from the same data and helpers as its widget's tile and window.
+import { chip, openWindow } from "../os.js";
+import { h } from "../ui.js";
+import { items, shopStatus, shopButton, where, shopLogo, shopOpen } from "./shop.js";
+import { nearby, birthdays } from "./ncmhof.js";
+import { rankStories, facePic } from "./frontpage.js";
+import { qualityBadges } from "./watersewer.js";
+import { upcomingEvents, whenLabel, evTitle, fmtTime } from "./events.js";
+import { nextTrains, trainRow } from "./train.js";
+import { trackGlance } from "../analytics.js";
+import { moonSvg } from "./sky.js";
+
+export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
+export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, title), extra);
+const src = (p) => (/^(https?:|\/)/.test(p) ? p : `/${p}`);
+export const short = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+// ---- the new shapes, one builder per widget ----
+
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hm = (t) => { const [a, b] = t.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")} ${a < 12 ? "AM" : "PM"}`; };
+// a row that opens its own window (the tile's own tap opens the cluster's main one)
+const opener = (id, ...kids) => h("button", { type: "button", class: "sx-open", onclick: (ev) => { ev.stopPropagation(); openWindow(id, null); } }, ...kids);
+
+// The News front page's serif faces (main.js loads them the first time the News tab shows)
+export const fpFonts = () => { if (!document.getElementById("fp-fonts")) document.head.append(Object.assign(document.createElement("link"), { id: "fp-fonts", rel: "stylesheet",
+  href: "https://fonts.googleapis.com/css2?family=Jacquard+12+Charted&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Display&display=swap" })); };
+// the front page's own picks, by its rules (frontpage.js): local news, not columns or City-only releases, two weeks at most;
+// the lead is the top story unless one with a picture scores at least 60% of it
+export function frontPicks() {
+  const all = rankStories(D("frontpage")?.stories || []);
+  const local = (s) => s.here == null ? true : (s.here >= 1 && !s.elsewhere) || s.civic >= 1;
+  const main = all.filter((s) => !s.column && !s.cityOnly && s.age <= 14 && !s.superseded_by && !s.pinned && !s.past && local(s));
+  const top = main[0], lead = (top && !top.image && main.find((s) => s.image && s.score >= top.score * 0.6)) || top;
+  return { lead, rest: main.filter((s) => s !== lead), count: all.length, outlets: new Set(all.flatMap((s) => s.links.map((l) => l.outlet))).size };
+}
+const extA = (s, kids) => h("a", { href: s.links[0].url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, kids);
+
+// Glance pictures (Brad, Dec. 23, 2026: glance tiles "beautiful and possibly gauges and graphs and useful"). Each is a
+// small SVG or a few spans, drawn from numbers the widget's window shows, in the tile's color (--gc), labeled for
+// screen readers by the words beside it (the pictures themselves are aria-hidden).
+const svgEl = (kind, markup, cls = "") => { const s = h("span", { class: `gl-viz gl-${kind} ${cls}`, "aria-hidden": "true", "data-viz": kind }); s.innerHTML = markup; return s; };
+export const VIZ = {
+  /** A line of values over time, the last one dotted: [number…] (oldest first). */
+  spark(values) {
+    const v = values.filter((x) => typeof x === "number"); if (v.length < 2) return null;
+    const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1, W = 100, H = 28;
+    const pts = v.map((x, i) => [(i / (v.length - 1)) * W, H - 3 - ((x - lo) / span) * (H - 6)]);
+    const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "), [ex, ey] = pts.at(-1);
+    return svgEl("spark", `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polygon points="0,${H} ${line} ${W},${H}" class="gl-area"/><polyline points="${line}" class="gl-line" vector-effect="non-scaling-stroke"/></svg><i class="gl-dot" style="left:${ex}%;top:${(ey / H) * 100}%"></i>`);
+  },
+  /** How near something is: 0 (far) to 1 (now), as a ring filling clockwise. */
+  ring(frac) {
+    const f = Math.max(0.04, Math.min(1, frac)), r = 16, c = 2 * Math.PI * r;
+    return svgEl("ring", `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="${r}" class="gl-track"/><circle cx="20" cy="20" r="${r}" class="gl-fill" stroke-dasharray="${(f * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 20 20)"/></svg>`);
+  },
+  /** Short bars from zero, ours lit: [{ label, value, text, mine }]. stack: each label and number over its bar (names). */
+  bars(rows, { stack = false } = {}) {
+    const max = Math.max(...rows.map((r) => r.value)); if (!(max > 0)) return null;
+    const el = h("span", { class: `gl-viz gl-bars${stack ? " gl-bars-stack" : ""}`, "aria-hidden": "true", "data-viz": "bars" });
+    for (const r of rows) el.append(h("span", { class: `gl-bar${r.mine ? " mine" : ""}` }, h("span", { class: "gl-bar-l" }, r.label),
+      h("span", { class: "gl-bar-t" }, h("i", { style: `width:${((r.value / max) * 100).toFixed(1)}%` })), h("span", { class: "gl-bar-v" }, r.text)));
+    return el;
+  },
+  /** Counts side by side, oldest first, the last lit (today): [number…]. */
+  cols(values) {
+    const max = Math.max(...values, 1);
+    return h("span", { class: "gl-viz gl-cols", "aria-hidden": "true", "data-viz": "cols" },
+      values.map((v, i) => h("i", { class: i === values.length - 1 ? "now" : null, style: `height:${Math.max(6, (v / max) * 100).toFixed(1)}%` })));
+  },
+  /** A level on a known scale: n segments, the first `level + 1` lit (level 0 lights the first). */
+  steps(n, level) {
+    return h("span", { class: "gl-viz gl-steps", "aria-hidden": "true", "data-viz": "steps" }, Array.from({ length: n }, (_, i) => h("i", { class: i <= level ? "on" : null })));
+  },
+  /** Today as a bar, midnight to midnight: the hours something runs filled, now as a tick. [open, close] in minutes,
+   *  or several: [[open, close], …] (none: an empty day). */
+  day(span, nowMin) {
+    const pc = (m) => `${((m / 1440) * 100).toFixed(1)}%`, spans = Array.isArray(span[0]) ? span : [span];
+    return h("span", { class: "gl-viz gl-day", "aria-hidden": "true", "data-viz": "day" },
+      spans.map(([o, c]) => h("i", { class: "gl-day-on", style: `left:${pc(o)};width:${pc(c - o)}` })), h("i", { class: "gl-day-now", style: `left:${pc(nowMin)}` }),
+      h("span", { class: "gl-day-ticks" }, h("span", {}, "6a"), h("span", {}, "noon"), h("span", {}, "6p")));
+  },
+  /** A month as a little calendar: its days in a grid, `on` circled, today outlined (City Council, KCS Board). */
+  month(on, today = new Date()) {
+    const y = on.getFullYear(), m = on.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    const same = (d) => today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+    return h("span", { class: "gl-viz gl-month", "aria-hidden": "true", "data-viz": "month" },
+      h("span", { class: "gl-month-name" }, on.toLocaleDateString("en-US", { month: "short" }).toUpperCase()),
+      h("span", { class: "gl-month-grid" }, [..."SMTWTFS"].map((d) => h("b", {}, d)), Array.from({ length: first }, () => h("i", { class: "pad" })),
+        Array.from({ length: days }, (_, i) => h("i", { class: i + 1 === on.getDate() ? "on" : same(i + 1) ? "today" : null }))));
+  },
+  /** A traffic light, lit by tone: "ok" green, "warn" yellow, "bad" red; dark when unknown. */
+  lights(tone) {
+    return h("span", { class: "gl-viz gl-lights", "aria-hidden": "true", "data-viz": "lights" },
+      ["bad", "warn", "ok"].map((t) => h("i", { class: `l-${t}${t === tone ? " on" : ""}` })));
+  },
+  /** n dots, one for each thing counted (the places, the courts): style "dot" or "court". */
+  dots(n, style = "dot") {
+    return h("span", { class: `gl-viz gl-dots gl-dots-${style}`, "aria-hidden": "true", "data-viz": "dots" }, Array.from({ length: Math.min(n, 40) }, () => h("i")));
+  },
+  /** A ticket stub: ADMIT ONE and the price. */
+  ticket(price) {
+    return h("span", { class: "gl-viz gl-ticket", "aria-hidden": "true", "data-viz": "ticket" }, h("span", {}, "ADMIT ONE"), h("b", {}, price));
+  },
+  /** A life on a timeline from `from` to this year: born to died (or to now, still with us), the years at its ends. */
+  life(born, died, from = 1900, to = new Date().getFullYear()) {
+    const pc = (y) => `${(((y - from) / (to - from)) * 100).toFixed(1)}%`, end = died || to;
+    return h("span", { class: "gl-viz gl-life", "aria-hidden": "true", "data-viz": "life" },
+      h("span", { class: "gl-life-track" }, h("i", { class: died ? null : "living", style: `left:${pc(born)};width:calc(${pc(end)} - ${pc(born)})` })),
+      h("span", { class: "gl-life-yrs" }, h("span", { style: `left:${pc(born)}` }, String(born)), h("span", { style: `left:${pc(end)}` }, died ? String(died) : "now")));
+  },
+  /** A remote's buttons, one for each channel, the first lit. */
+  keys(n) {
+    return h("span", { class: "gl-viz gl-keys", "aria-hidden": "true", "data-viz": "keys" }, Array.from({ length: Math.min(n, 16) }, (_, i) => h("i", { class: i === 0 ? "on" : null })));
+  },
+  /** The moon as it looks tonight (the Sky widget's own drawing), as a flipbook (Brad, Dec. 23, 2026: "making the moon
+   *  phase animate using phases (waxing) up to it's current full state"): from new moon it waxes to tonight's phase (or,
+   *  on a waning night, to full and back down), each drawing shown in turn over the last, tonight's on top. Standing
+   *  still, all are stacked and tonight's shows. */
+  moon(phase, lit) {
+    const f = Math.max(0, Math.min(100, parseFloat(lit) || 0)), waning = /waning|last quarter|third quarter/i.test(phase);
+    const up = (to, n) => Array.from({ length: n }, (_, i) => ["Waxing", (to * i) / n]);
+    const frames = waning ? [...up(100, 6), ["Full", 100], ...Array.from({ length: 3 }, (_, i) => ["Waning", 100 - ((100 - f) * (i + 1)) / 4])] : up(f, 8);
+    frames.push([phase, f]); // tonight, exactly as the Sky widget draws it
+    const s = h("span", { class: "gl-viz gl-moon", "aria-hidden": "true", "data-viz": "moon" });
+    frames.forEach(([p, l], i) => { const fr = h("span", { class: "gl-moon-f", style: `--i:${i}` }); fr.append(moonSvg(p, `${l}%`, 52)); s.append(fr); });
+    return s;
+  },
+  /** The sky as a dome seen from below (the horizon the edge, straight up the middle, north at the top): a pass's path,
+   *  from [altitude, azimuth] points, an arrow at its end. */
+  dome(track) {
+    const pt = ([alt, az]) => { const r = (90 - alt) / 90 * 18, a = az * Math.PI / 180; return [20 + r * Math.sin(a), 20 - r * Math.cos(a)]; };
+    const pts = track.map(pt), d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" "), [ex, ey] = pts.at(-1);
+    return svgEl("dome", `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" class="gl-dome-sky"/><circle cx="20" cy="20" r="9" class="gl-dome-ring"/><text x="20" y="6.5" class="gl-dome-n">N</text><path d="${d}" class="gl-dome-path"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2" class="gl-dome-iss"/></svg>`);
+  },
+  /** The sun's day as an arc: its height from sunrise to sunset ([0–1 of the day, altitude] points), the sun where it is now
+   *  (or set, under the horizon line). */
+  sun(points, nowAt, nowAlt) {
+    const W = 60, H = 30, top = Math.max(...points.map((p) => p[1]), 1), x = (f) => f * W, y = (a) => H - 4 - Math.max(a, 0) / top * (H - 8);
+    const d = points.map(([f, a], i) => `${i ? "L" : "M"}${x(f).toFixed(1)},${y(a).toFixed(1)}`).join(" ");
+    const up = nowAlt > 0, sx = x(Math.min(1, Math.max(0, nowAt))), sy = up ? y(nowAlt) : H - 1;
+    return svgEl("sun", `<svg viewBox="0 0 ${W} ${H}"><line x1="0" y1="${H - 4}" x2="${W}" y2="${H - 4}" class="gl-sun-ground"/><path d="${d}" class="gl-sun-arc"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" class="gl-sun-dot${up ? "" : " down"}"/></svg>`);
+  },
+  /** A tear-off calendar page: the month on its red band, the day big, the weekday under it. */
+  page(d) {
+    return h("span", { class: "gl-viz gl-page", "aria-hidden": "true", "data-viz": "page" },
+      h("span", { class: "gl-page-mon" }, d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()),
+      h("b", { class: "gl-page-day" }, String(d.getDate())), h("span", { class: "gl-page-wd" }, d.toLocaleDateString("en-US", { weekday: "long" })));
+  },
+  /** A speedometer: a half circle in n steps, the steps up to `level` lit, a needle on it (water restrictions). */
+  gauge(n, level) {
+    const cx = 50, cy = 50, r = 40, seg = Math.PI / n, gap = 0.05, arc = (i) => {
+      const a0 = Math.PI + i * seg + gap / 2, a1 = Math.PI + (i + 1) * seg - gap / 2, p = (a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      return `<path d="M${p(a0)} A${r},${r} 0 0 1 ${p(a1)}" class="gl-g-seg s${i}${i <= level ? " on" : ""}"/>`;
+    };
+    const na = Math.PI + (level + 0.5) * seg, nx = cx + (r - 12) * Math.cos(na), ny = cy + (r - 12) * Math.sin(na);
+    return svgEl("gauge", `<svg viewBox="0 0 100 56">${Array.from({ length: n }, (_, i) => arc(i)).join("")}<g class="gl-g-needle" style="transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/></g><circle cx="${cx}" cy="${cy}" r="4.5" class="gl-g-hub"/></svg>`);
+  },
+  /** Every day of something as a little mark, the ones done lit (the school year's 175 days). */
+  ticks(done, total) {
+    return h("span", { class: "gl-viz gl-ticks", "aria-hidden": "true", "data-viz": "ticks" }, Array.from({ length: Math.min(total, 400) }, (_, i) => h("i", { class: i < done ? "on" : null })));
+  },
+  /** Ten people, `lit` of them in color: "9 in 10". */
+  people(lit, of = 10) {
+    const one = `<svg viewBox="0 0 10 20"><circle cx="5" cy="3.6" r="3.2"/><path d="M1 20 V11 a4 4 0 0 1 8 0 V20 Z"/></svg>`;
+    const el = h("span", { class: "gl-viz gl-people", "aria-hidden": "true", "data-viz": "people" });
+    for (let i = 0; i < of; i++) { const p = h("i", { class: i < lit ? "on" : null }); p.innerHTML = one; el.append(p); }
+    return el;
+  },
+  /** A whole split in two: part of total lit. */
+  split(part, total) {
+    return h("span", { class: "gl-viz gl-split", "aria-hidden": "true", "data-viz": "split" }, h("i", { style: `width:${((part / total) * 100).toFixed(1)}%` }));
+  },
+};
+
+/** Glance pictures come in as they scroll into view, each time: a ring turns in, bars and columns grow, a sparkline sweeps out,
+ *  the traffic light blinks on (Brad, Dec. 23, 2026). Only transform and opacity, so scrolling stays smooth; nothing moves
+ *  for someone who has asked for less motion, or where IntersectionObserver isn't there (everything simply shows). */
+let vizIO = null;
+export function watchViz(root) {
+  if (typeof IntersectionObserver !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("gl-anim");
+  // plays each time it comes back into view (Brad, Dec. 23, 2026: "reset animations when tiles go off screen, then
+  // reanimate when they come into view again"): in at a third showing, reset only once wholly off screen (no flicker
+  // at the edge)
+  vizIO ||= new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.intersectionRatio >= 0.35) e.target.classList.add("gl-go");
+    else if (!e.isIntersecting) e.target.classList.remove("gl-go");
+  }), { threshold: [0, 0.35] });
+  // hidden only while watched ("gl-wait"): a picture drawn later (a tile redrawn) just shows, without the motion
+  root.querySelectorAll(".gl-viz:not(.gl-go):not(.gl-wait)").forEach((v) => { v.classList.add("gl-wait"); vizIO.observe(v); });
+}
+
+export const SHAPED = {
+  // a shop as a banner: who and where on the left, six things it sells across
+  shopBanner: (id) => {
+    const s = D(id);
+    if (!s?.arrivals?.length) return null;
+    return h("div", { class: "tile-body sx-shop-banner" }, h("div", { class: "sx-side" },
+      head(s.icon || "bag", s.color, s.short || s.name),
+      h("div", { class: "bb-next-label" }, s.kind), shopStatus(s, { compact: true }), where(s),
+      s.owner_photo ? h("p", { class: "sx-owner" }, h("img", { src: src(s.owner_photo), alt: "" }), h("span", {}, s.owner ? `Owned by ${s.owner}` : "Owner")) : null,
+      shopButton(s, { compact: true })),
+      items(s, 6, { compact: true }));
+  },
+  // a shop as a tall column: the details, then four things in a 2×2 grid, then its button
+  shopTall: (id) => {
+    const s = D(id);
+    if (!s?.arrivals?.length) return null;
+    return h("div", { class: "tile-body sx-shop-tall" }, head(s.icon || "bag", s.color, s.short || s.name, shopLogo(s, "el-logo sx-logo")),
+      h("div", { class: "bb-next-label" }, s.kind), shopStatus(s, { compact: true }), where(s),
+      items(s, 4, { compact: true }), shopButton(s, { compact: true }));
+  },
+  // events: a tall column of what's next, seven deep
+  eventsTall: () => {
+    const ev = D("events"); if (!ev) return null;
+    const up = upcomingEvents(ev).slice(0, 7);
+    return h("div", { class: "tile-body" }, head("events", "var(--icon-8)", "Upcoming Events"),
+      h("ul", { class: "ev-mini-list sx-ev" }, up.map((e) => h("li", { class: "ev-mini" },
+        h("span", { class: `ev-chip${e.count > 1 && e._onNow ? " now" : ""}` }, e.count > 1 && e._onNow ? "On now" : short(e._next)),
+        h("div", {}, h("div", { class: "ev-mini-title" }, evTitle(e)),
+          h("div", { class: "tile-meta" }, [whenLabel(e), fmtTime(e.time)].filter(Boolean).join(" · ")))))));
+  },
+  // Local Headlines: a column of the latest, six deep
+  headlinesTall: () => {
+    const a = D("alerts"); if (!a?.stories?.length) return null;
+    return h("div", { class: "tile-body" }, head("news", "var(--icon-5)", "Local Headlines"),
+      h("ul", { class: "sx-rows sx-hl" }, a.stories.slice(0, 6).map((st) => h("li", {},
+        h("span", { class: "tile-meta" }, short(new Date(`${st.date}T12:00`)), " · ", (st.links || []).map((l) => l.outlet).slice(0, 2).join(" · ")),
+        h("b", {}, st.title)))));
+  },
+  // City Council: every face, name and role, in a column
+  councilTall: () => {
+    const c = D("council"); if (!c?.members?.length) return null;
+    return h("div", { class: "tile-body" }, head("council", "var(--icon-1)", "Your City Council"),
+      h("ul", { class: "sx-rows sx-faces" }, c.members.map((m) => h("li", {},
+        h("img", { src: src(m.photo), alt: "", loading: "lazy" }), h("span", {}, h("b", {}, m.name), h("small", {}, m.role))))));
+  },
+  // jobs: the employers with the most openings, each opening its own window
+  jobsTall: () => {
+    const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length).sort((a, b) => b.jobs.length - a.jobs.length).slice(0, 7);
+    if (!e.length) return null;
+    return h("div", { class: "tile-body" }, head("briefcase", "var(--icon-7)", "Most openings"),
+      h("ul", { class: "sx-rows sx-emp" }, e.map((x) => h("li", {}, h("button", { type: "button", onclick: (ev) => { ev.stopPropagation(); openWindow(`job-${x.slug}`, null); } },
+        h("span", {}, x.name), h("b", {}, x.jobs.length))))));
+  },
+  // a school district's calendar: what's next, six deep
+  calendarTall: (id = "kcs") => {
+    const k = D(id); if (!k?.events?.length) return null;
+    const t = new Date().toISOString().slice(0, 10), next = k.events.filter((e) => e.date >= t).slice(0, 6);
+    return h("div", { class: "tile-body" }, head("school", k.color, k.name),
+      h("ul", { class: "sx-rows sx-cal" }, next.map((e) => h("li", {}, h("b", {}, short(new Date(`${e.date}T12:00`))), h("span", {}, e.title)))));
+  },
+  // food help in Kannapolis: the places and their hours
+  foodTall: () => {
+    const f = D("food"); const k = (f?.kannapolis || []).filter((p) => p.locations?.some((l) => l.hours));
+    if (!k.length) return null;
+    return h("div", { class: "tile-body" }, head("food", "var(--icon-8)", "Food help in Kannapolis"),
+      h("ul", { class: "sx-rows sx-food" }, k.slice(0, 6).map((p) => h("li", {}, h("b", {}, p.name), h("small", {}, p.locations.find((l) => l.hours).hours)))));
+  },
+  // trash and recycling: what goes out, and the holiday changes in the next two weeks
+  pickupsTall: () => {
+    const w = D("waste"); if (!w) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0); const soon = (d) => { const x = new Date(`${d}T12:00`); return x >= t && x - t < 14 * 864e5; };
+    const changes = [...(w.delay_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: pickups run a day late`]),
+      ...(w.yard_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: no yard waste`])].sort();
+    const leaf = w.leaf_season && ymd(t) >= w.leaf_season.start && ymd(t) <= w.leaf_season.end ? `Loose-leaf season, through ${short(new Date(`${w.leaf_season.end}T12:00`))}` : null;
+    return h("div", { class: "tile-body" }, head("trash", "#1f8a8a", "Trash & recycling"),
+      changes.length ? h("div", { class: "mini-head" }, "Holiday changes") : null,
+      h("ul", { class: "sx-rows sx-cal" }, changes.map(([d, txt]) => h("li", {}, h("b", {}, short(new Date(`${d}T12:00`))), h("span", {}, txt)))),
+      h("div", { class: "mini-head" }, "What goes out"),
+      h("ul", { class: "sx-rows sx-food" }, (w.services || []).slice(0, 4).map((x) => h("li", {}, h("b", {}, `${x.emoji || ""} ${x.short_name || x.name}`), h("small", {}, x.short || x.every || "")))),
+      leaf ? h("p", { class: "tile-meta" }, "🍂 ", leaf) : null);
+  },
+  // open now, or when: every place in a list, open ones first; a tap opens that place
+  openNowTall: (ids, title, icon, color) => {
+    const rows = ids.map((id) => [id, D(id)]).filter(([, s]) => s?.hours).map(([id, s]) => { let o = null; try { o = shopOpen(s); } catch { /* no hours today */ } return [id, s, o]; })
+      .filter(([, , o]) => o).sort((a, b) => (b[2].open ? 1 : 0) - (a[2].open ? 1 : 0));
+    if (!rows.length) return null;
+    const anyOpen = rows.some(([, , o]) => o.open);
+    return h("div", { class: "tile-body" }, head(icon, color, anyOpen ? title : "Hours today"),
+      h("ul", { class: "sx-rows sx-now" }, rows.slice(0, 8).map(([id, s, o]) => h("li", {}, opener(id, h("span", { class: `sx-dot${o.open ? " on" : ""}`, "aria-hidden": "true" }), h("span", {}, h("b", {}, s.short || s.name), h("small", {}, o.label)))))));
+  },
+  // tonight's sky, in order: sunset, dark, the planets, the next space station pass
+  skyTall: () => {
+    const k = D("sky"); if (!k) return null;
+    const pass = k.passes?.[0];
+    const rows = [["🌇", "Sunset", hm(k.sunset)], ["🌌", "Dark", hm(k.dark)], ["🌕", k.moon.phase, `${k.moon.lit} lit`],
+      ...(k.evening_planets || []).map((p) => ["🪐", `${p.name}, evening`, p.dir]), ...(k.morning_planets || []).slice(0, 2).map((p) => ["✨", `${p.name}, before dawn`, p.dir]),
+      pass ? ["🛰️", "Space Station", `${short(new Date(pass.start))}, ${new Date(pass.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`] : null].filter(Boolean);
+    return h("div", { class: "tile-body sx-night" }, head("moon", "var(--icon-6)", "Tonight's sky"),
+      h("ul", { class: "sx-rows sx-sky" }, rows.slice(0, 7).map(([e, a, b]) => h("li", {}, h("span", { "aria-hidden": "true" }, e), h("b", {}, a), h("small", {}, b)))));
+  },
+  // out and about: the week's events, then the Cannon Ballers' next home games
+  playTall: () => {
+    const ev = D("events") ? upcomingEvents(D("events")).filter((e) => e._next - new Date() < 7 * 864e5).slice(0, 4) : [];
+    const today = ymd(new Date()), games = (D("baseball")?.games || []).filter((g) => g.home && g.date >= today).slice(0, 3);
+    return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Out and about"),
+      ev.length ? h("div", { class: "mini-head" }, "This week") : null,
+      h("ul", { class: "sx-rows sx-cal" }, ev.map((e) => h("li", {}, h("b", {}, e._onNow ? "On now" : short(e._next)), opener("events", h("span", {}, evTitle(e)))))),
+      games.length ? h("div", { class: "mini-head" }, "Cannon Ballers at home") : null,
+      h("ul", { class: "sx-rows sx-cal" }, games.map((g) => h("li", {}, h("b", {}, short(new Date(`${g.date}T12:00`))), opener("baseball", h("span", {}, `vs ${D("baseball").teams?.[g.opp] || g.opp}${g.time ? `, ${hm(g.time)}` : ""}`))))));
+  },
+  // Hall of Famers from right around here, and the next Hall of Fame birthday
+  madeTall: () => {
+    const N = D("ncmhof"); if (!N?.inductees) return null;
+    const near = nearby(N).slice(0, 6), b = birthdays(N)[0];
+    return h("div", { class: "tile-body" }, head("trophy", N.color, "From right around here"),
+      h("ul", { class: "sx-rows sx-food" }, near.map((r) => h("li", {}, h("b", {}, r.p.name), h("small", {}, `${r.x.town}${r.p.year ? ` · inducted ${r.p.year}` : ""}`)))),
+      b ? h("p", { class: "tile-meta sx-bd" }, "🎂 ", b.days ? `Next Hall of Fame birthday: ${b.name}, ${short(b.on)}` : `Happy birthday, ${b.name}`) : null);
+  },
+  // Hometown: its own widgets, each with one live line, a tap to each (the Hall of Fame has its own tile beside it)
+  hometownTall: () => {
+    const al = D("marlowe")?.album, k = D("ktown")?.episodes?.[0], r = D("romanda"), m = D("made");
+    const rows = [
+      ["marlowe", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : D("marlowe") ? "Country singer from Kannapolis" : null],
+      ["clinton", "George Clinton", D("clinton")?.tagline],
+      ["ktown", "K-Town Connection", k ? `Ep. ${k.ep}: ${k.title}` : null],
+      ["romanda", r?.name || "RomanDA Photography", r?.photographer ? `Photographs by ${r.photographer}` : null],
+      ["made", "Made in Kannapolis", m?.name || null],
+    ].filter(([id, , sub]) => D(id) && sub !== undefined);
+    return h("div", { class: "tile-body" }, head("star", "#a0522d", "From Kannapolis"),
+      h("ul", { class: "sx-rows sx-now" }, rows.map(([id, name, sub]) => h("li", {}, opener(id, h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
+  },
+  // The front page, small: the News tab's newspaper in a tile (nameplate, the lead with its picture, the next headlines)
+  frontTile: (size = "l") => {
+    const { lead, rest } = frontPicks(); if (!lead) return null;
+    fpFonts();
+    const n = size === "tall" ? 1 : size === "m" ? 0 : 2; // as many as fit whole
+    const outlet = (s) => s.links.map((l) => l.outlet).slice(0, 2).join(" · ");
+    return h("div", { class: `tile-body fp fp-tile fp-tile-${size}` },
+      h("div", { class: "fp-tile-mast" }, h("span", { class: "fp-tile-name" }, "Kannapolis Talk"),
+        h("span", { class: "fp-tile-date" }, new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))),
+      h("div", { class: "fp-tile-lead" },
+        lead.image && size !== "m" ? h("div", { class: "fp-tile-pic" }, facePic(lead.image, lead.focus)) : null,
+        h("div", {}, lead.topic ? h("div", { class: "fp-kicker" }, lead.topic) : null,
+          h("h3", { class: "fp-tile-hed" }, extA(lead, lead.title)),
+          size === "l" && lead.dek ? h("p", { class: "fp-tile-dek" }, lead.dek) : null,
+          h("p", { class: "fp-tile-src" }, outlet(lead)))),
+      n ? h("ul", { class: "fp-tile-more" }, rest.slice(0, n).map((s) => h("li", {}, extA(s, s.title), h("small", {}, outlet(s))))) : null);
+  },
+  // Fun: a menu of things to do and play, each with its newest or next, a tap to each
+  funTall: () => {
+    const today = ymd(new Date()), al = D("marlowe")?.album, kt = D("ktown")?.episodes?.[0]; // the Entertainment tab's own (the puzzles are News's; KTV has its own tile beside it)
+    const home = (D("baseball")?.games || []).find((g) => g.home && g.date >= today), adult = D("gem")?.prices?.find((p) => /adult/i.test(p.who));
+    const rows = [
+      ["gem", "🎬", "The Gem Theatre", adult ? `Movies, ${adult.price} for adults` : D("gem")?.tagline],
+      ["baseball", "⚾", "Cannon Ballers", home ? `Next home game ${short(new Date(`${home.date}T12:00`))}` : null],
+      ["marlowe", "🎸", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : "Country singer from Kannapolis"],
+      ["ncmhof", "🎵", "NC Music Hall of Fame", "Right here in Kannapolis, free to visit"],
+      ["pickleball", "🏓", D("pickleball")?.name || "Pickleball", D("pickleball")?.kind],
+      ["ktown", "🎙️", "K-Town Connection", kt ? `Ep. ${kt.ep}: ${kt.title.split(" | ")[0]}` : null],
+    ].filter(([id]) => D(id));
+    return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Things to do"),
+      h("ul", { class: "sx-rows sx-now" }, rows.map(([id, e, name, sub]) => h("li", {}, opener(id, h("span", { class: "sx-emoji", "aria-hidden": "true" }, e), h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
+  },
+  // A glance tile (Brad, Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
+  // its name, one fact, a few words, at most one action; everything else is in the window it opens
+  // (a phone number as the fact gets gl-phone: it never breaks across lines)
+  // viz: one small picture of the fact (VIZ below: a sparkline, a ring, bars, steps, the day), under the fact or, a
+  // ring, beside it; tone: "ok" | "warn" | "bad" colors the fact (Traffic)
+  // hero: the picture first (Brad, Dec. 23, 2026: "do all three and let me see"): a sparkline the tile's whole width under
+  // the number, a big ring with `inside` (the number) in its middle, a calendar page
+  glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
+    hero && inside != null && viz ? h("div", { class: "gl-ringhero" }, viz, h("b", { class: "gl-in-ring" }, inside), big ? h("b", { class: "gl-big" }, big) : null)
+    : ["ring", "moon", "dome", "sun"].includes(viz?.dataset.viz) ? h("div", { class: "gl-ringrow" }, viz, big ? h("b", { class: "gl-big" }, big) : null)
+      : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
+    label ? h("span", { class: "gl-label" }, label) : null,
+    action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
+  // the water's one fact, in the words and source the City Water & Sewer tile uses (its badge)
+  waterGlance: () => {
+    const ws = D("watersewer"); if (!ws) return null;
+    let big = null, label = null;
+    try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
+    return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
+  },
+  // trains: the next six, both ways
+  trainTall: () => {
+    const tr = D("train"); if (!tr) return null;
+    const next = nextTrains(tr, { n: 6 });
+    return next.length ? h("div", { class: "tile-body" }, head("train", "var(--icon-1)", "NC By Train"),
+      h("ul", { class: "sx-rows" }, next.map((t) => trainRow(tr, t, { compact: true })))) : null;
+  },
+};
+

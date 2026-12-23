@@ -8,6 +8,7 @@ import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startReloadCheck } from "./reload.js";
 import { initHomeScreen } from "./homescreen.js";
+import { startClusters } from "./clusters.js";
 import { renderWeather } from "./sections/weather.js";
 import { renderPolice } from "./sections/police.js";
 import { renderFire } from "./sections/fire.js";
@@ -283,10 +284,13 @@ function main() {
     refreshRainStatus(); // Stormwater & Flooding: flood alerts and rain chances
   });
   // Dashboard Feedback: add which widget is open (if any) and the page address to the email.
-  document.getElementById("feedback-btn")?.addEventListener("click", (e) => {
+  // The top bar's button, and Clusters' (the logo tile's 📬), alike.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#feedback-btn, .st-fd-btn");
+    if (!btn) return;
     const open = location.hash.slice(1), title = open && document.getElementById(`${open}-h`)?.textContent.trim();
     const body = `${title ? `Widget: ${title}\n` : ""}Page: ${location.href}\n\nMy feedback:\n`;
-    e.currentTarget.href = `mailto:bradspry@gmail.com?subject=${encodeURIComponent("Kannapolis Talk dashboard feedback")}&body=${encodeURIComponent(body)}`;
+    btn.href = `mailto:bradspry@gmail.com?subject=${encodeURIComponent("Kannapolis Talk dashboard feedback")}&body=${encodeURIComponent(body)}`;
   });
   defineTiles(() => tileDefs(D, colors())); // before initOS: a tab's starting widgets come from the tile list
   STORIES.jobs = jobsStory(D.jobs); // Jobs' chapters come from the employer list
@@ -326,6 +330,9 @@ function main() {
   if (gen) document.getElementById("updated").textContent = `Data last refreshed ${gen}.`;
 
   // Charts bake in literal colors and widths: redraw on theme change and real width changes.
+  // Clusters, when they're switched on (index.html sets html.clusters): Home as clusters, each tab a cluster page.
+  if (document.documentElement.classList.contains("clusters")) startClusters();
+
   onThemeChange(invalidate);
   let lastW = window.innerWidth, timer;
   window.addEventListener("resize", () => {
