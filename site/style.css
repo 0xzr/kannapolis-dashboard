@@ -6670,3 +6670,12 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 }
 .gl-hero .gl-dots-court i { height: 18px; }
 @media (max-width: 720px) { .gl-ringhero .gl-ring { width: 76px !important; height: 76px !important; } .gl-ringhero .gl-in-ring { font-size: 22px; } }
+
+/* Overhead signs: letters fit the board (Brad, Dec. 23, 2026: "text cut off on overhead ncdot signs"). --n is the sign's
+   longest line; a monospace letter plus its spacing is about .68 of the font size. */
+.led { container-type: inline-size; }
+.led-line { font-size: min(25px, calc(100cqi / (var(--n, 16) * .68))); }
+.led.big .led-line { font-size: min(32px, calc(100cqi / (var(--n, 16) * .68))); }
+.ic-tile-sign .led-line { font-size: min(17px, calc(100cqi / (var(--n, 16) * .68))); }
+/* every board the same height whatever its letters: each line keeps the full-size line height */
+.led-line { line-height: 30px; } .led.big .led-line { line-height: 38px; } .ic-tile-sign .led-line { line-height: 20px; }

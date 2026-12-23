@@ -1,6 +1,6 @@
 // Clusters (Brad, Dec. 22–23, 2026): Home told as a few short stories, picked for the time and day, and every tab a
 // cluster of the same name, its page the tab's own chapters (the bridge: "by using a bridge from the current to the
-// future"). Off until switched on (?clusters=1 here; ?clusters=0 off again): index.html sets html.clusters, and main.js
+// future"). The default since Dec. 23, 2026 (?clusters=0 brings back the tabs in that browser): index.html sets html.clusters, and main.js
 // starts this when it's set. The tab bar and top bar are hidden then; the tab's own address (/city/ …) shows its cluster
 // page. ?at=2026-12-26T12:00 previews another time.
 //
