@@ -87,8 +87,8 @@ const CLUSTERS = [
           label: road.tone === "unknown" ? "NCDOT not read lately" : road.tone === "ok" ? `${road.text}, says NCDOT` : roadSub || "Kannapolis area, from NCDOT" }),
         bus && hrs && tile("gl-bus", "rider", { icon: "bus", color: "#041a71", title: "Rider buses", big: bus.running ? `Hop on, ${t.rider.fare || "$2"}` : bus.holiday ? "Holiday" : "Parked",
           viz: bus.holiday ? null : VIZ.day(hrs.map(toMin), now.getHours() * 60 + now.getMinutes()), label: bus.running ? `a ride, ${bus.short.replace(/^Running /, "")}` : bus.short.replace(/^Not running · /, "") }),
-        out && tile("gl-commute", "commuting", { icon: "road", color: "#6a5acd", title: "Out the door", big: out.commute_out.toLocaleString(), viz: VIZ.split(out.commute_out, out.residents_working),
-          label: `of us work out of town; ${out.commute_in.toLocaleString()} come in (Census, ${cm.year})` }),
+        out && tile("gl-commute", "commuting", { icon: "road", color: "#6a5acd", title: "Out the door", big: `${Math.round(share * 10)} in 10`, viz: VIZ.people(Math.round(share * 10)),
+          label: `of us work out of town (${out.commute_out.toLocaleString()}); ${out.commute_in.toLocaleString()} come in (Census, ${cm.year})` }),
       ].filter(Boolean);
     },
     // full width on Home (Brad, Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
@@ -121,7 +121,8 @@ const CLUSTERS = [
           let a = t0; while (off(K, add(a, -1)) && key(add(a, -1)) >= K.first_day) a = add(a, -1);
           let b = t0; while (off(K, b)) b = add(b, 1);
           const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
-          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`, viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
+          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, ...(k === "kcs" ? { hero: true, inside: String(left) } : { big: `${left} sleep${left === 1 ? "" : "s"}` }),
+            viz: VIZ.ring(1 - left / all), label: k === "kcs" ? `sleep${left === 1 ? "" : "s"} till ${wd(b)}, ${md(b)}` : `till ${wd(b)}, ${md(b)}` });
         }
         let b = t0; while (!off(K, b) || [0, 6].includes(b.getDay())) b = add(b, 1); // the next weekday off
         const ev = K.events.find((e) => key(b) >= e.date && key(b) <= (e.end || e.date)), left = Math.round((b - t0) / 864e5);
@@ -136,7 +137,7 @@ const CLUSTERS = [
       return [
         district("kcs", "school"), district("ccs", "school"), district("rss", "school"),
         total && done <= total && tile("gl-schoolyear", "kcs", { icon: "events", color: "#13914a", title: "School year", big: Math.abs(done / total - 0.5) < 0.03 ? "Halfway there!" : `${Math.round((done / total) * 100)}% done`,
-          viz: VIZ.split(done, total), label: `KCS: ${done} of ${total} days` }),
+          viz: VIZ.ticks(done, total), label: `KCS: ${done} of ${total} days, a mark each` }),
         elem && tile("gl-bell", "kcs", { icon: "school", color: "#13914a", title: "School bells", big: off(kcs, t0) ? "Silent" : `${hm(elem.start)}–${hm(elem.end)}`,
           viz: VIZ.day([mins(elem.start), mins(elem.end)], now.getHours() * 60 + now.getMinutes()), label: off(kcs, t0) ? `ring again ${md(nextIn(kcs))} at ${hm(elem.start)} (KCS elementary)` : `KCS elementary${high ? `; high ${hm(high.start)}–${hm(high.end)}` : ""}` }),
         meet && tile("gl-kcsboard", "kcsboard", { icon: "gavel", color: "#5c6bc0", title: "KCS Board", viz: VIZ.month(new Date(`${meet.date}T12:00`), now), big: short(new Date(`${meet.date}T12:00`)), label: `${meet.kind}, ${hm(meet.time)} PM` }),
@@ -167,7 +168,7 @@ const CLUSTERS = [
         w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Trash left behind?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
         u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
         ["gl-water", "s", SHAPED.waterGlance, "water"],
-        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water the lawn?", viz: VIZ.steps(Object.keys(dr.levels || {}).length || 5, dr.city.level), big: dr.city.level === 0 ? "Go for it" : dr.city.name, label: `${dr.city.level === 0 ? "no water restrictions " : ""}since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water the lawn?", hero: true, viz: VIZ.gauge(Object.keys(dr.levels || {}).length || 5, dr.city.level), big: dr.city.level === 0 ? "Go for it" : dr.city.name, label: `${dr.city.level === 0 ? "no water restrictions " : ""}since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
         cm && g("gl-council", "meetings", { icon: "gavel", color: "#5c6bc0", title: "City Council", hero: true, viz: VIZ.page(new Date(cm.start)), label: `Pull up a chair, ${clock(cm.start.slice(11, 16))}` }),
         leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", viz: VIZ.split(NOW() - new Date(`${leaf.start}T00:00`), new Date(`${leaf.end}T23:59`) - new Date(`${leaf.start}T00:00`)), big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake 'em to the curb, no bags" })
           : g("gl-bulky", "waste", { icon: "trash", color: "#8a6d3b", title: "Bulky items", big: "Every 2 weeks", label: "At the curb" }),
@@ -194,7 +195,7 @@ const CLUSTERS = [
       const last = (ins?.places || []).filter((p) => p.inspections?.length).map((p) => ({ p, i: p.inspections[0] }));
       const A = last.filter((x) => x.i.score >= 90).length, avg = last.length ? last.reduce((n, x) => n + x.i.score, 0) / last.length : 0;
       const hist = Array.from({ length: 11 }, (_, k) => last.filter((x) => Math.floor(x.i.score) === 90 + k).length);
-      const top = last.filter((x) => x.i.score >= 97).length, newest = [...last].sort((a, b) => b.i.date.localeCompare(a.i.date))[0];
+      const newest = [...last].sort((a, b) => b.i.date.localeCompare(a.i.date))[0];
       const ps = ccm?.crisis_center ? pantryStatus(ccm, now) : null, mins = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
       const todayHours = ccm?.crisis_center?.hours.filter((r) => r.days.includes(now.getDay())).map((r) => [mins(r.open), mins(r.close)]) || [];
       const fed = ccm?.stats?.find((x) => /people fed/.test(x.label)), pop = D("census")?.geographies?.Kannapolis?.population;
@@ -204,12 +205,12 @@ const CLUSTERS = [
         if (ccm.crisis_center.hours.some((r) => r.days.includes(d.getDay())) && !(ccm.closings || []).some((c) => c.start <= k && k <= c.end))
           return `opens ${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`; } return "see the window"; };
       return [
-        last.length && tile("gl-grades", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Straight A's", big: `${A} of ${last.length}`, viz: VIZ.split(A, last.length),
-          label: "local kitchens got an A at their last inspection" }),
-        last.length && tile("gl-scores", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Class average", big: avg.toFixed(1), viz: VIZ.cols(hist),
-          label: `out of 100; ${Math.round((top / last.length) * 100)}% scored 97 or better` }),
-        newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect score!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
-          viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}${newest.i.score === 100 ? " aced it" : ""}, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        last.length && tile("gl-grades", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Restaurant A's", hero: true, inside: `${A}`, viz: VIZ.ring(A / last.length),
+          label: `of ${last.length} places to eat got an A` }),
+        last.length && tile("gl-scores", "inspections", { icon: "clipboard", color: "#4d8a6d", title: "Kitchen scores", hero: true, big: avg.toFixed(1), viz: VIZ.cols(hist),
+          label: "restaurant average" }),
+        newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect 100!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
+          viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}'s kitchen, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
         ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.open ? "Open" : ps.closing ? "Closed" : "Closed now",
           viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
@@ -255,7 +256,7 @@ const CLUSTERS = [
       const monthName = (m) => new Date(`${m}-15T12:00`).toLocaleDateString("en-US", { month: "short" });
       const pct = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}%`;
       return [
-        all.length && tile("gl-jobsnew", "page:jobs", { icon: "briefcase", title: "Fresh jobs", big: `${week} new`, viz: VIZ.cols(perDay), label: `this week, about ${Math.round(week / 7)} a day` }),
+        all.length && tile("gl-jobsnew", "page:jobs", { hero: true, icon: "briefcase", title: "Fresh jobs", big: `${week} new`, viz: VIZ.cols(perDay), label: `this week, about ${Math.round(week / 7)} a day` }),
         bySector.length && tile("gl-jobsfield", "page:jobs", { icon: "briefcase", title: "By field", big: `${bySector[0][1].toLocaleString()} in ${sectorName(bySector[0][0]).toLowerCase()}`,
           viz: VIZ.bars(bySector.slice(0, 3).map(([k, n], i) => ({ label: sectorName(k), value: n, text: n.toLocaleString(), mine: i === 0 })), { stack: true }) }),
         top.length && tile("gl-jobsmost", `job-${top[0].slug}`, { icon: "briefcase", title: "Hiring the most", big: top[0].jobs.length.toLocaleString(), label: `jobs open at ${top[0].name}`,
@@ -264,7 +265,7 @@ const CLUSTERS = [
           label: `of ${all.length.toLocaleString()}; ${eve.toLocaleString()} on evenings` }),
         kan?.rates?.length > 1 && tile("gl-unemp", "unemployment", { icon: "chart", color: "#3f7cc4", title: "Jobless rate", big: `${kan.rates.at(-1).rate}%`, tone: kan.rates.at(-1).rate < last("United States") ? "ok" : null,
           viz: VIZ.spark(kan.rates.slice(-24).map((r) => r.rate)), label: `${kan.rates.at(-1).rate < last("United States") ? "beats the U.S." : "vs. the U.S."} (${last("United States")}%); NC ${last("North Carolina")}%, ${monthName(kan.rates.at(-1).month)}` }),
-        st?.index?.length > 1 && tile("gl-kandex", "stocks", { icon: "growth", color: "#2e8b57", title: "KANDEX", big: `$${Math.round((st.index.at(-1) / st.baseline) * 1000).toLocaleString()}`,
+        st?.index?.length > 1 && tile("gl-kandex", "stocks", { hero: true, icon: "growth", color: "#2e8b57", title: "KANDEX", big: `$${Math.round((st.index.at(-1) / st.baseline) * 1000).toLocaleString()}`,
           viz: VIZ.spark(st.index), label: "$1,000 that rode KANDEX since Jan. 2" }),
       ].filter(Boolean);
     },
@@ -311,7 +312,7 @@ const CLUSTERS = [
           label: `${kt.title.split(" | ")[0]}${kt.video?.views ? `: ${kt.video.views.toLocaleString()} views` : ""}` }),
         ktv?.channels?.length && tile("gl-ktv", "ktv", { icon: "tv", color: "#1b2f9e", title: "Grab the remote", viz: VIZ.keys(ktv.channels.length), big: `${ktv.channels.length} channels`,
           label: "of hometown TV: Earnhardt, K-Town, Swap 'N Shop…" }),
-        pb && tile("gl-pickle", "pickleball", { icon: "paddle", color: pb.color || "#2e7d5b", title: "Pickleball", viz: VIZ.dots(+pb.courts || 10, "court"), big: `${pb.courts || 10} courts`, label: "indoors, so rain can't stop you" }),
+        pb && tile("gl-pickle", "pickleball", { icon: "paddle", color: pb.color || "#2e7d5b", title: "Pickleball", hero: true, viz: VIZ.dots(+pb.courts || 10, "court"), big: `${pb.courts || 10} courts`, label: "indoors, so rain can't stop you" }),
       ].filter(Boolean);
     },
      // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
@@ -491,7 +492,7 @@ function skyTiles() {
     }
   }
   if (sky?.moon && sky.date === now.toLocaleDateString("en-CA"))
-    out.push(["gl-moon", "sky", { icon: "moon", color: "#8a9bd6", title: "Tonight's moon", big: sky.moon.phase, viz: VIZ.moon(sky.moon.phase, sky.moon.lit),
+    out.push(["gl-moon", "sky", { icon: "moon", color: "#8a9bd6", title: "Tonight's moon", hero: true, big: sky.moon.phase, viz: VIZ.moon(sky.moon.phase, sky.moon.lit),
       label: `${sky.moon.lit} lit${sky.moon.rise ? `, rises ${hm(sky.moon.rise)}` : ""}` }]);
   const pass = (sky?.passes || []).find((p) => new Date(p.start) > now);
   if (pass?.track?.length > 1) {

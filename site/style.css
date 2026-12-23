@@ -6596,3 +6596,77 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .gl-in-ring { white-space: nowrap; }
 @media (max-width: 720px) { .gl-has-bars:has(.gl-bar:nth-child(3)) .gl-label { display: none; } }
 .gl-has-bars .gl-big { margin-top: 4px !important; } .gl-has-bars .gl-viz { margin-top: 6px; } .gl-has-bars .gl-bars { gap: 3px; } .gl-has-bars .gl-label { margin-top: 4px; }
+/* ---- Heroes and stronger pictures, round four (Brad, Dec. 23, 2026: "show me your hero tiles and stronger pictures") ---- */
+/* the speedometer */
+.gl-gauge { width: 132px; margin-top: 6px; }
+.gl-gauge svg { width: 100%; display: block; overflow: visible; }
+.gl-g-seg { fill: none; stroke-width: 11; stroke: color-mix(in srgb, var(--text-muted) 22%, transparent); }
+.gl-g-seg.on.s0 { stroke: #3aa76d; } .gl-g-seg.on.s1 { stroke: #a6c94a; } .gl-g-seg.on.s2 { stroke: #e0a020; } .gl-g-seg.on.s3 { stroke: #e07b24; } .gl-g-seg.on.s4 { stroke: #e5534b; }
+.gl-g-seg:not(.on).s0 { stroke: color-mix(in srgb, #3aa76d 28%, transparent); } .gl-g-seg:not(.on).s1 { stroke: color-mix(in srgb, #a6c94a 28%, transparent); }
+.gl-g-seg:not(.on).s2 { stroke: color-mix(in srgb, #e0a020 28%, transparent); } .gl-g-seg:not(.on).s3 { stroke: color-mix(in srgb, #e07b24 28%, transparent); } .gl-g-seg:not(.on).s4 { stroke: color-mix(in srgb, #e5534b 28%, transparent); }
+.gl-g-needle line { stroke: var(--text-primary, #fff); stroke-width: 3.5; stroke-linecap: round; }
+.gl-g-hub { fill: var(--text-primary, #fff); }
+.gl-hero.gl-has-gauge { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; column-gap: 8px; }
+.gl-hero.gl-has-gauge > .tile-head { grid-column: 1 / -1; }
+.gl-hero.gl-has-gauge > .gl-big { grid-column: 1; grid-row: 2; align-self: end; margin-top: 0 !important; }
+.gl-hero.gl-has-gauge > .gl-gauge { grid-column: 2; grid-row: 2; align-self: end; width: 112px; }
+.gl-hero.gl-has-gauge > .gl-label { grid-column: 1 / -1; grid-row: 3; }
+/* ten people */
+.gl-people { display: flex; gap: 3px; }
+.gl-people i { width: 12px; height: 24px; color: color-mix(in srgb, var(--gc) 25%, transparent); }
+.gl-people i.on { color: var(--gc); }
+.gl-people svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+/* hero columns: across the tile's foot, like the gas sparkline */
+.gl-hero .gl-cols { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; margin: 0; gap: 3px; padding: 0 0 0 0; z-index: 0; pointer-events: none; }
+.gl-hero .gl-cols i { border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--gc) 45%, transparent); }
+.gl-hero .gl-cols i.now { background: var(--gc); }
+.gl-hero.gl-has-cols .gl-big { font-size: 34px; letter-spacing: -.02em; }
+.gl-hero.gl-has-cols .gl-label { position: relative; z-index: 1; }
+.gl-hero.gl-has-spark .gl-big, .gl-hero.gl-has-cols .gl-big { margin-top: 8px !important; }
+/* the courts: bigger, in two rows of five, with their lines */
+.gl-hero .gl-dots-court { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: auto; }
+.gl-hero .gl-dots-court i { width: auto; height: 26px; border-radius: 3px; border: 1.5px solid rgba(255,255,255,.7);
+  background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(255,255,255,.9) calc(50% - 1px), rgba(255,255,255,.9) calc(50% + 1px), transparent calc(50% + 1px)),
+              linear-gradient(90deg, transparent 33%, rgba(255,255,255,.35) 33%, rgba(255,255,255,.35) calc(33% + 1px), transparent calc(33% + 1px), transparent 67%, rgba(255,255,255,.35) 67%, rgba(255,255,255,.35) calc(67% + 1px), transparent calc(67% + 1px)),
+              color-mix(in srgb, var(--gc) 80%, #1a4); }
+.gl-hero.gl-has-dots .gl-label { margin-top: 8px; }
+/* the moon, big */
+.gl-hero .gl-moon { width: 76px; height: 76px; }
+.gl-hero .gl-moon svg { width: 76px; height: 76px; }
+/* motion for the new ones */
+@keyframes gl-swing { from { transform: rotate(-90deg); } }
+.gl-go.gl-gauge .gl-g-needle { animation: gl-swing 1s .2s cubic-bezier(.3,1.4,.5,1) both; }
+.gl-go.gl-people i { animation: gl-rise .35s both; }
+.gl-go.gl-people i:nth-child(2) { animation-delay: .04s; } .gl-go.gl-people i:nth-child(3) { animation-delay: .08s; } .gl-go.gl-people i:nth-child(4) { animation-delay: .12s; }
+.gl-go.gl-people i:nth-child(5) { animation-delay: .16s; } .gl-go.gl-people i:nth-child(6) { animation-delay: .2s; } .gl-go.gl-people i:nth-child(7) { animation-delay: .24s; }
+.gl-go.gl-people i:nth-child(8) { animation-delay: .28s; } .gl-go.gl-people i:nth-child(9) { animation-delay: .32s; } .gl-go.gl-people i:nth-child(10) { animation-delay: .36s; }
+.gl-hero .gl-dots-court i { height: 21px; }
+@media (max-width: 400px) { /* narrow phones: the gauge under its words */
+  .gl-hero.gl-has-gauge { display: flex; }
+  .gl-hero.gl-has-gauge > .gl-gauge { width: 96px; align-self: flex-start; }
+}
+.gl-ticks { display: grid; grid-template-columns: repeat(25, 1fr); gap: 2px; }
+.gl-ticks i { height: 5px; border-radius: 1px; background: color-mix(in srgb, var(--gc) 18%, transparent); }
+.gl-ticks i.on { background: var(--gc); }
+.gl-go.gl-ticks i.on { animation: gl-fade .5s both; }
+.gl-hero .gl-cols { height: 34%; }
+@media (max-width: 720px) { .gl-hero .gl-cols { height: 24%; } .gl-hero .gl-spark { height: 30%; } }
+@media (max-width: 720px) { .gl-hero.gl-has-cols .gl-big, .gl-hero.gl-has-spark .gl-big { font-size: clamp(22px, 7vw, 28px); white-space: nowrap; } }
+/* the moon's flipbook: frames stacked, tonight's on top; when it plays, each appears in turn (opacity only) */
+.gl-moon { position: relative; }
+.gl-moon-f { position: absolute; inset: 0; display: block; }
+.gl-moon-f svg { width: 100%; height: 100%; }
+.gl-moon-f:not(:last-child) svg { filter: none; }
+@keyframes gl-frame { from { opacity: 0; } to { opacity: 1; } }
+.gl-go.gl-moon { animation: none; }
+.gl-go .gl-moon-f { animation: gl-frame .01s linear calc(var(--i) * .13s + .15s) both; }
+/* pictures beside their number sit just under the title, like every other glance tile (Brad, Dec. 23, 2026: "too much space between title and elements") */
+.gl-ringrow { margin-top: 12px !important; } .gl-ringhero { margin-top: 8px !important; } .gl-has-page .gl-page { margin-top: 10px !important; } .gl-hero .gl-dots-court { margin-top: 12px !important; }
+@media (min-width: 401px) {
+  .gl-hero.gl-has-gauge { grid-template-rows: auto auto 1fr; }
+  .gl-hero.gl-has-gauge > .gl-big { align-self: center; margin-top: 10px !important; }
+  .gl-hero.gl-has-gauge > .gl-gauge { align-self: start; margin-top: 10px; }
+  .gl-hero.gl-has-gauge > .gl-label { align-self: start; margin-top: 4px; }
+}
+.gl-hero .gl-dots-court i { height: 18px; }
+@media (max-width: 720px) { .gl-ringhero .gl-ring { width: 76px !important; height: 76px !important; } .gl-ringhero .gl-in-ring { font-size: 22px; } }

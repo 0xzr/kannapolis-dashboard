@@ -114,9 +114,18 @@ export const VIZ = {
   keys(n) {
     return h("span", { class: "gl-viz gl-keys", "aria-hidden": "true", "data-viz": "keys" }, Array.from({ length: Math.min(n, 16) }, (_, i) => h("i", { class: i === 0 ? "on" : null })));
   },
-  /** The moon as it looks tonight (the Sky widget's own drawing). */
+  /** The moon as it looks tonight (the Sky widget's own drawing), as a flipbook (Brad, Dec. 23, 2026: "making the moon
+   *  phase animate using phases (waxing) up to it's current full state"): from new moon it waxes to tonight's phase (or,
+   *  on a waning night, to full and back down), each drawing shown in turn over the last, tonight's on top. Standing
+   *  still, all are stacked and tonight's shows. */
   moon(phase, lit) {
-    const s = h("span", { class: "gl-viz gl-moon", "aria-hidden": "true", "data-viz": "moon" }); s.append(moonSvg(phase, lit, 52)); return s;
+    const f = Math.max(0, Math.min(100, parseFloat(lit) || 0)), waning = /waning|last quarter|third quarter/i.test(phase);
+    const up = (to, n) => Array.from({ length: n }, (_, i) => ["Waxing", (to * i) / n]);
+    const frames = waning ? [...up(100, 6), ["Full", 100], ...Array.from({ length: 3 }, (_, i) => ["Waning", 100 - ((100 - f) * (i + 1)) / 4])] : up(f, 8);
+    frames.push([phase, f]); // tonight, exactly as the Sky widget draws it
+    const s = h("span", { class: "gl-viz gl-moon", "aria-hidden": "true", "data-viz": "moon" });
+    frames.forEach(([p, l], i) => { const fr = h("span", { class: "gl-moon-f", style: `--i:${i}` }); fr.append(moonSvg(p, `${l}%`, 52)); s.append(fr); });
+    return s;
   },
   /** The sky as a dome seen from below (the horizon the edge, straight up the middle, north at the top): a pass's path,
    *  from [altitude, azimuth] points, an arrow at its end. */
@@ -139,20 +148,46 @@ export const VIZ = {
       h("span", { class: "gl-page-mon" }, d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()),
       h("b", { class: "gl-page-day" }, String(d.getDate())), h("span", { class: "gl-page-wd" }, d.toLocaleDateString("en-US", { weekday: "long" })));
   },
+  /** A speedometer: a half circle in n steps, the steps up to `level` lit, a needle on it (water restrictions). */
+  gauge(n, level) {
+    const cx = 50, cy = 50, r = 40, seg = Math.PI / n, gap = 0.05, arc = (i) => {
+      const a0 = Math.PI + i * seg + gap / 2, a1 = Math.PI + (i + 1) * seg - gap / 2, p = (a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      return `<path d="M${p(a0)} A${r},${r} 0 0 1 ${p(a1)}" class="gl-g-seg s${i}${i <= level ? " on" : ""}"/>`;
+    };
+    const na = Math.PI + (level + 0.5) * seg, nx = cx + (r - 12) * Math.cos(na), ny = cy + (r - 12) * Math.sin(na);
+    return svgEl("gauge", `<svg viewBox="0 0 100 56">${Array.from({ length: n }, (_, i) => arc(i)).join("")}<g class="gl-g-needle" style="transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/></g><circle cx="${cx}" cy="${cy}" r="4.5" class="gl-g-hub"/></svg>`);
+  },
+  /** Every day of something as a little mark, the ones done lit (the school year's 175 days). */
+  ticks(done, total) {
+    return h("span", { class: "gl-viz gl-ticks", "aria-hidden": "true", "data-viz": "ticks" }, Array.from({ length: Math.min(total, 400) }, (_, i) => h("i", { class: i < done ? "on" : null })));
+  },
+  /** Ten people, `lit` of them in color: "9 in 10". */
+  people(lit, of = 10) {
+    const one = `<svg viewBox="0 0 10 20"><circle cx="5" cy="3.6" r="3.2"/><path d="M1 20 V11 a4 4 0 0 1 8 0 V20 Z"/></svg>`;
+    const el = h("span", { class: "gl-viz gl-people", "aria-hidden": "true", "data-viz": "people" });
+    for (let i = 0; i < of; i++) { const p = h("i", { class: i < lit ? "on" : null }); p.innerHTML = one; el.append(p); }
+    return el;
+  },
   /** A whole split in two: part of total lit. */
   split(part, total) {
     return h("span", { class: "gl-viz gl-split", "aria-hidden": "true", "data-viz": "split" }, h("i", { style: `width:${((part / total) * 100).toFixed(1)}%` }));
   },
 };
 
-/** Glance pictures come in once as they scroll into view: a ring turns in, bars and columns grow, a sparkline sweeps out,
+/** Glance pictures come in as they scroll into view, each time: a ring turns in, bars and columns grow, a sparkline sweeps out,
  *  the traffic light blinks on (Brad, Dec. 23, 2026). Only transform and opacity, so scrolling stays smooth; nothing moves
  *  for someone who has asked for less motion, or where IntersectionObserver isn't there (everything simply shows). */
 let vizIO = null;
 export function watchViz(root) {
   if (typeof IntersectionObserver !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.documentElement.classList.add("gl-anim");
-  vizIO ||= new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("gl-go"); vizIO.unobserve(e.target); } }), { threshold: 0.35 });
+  // plays each time it comes back into view (Brad, Dec. 23, 2026: "reset animations when tiles go off screen, then
+  // reanimate when they come into view again"): in at a third showing, reset only once wholly off screen (no flicker
+  // at the edge)
+  vizIO ||= new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.intersectionRatio >= 0.35) e.target.classList.add("gl-go");
+    else if (!e.isIntersecting) e.target.classList.remove("gl-go");
+  }), { threshold: [0, 0.35] });
   // hidden only while watched ("gl-wait"): a picture drawn later (a tile redrawn) just shows, without the motion
   root.querySelectorAll(".gl-viz:not(.gl-go):not(.gl-wait)").forEach((v) => { v.classList.add("gl-wait"); vizIO.observe(v); });
 }
