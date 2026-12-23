@@ -6,7 +6,8 @@ const send = (...args) => { if (typeof window.gtag === "function") window.gtag(.
 // Clusters (the preview, html.clusters): every event carries the layout the visitor saw, so the reports can compare
 // clusters with tabs (Brad, Dec. 23, 2026: analytics for the clusters before they're the default). A parameter on
 // each event, read by GA's event-scoped Layout dimension; tabs visitors' events have none.
-if (document.documentElement.classList.contains("clusters")) send("set", { layout: "clusters" });
+// (read only where there is a page: the Node tests import this module with no document)
+if (globalThis.document?.documentElement?.classList.contains("clusters")) send("set", { layout: "clusters" });
 const site = "Kannapolis Talk";
 
 /** via: "tile" (a home tile), "link" (a button or link inside the site), "url" (a shared link or bookmark
