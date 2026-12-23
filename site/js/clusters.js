@@ -17,6 +17,7 @@ import { nextTrains } from "./sections/train.js";
 import { SHAPED, D, fpFonts, frontPicks } from "./sections/clustertiles.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
+import { trackCluster, trackLetter, trackPageView } from "./analytics.js";
 
 const AT = new URLSearchParams(location.search).get("at");
 const NOW = () => (AT ? new Date(AT) : new Date());
@@ -85,7 +86,7 @@ const CLUSTERS = [
       const w = D("waste"), u = D("utility"), dr = D("drought"), cm = nextCouncil();
       const t = new Date(NOW()), ymdNow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
       const leaf = w?.leaf_season && ymdNow >= w.leaf_season.start && ymdNow <= w.leaf_season.end ? w.leaf_season : null;
-      const g = (id, opens, o) => [id, "s", () => SHAPED.glance(o), opens];
+      const g = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
       return [
         w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Missed a pickup?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
         u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
@@ -215,13 +216,15 @@ function leadIn(c, size) {
       ? h("div", { class: "tile-body cl-story" }, kicker, picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
       : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
         c.list?.()?.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list" }, c.list().map((t) => h("li", {}, t)))] : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
-  const el = buildTile({ id: `story-${c.id}`, opens: "about", label: c.name, build: () => body }, size);
+  // opens "cluster-<id>": no window by that name (the tap goes to the page), but its showings count as the lead-in's
+  const el = buildTile({ id: `story-${c.id}`, opens: `cluster-${c.id}`, label: c.name, build: () => body }, size);
   if (!el) return null;
+  el.querySelector(".tile-open")?.setAttribute("aria-label", `Open the ${c.name} page`);
   el.classList.add("cl-story-tile");
   if (picEl) el.classList.add("cl-has-pic");
   el.style.setProperty("--cl", c.color);
   // the lead-in opens its cluster's page (before the tile's own button sees the tap)
-  el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go(c.id); } }, true);
+  el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); trackCluster(c.id, "lead-in"); go(c.id); } }, true);
   return el;
 }
 
@@ -261,13 +264,20 @@ function tileFor([id, size, build, opens], defs) {
     return el;
   }
   if (opens?.startsWith("page:")) { // a list of places (each row opens its own): the tile opens its cluster's page
-    const el = buildTile({ id, opens: "about", label: "Open now", build }, size);
-    if (el) el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go(opens.slice(5)); } }, true);
+    const to = opens.slice(5), name = byId.get(to)?.name || to;
+    const el = buildTile({ id, opens: `cluster-${to}`, label: name, build }, size);
+    if (el) {
+      el.querySelector(".tile-open")?.setAttribute("aria-label", `Open the ${name} page`);
+      el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); trackCluster(to, "list"); go(to); } }, true);
+    }
     return el;
   }
   if (opens === "frontpage") { // the front page tile opens the News page (its headlines open their stories)
-    const el = buildTile({ id, opens: "alerts", label: "Front page", build }, size);
-    if (el) el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); go("news"); } }, true);
+    const el = buildTile({ id, opens: "cluster-news", label: "Front page", build }, size);
+    if (el) {
+      el.querySelector(".tile-open")?.setAttribute("aria-label", "Open the News page: today's front page");
+      el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); trackCluster("news", "front-page"); go("news"); } }, true);
+    }
     return el;
   }
   if (build) { const el = buildTile({ id, opens, label: defs.get(opens)?.label, build }, size); if (el) el.dataset.tile = opens; return el; }
@@ -292,7 +302,7 @@ function todaySection(c, defs) {
       h("h2", { class: "cl-kicker" }, c.name),
       h("p", { class: "cl-lede" }, day(NOW(), { weekday: "long", month: "long", day: "numeric" })),
       now ? h("div", { class: "cl-today-now" }, h("div", { class: "mini-head" }, "Right now"), now) : null,
-      h("button", { type: "button", class: "cl-more", onclick: () => go(c.id) }, "See all →")));
+      h("button", { type: "button", class: "cl-more", onclick: () => { trackCluster(c.id, "see-all"); go(c.id); } }, "See all →")));
   const coming = cd ? h("article", { class: "tile-w size-s now-tile nt-cd", style: "--a:c" },
     h("div", { class: "tile-body" }, h("div", { class: "now-tile-head" }, h("span", { class: "now-tile-dot", "aria-hidden": "true" }), h("h2", {}, "Coming up")), cd)) : null;
   const w = tileFor(["weather", "s"], defs), ev = tileFor(["eventsTall", "tall", SHAPED.eventsTall, "events"], defs);
@@ -311,6 +321,7 @@ function todaySection(c, defs) {
 /** Open the Index at a letter (the window's own "open at" for a link to one part of a window), or at the next letter that
  *  has entries (the Index has none under I, X or Y today). */
 function indexAt(L) {
+  trackLetter(L);
   openWindow("index", null, { via: "topbar", at: `ix-${L}` });
   if (document.getElementById(`ix-${L}`)) return;
   const next = [...document.querySelectorAll(".ix-letter")].map((e) => e.id.slice(3)).find((x) => x > L && x !== "#");
@@ -338,6 +349,7 @@ function siteSection() {
           h("a", { class: "st-fb-btn", href: fb?.href || "https://www.facebook.com/groups/ktalk", target: "_blank", rel: "noopener", "aria-label": "Kannapolis Talk Facebook Group (opens Facebook)" },
             fbIcon, h("span", {}, "Group")),
           // Feedback a button too, right of the Facebook Group (Brad, Dec. 23, 2026)
+          // (main.js fills in its email on click: the page, and the widget if one is open)
           h("a", { class: "st-fd-btn", href: bar("feedback-btn")?.href || "#", "aria-label": "Feedback (email)", title: "Feedback: email an idea or a fix" }, h("span", { "aria-hidden": "true" }, "📬"), h("span", {}, "Feedback"))), themeBtn),
 // the A–Z Index tile: every letter, each opening the Index at its letter (Brad, Dec. 23, 2026: "A-Z index tile should
       // contain the clickable letters of the index"); a letter with no entries goes to the next one that has some
@@ -498,6 +510,7 @@ function route({ fresh = false } = {}) {
     document.title = `${c.name} | Kannapolis Talk`;
     if (fresh) window.scrollTo(0, 0);
   } else if (c) { // Today
+    if (fresh) trackPageView(c.name);
     if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
     pg.replaceChildren(clusterPage(c));
     root.hidden = true; pg.hidden = false;
@@ -516,6 +529,7 @@ export function startClusters() {
   if (START_HOME) draw();
   else document.getElementById("home").after(h("div", { id: "stories", hidden: true })); // drawn when Home loads
   addEventListener("popstate", () => route());
+  document.addEventListener("cl-go", (e) => { if (byId.has(e.detail)) go(e.detail); }); // the A–Z Index's words for a page
   route();
   setInterval(() => { if (!pageNow() && START_HOME) draw(); }, 10 * 60e3);
 }

@@ -8,6 +8,7 @@ import { rankStories, facePic } from "./frontpage.js";
 import { qualityBadges } from "./watersewer.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "./events.js";
 import { nextTrains, trainRow } from "./train.js";
+import { trackGlance } from "../analytics.js";
 
 export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
 export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, title), extra);
@@ -201,15 +202,15 @@ export const SHAPED = {
   // A glance tile (Brad, Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
   // its name, one fact, a few words, at most one action; everything else is in the window it opens
   // (a phone number as the fact gets gl-phone: it never breaks across lines)
-  glance: ({ icon, color, title, big, label, action }) => h("div", { class: "tile-body gl" }, head(icon, color, title),
+  glance: ({ icon, color, title, big, label, action, opens = "" }) => h("div", { class: "tile-body gl" }, head(icon, color, title),
     big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}` }, big) : null, label ? h("span", { class: "gl-label" }, label) : null,
-    action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => e.stopPropagation() }, action.label) : null),
+    action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
   // the water's one fact, in the words and source the City Water & Sewer tile uses (its badge)
   waterGlance: () => {
     const ws = D("watersewer"); if (!ws) return null;
     let big = null, label = null;
     try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
-    return SHAPED.glance({ icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
+    return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
   },
   // trains: the next six, both ways
   trainTall: () => {

@@ -284,10 +284,13 @@ function main() {
     refreshRainStatus(); // Stormwater & Flooding: flood alerts and rain chances
   });
   // Dashboard Feedback: add which widget is open (if any) and the page address to the email.
-  document.getElementById("feedback-btn")?.addEventListener("click", (e) => {
+  // The top bar's button, and Clusters' (the logo tile's 📬), alike.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#feedback-btn, .st-fd-btn");
+    if (!btn) return;
     const open = location.hash.slice(1), title = open && document.getElementById(`${open}-h`)?.textContent.trim();
     const body = `${title ? `Widget: ${title}\n` : ""}Page: ${location.href}\n\nMy feedback:\n`;
-    e.currentTarget.href = `mailto:bradspry@gmail.com?subject=${encodeURIComponent("Kannapolis Talk dashboard feedback")}&body=${encodeURIComponent(body)}`;
+    btn.href = `mailto:bradspry@gmail.com?subject=${encodeURIComponent("Kannapolis Talk dashboard feedback")}&body=${encodeURIComponent(body)}`;
   });
   defineTiles(() => tileDefs(D, colors())); // before initOS: a tab's starting widgets come from the tile list
   STORIES.jobs = jobsStory(D.jobs); // Jobs' chapters come from the employer list
