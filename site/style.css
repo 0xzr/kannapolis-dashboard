@@ -6347,3 +6347,76 @@ html.clusters .ix-letter { scroll-margin-top: 84px; } /* opened at a letter: bel
 @media (max-width: 720px) { #cl-shopping .cl-grid > .size-tall:not(.cl-story-tile):last-child { display: none; } }
 /* Gas Prices in Transit on phones: the cheapest price only (the next cheapest are in its window) */
 @media (max-width: 720px) { #cl-transportation .gs-m > div:last-child { display: none; } }
+
+/* ---- Mobile pass (Brad, Dec. 23, 2026: "we're going to need a full mobile phone pass before go live") ---- */
+/* the logo tile on small phones (320–400): dial, name and both buttons in one row, nothing past the edge */
+@media (max-width: 400px) {
+  .cl-site-grid > .st-brand { padding: 10px 12px; }
+  .st-brand-row { gap: 8px; }
+  .st-brand-row > div { min-width: 0; }
+  .st-brand .brand-mark, .st-brand .brand-mark svg { width: 36px; height: 36px; }
+  .st-brand .brand-mark { border-radius: 10px; }
+  .st-name { font-size: 16px; }
+  .st-sub { font-size: 9.5px; letter-spacing: .1em; white-space: nowrap; }
+  .st-fb-btn, .st-fd-btn { padding: 7px 9px; }
+  .st-brand-row > .st-fd-btn { margin-left: 0; }
+}
+/* Today on phones: the weather across the width (alone at half width it cut off its temperature) */
+@media (max-width: 720px) { .cl-today-grid > [data-tile="weather"] { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .st-sub { white-space: nowrap; } .st-brand-row > div { min-width: 0; } }
+/* News on phones: the front page tile as the tall one draws it (the nameplate centered on one line, the date under
+   it, the lead's picture over its headline, no dek); the Missing tile two rows tall, so all three faces show whole */
+@media (max-width: 720px) {
+  #cl-news .fp-tile-l .fp-tile-mast { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  #cl-news .fp-tile-l .fp-tile-name { font-size: 25px; white-space: nowrap; }
+  #cl-news .fp-tile-l .fp-tile-lead { grid-template-columns: 1fr; }
+  #cl-news .fp-tile-l .fp-tile-pic img { aspect-ratio: 16 / 9; }
+  #cl-news .fp-tile-l .fp-tile-hed { font-size: 19px; }
+  #cl-news .fp-tile-l .fp-tile-dek { display: none; }
+  #cl-news .fp-tile-l .fp-tile-more { grid-auto-flow: row; gap: 0; }
+  #cl-news .fp-tile-l .fp-tile-more li { padding: 7px 0; border-top: 1px solid var(--hair); }
+  #cl-news .fp-tile-l .fp-tile-more li:first-child { border-top: 0; }
+  #cl-news .fp-tile-l .fp-tile-more li:nth-child(n+2) { display: none; }
+  .cl .cl-grid > .cl-mp-tall { grid-row: span 2 !important; }
+}
+@media (max-width: 720px) { #cl-news .fp-tile-l .fp-tile-more { display: none; } #cl-news .fp-tile-l .fp-tile-pic img { aspect-ratio: 16 / 10; } }
+/* glance tiles on phones: a phone number on one line, the button's label on one line */
+.gl-phone { white-space: nowrap; }
+@media (max-width: 720px) { .gl-phone { font-size: clamp(13px, 4.2vw, 20px); } .gl-act { white-space: nowrap; } }
+/* a tab's cluster page is the tab itself, as the site draws it, under the cluster's heading */
+html.clusters body.cl-on-tab #home, html.clusters body.cl-on-tab #now { display: block !important; }
+html.clusters body.cl-on-tab #stories { display: none !important; }
+#cl-tabhead { margin-bottom: 14px; }
+/* City Notices, small on a phone: the date over the bid, the bid's name and number wrapping, not cut off mid-word
+   (mobile pass, Dec. 23, 2026) */
+@media (max-width: 720px) {
+  .tile-w.size-s .nt-mini li { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .tile-w.size-s .nt-mini li > span:last-child { min-width: 0; white-space: normal; }
+  .tile-w.size-s .nt-mini li > span:last-child a { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile-w.size-s .nt-mini .nt-sub { white-space: normal; }
+}
+@media (max-width: 720px) { .tile-w.size-s .nt-mini li { grid-template-columns: minmax(0, 1fr); gap: 1px; } }
+/* Small icon links on phones: a larger tap area around each, invisible, so the rows look the same (mobile pass,
+   Dec. 23, 2026: ☎ and ✉ by board members and legislators were 18–26px, the music previews' ▶ 18–26px; a finger
+   needs about 32). ☎ and ✉ sit side by side, so theirs grows mostly up and down. */
+@media (max-width: 720px) {
+  .mail-link, .km-play { position: relative; }
+  .mail-link::after { content: ""; position: absolute; inset: -6px -3px; }
+  .km-play::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+}
+@media (max-width: 720px) { span.contact-links { overflow: visible !important; } } /* icons only: nothing to shorten with "…", and the tap areas reach past it */
+/* the songs' ▶ buttons a finger apart on phones: 8px between rows, each button's tap area reaching halfway to the next */
+@media (max-width: 720px) { .km-songs { gap: 8px; } .km-songs .km-play::after { inset: -4px -7px; } }
+/* Old Armor's next event in a small tile on the narrowest phones: the logo over the event, so its name has the width */
+@media (max-width: 360px) { .tile-w.size-s .oa-next { flex-direction: column; align-items: flex-start; gap: 6px; } .tile-w.size-s .oa-next .oa-logo { width: 40px; height: 40px; } }
+@media (max-width: 400px) { .nh-pl .nh-txt, .nh-pl .nh-txt small { white-space: normal; min-width: 0; } .nh-pl .nh-txt { overflow-wrap: anywhere; } } /* Hall of Fame: place and year wrap whole on the narrowest phones (mobile pass) */
+@media (max-width: 400px) { .nh-near .nh-pl .nh-txt small { white-space: normal !important; } }
+/* Windows on phones (mobile pass, Dec. 23, 2026): tap targets a finger can hit, same look */
+@media (max-width: 720px) {
+  /* the weather radar's time slider: 32px to grab (was 16) */
+  .wx-radar-controls input[type="range"], input[type="range"][aria-label="Radar time"] { height: 32px; }
+  /* NC Music Hall of Fame's inductee names in its lists: the tap reaches 8px above and below (rows stay where they are) */
+  .nh-near li .nh-name { padding-block: 8px; margin-block: -8px; }
+  /* Local Headlines' newsroom buttons: 32px tall */
+  .al-outlet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; }
+}

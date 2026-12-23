@@ -8,15 +8,14 @@
 //   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab } from "./os.js";
 import { h } from "./ui.js";
-import { STORIES } from "./pulse.js";
-import { DEFAULT_MEMBERS, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
+import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
 import { nextTrains } from "./sections/train.js";
 import { SHAPED, D, fpFonts, frontPicks } from "./sections/clustertiles.js";
-import { frontPage } from "./sections/frontpage.js";
+import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
 
 const AT = new URLSearchParams(location.search).get("at");
@@ -458,10 +457,15 @@ const pageNow = () => {
 };
 const START_HOME = !pageNow(); // opened on Home (its Right now and Coming up are Home's)
 let homeY = 0, entered = false;
+// A cluster with a tab of its own opens as that tab, drawn by the site as it always is (Brad, Dec. 23, 2026: the mobile
+// pass found the pages drawn here twice as long on phones as the tabs, which carry their own phone layouts): its
+// chapters, sizes and Right now, at its address, counted as a tab view. Today, with no tab, is drawn here.
+const isTab = (id) => TABS.some((t) => t.id === id && id !== "home");
 function go(page) {
   if (page && !pageNow()) { homeY = scrollY; entered = true; }
   if (!page && !START_HOME && !entered) { location.assign("/"); return; } // opened on a tab's page: Home fresh, with its own Right now
-  history.pushState(null, "", page ? pathOf(byId.get(page)) : "/");
+  if (page && isTab(page)) setTab(page); // the tab, its address pushed by the site
+  else { if (!page) setTab("home", { push: false }); history.pushState(null, "", page ? pathOf(byId.get(page)) : "/"); }
   route({ fresh: true });
 }
 const back = () => (entered ? history.back() : go(null)); // came from Home: back to it, where you were
@@ -472,52 +476,46 @@ function pageHead(c, extra = null) {
     ...c.lede().filter(Boolean).map((l, i) => h("p", { class: i ? "pg-sub" : "pg-lede" }, l)), extra];
 }
 
-/** A cluster's page: its lead-in sentences, then all of its widgets at their usual sizes; a tap opens the full window. */
+/** Today's page: its widgets at their usual sizes (every other cluster's page is its tab). */
 function clusterPage(c) {
-  if (c.id === "news" && D("frontpage")?.stories?.length) { // the live News tab's newspaper, as it is
-    fpFonts();
-    const data = new Proxy({}, { get: (_, k) => (typeof k === "string" ? D(k) : undefined) });
-    return h("div", { class: "cl-page cl-page-news", style: `--cl:${c.color}` }, h("button", { class: "pg-back", type: "button", onclick: back }, "← Home"),
-      frontPage(data, { open: (id) => openWindow(id, null) }));
-  }
   const defs = new Map(tileDefList().map((t) => [t.id, t]));
-  if (c.chapters && STORIES[c.chapters]) { // the tab's own chapters, in its order, each under its heading
-    const size = (ch, id) => (ch.xl?.includes(id) ? "xl" : ch.big?.includes(id) || ch.allLarge ? "l" : defs.get(id).size || "m");
-    let groups = STORIES[c.chapters].map((ch) => [ch, ch.ids.filter((id) => defs.has(id))]).filter(([, ids]) => ids.length);
-    const pin = DEFAULT_PINNED[c.chapters]; // as on the live tab: its pinned widget first, its chapter at the top
-    if (pin) groups = [...groups.filter(([, ids]) => ids.includes(pin)).map(([ch, ids]) => [ch, [pin, ...ids.filter((id) => id !== pin)]]), ...groups.filter(([, ids]) => !ids.includes(pin))];
-    return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
-      groups.map(([ch, ids]) => h("section", { class: "pg-group", id: `pg-g-${ch.id}` }, h("h2", {}, ch.name), ch.blurb ? h("p", { class: "pg-blurb" }, ch.blurb) : null,
-        h("div", { class: "home-grid pg-grid" }, ids.map((id) => buildTile(defs.get(id), size(ch, id))).filter(Boolean)))));
-  }
   const ids = pageTiles(c, defs);
   return h("div", { class: "cl-page", style: `--cl:${c.color}` }, pageHead(c),
-    h("p", { class: "pg-count" }, `${ids.length} widget${ids.length === 1 ? "" : "s"}`),
     h("div", { class: "home-grid pg-grid" }, ids.map((id) => buildTile(defs.get(id), defs.get(id).size || "m")).filter(Boolean)));
 }
 
 function route({ fresh = false } = {}) {
   const c = byId.get(pageNow());
   const root = document.getElementById("stories");
-  let pg = document.getElementById("cl-pagewrap");
-  if (c) {
-    if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
+  let pg = document.getElementById("cl-pagewrap"), head = document.getElementById("cl-tabhead");
+  if (pg) { pg.hidden = true; pg.replaceChildren(); }
+  if (head) head.remove();
+  document.body.classList.remove("cl-on-page", "cl-on-tab");
+  if (c && isTab(c.id)) { // the tab, under its cluster's heading
+    document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` }, pageHead(c)));
+    root.hidden = true;
+    document.body.classList.add("cl-on-page", "cl-on-tab");
     document.title = `${c.name} | Kannapolis Talk`;
+    if (fresh) window.scrollTo(0, 0);
+  } else if (c) { // Today
+    if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
     pg.replaceChildren(clusterPage(c));
     root.hidden = true; pg.hidden = false;
     document.body.classList.add("cl-on-page");
+    document.title = `${c.name} | Kannapolis Talk`;
     window.scrollTo(0, 0);
   } else {
-    root.hidden = false; if (pg) { pg.hidden = true; pg.replaceChildren(); }
-    document.body.classList.remove("cl-on-page");
+    root.hidden = false;
+    document.title = "Kannapolis Talk · Kannapolis, NC Civic Dashboard";
     if (!fresh) window.scrollTo(0, homeY);
   }
 }
 
 /** Clusters on: Home's stories, the page the address names, and a fresh Home every ten minutes. */
 export function startClusters() {
-  draw();
+  if (START_HOME) draw();
+  else document.getElementById("home").after(h("div", { id: "stories", hidden: true })); // drawn when Home loads
   addEventListener("popstate", () => route());
   route();
-  setInterval(() => { if (!pageNow()) draw(); }, 10 * 60e3);
+  setInterval(() => { if (!pageNow() && START_HOME) draw(); }, 10 * 60e3);
 }

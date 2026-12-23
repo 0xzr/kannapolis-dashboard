@@ -733,10 +733,13 @@ export function tileDefs(data, COLORS) {
         const rows = next.flatMap((f) => {
           const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
           if (!shows.length) return [{ date: md(f.start), label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+          // only screenings still to come (Dec. 23, 2026: the Dec. 21 and 22 matinees still showed as "Coming soon"), the
+          // year from the special's own start date
+          const today = new Date(); today.setHours(0, 0, 0, 0);
           return shows.map(([, time, mon, day, film]) => {
             const x = (f.extras || []).find((e) => film.includes(e.film));
-            return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
-          });
+            return { date: `${mon} ${day}`, on: new Date(`${mon} ${day}, ${(f.start || "").slice(0, 4) || today.getFullYear()} 12:00`), label: film, time, rt: x?.rt };
+          }).filter((r) => isNaN(r.on) || r.on >= today);
         });
         const nextList = (n) => h("ul", { class: "mini-list" }, rows.slice(0, n).map((r) =>
           h("li", {}, h("span", { class: "mini-date" }, r.date), h("span", {}, r.label, r.time ? h("small", { class: "tile-meta" }, ` · ${r.time}`) : null, r.rt ? [" ", tomato(r.rt)] : null))));
