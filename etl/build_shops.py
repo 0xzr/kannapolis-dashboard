@@ -834,9 +834,11 @@ STATIC_SNAPSHOTS = ["bktea", "putthaus", "girlgrind", "southerntea"]  # shops wr
 
 
 def main() -> None:
+    import datetime as dt
+    today = dt.date.today().isoformat()
     for sid, parse in PARSERS.items():
         info = json.loads((MANUAL / f"{sid}.json").read_text())
-        special = None
+        special, read = None, today  # read: the day its products were last read from the shop's own site
         try:
             items, notes, *rest = parse(fetch(info["site"], info.get("products_path", "/")), info["site"])
             if info.get("feature"):
@@ -856,9 +858,14 @@ def main() -> None:
         except Exception as e:  # keep yesterday's
             prev = OUT / f"{sid}.json"
             old = json.loads(prev.read_text()) if prev.exists() else {}
-            items, notes = old.get("arrivals", []), old.get("notes", [])
+            items, notes, read = old.get("arrivals", []), old.get("notes", []), old.get("products_read") or old.get("generated") or today
             special = [x for x in old.get("special", []) if x not in info.get("special", [])] or None
             log(f"shops: {info['name']}: couldn't read the home page ({e}); keeping the last {len(items)} products")
+            # shop products fresh at least weekly (Brad, Dec. 24, 2026: "keep shop products fresh, freshen every weekly at least"):
+            # past a week without a good read, it's a problem for the Harvester problems issue
+            age = (dt.date.today() - dt.date.fromisoformat(str(read)[:10])).days
+            if age > 7:
+                log(f"shops: {info['name']}: products FAILED to refresh for {age} days (last read {read})")
         if special:  # posted holiday hours join the snapshot's; a posted date wins
             dates = {x["date"] for x in special}
             info["special"] = sorted([x for x in info.get("special", []) if x["date"] not in dates] + special, key=lambda x: x["date"])
@@ -867,7 +874,7 @@ def main() -> None:
         th = Thumbs(sid, width=480)
         items = [{**a, "image": th.get(a.get("image"))} for a in items]
         th.prune()
-        write_json(f"{sid}.json", {**info, "arrivals": items, "notes": notes, "ktown": ktown_for(info)})
+        write_json(f"{sid}.json", {**info, "arrivals": items, "notes": notes, "ktown": ktown_for(info), "products_read": read})
     for sid in STATIC_SNAPSHOTS:
         write_json(f"{sid}.json", json.loads((MANUAL / f"{sid}.json").read_text()))
 

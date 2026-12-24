@@ -321,6 +321,8 @@ listing what failed and why (GitHub emails it), and a table of each workflow's l
 clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 
+Shop products are read every day; a shop whose site can't be read keeps its last products, and once that runs past a week it's reported here too (`products_read` in each shop's data: the last day its products came from its own site).
+
 Some sources stumble on GitHub's servers, so a few harvesters retry before reporting: the Swanee feed and the NC Music Hall of Fame feeds four times over about two minutes, every Jobs employer once more after 30 seconds. The City's and County's job boards (governmentjobs.com) are read once the listings appear rather than when background traffic stops.
 
 ## Visitor analytics
