@@ -6316,13 +6316,8 @@ html.clusters .ix-letter { scroll-margin-top: 84px; } /* opened at a letter: bel
 /* one button height (Brad, Dec. 23, 2026): the letters, Group and Feedback all 37px */
 .st-fb-btn, .st-fd-btn { box-sizing: border-box; height: 37px; padding-top: 0 !important; padding-bottom: 0 !important; }
 @media (min-width: 721px) { .st-abc button, .st-abc span { min-height: 37px; height: 37px; } }
-/* A dark green, Z dark red (Brad, Dec. 23, 2026): start and end of the alphabet */
-.st-abc > :first-child { background: #1f5e3a !important; color: #fff !important; }
-.st-abc > :first-child:hover { background: #28734a !important; }
-.st-abc > :last-child { background: #7a1f24 !important; color: #fff !important; }
-.st-abc > :last-child:hover { background: #93282e !important; }
-.st-abc > :first-child { background: #143f27 !important; } .st-abc > :first-child:hover { background: #1b5233 !important; }
-.st-abc > :last-child { background: #521418 !important; } .st-abc > :last-child:hover { background: #691a1f !important; }
+/* A and Z like every other letter (Brad, Dec. 24, 2026: "remove special colors from a and z"; they were dark green and
+   dark red since Dec. 23) */
 .cl-story-tile.size-m .cl-big b { font-size: 40px; } .cl-story-tile.size-m .cl-kicker::before { margin-bottom: 7px; } .cl-story-tile.size-m .cl-lede { margin-top: 2px; }
 /* a lead-in's list (News: the newspaper's sections) */
 .cl-list-head { margin-top: 12px; }
@@ -6925,3 +6920,29 @@ html.clusters[data-theme="light"] .cl-today-lead button.cl-more { color: color-m
 html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava) {
   color-scheme: dark; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #a3a29b; --border: rgba(255,255,255,.1); }
 html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava) { color: var(--text-primary); }
+
+/* the Index picker reworked (Brad, Dec. 24, 2026: "the index picker at top of home needs some work to make it better"):
+   the letters had become slivers (9–18px wide, overlapping at 721–900px). Now the logo tile takes what it needs and the
+   Index the rest; the Index lays itself out from its own width: all 26 on one line when each key gets about 24px, two rows
+   of 13 otherwise, three rows of 9 on the narrowest phones; on narrow desktops the logo and the Index each take a row */
+.cl-site-grid > .st-index { container-type: inline-size; }
+@media (min-width: 1001px) {
+  .cl-site-grid { grid-template-columns: max-content minmax(0, 1fr) !important; grid-template-areas: "b i" !important; }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .cl-site-grid { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "b" "i" !important; }
+  .cl-site-grid > .st-brand .st-actions { margin-left: auto; }
+}
+@media (min-width: 721px) { .cl-site-grid > .st-brand .st-brand-row { flex-wrap: nowrap; } }
+.st-abc { grid-template-columns: repeat(13, minmax(0, 1fr)) !important; gap: 4px !important; }
+.st-abc button, .st-abc span { min-height: 0 !important; height: 34px !important; font-size: 15px !important; border-radius: 8px !important; }
+@container (max-width: 300px) { .st-abc { grid-template-columns: repeat(9, minmax(0, 1fr)) !important; } .st-abc button, .st-abc span { height: 32px !important; } }
+@media (max-width: 720px) { .st-abc button, .st-abc span { height: 36px !important; font-size: 16px !important; } }
+/* the logo tile with room to breathe (Brad, Dec. 24, 2026: "this looks a little too cramped now"): a clear gap between
+   the name and its buttons, and more padding, since the tile now takes only the width it needs */
+@media (min-width: 721px) {
+  .cl-site-grid > .st-brand { padding-left: 22px !important; padding-right: 22px !important; }
+  .cl-site-grid > .st-brand .st-actions { padding-left: 40px; }
+}
+/* two rows of 13 on desktop (Brad, Dec. 24, 2026, after seeing both: "I actually think I like the two row version, go
+   with that"): wide keys, A–M over N–Z; phones keep three rows of 9 */
