@@ -8,7 +8,7 @@
 //   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow } from "./os.js";
 import { h } from "./ui.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
@@ -17,7 +17,7 @@ import { nextTrains, countdown } from "./sections/train.js";
 import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz } from "./sections/clustertiles.js";
 import { sunDay, sunAt } from "./sections/sundial.js";
 import { trendText, usd } from "./sections/gas.js";
-import { status as roadStatus } from "./sections/incidents.js";
+import { status as roadStatus, leadEvent, signsNear, roadLabel, place, subtypeLabel, nearestCamera } from "./sections/incidents.js";
 import { serviceStatus } from "./sections/transit.js";
 import { pantryStatus } from "./sections/ccm.js";
 import { gemLineup } from "./sections/gem.js";
@@ -72,11 +72,18 @@ const CLUSTERS = [
       const reg = g?.grades?.regular, nc = g?.area?.["North Carolina"]?.average_price, us = g?.area?.["United States"]?.average_price;
       const train = tr ? nextTrains(tr, { n: 1, now })[0] : null, mins = train ? (train.at - now) / 60e3 : 0;
       const road = inc ? roadStatus(inc, now) : null, [roadBig, roadSub] = road ? road.text.split(" · ") : [];
+      // a crash or closure on I-85 with a lit sign near it: the Roads tile becomes a hero, the sign itself, saying what
+      // NCDOT's sign says (Brad, Dec. 23, 2026: "let's explore: The Roads tile becomes a hero")
+      const lead = roadAlert(now), sign = lead ? signsNear(lead, inc)[0] : null, cam = lead ? nearestCamera(lead, inc) : null;
       const bus = t?.rider?.hours ? serviceStatus(t.rider.hours, now) : null, hrs = t?.rider?.hours?.[[0, 6].includes(now.getDay()) ? "weekend" : "weekday"];
       const toMin = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
       const dayShort = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
       const out = cm?.totals, share = out ? out.commute_out / out.residents_working : 0;
-      return [
+      // a crash or full closure: one big Heads up! tile with all of it (what, where, since when, NCDOT's words, the sign,
+      // the nearest camera), then gas and the next train; the cluster goes back to its six when it clears (Brad, Dec.
+      // 23, 2026: "the head's up tile could be bigger, to include all relevant information, including closest camera,
+      // then cluster returns to normal after clear")
+      const six = [
         reg?.average && g.history?.length > 1 && tile("gl-gas", "gas", { hero: true, icon: "fuel", color: "#c0563a", title: "Fill 'er up", big: `$${(reg.average * 15).toFixed(2)}`,
           viz: VIZ.spark(g.history.map((d) => d.regular)), label: `15 gallons at ${usd(reg.average)}` }),
         reg?.average && nc && tile("gl-gasvs", "gas", { icon: "fuel", color: "#c0563a", title: reg.average < nc ? "Cheaper here" : "Pricier here", big: reg.average < nc ? `Save $${((nc - reg.average) * 15).toFixed(2)}` : `$${((reg.average - nc) * 15).toFixed(2)} more`, label: "a fill-up here vs. NC's average",
@@ -90,12 +97,27 @@ const CLUSTERS = [
         out && tile("gl-commute", "commuting", { icon: "road", color: "#6a5acd", title: "Out the door", big: `${Math.round(share * 10)} in 10`, viz: VIZ.people(Math.round(share * 10)),
           label: `of us work out of town (${out.commute_out.toLocaleString()}); ${out.commute_in.toLocaleString()} come in (Census, ${cm.year})` }),
       ].filter(Boolean);
+      // a crash or full closure: one big Heads up! tile with all of it (what, where, since when, NCDOT's words, the sign,
+      // the nearest camera), alone beside the lead-in so people can focus; the cluster goes back to its six when it
+      // clears (Brad, Dec. 23, 2026: "the head's up tile could be bigger, to include all relevant information, including
+      // closest camera, then cluster returns to normal after clear"; "in this crash case, people need to focus. Hide fill
+      // 'er up and All aboard")
+      if (lead && heat(byId.get("transportation"))?.level === "focus") return [["gl-alert", "s", () => SHAPED.roadAlert({ e: lead, inc, sign, cam, now, more: signsNear(lead, inc).length - 1 }), "incidents"]];
+      return six;
     },
     // full width on Home (Brad, Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
     band: { lead: "tall", tiles: [["gas", "m"], ["trainTall", "tall", SHAPED.trainTall, "train"], ["incidents", "m"]], areas: '"st a b b" "st a c c"' }, // the bridge: the transportation tab's own chapters on its page
     row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
-    big: () => { const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null; },
+    // during a crash or closure the lead-in leads with it: the road, then DriveNC's own kind of event and where (Brad,
+    // Dec. 23, 2026: Transit's lead-in "could lead with the crash instead"); the rest of the time, gas
+    big: () => {
+      const e = roadAlert();
+      if (e) return { n: roadLabel(e), label: [e.full_closure ? "all lanes closed" : subtypeLabel(e).toLowerCase(), place(e) ? `near ${place(e)}` : ""].filter(Boolean).join(", ") };
+      const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null;
+    },
     home: [["trainTall", "tall", SHAPED.trainTall, "train"], ["gas", "m"], ["incidents", "m"]], page: "transportation",
+    // a crash or closure happening now puts Transit right under Today, its Roads tile the sign (Brad, Dec. 23, 2026: "I
+    // expected to see a crash at the top of the page")
     when: ({ hour, weekend }) => (weekend ? 4 : hour >= 6 && hour < 9 ? 9 : hour >= 15 && hour < 18 ? 8 : 5),
     lede: () => {
       const t = D("train") ? nextTrains(D("train"), { n: 1, now: NOW() })[0] : null;
@@ -121,8 +143,9 @@ const CLUSTERS = [
           let a = t0; while (off(K, add(a, -1)) && key(add(a, -1)) >= K.first_day) a = add(a, -1);
           let b = t0; while (off(K, b)) b = add(b, 1);
           const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
-          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, ...(k === "kcs" ? { hero: true, inside: String(left) } : { big: `${left} sleep${left === 1 ? "" : "s"}` }),
-            viz: VIZ.ring(1 - left / all), label: k === "kcs" ? `sleep${left === 1 ? "" : "s"} till ${wd(b)}, ${md(b)}` : `till ${wd(b)}, ${md(b)}` });
+          // all three districts alike (Brad, Dec. 23, 2026: "KCS looks slightly different than other two. Fix.")
+          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`,
+            viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
         }
         let b = t0; while (!off(K, b) || [0, 6].includes(b.getDay())) b = add(b, 1); // the next weekday off
         const ev = K.events.find((e) => key(b) >= e.date && key(b) <= (e.end || e.date)), left = Math.round((b - t0) / 864e5);
@@ -376,8 +399,53 @@ function newsSections() {
 
 function ordered() {
   const n = NOW(), ctx = { hour: n.getHours(), dow: n.getDay(), weekend: n.getDay() === 0 || n.getDay() === 6 };
-  const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, c.when?.(ctx) ?? 0]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const rank = (c) => { const ht = heat(c); return ht ? 100 + ht.score : c.when?.(ctx) ?? 0; }; // something timely outranks the hour
+  const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, rank(c)]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  // something urgent (a crash or closure: when 11) goes first, above Today (Brad, Dec. 23, 2026: "I expected to see a
+  // crash at the top of the page")
+  // what takes focus goes above Today, what's growing right under it, then News and the rest by the hour
+  const focus = ranked.filter((c) => heat(c)?.level === "focus"), grow = ranked.filter((c) => heat(c)?.level === "grow"), calm = ranked.filter((c) => !heat(c));
+  if (focus.length || grow.length) return { full: [...focus, byId.get("today"), ...grow, byId.get("news"), ...calm.slice(0, Math.max(0, 2 - grow.length))].filter(Boolean), rest: calm.slice(Math.max(0, 2 - grow.length)) };
   return { full: [byId.get("today"), ranked[0], byId.get("news"), ranked[1], ranked[2]].filter(Boolean), rest: ranked.slice(3) };
+}
+
+/** Rising, growing, taking focus (Brad, Dec. 23, 2026: "I want other tiles and clusters to work the same way. Rising,
+ *  increasing size, gaining temporary focus"): a cluster's most timely widget right now, by the site's own timely
+ *  scores (pulse.js, the ones behind Right now). Urgent (a crash, a weather warning, the Council meeting live) takes the
+ *  cluster over and puts it above Today; 70 and up otherwise (Council meeting day, a holiday trash delay, a big event
+ *  today) moves the cluster up under Today and doubles that widget's tile. Below 70, nothing changes. When it passes, so does the focus. */
+const FOCUS = 90, GROW = 70;
+let heatCache = null;
+// Worked out for every cluster at once, so a widget grows in only one: never one Today already shows (its events, the
+// weather, the sky), and otherwise the first cluster whose page holds it
+function heat(c) {
+  if (!heatCache || heatCache.at !== NOW().getTime()) {
+    const T = timelyNow(), by = new Map(), claimed = new Set(byId.get("today")?.page || []);
+    let have = new Set(); try { have = new Set(windowList().map((w) => w.id)); } catch { /* none */ }
+    const hot = Object.entries(T).filter(([id, r]) => r?.score >= GROW && have.has(id) && !claimed.has(id)).sort((a, b) => b[1].score - a[1].score);
+    for (const cl of CLUSTERS) {
+      if (!cl.page || cl.always) continue;
+      let ids; try { ids = new Set(storyToday(cl.page, NOW()).flatMap((ch) => ch.ids || [])); } catch { continue; }
+      const pick = hot.find(([id]) => ids.has(id) && !claimed.has(id));
+      if (!pick) continue;
+      const best = { id: pick[0], score: pick[1].score, reason: pick[1].reason };
+      // taking focus is for safety and the moment itself: what the rules mark urgent (a weather watch or warning, the
+      // Council meeting live) and NCDOT's crash or full closure (a partial closure can last weeks). Anything else
+      // timely, however high (a holiday trash delay scores 92), grows.
+      best.level = best.score >= FOCUS && (pick[1].urgent || (best.id === "incidents" && roadAlert())) ? "focus" : "grow";
+      claimed.add(best.id); by.set(cl.id, best);
+    }
+    heatCache = { at: NOW().getTime(), by };
+  }
+  return c ? heatCache.by.get(c.id) || null : null;
+}
+
+/** A crash or full closure around Kannapolis right now (NCDOT), or null: what puts Transit at the top. A partial
+ *  closure or roadwork can last weeks, so it doesn't. */
+function roadAlert(now = NOW()) {
+  const inc = D("incidents"); if (!inc || roadStatus(inc, now).tone !== "bad") return null;
+  const e = leadEvent(inc, now);
+  return e && (e.kind === "incident" || (e.full_closure && e.kind !== "roadwork")) ? e : null;
 }
 
 // ---- tiles ----
@@ -578,11 +646,25 @@ function draw() {
   const { full, rest } = ordered();
   let fullTurn = 0, compactTurn = 0, prevFull = null, prevCompact = null;
   const glanceSection = (c) => {
-    const names = ["a", "b", "c", "d", "e", "f"], els = c.glance().slice(0, 6).map((t, i) => { const el = tileFor(t, defs); if (el) el.style.setProperty("--a", names[i]); return el; }).filter(Boolean);
+    const ht = heat(c), names = ["a", "b", "c", "d", "e", "f"];
+    let list = c.glance();
+    if (ht && !(ht.level === "focus" && list.length === 1)) { // (a crash: Transit's glance() already gave its one big tile)
+      const own = defs.get(ht.id), big = own ? buildTile(own, "l") : null;
+      if (big) {
+        big.classList.add("cl-hot-tile");
+        big.prepend(h("span", { class: "cl-hot-tag" }, "Right now"));
+        list = ht.level === "focus" ? [[ht.id, "l", null, ht.id, big]] : [[ht.id, "l", null, ht.id, big], ...list.filter((t) => t[3] !== ht.id && t[0] !== `gl-${ht.id}`).slice(0, 2)];
+      }
+    }
+    const els = list.slice(0, 6).map((t, i) => { const el = t[4] || tileFor(t, defs); if (el) el.style.setProperty("--a", names[i]); return el; }).filter(Boolean);
     const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
-    const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-glance-grid" }, st, els);
-    grid.style.setProperty("--areas", fullTurn++ % 2 ? '"a b c st" "d e f st"' : '"st a b c" "st d e f"');
-    return h("section", { class: "cl cl-glance", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
+    const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-glance-grid${els.length === 1 ? " cl-glance-alert" : ""}${els.length === 3 ? " cl-glance-grow" : ""}` }, st, els);
+    // one tile (a crash's Heads up!, or anything else taking focus): the whole cluster beside the lead-in; three (a
+    // widget growing): it takes two columns and two rows, two glance tiles beside it
+    const turn = fullTurn++ % 2;
+    grid.style.setProperty("--areas", els.length === 1 ? (turn ? '"a a a st" "a a a st"' : '"st a a a" "st a a a"')
+      : els.length === 3 ? (turn ? '"b a a st" "c a a st"' : '"st a a b" "st a a c"') : turn ? '"a b c st" "d e f st"' : '"st a b c" "st d e f"');
+    return h("section", { class: `cl cl-glance${ht ? ` cl-hot cl-${ht.level}` : ""}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
   const section = (c, compact) => {
     const tiles = compact ? c.row : c.home;
