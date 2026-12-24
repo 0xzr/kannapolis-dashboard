@@ -45,6 +45,11 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
   "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],
   "Today": [["page:today"], "weather", "#e0a020"],
+  // every page by its own name (Brad, Dec. 24, 2026: "News does not appear in the Index!"): a page isn't a widget, so the
+  // Index only had the ones a word already pointed to (Transit, Shop, Today); the colors are the pages' own
+  "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],
+  "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
+  "Local news": [["tab:news"], "news", "#b0304f"],
 };
 /** With clusters on (html.clusters) the tabs are pages: "Food & Drink page", the cluster's own short names
  *  (Transit, Shop), and a tap goes through clusters.js ("cl-go"), which puts the page's heading over it. */
