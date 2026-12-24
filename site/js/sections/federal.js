@@ -1,4 +1,4 @@
-// Federal: Kannapolis's members of Congress (etl/build_federal.py). Two widgets: U.S. Representatives (the districts
+// Federal: Kannapolis' members of Congress (etl/build_federal.py). Two widgets: U.S. Representatives (the districts
 // that include part of Kannapolis, from the Census Bureau's district file, members from the House Clerk) and
 // U.S. Senators (North Carolina's two, from the Senate's contact list).
 import { h, fill } from "../ui.js";
@@ -54,7 +54,7 @@ export function renderFederal(id, F, S) {
     ...list.map(card),
     S && id === "us-house" ? houseBills(S) : null,
     h("p", { class: "note" }, id === "us-house"
-      ? ["Districts from the Census Bureau's congressional district file for the ", `${F.district_congress}th Congress`, " (each district's share of Kannapolis's land area); members, offices, phones and committees from the House Clerk's member data; websites from house.gov's directory; official photos from the House Clerk. Read daily (updated ", F.generated, ")."]
+      ? ["Districts from the Census Bureau's congressional district file for the ", `${F.district_congress}th Congress`, " (each district's share of Kannapolis' land area); members, offices, phones and committees from the House Clerk's member data; websites from house.gov's directory; official photos from the House Clerk. Read daily (updated ", F.generated, ")."]
       : ["Names, offices, phones, contact forms and websites from the Senate's contact list on senate.gov; portraits from each senator's own website. Read daily (updated ", F.generated, "). A new senator appears once senate.gov lists them."]));
 }
 

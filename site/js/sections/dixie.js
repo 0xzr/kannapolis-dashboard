@@ -1,6 +1,6 @@
 // Dixie Cleaners, 307 Jackson Park Rd: dry cleaning and laundry, family owned since 1969 (Brad, Dec. 20, 2026: "one
 // more widget for tonight: https://www.dixie-cleaners.com"; "pay attention to their Request a Pickup button"). Open now
-// (on Kannapolis's clock), the Request a Pickup button (the shop's own customer portal), the free weekly pickup and
+// (on Kannapolis' clock), the Request a Pickup button (the shop's own customer portal), the free weekly pickup and
 // delivery route, services, and the shop's story. From data/generated/dixie.json (etl/build_dixie.py; hand-kept from the
 // shop's own pages in data/manual/dixie.json).
 import { h, fill, cardNow } from "../ui.js";
@@ -11,7 +11,7 @@ const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
 const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-/** Day of the week on Kannapolis's clock, whatever the visitor's time zone. */
+/** Day of the week on Kannapolis' clock, whatever the visitor's time zone. */
 const ktDay = (d) => WEEKDAY[d.toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" })];
 const hoursOn = (D, day) => D.hours.find((x) => x.days.includes(day));
 

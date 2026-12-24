@@ -30,11 +30,11 @@ export function sunAt(date, lat, lon) {
   return { alt, eot };
 }
 
-/** Kannapolis Time is Kannapolis's clock (Eastern), whatever time zone the visitor's browser is in (Brad, Dec. 19,
+/** Kannapolis Time is Kannapolis' clock (Eastern), whatever time zone the visitor's browser is in (Brad, Dec. 19,
  *  2026: "ensure the time is actually kannapolis time and not the users browser time"). */
 const TZ = "America/New_York";
 const ktParts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-/** The hour, minute and second on Kannapolis's clock. */
+/** The hour, minute and second on Kannapolis' clock. */
 export function kt(d) {
   const p = Object.fromEntries(ktParts.formatToParts(d).map((x) => [x.type, +x.value]));
   return { h: p.hour % 24, m: p.minute, s: p.second };
@@ -162,9 +162,9 @@ export function renderSundial(S) {
       h("section", { class: "card" }, h("h3", {}, "Why a real sundial runs slow"),
         h("p", {}, "A sundial tells ", h("i", {}, "sun time"), `: noon is when the sun is highest. Today that's ${clock(day.noon)} by the clock, so the sundial in Veterans Park reads about `,
           h("b", {}, `${Math.abs(st.behind)} minutes ${st.behind >= 0 ? "behind" : "ahead of"}`), " your phone."),
-        h("p", { class: "tile-meta" }, "Two reasons: Kannapolis sits west of the line the Eastern time zone is set by, and the earth's tilted, oval orbit makes sun time drift through the year, up to about a quarter hour either way. This widget's shadow follows Kannapolis's clock instead."))),
+        h("p", { class: "tile-meta" }, "Two reasons: Kannapolis sits west of the line the Eastern time zone is set by, and the earth's tilted, oval orbit makes sun time drift through the year, up to about a quarter hour either way. This widget's shadow follows Kannapolis' clock instead."))),
     h("section", { class: "card" }, h("h3", {}, "The sundial"),
       h("p", {}, S.about),
       h("p", { class: "tile-meta" }, ...S.sources.flatMap((s, i) => [i ? " · " : "Sources: ", ext(s.url, s.label)]))),
-    h("p", { class: "note" }, "Drawn by hand from photos of the sundial: the face, its hour lines and numerals, the dark band and the brick around it. The hour lines are set as a real sundial's are for Kannapolis's latitude, from IIII in the morning to VIII in the evening, and the shadow points to the clock's time on them. The real dial has no lines from 8 PM to 4 AM, so at night the shadow reads its numerals as a 12-hour clock: 9:30 PM falls halfway from IX to X."));
+    h("p", { class: "note" }, "Drawn by hand from photos of the sundial: the face, its hour lines and numerals, the dark band and the brick around it. The hour lines are set as a real sundial's are for Kannapolis' latitude, from IIII in the morning to VIII in the evening, and the shadow points to the clock's time on them. The real dial has no lines from 8 PM to 4 AM, so at night the shadow reads its numerals as a 12-hour clock: 9:30 PM falls halfway from IX to X."));
 }

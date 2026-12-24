@@ -106,6 +106,6 @@ export function renderUnemployment(d) {
       ...d.areas.map((a) => ({ key: a.id, label: a.name.replace(" County", ""), num: true, format: (v) => (v == null ? "—" : `${v}%`) }))],
     months.map((m) => ({ month: m, ...Object.fromEntries(d.areas.map((a) => [a.id, rateOf(a, m)])) })), "Show every month"),
     h("p", { class: "note" }, "From the U.S. Bureau of Labor Statistics' ", ext(d.source, "Local Area Unemployment Statistics"),
-      ", which publishes cities of 25,000 or more on their own: Kannapolis's figures are the city's, not the county's. Kannapolis is in both Cabarrus and Rowan counties. Someone is unemployed if they had no job, were available to work and looked for work in the past four weeks. Figures run about two months behind; the newest month is preliminary and revised the next. Read daily."));
+      ", which publishes cities of 25,000 or more on their own: Kannapolis' figures are the city's, not the county's. Kannapolis is in both Cabarrus and Rowan counties. Someone is unemployed if they had no job, were available to work and looked for work in the past four weeks. Figures run about two months behind; the newest month is preliminary and revised the next. Read daily."));
   requestAnimationFrame(() => fill(box, chart(d, box.clientWidth || 640, 280)));
 }

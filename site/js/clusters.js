@@ -1104,33 +1104,120 @@ function chapterFacts() {
   // City (fire.json facts, council.json, budget.json headline, census.json ACS, parks.json, the county boards, NCGA, Congress)
   add("ch:city:Public Safety", () => { const f = D("fire")?.facts; return f?.stations ? { n: f.stations, label: `fire stations, ${f.per_shift} on duty each shift` } : null; });
   add("ch:city:City Hall", () => { const m = D("council")?.members; return m?.length ? { n: m.length, label: "seats on City Council, the Mayor's included" } : null; });
-  add("ch:city:Budget & Taxes", () => { const b = D("budget")?.headline; return b?.total_budget_fy2027 ? { n: `$${(b.total_budget_fy2027 / 1e6).toFixed(1)}M`, label: `City budget for fiscal 2027, ${n(b.full_time_positions_fy2027)} full-time jobs` } : null; });
+  // A lead-in's big fact never repeats the number of a tile beside it (Brad, Dec. 24, 2026: "these 105s / 183's are too
+  // close together"): the chapter's own fact instead, from the same data
+  add("ch:city:Budget & Taxes", () => { const b = D("budget")?.headline, pop = D("census")?.geographies?.Kannapolis?.population;
+    return b?.total_budget_fy2027 && pop ? { n: `$${n(Math.round(b.total_budget_fy2027 / pop))}`, label: `of the City's fiscal 2027 budget for each resident: $${(b.total_budget_fy2027 / 1e6).toFixed(1)}M, all funds, for ${n(pop)} people (Census)` } : null; });
+  add("ch:schools:School Boards", () => { const bs = [["Kannapolis City", "kcsboard"], ["Cabarrus County", "ccsboard"], ["Rowan-Salisbury", "rssboard"]].map(([nm, k]) => [nm, D(k)?.members?.length || 0]);
+    return bs.every(([, m]) => m) ? { n: bs.reduce((a, [, m]) => a + m, 0), label: `members on the three school boards: ${bs.map(([nm, m]) => `${nm} ${m}`).join(", ")}` } : null; });
+  add("ch:food:Restaurant Grades", () => { const p = D("inspections")?.places?.length; return p ? { n: p, label: "places with inspection grades in Kannapolis" } : null; });
+  add("ch:jobs:Job Market", () => { const u = D("unemployment"), c = u?.counts; if (!c?.employed) return null;
+    const mo = new Date(`${u.latest}-15T12:00`).toLocaleDateString("en-US", { month: "long" });
+    return { n: n(c.employed), label: `Kannapolis residents working in ${mo}${u.preliminary ? " (preliminary)" : ""}, Bureau of Labor Statistics` }; });
+  add("ch:jobs:KANDEX", () => { const c = [...(D("stocks")?.companies || [])].filter((x) => typeof x.start_pct === "number").sort((a, b) => b.start_pct - a.start_pct)[0];
+    return c ? { n: `${c.start_pct >= 0 ? "+" : "−"}${Math.round(Math.abs(c.start_pct))}%`, label: `${c.name}, the best of KANDEX's ten since Jan. 2` } : null; });
   add("ch:city:People & Growth", () => { const k = D("census")?.geographies?.Kannapolis; return k?.population ? { n: n(k.population), label: `people live in Kannapolis (Census, ${D("census").years.replace("-", "–")})` } : null; });
   add("ch:city:Downtown & Parks", () => { const p = D("parks")?.parks; return p?.length ? { n: p.length, label: "city parks and fields, from Bakers Creek to Lentz" } : null; });
   add("ch:city:County", () => { const a = D("commissioners")?.members?.length, b = D("rowan")?.members?.length; return a && b ? { n: a + b, label: `county commissioners: ${a} in Cabarrus, ${b} in Rowan` } : null; });
   add("ch:city:State", () => { const m = D("legislators")?.members; return m ? { n: Object.keys(m).length, label: `state legislators for Kannapolis, ${D("legislators").session} session` } : null; });
   add("ch:city:Federal", () => { const f = D("federal"); return f ? { n: f.representatives.length + f.senators.length, label: `in Congress for Kannapolis: ${f.representatives.length} in the House, ${f.senators.length} in the Senate` } : null; });
   // Schools
-  add("ch:schools:Which District?", () => { const d = D("school_districts"); return d ? { n: d.districts.length, label: `school districts share the city's ${d.city_sqmi} square miles` } : null; });
-  add("ch:schools:Students", () => { const k = D("homeless")?.districts?.[0], y = k?.years?.at(-1); return y ? { n: n(y.students), label: `students in ${k.name} counted as homeless, ${y.year}` } : null; });
+  // Interesting lead-ins, not a count of the tiles beside them (Brad, Dec. 24, 2026: "I don't like some of the simpler page
+  // lead-ins that simply count the number of widgets in the cluster. I want lead-in's to be interesting"): each from the
+  // place's or chapter's own data, so it changes when the data does
+  add("ch:schools:Which District?", () => { const d = D("school_districts")?.districts, top = d && [...d].sort((a, b) => b.city_pct - a.city_pct)[0], kcs = d?.find((x) => /Kannapolis/.test(x.name));
+    if (!top || !kcs) return null;
+    return top === kcs ? { n: `${kcs.city_pct}%`, label: `of Kannapolis is in Kannapolis City Schools' district` }
+      : { n: `${top.city_pct}%`, label: `of Kannapolis is in ${top.name}' district, more than Kannapolis City Schools' ${kcs.city_pct}%`.replace("Schools'", "Schools'") }; });
+  // the three districts together, so the lead-in isn't the widget's own 105 beside it (Brad, Dec. 24, 2026: "put total number
+  // of area homeless students on lead-in fact instead"); only when all three report the same school year
+  add("ch:schools:Students", () => {
+    const ds = D("homeless")?.districts || [], ys = ds.map((d) => d.years?.at(-1)).filter(Boolean);
+    if (ys.length === 3 && ys.every((y) => y.year === ys[0].year && y.students != null))
+      return { n: n(ys.reduce((a, y) => a + y.students, 0)), label: `students counted as homeless in Kannapolis City, Cabarrus County and Rowan-Salisbury schools, ${ys[0].year}` };
+    const k = ds[0], y = k?.years?.at(-1); return y ? { n: n(y.students), label: `students in ${k.name} counted as homeless, ${y.year}` } : null;
+  });
   add("ch:schools:Higher Education", () => { const f = D("rccc")?.prospect?.facts?.find((x) => x.label === "degrees"); return f ? { n: f.n, label: `degrees at Rowan-Cabarrus, ${f.more}` } : null; });
-  add("ch:schools:Winter Break", () => ({ n: 3, label: "school districts' winter breaks, side by side" }));
+  add("ch:schools:Winter Break", () => { // the longest break of the three, weekends counted, around Christmas
+    const NAMES = { kcs: "Kannapolis City", ccs: "Cabarrus County", rss: "Rowan-Salisbury" };
+    const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, step = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
+    const off = (K, d) => { const k = key(d); return d.getDay() === 0 || d.getDay() === 6 || K.events.some((e) => ["holiday", "break", "workday"].includes(e.kind) && k >= e.date && k <= (e.end || e.date)); };
+    const t = NOW(), xmas = new Date(t.getMonth() === 0 ? t.getFullYear() - 1 : t.getFullYear(), 11, 25, 12);
+    const spans = Object.keys(NAMES).map((id) => { const K = D(id); if (!K?.events || !off(K, xmas)) return null;
+      let a = xmas, b = xmas; while (off(K, step(a, -1))) a = step(a, -1); while (off(K, step(b, 1))) b = step(b, 1); return { id, days: Math.round((b - a) / 864e5) + 1 }; }).filter(Boolean);
+    if (spans.length < 2) return null;
+    const max = Math.max(...spans.map((x) => x.days)), long = spans.filter((x) => x.days === max), rest = spans.filter((x) => x.days !== max);
+    if (!rest.length) return { n: `${max} days`, label: "of winter break in all three districts, weekends counted" };
+    const join = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
+    return { n: `${max} days`, label: `${join(long.map((x) => NAMES[x.id]))}' winter break, the longest, weekends counted; ${rest.map((x) => `${NAMES[x.id]} ${x.days}`).join(", ")}`.replace("Rowan-Salisbury'", "Rowan-Salisbury's").replace("Kannapolis City'", "Kannapolis City's").replace("Cabarrus County'", "Cabarrus County's") }; });
+  // the calendars' own news, in place of the borrowed "13 sleeps" (Brad, Dec. 24, 2026: "I don't like the 13 sleeps here"):
+  // on a break, the day students return and who returns when; in the school year, the next day off and who has it
+  add("ch:schools:School Calendars", () => {
+    const NAMES = { kcs: "Kannapolis City", ccs: "Cabarrus County", rss: "Rowan-Salisbury" };
+    const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const step = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
+    const t0 = NOW(); t0.setHours(12, 0, 0, 0);
+    const off = (K, d) => { const k = key(d); return d.getDay() === 0 || d.getDay() === 6 || k < K.first_day || k > K.last_day
+      || K.events.some((e) => ["holiday", "break", "workday"].includes(e.kind) && k >= e.date && k <= (e.end || e.date)); };
+    const all = Object.keys(NAMES).map((id) => ({ id, K: D(id) })).filter((x) => x.K?.events);
+    const list = all.filter((x) => key(t0) >= x.K.first_day && key(t0) <= x.K.last_day);
+    if (!list.length) return all.length && all.every((x) => key(t0) > x.K.last_day) ? { n: "School's Out", label: "for the summer, in all three districts" } : null;
+    const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), wd = (d) => d.toLocaleDateString("en-US", { weekday: "long" });
+    const join = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
+    const group = (rows) => { const by = new Map(); for (const r of rows) { const k = key(r.d); by.set(k, [...(by.get(k) || []), r]); } return [...by.values()].sort((a, b) => a[0].d - b[0].d); };
+    const out = list.filter((x) => off(x.K, t0) && ![0, 6].includes(t0.getDay()) || x.K.events.some((e) => ["holiday", "break"].includes(e.kind) && key(t0) >= e.date && key(t0) <= (e.end || e.date)));
+    if (out.length) { // on a break: back in class; all three out, "School's Out" (Brad, Dec. 24, 2026)
+      const g = group(out.map((x) => { let b = step(t0, 1); while (off(x.K, b)) b = step(b, 1); return { ...x, d: b }; }));
+      const first = g[0][0].d;
+      return { n: out.length === Object.keys(NAMES).length ? "School's Out" : md(first), label: `back in class: ${g.map((rows, i) => `${join(rows.map((r) => NAMES[r.id]))} ${i ? `${wd(rows[0].d)}, ${md(rows[0].d)}` : wd(rows[0].d)}`).join("; ")}` };
+    }
+    const g = group(list.map((x) => { let b = step(t0, 1); while (!off(x.K, b) || [0, 6].includes(b.getDay())) b = step(b, 1); const e = x.K.events.find((ev) => key(b) >= ev.date && key(b) <= (ev.end || ev.date)); return { ...x, d: b, why: e?.title, kind: e?.kind }; }));
+    const rows = g[0];
+    // past a district's last day is summer, not a day off: the last day of school instead
+    if (rows.every((r) => key(r.d) > r.K.last_day)) { const last = new Date(`${rows[0].K.last_day}T12:00`);
+      return { n: md(last), label: `last day of school, ${wd(last)}: ${join(rows.filter((r) => r.K.last_day === rows[0].K.last_day).map((r) => NAMES[r.id]))}` }; }
+    // a reason only when it's true for every district named: one title, or the same holiday (MLK Day by three names);
+    // Mar 8, 2027 is KCS's Spring Intersession, CCS's Spring Break and RSS's teacher workdays, so no reason then
+    const why = rows.every((r) => r.why && r.why === rows[0].why) || rows.every((r) => r.kind === "holiday") ? rows[0].why : null;
+    return { n: md(rows[0].d), label: `next day off, ${wd(rows[0].d)}: ${join(rows.map((r) => NAMES[r.id]))}${why ? ` (${why})` : ""}` };
+  });
   // Entertainment
   add("ch:fun:Shows & Events", () => { const e = D("events") ? upcomingEvents(D("events")).length : 0; return e ? { n: e, label: "events coming up around town" } : null; });
+  add("ch:fun:KTV", () => { const k = D("ktv")?.channels?.length; return k ? { n: `${k} channels`, label: "of hometown TV: Earnhardt, K-Town, Swap 'N Shop…" } : null; }); // its own, not a borrowed number: the KTV tile's guide only lists the channels
   add("ch:fun:Kannapolis Lens", () => { const r = D("romanda"); return r?.galleries?.length ? { n: r.galleries.length, label: `photo galleries from ${r.full_name}` } : null; });
-  add("ch:fun:Hometown Music", () => ({ n: 2, label: "hometown musicians: Kameron Marlowe and George Clinton" }));
-  add("ch:fun:NC Music Hall of Fame", () => { const i = D("ncmhof")?.inductees; return i?.length ? { n: i.length, label: "inductees in the Hall, right here in Kannapolis" } : null; });
-  add("ch:fun:Read & Listen", () => { const b = D("library")?.kannapolis_branches; return b?.length ? { n: b.length, label: "library branches for Kannapolis, and a hometown podcast" } : null; });
+  add("ch:fun:Hometown Music", () => { const b = D("clinton")?.born; if (!b) return null; const born = new Date(`${b}T12:00`), t = NOW();
+    const yrs = t.getFullYear() - born.getFullYear() - (t < new Date(t.getFullYear(), born.getMonth(), born.getDate()) ? 1 : 0);
+    const al = D("marlowe")?.album, ald = al?.date && new Date(`${al.date}T12:00`);
+    return { n: `${yrs} years`, label: `since George Clinton, the Godfather of Funk, was born in Kannapolis${ald && ald > t ? `; Kameron Marlowe's new album lands ${ald.toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}` }; });
+  add("ch:fun:NC Music Hall of Fame", () => { const i = D("ncmhof")?.inductees || [], y = Math.max(...i.map((x) => x.year || 0)), cls = i.filter((x) => x.year === y).map((x) => x.name);
+    return cls.length ? { n: cls.length, label: `new inductees, the class of ${y}: ${cls.length > 1 ? `${cls.slice(0, -1).join(", ")} and ${cls.at(-1)}` : cls[0]}` } : null; });
+  add("ch:fun:Listen", () => { const e = D("ktown")?.episodes?.[0]?.ep; return e ? { n: e, label: "episodes of K-Town Connection and counting, all things Kannapolis" } : null; });
+  add("ch:fun:Literary Pursuits", () => { const m = D("editions")?.story?.match(/built in the (early )?(\d{4})s/); return m ? { n: `${m[2]}s`, label: `the mill house Editions fills with books, coffee and yarn: textiles back in the home of Cannon Mills` } : null; });
   // Food (how many of each kind the chapter holds) and Shop
   add("ch:shopping:Kannapolis Antiquing", () => { const m = D("marketplace")?.tagline?.match(/Over (\d+) vendors/); return m ? { n: `${m[1]}+`, label: "vendors under one roof at Marketplace on Main" } : null; });
-  add("ch:shopping:Fashion", () => ({ n: 3, label: "women's boutiques on West Avenue, and a mama & baby shop" }));
-  add("ch:shopping:Local Merch", () => ({ n: 2, label: "hometown shops online: Old Armor Beer and K-Town Connection" }));
+  add("ch:shopping:Fashion", () => { const a = D("jems")?.about, m = a?.match(/three sisters, ([^,]+), ([^ ]+) and ([^,]+), who opened their dream boutique in (\w+ \d{4})/);
+    return m ? { n: "3 sisters", label: `${m[1]}, ${m[2]} and ${m[3]} opened 3 Jems on West Avenue in ${m[4]}` } : null; });
+  add("ch:shopping:Local Merch", () => D("oldarmormerch")?.about?.includes("repping some awesome swag") ? { n: "Swag", label: "\u201crepping some awesome swag\u201d: Old Armor's brewery shirts and hats, K-Town Connection's hoodies and mugs" } : null);
+  add("ch:shopping:Around the Area", () => { const t = D("cookcattle")?.tagline, m = t?.match(/(\d+)(?:st|nd|rd|th)-generation, ([\d,]+)-acre family farm \(est\. (\d{4})\)/);
+    return m ? { n: m[3], label: `Cook Cattle Farm's start, ${m[1]} generations ago, on ${m[2]} acres` } : null; });
+  add("ch:shopping:Downtown Kannapolis", () => { const f = D("falls"), g = f?.tile_line?.match(/(\w+) generations/)?.[1];
+    return g ? { n: `${{ two: 2, three: 3, four: 4, five: 5 }[g] || g} generations`, label: "of Falls jewelers, back downtown on West Avenue where the family started" } : null; });
+  // Food
+  add("ch:food:Eat", () => { const m = D("provisions")?.tagline?.match(/more than (\d+) local vendors/); return m ? { n: `${m[1]}+`, label: "local vendors on the shelves at Provisions on Main, beside a Boar's Head deli" } : null; });
+  add("ch:food:Coffee & Tea", () => /hundreds of fizzy flavor combinations/i.test(D("girlgrind")?.about || "") ? { n: "Hundreds", label: "of fizzy soda flavor combinations at Girl Grind; bubble tea, coffee and a cozy cafe besides" } : null);
+  add("ch:food:Winery, Brewery & Pub", () => { const m = D("made")?.makers?.[0]?.about?.match(/dedicate (\d+) unique brews to/); return m ? { n: m[1], label: "brews a year that Old Armor's combat veterans dedicate to charities" } : null; });
+  add("ch:food:From the Farm & Pantry", () => { const m = D("spicetea")?.tagline?.match(/more than (\d+) handcrafted seasonings/); return m ? { n: `${m[1]}+`, label: `seasonings hand-mixed every day at the Spice & Tea Exchange, and a farm that dates to ${D("cookcattle")?.tagline?.match(/est\. (\d{4})/)?.[1] || "the 1800s"}` } : null; });
+  add("ch:fun:Games & Getting Out", () => { const m = D("skateland")?.about?.match(/(\d+)-foot wood rotunda floor, open since (\d{4})/); return m ? { n: `${m[1]} feet`, label: `of wood floor at Skateland, rolling since ${m[2]}` } : null; });
   // Jobs: openings by sector, as the Jobs window counts them
-  const SECT = { "Public Service": ["government"], "Health Care": ["health"], "Colleges & Universities": ["colleges"], Industry: ["manufacturing", "distribution", "construction"], "Retail & More": ["retail", "sports", "other"] };
+  const SECT = { Schools: ["schools"], "Public Service": ["government"], "Health Care": ["health"], "Colleges & Universities": ["colleges"], Industry: ["manufacturing", "distribution", "construction"], "Retail & More": ["retail", "sports", "other"] };
   for (const [name, list] of Object.entries(SECT)) add(`ch:jobs:${name}`, () => {
     const e = (D("jobs")?.employers || []).filter((x) => list.includes(x.sector)), k = (x) => (typeof x.jobs === "number" ? x.jobs : x.jobs?.length || 0), t = e.reduce((a, x) => a + k(x), 0);
     const hiring = e.filter((x) => k(x)).length;
+    // the schools: all three districts together, not one district's number beside its own tile (Brad, Dec. 24, 2026: "these
+    // 183's are too close to each other")
+    if (t && name === "Schools") return { n: n(t), label: `openings at ${e.map((x) => x.name).join(", ").replace(/, ([^,]*)$/, " and $1")}` };
     return t ? { n: n(t), label: hiring === e.length ? `openings at the ${e.length} employers we follow` : `openings at ${hiring} of the ${e.length} employers we follow` } : null; });
+  if (out["ch:jobs:Schools"]) out["ch:schools:Work in the Schools"] = out["ch:jobs:Schools"]; // the same chapter on the Schools page
   return out;
 }
 
@@ -1156,9 +1243,14 @@ function chapterPage(c) {
     const color = shade(c.color, gi);
     // the chapter's big fact: its own, or the first of its widgets' (in the tab's order)
     const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses downtown", "Around the Area": "local businesses around the area" };
-    const PLACE = (r) => !["southerntea", "inspections"].includes(r.t.id); // a video series isn't a place to go
-    const fact = FACTS[`ch:${c.id}:${g.ch.name}`] || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find(Boolean)
-      || (COUNT[g.ch.name] ? { n: g.rows.filter(PLACE).length, label: COUNT[g.ch.name] } : null);
+    const PLACE = (r) => !["southerntea", "inspections", "sundial"].includes(r.t.id); // a video series or the sundial isn't a place to go
+    COUNT["Games & Getting Out"] = "places to get out and play around town"; // not the pickleball tile's 10 courts (Brad, Dec. 24, 2026)
+    // a widget's own number only when no tile beside the lead-in shows it: the lead-in never repeats its neighbors (Brad,
+    // Dec. 24, 2026: the 105s, the 183s, KANDEX's $1,144, the 10 courts); a count of the chapter's places comes first
+    const tileText = els.map((el) => el.textContent).join(" "), num = (f) => String(f.n).match(/[\d][\d,]*/)?.[0];
+    const repeats = (f) => { const t = num(f); return t && new RegExp(`(^|[^\\d,])${t.replace(/,/g, ",?")}(?![\\d,])`).test(tileText); };
+    const fact = FACTS[`ch:${c.id}:${g.ch.name}`] || (COUNT[g.ch.name] ? { n: g.rows.filter(PLACE).length, label: COUNT[g.ch.name] } : null)
+      || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find((f) => f && !repeats(f));
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead" },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
         fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,

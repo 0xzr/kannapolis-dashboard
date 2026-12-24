@@ -163,8 +163,8 @@ Home's chapters change with the day and hour (Work Wednesday on Wednesdays; Out 
 | Chapter | Widget | Size | In the prototype |
 |---|---|---|---|
 | **Right now** | (bar) | | Today |
-| Watch & Browse | KTV | large | Entertainment |
-| Watch & Browse | Editions | large | Food & Drink, Shop, Entertainment |
+| KTV | KTV | large | Entertainment |
+| Literary Pursuits | Editions | medium | Food & Drink, Shop, Entertainment |
 | Shows & Events | The Gem Theatre | large | Entertainment, City |
 | Shows & Events | Upcoming Events | medium | Today, Entertainment, City |
 | Shows & Events | The Swanee Theatre | small | Entertainment, City |
@@ -180,8 +180,8 @@ Home's chapters change with the day and hour (Work Wednesday on Wednesdays; Out 
 | Games & Getting Out | Parks & Recreation | medium | Entertainment, City |
 | Games & Getting Out | Putthaus | large | Entertainment |
 | Games & Getting Out | Cannon Ballers | medium | Entertainment |
-| Read & Listen | Cabarrus County Public Library | medium | Today, Entertainment |
-| Read & Listen | K-Town Connection | medium | Entertainment |
+| Literary Pursuits | Cabarrus County Public Library | medium | Today, Entertainment |
+| Listen | K-Town Connection | medium | Entertainment |
 
 ## Jobs — kannapolistalk.com/jobs/
 

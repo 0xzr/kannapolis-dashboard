@@ -358,7 +358,7 @@ def main() -> None:
     music = []
     for i in range(max(len(songs) // 3 + (len(songs) % 3 > 0), len(sets), len(hof))):
         music += songs[i * 3:i * 3 + 3] + sets[i:i + 1] + (hof[i] if i < len(hof) else [])
-    # ---- 3 Earnhardt: Kannapolis's own, vintage NASCAR footage in the file's order
+    # ---- 3 Earnhardt: Kannapolis' own, vintage NASCAR footage in the file's order
     EARN = json.loads((MANUAL / "ktv_earn.json").read_text())
     earn = keep(item(x["url"], x["title"], None, "NASCAR", x.get("gl")) for x in EARN["videos"])
     # ---- 12 History: Cabarrus County's Historical Moments, in the playlist's order

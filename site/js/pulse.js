@@ -813,8 +813,8 @@ export const STORIES = {
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
       weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },
-    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: Infinity, whole: true, tab: "city" }, // not on Home (Brad, Dec. 2, 2026): sessions make them timely most days; they're on City
-    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: Infinity, whole: true, tab: "city" },
+    { id: "state", name: "State", blurb: "Kannapolis' members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: Infinity, whole: true, tab: "city" }, // not on Home (Brad, Dec. 2, 2026): sessions make them timely most days; they're on City
+    { id: "federal", name: "Federal", blurb: "Kannapolis' members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: Infinity, whole: true, tab: "city" },
     // About This Site: last on Home, every day (the footer links it too).
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
@@ -830,8 +830,8 @@ export const STORIES = {
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation). Schools have their own tab, not here.
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "sundial", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
-    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
-    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
+    { id: "state", name: "State", blurb: "Kannapolis' members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
+    { id: "federal", name: "Federal", blurb: "Kannapolis' members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // Schools: Kannapolis City Schools' calendar first, then its students, then work in the area's three districts.
@@ -852,22 +852,25 @@ export const STORIES = {
     { id: "ours", name: "Dug Up Here", blurb: "Stories Kannapolis Talk found in public data and checked with the source", ids: ["quarry"], big: ["quarry"] },
     { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
     { id: "missing", name: "Kannapolis Missing", blurb: "Have you seen them? Children NCMEC lists as missing from Kannapolis and the towns next door", ids: ["missing"], big: ["missing"] },
-    { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
+    { id: "city", name: "From the City", blurb: "The City of Kannapolis' own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
     { id: "obits", name: "Obituaries", blurb: "From Kannapolis' funeral homes, and the services coming up", ids: ["obits"], big: ["obits"] },
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
     // KTV opens the tab (Brad, Dec. 21, 2026): `leads` puts it first, above whatever's most timely; KTV large on the
     // left, Editions large on the right
-    { id: "ktv", name: "Watch & Browse", blurb: "KTV, Kannapolis's own videos as cable channels, and a downtown bookstore and coffee bar", ids: ["ktv", "editions"], big: ["ktv"], allLarge: true, fixed: true, leads: true },
+    // KTV a cluster of its own, and Editions with the library as Literary Pursuits (Brad, Dec. 24, 2026: "bust up the watch
+    // and browse cluster on entertainment. I want KTV in it's own cluster. Then a Literary Pursuits cluster with Editions and Library")
+    { id: "ktv", name: "KTV", blurb: "Kannapolis' own videos as cable channels, on a vintage TV", ids: ["ktv"], big: ["ktv"], fixed: true, leads: true },
+    { id: "literary", name: "Literary Pursuits", blurb: "A downtown bookstore and coffee bar, and the library", ids: ["editions", "library"] },
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee", "oldarmor"], big: ["gem"] }, // Old Armor fills the fourth spot (Brad, Dec. 13, 2026)
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"] },
-    // Hometown Music (Brad, Dec. 14, 2026): Kannapolis's own musicians, starting with Kameron Marlowe
-    { id: "hometown", name: "Hometown Music", blurb: "Kannapolis's own musicians: new music, videos and shows", ids: ["marlowe", "clinton"], xl: ["marlowe", "clinton"], phoneTall: ["marlowe", "clinton"] },
-    // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis's own musicians
+    // Hometown Music (Brad, Dec. 14, 2026): Kannapolis' own musicians, starting with Kameron Marlowe
+    { id: "hometown", name: "Hometown Music", blurb: "Kannapolis' own musicians: new music, videos and shows", ids: ["marlowe", "clinton"], xl: ["marlowe", "clinton"], phoneTall: ["marlowe", "clinton"] },
+    // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis' own musicians
     { id: "halloffame", name: "NC Music Hall of Fame", blurb: "Right here in Kannapolis: free to visit, every inductee's hometown on a map, and their music", ids: ["ncmhof"], xl: ["ncmhof"], phoneTall: ["ncmhof"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },
-    { id: "read", name: "Read & Listen", blurb: "The library and a local podcast", ids: ["library", "ktown"] },
+    { id: "read", name: "Listen", blurb: "K-Town Connection, a hometown podcast", ids: ["ktown"] },
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
