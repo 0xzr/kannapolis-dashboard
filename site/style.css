@@ -7038,3 +7038,14 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 @media (max-width: 640px) { .site-footer .ft-card { padding: 18px; } .ft-side, .ft-side .footer-credit { text-align: left; } .ft-about { flex-basis: 100%; } }
 .site-footer .ft-card { margin-inline: 17px; }
 @media (max-width: 720px) { .site-footer .ft-card { margin-inline: 11px; } }
+
+/* the Hall of Fame birthday glance tile: the ▶ preview beside the name (clusters.js gl-bday) */
+.gl-bd-name { display: inline-flex; align-items: center; gap: 10px; }
+.gl-bd-name .km-play { position: relative; z-index: 2; flex: none; }
+
+/* the waffle taking turns (clustertiles.js VIZ.waffle): the kind being named stays lit, the rest dim; opacity only */
+.gl-waffle i { transition: opacity .45s ease, transform .45s ease; }
+.gl-waffle i.dim { opacity: .18; }
+.gl-waffle[data-on] i:not(.dim) { transform: scale(1.12); }
+.gl:has(.gl-waffle[data-on]) .gl-big { color: var(--wc, inherit); transition: color .45s ease; }
+@media (prefers-reduced-motion: reduce) { .gl-waffle i { transition: none; } }
