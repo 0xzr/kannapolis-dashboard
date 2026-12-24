@@ -105,6 +105,11 @@ const RULES = {
     if (s && d >= 0 && d <= 3) return { score: 30, reason: `George Clinton & Parliament Funkadelic ${d ? `in ${d} day${d > 1 ? "s" : ""}` : "today"}: ${s.venue}` };
     return null;
   },
+  // The Joe Davis Band (Dec. 24, 2026): a new video on the band's channel in the last three days (28)
+  joedavis(D, now) {
+    const v = (D.joedavis?.videos || []).find((x) => !/^[\d _.-]+$/.test(x.title) && daysAgo(x.date, now) >= 0 && daysAgo(x.date, now) <= 3);
+    return v ? { score: 28, reason: `New video from The Joe Davis Band, from Kannapolis` } : null;
+  },
   // NC Music Hall of Fame (Brad, Dec. 14, 2026): an event on its calendar today or within three days (36), or news from
   // the Hall in the last three days (28).
   ncmhof(D, now) {
@@ -724,6 +729,7 @@ export const NEW_WIDGETS = {
   crossword: "2026-12-15",
   slide: "2026-12-15",
   ncmhof: "2026-12-14",
+  joedavis: "2026-12-24",
   clinton: "2026-12-14",
   marlowe: "2026-12-14",
   winterbreak: "2026-12-14",
@@ -779,7 +785,7 @@ export const STORIES = {
         // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width: above Friday Night Out
         // in the morning, under it from noon
         5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true, morning: true } } },
-    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "ktv", "marlowe", "clinton", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "sundial", "library"], big: ["gem", "ktv", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
+    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "ktv", "marlowe", "clinton", "joedavis", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "sundial", "library"], big: ["gem", "ktv", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "pickleball", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
@@ -872,7 +878,7 @@ export const STORIES = {
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee", "oldarmor"], big: ["gem"] }, // Old Armor fills the fourth spot (Brad, Dec. 13, 2026)
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"] },
     // Hometown Music (Brad, Dec. 14, 2026): Kannapolis' own musicians, starting with Kameron Marlowe
-    { id: "hometown", name: "Hometown Music", blurb: "Kannapolis' own musicians: new music, videos and shows", ids: ["marlowe", "clinton"], xl: ["marlowe", "clinton"], phoneTall: ["marlowe", "clinton"] },
+    { id: "hometown", name: "Hometown Music", blurb: "Kannapolis' own musicians: new music, videos and shows", ids: ["marlowe", "clinton", "joedavis"], xl: ["marlowe", "clinton", "joedavis"], phoneTall: ["marlowe", "clinton", "joedavis"], fixed: true },
     // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis' own musicians
     { id: "halloffame", name: "NC Music Hall of Fame", blurb: "Right here in Kannapolis: free to visit, every inductee's hometown on a map, and their music", ids: ["ncmhof"], xl: ["ncmhof"], phoneTall: ["ncmhof"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },

@@ -72,6 +72,7 @@ import { skatelandTile } from "./sections/skateland.js";
 import { romandaTile } from "./sections/romanda.js";
 import { marloweTile } from "./sections/marlowe.js";
 import { clintonTile } from "./sections/clinton.js";
+import { joeDavisTile } from "./sections/joedavis.js";
 import { ncmhofTile } from "./sections/ncmhof.js";
 import { crosswordTile } from "./sections/crossword.js";
 import { slideTile } from "./sections/slide.js";
@@ -646,6 +647,7 @@ export function tileDefs(data, COLORS) {
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.marlowe?.album?.songs?.length && { id: "marlowe", opens: "marlowe", size: "xl", label: "Kameron Marlowe", build: (size) => marloweTile(data.marlowe, size, head) },
     data.clinton?.classics?.length && { id: "clinton", opens: "clinton", size: "xl", label: "George Clinton", build: (size) => clintonTile(data.clinton, size, head) },
+    data.joedavis?.songs?.length && { id: "joedavis", opens: "joedavis", size: "xl", label: "The Joe Davis Band", build: (size) => joeDavisTile(data.joedavis, size, head) },
     data.crossword?.puzzles?.length && { id: "crossword", opens: "crossword", size: "l", label: "Kannapolis Crossword", build: (size) => crosswordTile(data.crossword, size, head) },
     data.slide?.puzzles?.length && { id: "slide", opens: "slide", size: "l", label: "Kannapolis Slide Puzzle", build: (size) => slideTile(data.slide, size, head) },
     data.missing && { id: "missing", opens: "missing", size: "m", label: "Kannapolis Missing", build: (size) => missingTile(data.missing, size, head) },
@@ -1131,6 +1133,8 @@ export function tileDefs(data, COLORS) {
     },
     {
       id: "about", opens: "about", size: "s", label: "About the Data",
+      // its numbers, for Home's About This Site cluster (clusters.js ABOUT): sources, publishers, formats and freshness
+      stats: () => ({ sources: budget.sources, n: Object.keys(budget.sources).length, pubs: byPublisher(budget.sources), formats: formatCounts(budget.sources), fresh: datasets(data) }),
       build: (size) => {
         const sources = budget.sources, n = Object.keys(sources).length;
         const fresh = datasets(data);

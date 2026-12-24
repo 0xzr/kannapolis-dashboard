@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-628 sources.
+632 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -638,3 +638,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [NCMEC North Carolina missing children RSS feed](https://www.missingkids.org/missingkids/servlet/XmlServlet?act=rss&LanguageCountry=en_US&orgPrefix=NCMC&state=NC) | National Center for Missing & Exploited Children | RSS | Kannapolis Missing: each child NCMEC lists as missing from Kannapolis, China Grove, Landis or Concord (name, age now, date missing, town, the agency to contact and its phone, poster link, photo), read every 30 minutes; NCMEC offers the feed for subscribers at missingkids.org/gethelpnow/search/rss; NCMEC's hotline 1-800-THE-LOST (1-800-843-5678) from its site |
 | [Kannapolis Police Department](https://www.kannapolisnc.gov/KPD) | City of Kannapolis | Web page | Kannapolis Missing: call 911 or the non-emergency number 704-920-4000 to report missing persons and runaways, as the department's page says |
 | [NC Center for Missing Persons: Silver, AMBER, Missing Endangered, Ashanti and Missing Weather Alerts](https://nccmp.ncshp.gov/Silver) | NC Center for Missing Persons (NC State Highway Patrol) | Web page | Kannapolis Missing: the active alerts listed on each alert page (/Silver, /Amber, /MissingEndangered, /Ashanti, /MissingWeather) and each linked announcement (/Alerts/Announcement/<id>): name, age, description, clothing, last-seen place, vehicle, the officer to call, photo; cancellations by the Center's own notices; kept for Kannapolis, China Grove, Landis and Concord; the Center's 24-hour line 1-800-522-KIDS (522-5437) from nccmp.ncshp.gov/Reports |
+| [The Joe Davis Band: Who We Are](https://thejoedavisband.com/who-we-are/) | The Joe Davis Band | Web page | The band's own words: a guitar rock power trio from Kannapolis (read Dec. 24, 2026) |
+| [The Joe Davis Band on Bandcamp](https://thejoedavisband.bandcamp.com/) | Bandcamp | Web page | Its location (Kannapolis, North Carolina) and the three albums only there: The Blue and the Gray, Little Songs and Guitar Magic (read Dec. 24, 2026) |
+| [Apple Music: The Joe Davis Band (Apple's public catalog, the iTunes Search API)](https://music.apple.com/us/artist/the-joe-davis-band/253822559) | Apple | Web page / JSON API | Its releases, the songs' 30-second previews and Apple Music links; read daily |
+| [The Joe Davis Band's YouTube channel](https://www.youtube.com/@THEJOEDAVISBAND) | YouTube | Web page / RSS | Its newest videos; read daily |

@@ -49,6 +49,7 @@ STEPS = [
     ("editions", _step("build_editions")),
     ("marlowe", _step("build_marlowe")),  # Kameron Marlowe: Apple's public catalog and his YouTube feed
     ("clinton", _step("build_clinton")),  # George Clinton: Apple's public catalog and his YouTube feed
+    ("joedavis", _step("build_joedavis")),  # The Joe Davis Band: Apple's public catalog and the band's YouTube feed
     ("crossword", _step("build_crossword")),
     ("quarry", _step("build_quarry")),  # Kannapolis Quarry: a hand-kept story (data/manual/quarry.json) with the Gilead seismometer's recordings
     ("slide", _step("build_slide")),  # Kannapolis Slide Puzzle: hand-kept photos (data/manual/slide.json), checked and written newest first  # Kannapolis Crossword: hand-kept puzzles (data/manual/crossword.json), the grids laid out here
