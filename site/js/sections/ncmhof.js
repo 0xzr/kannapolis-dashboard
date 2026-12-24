@@ -33,22 +33,18 @@ const holidayOn = (d) => federalHolidays(d.getFullYear())[ymd(d)] || (d.getMonth
 const mins = (s) => { const [a, b] = s.split(":").map(Number); return a * 60 + b; };
 const clock = (m) => { const hh = Math.floor(m / 60), mm = m % 60; return hh === 12 && !mm ? "noon" : `${((hh + 11) % 12) + 1}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`; };
 
-/** Is the museum open? { open, text } — "Open now, until noon", "Closed for lunch, back at 1 PM", "Closed · opens Monday at 10 AM". */
+/** The museum's posted hours, not a live open/closed call (Brad, Dec. 24, 2026: consistent with every shop): "Today 10 AM –
+ *  noon & 1 – 4 PM", or "Closed today (holiday) · opens Monday 10 AM". */
 export function hallStatus(N, now = new Date()) {
-  const H = N.hours, t = now.getHours() * 60 + now.getMinutes(), hol = holidayOn(now), openDay = (d) => H.days.includes(d.getDay()) && !holidayOn(d);
-  if (openDay(now)) {
-    for (const [a, b] of H.open) if (t >= mins(a) && t < mins(b)) return { open: true, text: `Open now, until ${clock(mins(b))}` };
-    const next = H.open.find(([a]) => mins(a) > t);
-    if (next && t >= mins(H.open[0][0])) return { open: false, text: `Closed for lunch, back at ${clock(mins(next[0]))}` };
-    if (next) return { open: false, text: `Opens today at ${clock(mins(next[0]))}` };
-  }
+  const H = N.hours, hol = holidayOn(now), openDay = (d) => H.days.includes(d.getDay()) && !holidayOn(d);
+  if (openDay(now)) return { open: false, text: `Today ${H.open.map(([a, b]) => `${clock(mins(a))} – ${clock(mins(b))}`).join(" & ")}` };
   for (let i = 1; i < 10; i++) {
     const d = new Date(now); d.setDate(d.getDate() + i);
     if (!openDay(d)) continue;
     const when = i === 1 ? "tomorrow" : d.toLocaleDateString("en-US", { weekday: "long" });
-    return { open: false, text: `${hol ? `Closed today, ${hol}` : "Closed now"} · opens ${when} at ${clock(mins(H.open[0][0]))}` };
+    return { open: false, text: `Closed today${hol ? ` (${hol})` : ""} · opens ${when} ${clock(mins(H.open[0][0]))}` };
   }
-  return { open: false, text: "Closed" };
+  return { open: false, text: "Closed today" };
 }
 const statusLine = (st) => h("div", { class: "lib-status tr-status nh-status" }, h("span", {}, h("i", { class: st.open ? "on" : "off", "aria-hidden": "true" }), st.text));
 

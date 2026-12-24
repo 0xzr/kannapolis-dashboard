@@ -39,7 +39,7 @@ const EAT = ["eatcakes", "girlgrind", "editions", "provisions", "bktea", "southe
 // a Right now or Coming up item, by its words (the app's own lines, so a lead-in never says something they don't)
 const nowLine = (re) => [...document.querySelectorAll(".now-item")].map((b) => b.textContent.trim()).find((t) => re.test(t));
 const cdLine = (re) => [...document.querySelectorAll(".cd-item")].map((b) => [b.querySelector(".cd-label")?.textContent, b.querySelector("b")?.textContent]).find(([l]) => re.test(l || ""));
-const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try { return shopOpen(s, NOW()).open; } catch { return false; } });
+const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try { return shopOpen(s, NOW()).today; } catch { return false; } });
 
 // ---- the clusters ----
 // Names: one short word, the live site's tab names where a tab exists (Brad, Dec. 23, 2026: the long names "will be a
@@ -235,7 +235,7 @@ const CLUSTERS = [
           label: "restaurant average" }),
         newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect 100!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
           viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}'s kitchen, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
-        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.open ? "Open" : ps.closing ? "Closed" : "Closed now",
+        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.closing ? "Closed" : todayHours.length ? "Open today" : "Closed today", // posted hours (Brad, Dec. 24, 2026), never "open now"
           viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
         fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
@@ -246,7 +246,8 @@ const CLUSTERS = [
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
     row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d9822b",
-    big: () => { const o = openNow(EAT).length, n = EAT.filter(D).length; return o ? { n: o, label: `of ${n} local places to eat open now` } : { n, label: "local places to eat" }; },
+    // a count, never "open now" (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+    big: () => { const n = EAT.filter(D).length; return { n, label: "local places to eat" }; },
     home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["inspections", "m"], ["food", "m"]], page: "food",
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
@@ -262,8 +263,9 @@ const CLUSTERS = [
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
-    lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
-      return [o.length ? `${o.length} open right now, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
+    // a fact, not "open now" (Brad, Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts")
+    lede: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
+      return [n ? `${n} local shops, ${d} of them downtown, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
   { id: "jobs", chapters: "jobs", // the bridge: the jobs tab's own chapters on its page
     // glance tiles with pictures (Brad, Dec. 23, 2026: "Transit looks amazing! Continue on with glance tile work"); the
     // lead-in has the total, so these: what's new, in which fields, where most, part-time, the jobless rate, KANDEX
@@ -626,9 +628,15 @@ function siteSection() {
   const has = (L) => !lettered.size || lettered.has(L);
   const bar = (id) => document.getElementById(id);
   const mark = document.querySelector(".topbar .brand-mark")?.cloneNode(true);
-  const themeLabel = () => bar("theme-toggle")?.querySelector(".theme-label")?.textContent || "Theme";
-  const themeBtn = h("button", { type: "button", class: "st-theme", onclick: (e) => { bar("theme-toggle")?.click(); e.currentTarget.lastChild.textContent = themeLabel(); } },
-    h("span", { "aria-hidden": "true" }, "◐ "), themeLabel());
+  // the light/dark switch back, an icon alone (Brad, Dec. 24, 2026: "bring back dark/light theme switching button, but it
+  // should be an icon, no text"): a sun in the dark theme (tap for light), a moon in the light one; CSS shows the right one
+  const themeName = () => `Switch to ${document.documentElement.dataset.theme === "light" ? "dark" : "light"} theme`;
+  const svgIcon = (cls, inner) => { const w = document.createElement("span"); w.className = cls; w.setAttribute("aria-hidden", "true");
+    w.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; return w; };
+  const themeBtn = h("button", { type: "button", class: "st-theme-btn", "aria-label": themeName(), title: themeName(),
+      onclick: (e) => { bar("theme-toggle")?.click(); e.currentTarget.setAttribute("aria-label", themeName()); e.currentTarget.title = themeName(); } },
+    svgIcon("st-sun", '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'),
+    svgIcon("st-moon", '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/>'));
   const tile = (cls, kids, attrs = {}) => h(attrs.href ? "a" : "button", { class: `tile-w size-s st-tile ${cls}`, ...(attrs.href ? {} : { type: "button" }), ...attrs }, kids);
   const fb = bar("group-btn"), fbIcon = fb?.querySelector("svg")?.cloneNode(true);
   return h("section", { class: "cl cl-site", id: "cl-site", "aria-label": "Kannapolis Talk", style: "--cl:var(--accent)" },
@@ -636,11 +644,13 @@ function siteSection() {
       h("div", { class: "tile-w size-s st-tile st-brand cl-story-tile" },
         h("div", { class: "st-brand-row" }, mark, h("div", {}, h("h1", { class: "st-name" }, "Kannapolis Talk"), h("p", { class: "st-sub" }, "Civic Dashboard")),
           // the Facebook Group inside the logo tile, right of the name (Brad, Dec. 23, 2026)
-          h("a", { class: "st-fb-btn", href: fb?.href || "https://www.facebook.com/groups/ktalk", target: "_blank", rel: "noopener", "aria-label": "Kannapolis Talk Facebook Group (opens Facebook)" },
+          // the three buttons as one group, which drops under the name when the tile is too narrow for one line
+          h("span", { class: "st-actions" },
+          h("a", { class: "st-fb-btn", href: fb?.href || "https://www.facebook.com/groups/ktalk", target: "_blank", rel: "noopener", "aria-label": "Kannapolis Talk Facebook Group (opens Facebook)", title: "Kannapolis Talk Facebook Group" },
             fbIcon, h("span", {}, "Group")),
           // Feedback a button too, right of the Facebook Group (Brad, Dec. 23, 2026)
           // (main.js fills in its email on click: the page, and the widget if one is open)
-          h("a", { class: "st-fd-btn", href: bar("feedback-btn")?.href || "#", "aria-label": "Feedback (email)", title: "Feedback: email an idea or a fix" }, h("span", { "aria-hidden": "true" }, "📬"), h("span", {}, "Feedback"))), themeBtn),
+          h("a", { class: "st-fd-btn", href: bar("feedback-btn")?.href || "#", "aria-label": "Feedback (email)", title: "Feedback: email an idea or a fix" }, h("span", { "aria-hidden": "true" }, "📬"), h("span", {}, "Feedback")), themeBtn))),
 // the A–Z Index tile: every letter, each opening the Index at its letter (Brad, Dec. 23, 2026: "A-Z index tile should
       // contain the clickable letters of the index"); a letter with no entries goes to the next one that has some
       h("div", { class: "tile-w size-s st-tile st-index" },
@@ -1209,7 +1219,18 @@ function route({ fresh = false } = {}) {
 }
 
 /** Clusters on: Home's stories, the page the address names, and a fresh Home every ten minutes. */
+/** The page's background (Brad, Dec. 24, 2026: "I miss my site towel and sheet design backgrounds"): the Christmas towel
+ *  from Dec. 1 to Jan. 6, the Cannon Mills sheet otherwise; ?bg=towel / ?bg=sheet / ?bg=none to compare. */
+function setBackground() {
+  const q = new URLSearchParams(location.search).get("bg");
+  // "Escher XMAS", the triangle trees as a tessellation, is the default (Brad, Dec. 24, 2026: ""Escher XMAS" is now the
+  // default"); the others stay a ?bg= away
+  const bg = ["towel", "sheet", "trees", "penrose", "escher", "none"].includes(q) ? q : "escher";
+  if (bg === "none") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = bg;
+}
+
 export function startClusters() {
+  setBackground();
   if (START_HOME) draw();
   else document.getElementById("home").after(h("div", { id: "stories", hidden: true })); // drawn when Home loads
   addEventListener("popstate", () => route());

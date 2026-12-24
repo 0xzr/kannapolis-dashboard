@@ -34,17 +34,19 @@ async function load(t) {
 test("county-wide closure covers every branch on every affected date and the next opening", async t => {
   const { openStatus, pulse, closures, at } = await load(t);
   const lib = library(holiday);
-  at("2026-12-24T02:00Z"); // late Wednesday in Kannapolis
-  assert.equal(openStatus(lib, "KAN").text, "Closed · opens Tue 9 AM");
+  at("2026-12-24T02:00Z"); // late Wednesday in Kannapolis: Wednesday's posted hours (Brad, Dec. 24, 2026: posted hours, no live call)
+  assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 8 PM");
   assert.equal(pulse(lib), undefined);
   for (const date of [24, 25, 26, 27, 28]) {
     at(`2026-12-${date}T17:00Z`);
-    for (const code of ["KAN", "AFT"]) assert.equal(openStatus(lib, code).open, false);
+    for (const code of ["KAN", "AFT"]) assert.match(openStatus(lib, code).text, /^Closed today · opens /);
     assert.equal(pulse(lib)?.score, 55);
     assert.equal(closures(lib).length, 1);
   }
+  at("2026-12-24T17:00Z");
+  assert.equal(openStatus(lib, "KAN").text, "Closed today · opens Tue 9 AM");
   at("2026-12-29T14:00Z");
-  assert.equal(openStatus(lib, "KAN").open, true);
+  assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 8 PM");
   assert.equal(closures(lib).length, 0);
 });
 
@@ -52,10 +54,10 @@ test("the 5 pm early closing does not reopen the branch at 5 pm", async t => {
   const {openStatus, pulse, closures, at} = await load(t);
   const lib = library(early);
   at("2026-12-31T21:59Z");
-  assert.deepEqual(openStatus(lib, "KAN"), {open: true, text: "Open until 5 PM"});
+  assert.deepEqual(openStatus(lib, "KAN"), {open: false, text: "Today 9 AM – 5 PM"});
   for (const iso of ["2026-12-31T22:00Z", "2026-12-31T22:01Z", "2027-01-01T04:59Z"]) {
     at(iso);
-    assert.equal(openStatus(lib, "KAN").open, false);
+    assert.deepEqual(openStatus(lib, "KAN"), {open: false, text: "Today 9 AM – 5 PM"});
     assert.equal(closures(lib).length, 1);
     assert.match(pulse(lib).reason, /5 ?pm/i);
   }
@@ -68,12 +70,12 @@ test("a branch notice ending at midnight leaves the next date alone; closing lat
   const one = {...holiday, branch: "AFT", end: "2026-12-25T00:00"};
   const lib = library(one, {...early, title: "All branches close at 9pm"});
   at("2026-12-24T18:00Z");
-  assert.equal(openStatus(lib, "AFT").open, false);
-  assert.equal(openStatus(lib, "KAN").open, true);
+  assert.match(openStatus(lib, "AFT").text, /^Closed today · opens /);
+  assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 8 PM");
   at("2026-12-25T18:00Z");
-  assert.equal(openStatus(lib, "AFT").open, true);
+  assert.equal(openStatus(lib, "AFT").text, "Today 10 AM – 6 PM");
   at("2027-01-01T01:30Z");
-  assert.equal(openStatus(lib, "KAN").open, false);
+  assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 8 PM");
 });
 
 test("program times, branch filters and day labels use the same NC date", async t => {
@@ -96,10 +98,10 @@ test("a local early close shortens only its branch and the earliest posted limit
   for (const notices of [[early, aft], [aft, early]]) {
     const lib = library(...notices);
     at("2026-12-31T21:29Z");
-    assert.deepEqual(openStatus(lib, "AFT"), {open:true, text:"Open until 4:30 PM"});
+    assert.deepEqual(openStatus(lib, "AFT"), {open:false, text:"Today 9 AM – 4:30 PM"});
     at("2026-12-31T21:30Z");
-    assert.equal(openStatus(lib, "AFT").open, false);
-    assert.equal(openStatus(lib, "KAN").open, true);
+    assert.equal(openStatus(lib, "AFT").text, "Today 9 AM – 4:30 PM");
+    assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 5 PM");
   }
 });
 
@@ -110,12 +112,12 @@ test("overlapping notices use the most restrictive local closure in either order
   const earlier = {...early, title: "All branches close at 3 PM"};
   for (const notices of [[early, closed], [closed, early], [earlier, early, closed]]) {
     const lib = library(...notices);
-    assert.equal(openStatus(lib, "KAN").open, false);
+    assert.match(openStatus(lib, "KAN").text, /^Closed today · opens /);
     assert.equal(pulse(lib).reason, "Library closed today");
   }
   for (const notices of [[early, earlier], [earlier, early]]) {
     const lib = library({...closed, branch: "CON"}, ...notices);
-    assert.equal(openStatus(lib, "KAN").text, "Open until 3 PM");
+    assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 3 PM");
     assert.equal(pulse(lib).reason, earlier.title);
   }
 });
@@ -126,11 +128,11 @@ test("closes early at is a cutoff for the named branch, not an all-day shutdown"
     const branch = title.startsWith("All") ? null : "KAN";
     const lib = library({ ...early, branch, title });
     at("2026-12-31T21:59Z");
-    assert.deepEqual(openStatus(lib, "KAN"), {open: true, text: "Open until 5 PM"}, title);
+    assert.deepEqual(openStatus(lib, "KAN"), {open: false, text: "Today 9 AM – 5 PM"}, title);
     assert.equal(pulse(lib).reason, title);
     at("2026-12-31T22:00Z");
-    assert.equal(openStatus(lib, "KAN").open, false);
-    assert.equal(openStatus(lib, "AFT").open, !!branch);
+    assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 5 PM");
+    assert.equal(openStatus(lib, "AFT").text, branch ? "Today 9 AM – 8 PM" : "Today 9 AM – 5 PM");
   }
 });
 

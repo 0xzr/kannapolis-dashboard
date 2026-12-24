@@ -39,26 +39,26 @@ class ProvisionsClosuresTest(unittest.TestCase):
         self.assertEqual([(x["date"], x["closed"]) for x in data["special"]], [
             ("2026-12-24", True), ("2026-12-25", True), ("2027-01-01", True)])
         self.assertEqual(len(data["events"]), 4)
-        self.assertIn("OPEN MIC", data["events"][-1]["title"])
+        self.assertEqual(data["events"][-1]["title"], "CLOSED")  # the page's Open Mic notes aren't New Year's Day's event
 
     def test_partial_hours_and_unrelated_titles_do_not_mean_closed_all_day(self):
         data = refresh("EVENTS 1/1/27 CLOSED at 2 pm 1/2/27 Closed Caption Film 1/3/27 CLOSED EARLY "
                        "1/4/27 Staff party 1/5/27 Closed! 1/6/27 CLOSED 3 pm We hope you'll visit")
-        self.assertEqual(data["special"], [{"date": "2027-01-05", "closed": True}])
+        self.assertEqual(data["special"], [{"date": "2027-01-05", "closed": True, "label": "posted on their site"}])
 
     def test_editor_hours_win_and_duplicate_mentions_do_not_duplicate_exceptions(self):
         late = {"date": "2026-12-24", "open": "10:00", "close": "12:00"}
         data = refresh("EVENTS 12/24/26 CLOSED 12/25/26 Closed 12/25/26 CLOSED", [late])
-        self.assertEqual(data["special"], [late, {"date": "2026-12-25", "closed": True}])
+        self.assertEqual(data["special"], [late, {"date": "2026-12-25", "closed": True, "label": "posted on their site"}])
 
     def test_partial_saved_records_cannot_create_closures_or_hide_good_dates(self):
         rows = [None, {"date": "2027-02-29", "title": "Closed"}, {"title": "Closed"},
                 {"date": "2027-02-28", "title": None}, {"date": "2027-03-01", "title": "Closed."}]
-        self.assertEqual(pom.special_hours([], rows), [{"date": "2027-03-01", "closed": True}])
+        self.assertEqual(pom.special_hours([], rows), [{"date": "2027-03-01", "closed": True, "label": "posted on their site"}])
 
     def test_saved_closures_survive_an_outage_but_do_not_persist_after_removal(self):
         saved = [{"date": "2026-12-25", "title": "CLOSED 1/1/27 CLOSED OPEN MIC EVERY WEDNESDAY"}]
-        self.assertEqual(refresh(OSError("offline"), previous=saved)["special"], [{"date": "2026-12-25", "closed": True}])
+        self.assertEqual(refresh(OSError("offline"), previous=saved)["special"], [{"date": "2026-12-25", "closed": True, "label": "posted on their site"}])
         self.assertEqual(refresh("EVENTS 12/25/26 Music", previous=saved)["special"], [])
 
 
@@ -69,7 +69,7 @@ class ProvisionsRefreshTest(unittest.TestCase):
             with self.subTest(page=page):
                 data = refresh(page, previous=saved)
                 self.assertEqual(data["events"], saved)
-                self.assertEqual(data["special"], [{"date": "2026-12-25", "closed": True}])
+                self.assertEqual(data["special"], [{"date": "2026-12-25", "closed": True, "label": "posted on their site"}])
         data = refresh("EVENTS No upcoming events We hope you visit", previous=saved)
         self.assertEqual((data["events"], data["special"]), ([], []))
 
@@ -109,7 +109,7 @@ class ProvisionsRefreshTest(unittest.TestCase):
 
     def test_invalid_manual_hours_do_not_abort_or_mask_a_valid_holiday(self):
         morning = {"date": "2026-12-24", "open": "09:30", "close": "11:30", "label": "Holiday"}
-        holiday = {"date": "2026-12-25", "closed": True}
+        holiday = {"date": "2026-12-25", "closed": True, "label": "posted on their site"}
         malformed = [None, {}, {"date": []}, {"date": "2027-02-29", "closed": True},
                      {"date": "2026-12-25"}, {"date": "2026-12-25", "closed": "no"},
                      {"date": "2026-12-25", "open": "09:00", "close": "29:00"}]
@@ -124,7 +124,7 @@ class ProvisionsRefreshTest(unittest.TestCase):
         for title in ["CLOSED ALL DAY", "Closed for Christmas!", "CLOSED FOR THE HOLIDAY",
                       "Closed for Christmas Day", "Closed for New Year’s Day."]:
             with self.subTest(title=title):
-                self.assertEqual(parsed(title), [{"date": "2026-12-25", "closed": True}])
+                self.assertEqual(parsed(title), [{"date": "2026-12-25", "closed": True, "label": "posted on their site"}])
         for title in ["Closed all day except 2 pm", "CLOSED FOR LUNCH", "Closed for a midday break", "Closed for Christmas at noon",
                       "Closed to the public at 4 pm", "CLOSED FOR THE HOLIDAY OPEN 4 PM", "CLOSED EARLY"]:
             with self.subTest(title=title):
@@ -160,7 +160,7 @@ class ProvisionsSectionTest(unittest.TestCase):
                 got = refresh(page, previous=self.saved)
                 self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Quartet", "time": "19:00"},
                                                  {"date": "2026-12-24", "title": "CLOSED"}])
-                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
 
     def test_visual_row_attributes_do_not_end_the_schedule_but_a_different_section_does(self):
         for first, next_row in (("<div>", "<DIV data-index='2'>"),
@@ -171,7 +171,7 @@ class ProvisionsSectionTest(unittest.TestCase):
                           + "<p>12/24 CLOSED</p></div><div class='reservations'><p>12/30 CLOSED</p></div>")
                 result = refresh(markup, previous=self.saved)
                 self.assertEqual([x["title"] for x in result["events"]], ["Choir", "CLOSED"])
-                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True}])
+                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
 
     def test_wrapped_date_title_time_and_short_description_form_a_single_listing(self):
         for label in ("<h2>Events</h2>", "<div><h2>Events</h2></div>"):
@@ -198,7 +198,7 @@ class ProvisionsSectionTest(unittest.TestCase):
                     page = heading + "<p>12/24 CLOSED</p>" + divider + "<p>12/29 CLOSED</p>"
                     got = refresh(page, previous=self.saved)
                     self.assertEqual(got["events"], [{"date": "2026-12-24", "title": "CLOSED"}])
-                    self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+                    self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
 
     def test_an_event_can_use_separate_date_and_description_lines(self):
         for label in ["<h2>Events</h2>", "<p>EVENTS</p>"]:
@@ -218,14 +218,14 @@ class ProvisionsSectionTest(unittest.TestCase):
                 got = refresh(source, previous=self.saved)
                 self.assertEqual(got["events"], [{"date": "2026-12-19", "title": "Contest"},
                                                   {"date": "2026-12-24", "title": "CLOSED"}])
-                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+                self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
 
     def test_nested_heading_only_wrappers_can_label_structured_rows(self):
         head = "<div><div><h5><span>EVENTS</span></h5></div></div>"
         body = "<div><div><p>12/19 Contest<br>12/24 CLOSED</p></div></div>"
         got = refresh(head + body, previous=self.saved)
         self.assertEqual([event["date"] for event in got["events"]], ["2026-12-19", "2026-12-24"])
-        self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True}])
+        self.assertEqual(got["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
         for unrelated in [head + "<div>12/31 CLOSED</div>", head + "<section>" + body + "</section>",
                           "<div><p>Elsewhere</p>" + head[5:] + body]:
             with self.subTest(unrelated=unrelated):
@@ -273,7 +273,7 @@ class ProvisionsSectionTest(unittest.TestCase):
                 result = refresh(source + tail, previous=self.saved)
                 self.assertEqual(result["events"], [{"date": "2026-12-19", "title": "Contest"},
                                                     {"date": "2026-12-24", "title": "CLOSED"}])
-                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True}])
+                self.assertEqual(result["special"], [{"date": "2026-12-24", "closed": True, "label": "posted on their site"}])
 
     def test_subordinate_date_headings_belong_to_the_calendar(self):
         source = "<h2>Events</h2><h3>12/24</h3><p>CLOSED</p>"
@@ -338,7 +338,7 @@ class ProvisionsSectionTest(unittest.TestCase):
             with self.subTest(lead=lead):
                 got = refresh(lead + details)
                 self.assertEqual([e["date"] for e in got["events"]], ["2026-12-19", "2026-12-25"])
-                self.assertEqual(got["special"], [{"date": "2026-12-25", "closed": True}])
+                self.assertEqual(got["special"], [{"date": "2026-12-25", "closed": True, "label": "posted on their site"}])
 
     def test_exact_empty_calendar_sentence_not_adjacent_or_qualified_copy(self):
         for page in ["No events scheduled at this time.", "EVENTS: No events scheduled at this time!",
@@ -384,7 +384,7 @@ class ProvisionsSectionTest(unittest.TestCase):
             self.assertEqual(refresh(home, previous=self.saved)["events"], self.saved)
 
     def test_thanksgiving_must_be_a_full_day_and_impossible_hours_cannot_hide_it(self):
-        holiday = {"date": "2027-11-25", "closed": True}
+        holiday = {"date": "2027-11-25", "closed": True, "label": "posted on their site"}
         for title in ["Closed for Thanksgiving", "CLOSED FOR THANKSGIVING DAY."]:
             self.assertEqual(refresh("EVENTS 11/25/27 " + title)["special"], [holiday])
             for a, b in [("11:00", "11:00"), ("15:00", "10:00"), ("13:00", "9:00")]:

@@ -16,13 +16,16 @@ const logo = (P, cls = "") => h("span", { class: `cp-logo ${cls}` }, h("img", { 
 const span = (a, b) => { const x = fmtClock(a), y = fmtClock(b); return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)}–${y}` : `${x}–${y}`; };
 const hoursOn = (P, day) => P.hours.find((x) => x.days.includes(day));
 
-/** Open now (until when), or when it opens next. */
+/** Posted hours, not a live open/closed call, like every shop (Brad, Dec. 24, 2026: "switch Pickleball and Skateland to be
+ *  consistent"): today's hours, or the day off and the next posted opening. */
 export function openState(P, now = cardNow()) {
-  const t = now.getHours() * 60 + now.getMinutes(), today = hoursOn(P, now.getDay());
-  if (today && t >= mins(today.open) && t < mins(today.close)) return { open: true, text: `● Open until ${fmtClock(today.close)}` };
-  if (today && t < mins(today.open)) return { open: false, text: `○ Opens at ${fmtClock(today.open)}` };
-  const next = hoursOn(P, (now.getDay() + 1) % 7);
-  return { open: false, text: `○ Closed · opens tomorrow at ${fmtClock(next.open)}` };
+  const today = hoursOn(P, now.getDay());
+  if (today) return { open: false, text: `○ Today ${fmtClock(today.open)} – ${fmtClock(today.close)}` };
+  for (let i = 1; i <= 7; i++) {
+    const next = hoursOn(P, (now.getDay() + i) % 7);
+    if (next) return { open: false, text: `○ Closed today · opens ${i === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(now.getDay() + i) % 7]} ${fmtClock(next.open)}` };
+  }
+  return { open: false, text: "○ Closed today" };
 }
 /** Around Christmas and New Year's the club says to check its calendar or call for holiday hours. */
 const holidays = (now = cardNow()) => { const md = ymd(now).slice(5); return md >= "12-20" || md <= "01-02"; };

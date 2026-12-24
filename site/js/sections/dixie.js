@@ -15,17 +15,18 @@ const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const ktDay = (d) => WEEKDAY[d.toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" })];
 const hoursOn = (D, day) => D.hours.find((x) => x.days.includes(day));
 
-/** Open now (until when), or when it opens next. */
+/** Posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "every shop's status line show posted hours"): today's
+ *  hours, or the day off and the next posted opening. */
 export function openState(D, now = cardNow()) {
-  const k = kt(now), t = k.h * 60 + k.m, day = ktDay(now), today = hoursOn(D, day);
-  if (today && t >= mins(today.open) && t < mins(today.close)) return { open: true, text: `● Open until ${fmtClock(today.close)}` };
-  if (today && t < mins(today.open)) return { open: false, text: `○ Opens at ${fmtClock(today.open)}` };
+  const day = ktDay(now), today = hoursOn(D, day);
+  if (today) return { open: false, text: `○ Today ${fmtClock(today.open)} – ${fmtClock(today.close)}` };
   for (let i = 1; i <= 7; i++) {
     const next = hoursOn(D, (day + i) % 7);
-    if (next) return { open: false, text: `○ Closed · opens ${i === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(day + i) % 7]} at ${fmtClock(next.open)}` };
+    if (next) return { open: false, text: `○ Closed today · opens ${i === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(day + i) % 7]} ${fmtClock(next.open)}` };
   }
-  return { open: false, text: "○ Closed" };
+  return { open: false, text: "○ Closed today" };
 }
+
 const status = (D, cls = "") => { const o = openState(D); return h("span", { class: `pk-status ${o.open ? "open" : ""} ${cls}` }, o.text); };
 const logo = (D, cls = "") => h("span", { class: `dx-logo ${cls}` }, h("img", { src: D.logo, alt: D.logo_alt }));
 /** The shop's own button: its customer portal's pickup request. */

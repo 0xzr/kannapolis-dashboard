@@ -46,6 +46,8 @@ NO_EVENTS = r"no (?:upcoming )?events(?: scheduled)?(?: at this time)?"
 EMPTY_CALENDAR = re.compile(rf"(?:{NO_EVENTS}|none|nothing scheduled)[.!]?", re.I)
 
 DATE_LABEL = re.compile(r"\d{1,2}/\d{1,2}(?:/\d{2}(?:\d{2})?)?\b")
+# a whole day closed, as the page posts it ("CLOSED", "Closed for Christmas!"); "CLOSED EARLY" or "CLOSED at 2 pm" is not
+CLOSED_DAY = r"CLOSED(?:\s+(?:ALL DAY|FOR (?:(?:CHRISTMAS|THANKSGIVING)(?: DAY)?|THE HOLIDAY|NEW YEAR['’]S DAY)))?[!.]?"
 FOOTER = re.compile(r"\b(?:We hope you|Made for Neighbors)\b", re.I)
 
 # Some pages use plain paragraphs instead of section headings. Only
@@ -200,6 +202,10 @@ def event_rows(body: str, today: dt.date) -> list[dict]:
             date = dt.date(year, month, day)
         except ValueError:
             continue
+        # a whole day closed followed by the page's own notes ("1/1/27 CLOSED OPEN MIC EVERY WEDNESDAY ..."): the notes
+        # aren't that day's event (Brad, Dec. 24, 2026); "CLOSED EARLY", "CLOSED at 2 pm" and the like keep their words
+        if closed := re.match(rf"({CLOSED_DAY})\s+OPEN MIC EVERY\b", title, re.I):
+            title = closed.group(1)
         time = None
         tm = re.search(r"(\d{1,2}(?::\d{2})?\s*[ap]\.?m)\s*(?:-|–|to)?\s*(until\.*|\d{1,2}(?::\d{2})?\s*[ap]\.?m)?", title, re.I)
         late = False
@@ -246,11 +252,11 @@ def special_hours(manual: list[dict], events: list[dict]) -> list[dict]:
         # Require a complete phrase: "closed for lunch" and "closed early"
         # cannot override the whole day.
         if not re.fullmatch(
-            r"CLOSED(?:\s+(?:ALL DAY|FOR (?:(?:CHRISTMAS|THANKSGIVING)(?: DAY)?|THE HOLIDAY|NEW YEAR['’]S DAY)))?[!.]?"
-            r"(?:\s+(?:OPEN MIC EVERY\b|\d{1,2}/\d{1,2}/\d{2,4}\s+CLOSED\b).*)?", title, re.I
+            CLOSED_DAY + r"(?:\s+(?:OPEN MIC EVERY\b|\d{1,2}/\d{1,2}/\d{2,4}\s+CLOSED\b).*)?", title, re.I
         ):
             continue
-        result.append({"date": key, "closed": True})
+        # labeled like Brad's (Dec. 24, 2026): the tile reads "Closed today (posted on their site)"
+        result.append({"date": key, "closed": True, "label": "posted on their site"})
         dated.add(key)
     return result
 

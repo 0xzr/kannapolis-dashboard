@@ -22,21 +22,15 @@ export const hoursFor = (m, day) => m.hours.find((r) => r.days.includes(day)) ||
 export const hoursText = (r) => (r ? `${fmtClock(r.open)} – ${fmtClock(r.close)}` : "Closed");
 
 /** Open now? If not, when it opens next. */
+// Posted hours, not a live open/closed call (Brad, Dec. 24, 2026; see shop.js shopOpen)
 export function openStatus(m, now = cardNow()) {
-  const t = now.getHours() * 60 + now.getMinutes(), today = hoursFor(m, now.getDay());
-  if (CARD) return today ? { open: true, label: `Open ${hoursText(today)} today` } : { open: false, label: "Closed today" }; // a share picture: the day's hours, not the moment
-  const late = hoursFor(m, (now.getDay() + 6) % 7); // last night's hours, if they run past midnight
-  if (late && t < mins(late.close) - 1440) return { open: true, label: mins(late.close) - 1440 - t <= 60 ? `Open, closes soon (${fmtClock(late.close)})` : `Open until ${fmtClock(late.close)}` };
-  if (today && t >= mins(today.open) && t < mins(today.close)) {
-    const left = mins(today.close) - t;
-    return { open: true, label: left <= 60 ? `Open, closes soon (${fmtClock(today.close)})` : `Open until ${fmtClock(today.close)}` };
-  }
-  if (today && t < mins(today.open)) return { open: false, label: `Closed · opens ${fmtClock(today.open)} today` };
+  const today = hoursFor(m, now.getDay());
+  if (today) return { open: false, today: true, label: `Today ${hoursText(today)}` };
   for (let i = 1; i <= 7; i++) {
     const d = (now.getDay() + i) % 7, r = hoursFor(m, d);
-    if (r) return { open: false, label: `Closed · opens ${i === 1 ? "tomorrow" : DAYS[d]} ${fmtClock(r.open)}` };
+    if (r) return { open: false, today: false, label: `Closed today · opens ${i === 1 ? "tomorrow" : DAYS[d]} ${fmtClock(r.open)}` };
   }
-  return { open: false, label: "Closed" };
+  return { open: false, today: false, label: "Closed today" };
 }
 
 export function statusLine(m, cls = "", { compact = false } = {}) {

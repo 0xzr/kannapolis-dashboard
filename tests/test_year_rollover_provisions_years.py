@@ -15,7 +15,7 @@ class ProvisionsYearsTest(unittest.TestCase):
     def test_two_digit_year_starts_its_own_event(self):
         got = [(e["date"], e["title"]) for e in parse_events(PAGE, dt.date(2026, 12, 16))]
         self.assertEqual(got, [("2026-12-19", "Fleece Navidad Ugly Sweater Contest"), ("2026-12-24", "CLOSED"), ("2026-12-25", "CLOSED"),
-                               ("2027-01-01", "CLOSED OPEN MIC EVERY WEDNESDAY TRIVIA CONTINUES IN 2027")])
+                               ("2027-01-01", "CLOSED")])
 
     def test_posted_year_is_kept_as_is(self):
         got = [e["date"] for e in parse_events("EVENTS 3/14/2026 Pi Night 1/2/27 Trivia", dt.date(2027, 1, 5))]
