@@ -169,7 +169,7 @@ const CLUSTERS = [
     },
     // full width on Home (Brad, Dec. 23, 2026): the lead-in, the KCS calendar in a tall tile, Winter Break large
     band: { lead: "tall", tiles: [["winterbreak", "l"], ["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"]], areas: '"st a b b" "st a b b"' }, // the bridge: the schools tab's own chapters on its page
-    duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#13914a",
+    duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#d9a400", // school-bus yellow (Brad, Dec. 24, 2026: "city, transit, schools lead-ins on home are all green")
     big: () => { const t = NOW().toISOString().slice(0, 10), e = D("kcs")?.events?.find((x) => x.date > t);
       return e ? { n: day(new Date(`${e.date}T12:00`), { month: "short", day: "numeric" }), label: `next on the KCS calendar: ${e.title}` } : null; },
     home: [["winterbreak", "l"], ["kcs", "s"], ["ccs", "s"]], page: "schools",
@@ -206,7 +206,7 @@ const CLUSTERS = [
       if (next) return { n: day(next[0]).toLocaleDateString("en-US", { month: "short", day: "numeric" }), label: next[1] };
       return { n: w.phone, label: "to report a missed pickup" };
     },
-    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#1f8a8a",
+    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#5c6bc0", // indigo (Brad, Dec. 24, 2026: every cluster its own color, set B)
     home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: "city", chapters: "city", // the City tab, whole (Brad, Dec. 23, 2026: Utilities renamed City, then the two City clusters merged)
     when: ({ hour, weekend }) => { const m = nextCouncil(); return Math.max(m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3, nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3); },
     lede: () => ["Trash, water and your bill, the Council, and who to call."] },
@@ -245,7 +245,7 @@ const CLUSTERS = [
     // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
-    row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d9822b",
+    row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d64b3a", // tomato red, apart from Schools' yellow (Brad, Dec. 24, 2026)
     // a count, never "open now" (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
     big: () => { const n = EAT.filter(D).length; return { n, label: "local places to eat" }; },
     home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["inspections", "m"], ["food", "m"]], page: "food",
@@ -258,7 +258,7 @@ const CLUSTERS = [
     // and Surcee's candle as their own tiles, and a tall shop beside them, Ellestique and Spice & Tea taking turns by day
     band: { lead: "tall", get tiles() { const day = Math.floor(NOW().getTime() / 864e5), tall = ["ellestique", "spicetea"][day % 2];
         return [["dixie", "m"], ["surcee", "s"], [tall, "tall", () => SHAPED.shopTall(tall), tall], ["falls", "s"]]; }, areas: '"st b b c" "st a d c"' },
-    duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#c2185b", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
+    duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#d0459a", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
     big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them downtown` }; },
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
@@ -297,7 +297,7 @@ const CLUSTERS = [
           viz: VIZ.spark(st.index), label: "$1,000 that rode KANDEX since Jan. 2" }),
       ].filter(Boolean);
     },
-    duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "var(--icon-7)", page: "jobs",
+    duo: [["jobsTall", "tall", SHAPED.jobsTall, "jobs"], ["job-atrium", "s"]], row: [["job-kcs", "m"], ["job-atrium", "s"]], name: "Jobs", slug: "jobs", color: "#9c5cd4", page: "jobs",
     big: () => { const e = (D("jobs")?.employers || []).filter((x) => x.jobs?.length); return { n: e.reduce((n, x) => n + x.jobs.length, 0).toLocaleString(), label: `openings at the ${e.length} employers we follow` }; },
     home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
     when: ({ hour, weekend, dow }) => (dow === 3 ? 9 : weekend ? 2 : hour < 12 ? 6 : 4), // Wednesdays: Work Wednesday
@@ -306,7 +306,7 @@ const CLUSTERS = [
     // tab is a beautiful newspaper layout. I want to keep that. maybe we need a new news widget"). Missing joined it (Brad,
     // Dec. 23, 2026: "I don't understand the Missing cluster, which also contains news"): the newspaper has its own Have You
     // Seen Them? box, so the faces sit beside the front page, in Missing's old place near the top, all day
-    always: 2, name: "News", slug: "news", color: "var(--icon-5)",
+    always: 2, name: "News", slug: "news", color: "#b0304f", // burgundy (Brad, Dec. 24, 2026: "one could see the solid burgundy background a little better"), deeper than Shop's rose
     duo: [["frontTall", "tall", () => SHAPED.frontTile("tall"), "frontpage"], ["obits", "s"]], row: [["frontM", "m", () => SHAPED.frontTile("m"), "frontpage"], ["compass", "s"]],
     home: [["frontL", "l", () => SHAPED.frontTile("l"), "frontpage"], ["missingTall", "tall"]],
     big: () => { const f = frontPicks(); return f.count ? { n: f.count, label: `stories from ${f.outlets} local newsrooms` } : null; }, // the newspaper's own ears
@@ -346,7 +346,7 @@ const CLUSTERS = [
      // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
     // Entertainment cluster"): its chapters on its page as the tab has them; Hometown folded back in
     band: { lead: "tall", tiles: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall
-    duo: [["funTall", "tall", SHAPED.funTall, "page:fun"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Entertainment", slug: "entertainment", color: "#2e7dd1",
+    duo: [["funTall", "tall", SHAPED.funTall, "page:fun"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Entertainment", slug: "entertainment", color: "#11a0c4", // teal blue, apart from Today's blue
     big: () => { const c = cdLine(/Ballers|opener/i); const m = c?.[1]?.match(/(\d+)\s*(\w+)/); return m ? { n: m[1], unit: m[2], label: `to the ${c[0]}` } : null; },
     home: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]],
     page: "fun", chapters: "fun",
@@ -986,12 +986,12 @@ function pilotPage(c) {
       if (big) { big.classList.add("cl-hot-tile"); big.prepend(h("span", { class: "cl-hot-tag" }, "Right now")); tiles = [big, ...tiles.filter((el) => el.dataset.opens !== hotId && !el.classList.contains("size-tall"))].slice(0, 3); mode = "grow"; }
     }
 
-    const inside = (ch.ids || []).map((id) => windowList().find((w) => w.id === id)?.title).filter(Boolean);
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: "--a:st" },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
         part.big ? h("div", { class: "cl-big" }, h("b", {}, part.big.n), h("span", { class: "cl-big-label" }, part.big.label)) : null,
-        h("p", { class: "cl-lede" }, ch.blurb),
-        inside.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list cl-list-one" }, inside.map((x) => h("li", {}, x)))] : null));
+        h("p", { class: "cl-lede" }, ch.blurb)));
+    // no "Inside" list on a page's chapters: its tiles sit right beside it (Brad, Dec. 24, 2026: "on subpages, the
+    // "inside" portion of lead-ins is redundant"); Home's lead-ins keep theirs, the page's chapters
     return { ch, mode, score: focus ? 1000 : hotId ? T[hotId].score : 0, el: (turn) => {
       // four columns like Home: the lead-in and a tall tile, each two rows, and four small; where the tall one sits
       // turns chapter to chapter (beside the lead-in, in the middle, at the far side) so no two read alike; pack() makes
@@ -1024,8 +1024,13 @@ function shade(hex, i) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
   const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
   let hue = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  hue = hue * 60 + [0, 20, -20, 38, -38, 54, -54, 70][i % 8];
-  return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+  hue *= 60;
+  // yellow sits in a narrow band between orange and green, so Schools' yellow turns only a little and its shades differ in
+  // lightness instead: no drifting into Transit's green or Food's orange (Brad, Dec. 24, 2026)
+  const yellow = ((hue % 360) + 360) % 360 >= 38 && ((hue % 360) + 360) % 360 <= 75;
+  hue += [0, 20, -20, 38, -38, 54, -54, 70][i % 8] * (yellow ? 0.18 : 1);
+  const lit = yellow ? l * 100 + [0, -9, 5, -15, 8, -5, 2, -12][i % 8] : l * 100;
+  return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(lit)}%)`;
 }
 
 /** Areas for a chapter: the lead-in two rows tall at one side, then each tile at its own size (small 1×1, medium 2×1,
@@ -1148,7 +1153,6 @@ function chapterPage(c) {
       return el;
     }).filter(Boolean);
     if (hot) { const i = els.findIndex((el) => el.classList.contains("cl-hot-tile")); if (i > 0) els.unshift(...els.splice(i, 1)); }
-    const inside = [...new Set(g.rows.map((r) => windowList().find((w) => w.id === r.t.opens)?.title).filter(Boolean))];
     const color = shade(c.color, gi);
     // the chapter's big fact: its own, or the first of its widgets' (in the tab's order)
     const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses downtown", "Around the Area": "local businesses around the area" };
@@ -1159,8 +1163,7 @@ function chapterPage(c) {
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
         fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
-        g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null,
-        inside.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list cl-list-one" }, inside.map((x) => h("li", {}, x)))] : null));
+        g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Brad, Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
     return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
       const packed = packChapter(els, { leadRight: turn % 2 === 1 });
@@ -1198,7 +1201,10 @@ function route({ fresh = false } = {}) {
     if (fresh) window.scrollTo(0, 0);
     watchViz(pg);
   } else if (c && isTab(c.id)) { // the tab, under its cluster's heading
-    document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` }, pageHead(c)));
+    // News: the Home link alone over its front page (Brad, Dec. 24, 2026: "on the news page remove the line and the news text
+    // at top, leaving only home back link"); the newspaper's own masthead names it
+    document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` },
+      c.id === "news" ? h("button", { class: "pg-back", type: "button", onclick: back }, "← Home") : pageHead(c)));
     root.hidden = true;
     document.body.classList.add("cl-on-page", "cl-on-tab");
     document.title = `${c.name} | Kannapolis Talk`;
