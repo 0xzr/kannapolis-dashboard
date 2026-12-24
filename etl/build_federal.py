@@ -1,7 +1,7 @@
-"""Kannapolis's members of Congress: North Carolina's two U.S. senators and the U.S. representatives whose districts
+"""Kannapolis' members of Congress: North Carolina's two U.S. senators and the U.S. representatives whose districts
 include part of Kannapolis. All from official sources, read daily:
 - which districts: the Census Bureau's congressional district to place relationship file for the current Congress
-  (tab20_cd119<yy>_place20_st37.txt: each district's share of Kannapolis's land area);
+  (tab20_cd119<yy>_place20_st37.txt: each district's share of Kannapolis' land area);
 - representatives: the House Clerk's member data (clerk.house.gov/xml/lists/MemberData.xml: name, party, Washington
   office and phone, when elected and sworn in, committee assignments with their names) and official photos
   (clerk.house.gov/images/members/<bioguide>.jpg); each website from house.gov's directory (house.gov/representatives);
@@ -159,7 +159,7 @@ def main() -> None:
         if posted:
             log(f"federal: the House Clerk lists the {ordinal(congress)} Congress and the Census Bureau has posted its district file ({newer}); CONGRESS needs updating")
         else:
-            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
+            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis' districts come from the Census file for the "
                 f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
     log("federal: " + "; ".join(f"NC-{r['district']} ({r['share']:.0%} of Kannapolis): {r.get('name', 'vacant')}" for r in reps)
         + "; senators " + ", ".join(s["name"] for s in sens))

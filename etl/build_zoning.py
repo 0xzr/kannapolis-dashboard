@@ -79,7 +79,7 @@ def main() -> None:
     total = sum(by_cat.values())
     write_json("zoning.json", {
         "source": "Cabarrus County GIS open data, Kannapolis Zoning layer",
-        "coverage_note": "Cabarrus County portion of Kannapolis's zoning jurisdiction; Rowan County portion not included.",
+        "coverage_note": "Cabarrus County portion of Kannapolis' zoning jurisdiction; Rowan County portion not included.",
         "total_acres": round(total),
         "categories": sorted(({"category": k, "acres": round(v), "pct": round(100 * v / total, 1)}
                               for k, v in by_cat.items()), key=lambda r: -r["acres"]),

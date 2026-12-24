@@ -1,4 +1,4 @@
-// Cabarrus County Public Library: a catalog search box, plus upcoming events with Kannapolis's two
+// Cabarrus County Public Library: a catalog search box, plus upcoming events with Kannapolis' two
 // branches (KAN = Kannapolis Library, AFT = Afton Ridge) up front. Events come from the library's
 // public events calendar; the search box just opens the library catalog with the visitor's search.
 import { h, fill, CARD } from "../ui.js";

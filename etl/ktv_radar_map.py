@@ -16,7 +16,7 @@ from common import USER_AGENT
 # The radar's box, in degrees (west, south, east, north): Kannapolis in the middle, about 160 by 90 miles. KTV asks
 # NOAA for the radar in this same box (EPSG:4326), so the picture and these lines line up.
 BBOX = (-82.06, 34.84, -79.18, 36.14)
-W, H = 1000, 555  # the drawing's size; the same shape as the box at Kannapolis's latitude
+W, H = 1000, 555  # the drawing's size; the same shape as the box at Kannapolis' latitude
 TW = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb"
 TOWNS = ["Kannapolis", "Charlotte", "Salisbury", "Statesville", "Mooresville", "Albemarle", "Monroe",
          "Gastonia", "Hickory", "Lexington"]

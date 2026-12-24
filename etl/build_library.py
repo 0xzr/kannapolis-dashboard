@@ -1,5 +1,5 @@
 """Cabarrus County Public Library: upcoming events at every branch, from the library's public events
-calendar (The Events Calendar for WordPress, REST API, no key), with Kannapolis's two branches
+calendar (The Events Calendar for WordPress, REST API, no key), with Kannapolis' two branches
 (KAN = Kannapolis Library, AFT = Library and Active Living Center at Afton Ridge) flagged.
 
 https://cabarrus-cep.bc.sirsidynix.net/wp-json/tribe/events/v1/events

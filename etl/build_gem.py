@@ -1,4 +1,4 @@
-"""The Gem Theatre (Kannapolis's historic single-screen cinema): what's showing and coming soon.
+"""The Gem Theatre (Kannapolis' historic single-screen cinema): what's showing and coming soon.
 
 Adapted from kannapolis-movies (github.com/bradspry/kannapolis-movies, movies_combined.py), which
 used Playwright; the Gem's pages are plain HTML, so this uses only the standard library.

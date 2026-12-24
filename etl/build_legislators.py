@@ -96,7 +96,7 @@ def bio(m: dict) -> None:
 
 
 def kannapolis_districts(kind: str) -> dict[int, float]:
-    """{district number: share of Kannapolis's land area} for sldl (House) or sldu (Senate)."""
+    """{district number: share of Kannapolis' land area} for sldl (House) or sldu (Senate)."""
     with urllib.request.urlopen(urllib.request.Request(CENSUS.format(kind=kind, plan=PLAN), headers={"User-Agent": USER_AGENT}), timeout=60) as r:
         rows = [l.split("|") for l in r.read().decode("utf-8-sig", "replace").splitlines()]
     ix = {k: i for i, k in enumerate(rows[0])}

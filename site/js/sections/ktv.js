@@ -16,7 +16,7 @@ const SLOT = 30 * 60e3;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const hhmm = (ms) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 const len = (s) => { s = Math.round(s); const H = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return H ? `${H}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
-/** "2027-01-11T18:00" on Kannapolis's clock, as a moment (Eastern, standard or daylight time). */
+/** "2027-01-11T18:00" on Kannapolis' clock, as a moment (Eastern, standard or daylight time). */
 const et = (s) => {
   let ms = Date.parse(`${s}:00-05:00`);
   const hr = +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: TZ }).format(ms);
@@ -574,7 +574,7 @@ function guideRows(now) {
   const promos = [
     council && P(`Watch Kannapolis City Council live ${whenLong(council.when)} on Channel ${gov.num}.`, gov),
     kt?.loop[0] && P(`New on K-Town Connection: "${kt.loop[0].title.replace(/ \| K-Town.*$/, "")}". Channel ${kt.num}.`, kt, kt.loop[0]),
-    earn?.loop.length && P(`Dale Earnhardt, Kannapolis's own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
+    earn?.loop.length && P(`Dale Earnhardt, Kannapolis' own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
     hist?.loop.length && P(`Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. Channel ${hist.num}.`, hist),
     (() => { const r1 = hist?.loop.find((x) => x.id === "p6ZZFLMA468"); return r1 && P(`Kannapolis in 1941, on film: H. Lee Waters' three reels, from Duke University Libraries. Channel ${hist.num}.`, hist, r1); })(),
     wx && P(`Local Weather: ${weather()?.current?.temp != null ? `It's ${weather().current.temp}° in Kannapolis. ` : ""}The forecast from the National Weather Service, with music. Channel ${wx.num}.`, wx),
