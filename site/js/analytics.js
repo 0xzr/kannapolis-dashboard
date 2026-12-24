@@ -2,11 +2,12 @@
 // into dataLayer and nothing is sent). The dashboard is one page, so opening a widget or switching tabs never
 // loads a new page and GA would count everything as "/". Each widget opened is sent as its own page view at
 // /<widget id>/ (the same address as its share page), plus a widget_open event saying how it was opened.
-const send = (...args) => { if (typeof window.gtag === "function") window.gtag(...args); };
-// Clusters (the preview, html.clusters): every event carries the layout the visitor saw, so the reports can compare
-// clusters with tabs (Brad, Dec. 23, 2026: analytics for the clusters before they're the default). A parameter on
-// each event, read by GA's event-scoped Layout dimension; tabs visitors' events have none.
-if (document.documentElement.classList.contains("clusters")) send("set", { layout: "clusters" });
+// Every event carries the layout the visitor saw, "clusters" or "tabs" (?clusters=0), so the reports can compare them
+// (Brad, Dec. 23, 2026), read by GA's event-scoped Layout dimension. On each event itself: a gtag("set") of a custom
+// parameter never reached GA4's events (Layout came through blank from Dec. 23; found Dec. 24, 2026). index.html's
+// config sends it with the first page view too.
+const LAYOUT = document.documentElement.classList.contains("clusters") ? "clusters" : "tabs";
+const send = (kind, name, params) => { if (typeof window.gtag === "function") window.gtag(kind, name, kind === "event" ? { ...params, layout: LAYOUT } : params); };
 const site = "Kannapolis Talk";
 
 /** via: "tile" (a home tile), "link" (a button or link inside the site), "url" (a shared link or bookmark

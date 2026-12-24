@@ -20,7 +20,7 @@
       var ga = document.createElement("script"); ga.async = true; ga.src = "https://www.googletagmanager.com/gtag/js?id=G-WD0E0MXCJ0";
       document.head.appendChild(ga);
       gtag('js', new Date());
-      gtag('config', 'G-WD0E0MXCJ0'); // sends the page view
+      gtag('config', 'G-WD0E0MXCJ0', { layout: document.documentElement.classList.contains('clusters') ? 'clusters' : 'tabs' }); // sends the page view, with the layout (site/js/analytics.js)
     }
   </script>
   <meta name="description" content="Kannapolis, NC in one place: school calendars, council meetings, local news, jobs, gas prices, events, trash pickup and food help, from public sources, updated daily." />
