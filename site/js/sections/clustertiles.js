@@ -219,8 +219,29 @@ export const VIZ = {
     const total = rows.reduce((s, r) => s + r.value, 0), cells = [];
     rows.forEach((r, k) => { const n = Math.round((r.value / total) * 100); for (let i = 0; i < n && cells.length < 100; i++) cells.push(k); });
     while (cells.length < 100) cells.push(-1);
-    return h("span", { class: "gl-viz gl-waffle", "aria-hidden": "true", "data-viz": "waffle" },
-      cells.map((k, i) => h("i", { style: `--c:${k < 0 ? "rgba(255,255,255,.12)" : colors[k % colors.length]};--d:${(((i % 20) + Math.floor(i / 20)) * 0.02).toFixed(3)}s` })));
+    const el = h("span", { class: "gl-viz gl-waffle", "aria-hidden": "true", "data-viz": "waffle" },
+      cells.map((k, i) => h("i", { "data-k": k, style: `--c:${k < 0 ? "rgba(255,255,255,.12)" : colors[k % colors.length]};--d:${(((i % 20) + Math.floor(i / 20)) * 0.02).toFixed(3)}s` })));
+    // taking turns (Brad, Dec. 24, 2026: "it would be nice if this animated showing the types of sources"): each kind
+    // lights in turn, the rest dimmed, and the tile's big line and label say which and how many of every 100; rows with
+    // a `big` and `label` of their own. Only while on screen and the page is showing; never for reduced motion.
+    if (rows.some((r) => r.big) && typeof IntersectionObserver === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let k = 0, timer = null;
+      const show = () => {
+        const body = el.closest(".gl"), big = body?.querySelector(".gl-big"), label = body?.querySelector(".gl-label"), r = rows[k];
+        el.dataset.on = String(k);
+        el.querySelectorAll("i").forEach((c) => c.classList.toggle("dim", c.dataset.k !== String(k)));
+        if (big) big.textContent = r.big;
+        if (label) label.textContent = r.label;
+        body?.style.setProperty("--wc", colors[k % colors.length]);
+      };
+      const step = () => { if (!el.isConnected) return stop(); if (document.hidden) return; k = (k + 1) % rows.length; show(); };
+      const stop = () => { clearInterval(timer); timer = null; };
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !timer) { timer = setInterval(step, 2400); }
+        else if (!e.isIntersecting && timer) { stop(); k = 0; show(); el.querySelectorAll("i").forEach((c) => c.classList.remove("dim")); }
+      }, { threshold: 0.5 }).observe(el);
+    }
+    return el;
   },
   split(part, total) {
     return h("span", { class: "gl-viz gl-split", "aria-hidden": "true", "data-viz": "split" }, h("i", { style: `width:${((part / total) * 100).toFixed(1)}%` }));

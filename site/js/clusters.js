@@ -21,7 +21,7 @@ import { status as roadStatus, leadEvent, signsNear, roadLabel, place, subtypeLa
 import { serviceStatus } from "./sections/transit.js";
 import { pantryStatus } from "./sections/ccm.js";
 import { gemLineup } from "./sections/gem.js";
-import { albumState } from "./sections/marlowe.js";
+import { albumState, playBtn } from "./sections/marlowe.js";
 import { birthdays } from "./sections/ncmhof.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
@@ -77,9 +77,11 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
       tile("gl-about-pulse", { color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
       tile("gl-about-kinds", { color: "#d0459a", icon: "book", title: `${s.formats.length} kinds of sources`, big: fmtCount(s.formats[0][0], s.formats[0][1]).replace(/^\d+ /, "").replace(/^./, (c) => c.toUpperCase()),
-        viz: VIZ.waffle([...fm, { label: "Other", value: fmRest }], PAL), label: `${Math.round((s.formats[0][1] / s.n) * 100)} of every 100 sources` }),
+        viz: VIZ.waffle([...fm, { label: "Other", value: fmRest }].map((r) => ({ ...r, big: r.label === "Other" ? "Everything else" : fmtCount(r.label, r.value).replace(/^\d+ /, "").replace(/^./, (c) => c.toUpperCase()),
+          label: r.label === "Other" ? `${Math.round((r.value / s.n) * 100)} of every 100: ${s.formats.length - 4} more kinds` : `${Math.round((r.value / s.n) * 100)} of every 100 sources` })), PAL),
+        label: `${Math.round((s.formats[0][1] / s.n) * 100)} of every 100 sources` }),
       tile("gl-about-radar", { color: "#11a0c4", icon: "gauge", title: "Data radar", big: `${watched.filter((f) => f.age <= 7).length} this week`, viz: VIZ.radar(watched.map((f) => f.age)),
-        label: "each dot a data set, the newest in the center" }), // (Brad: "the data radar explanation is unclear")
+        label: "each dot a feed we follow, the freshest in the middle" }), // (Brad: "the data radar explanation is unclear")
     ].filter(Boolean);
   } };
 
@@ -366,7 +368,10 @@ const CLUSTERS = [
           label: [adult, kid && `kids ${kid}`].filter(Boolean).join(", ") + ", at the Gem" }),
         al && !al.out && tile("gl-album", "marlowe", { hero: true, inside: String(al.days), icon: "guitar", color: "#b5651d", title: "Kameron's new album",
           viz: VIZ.ring(1 - Math.min(al.days, 60) / 60), label: `${al.days === 1 ? "sleep" : "sleeps"} till ${wd(new Date(`${M.album.date}T12:00`))}, ${md(new Date(`${M.album.date}T12:00`))}` }),
-        bd && bd.days <= 31 && tile("gl-bday", "ncmhof", { icon: "cake", color: "#a0522d", title: bd.days === 0 ? "Happy birthday!" : "Birthday in the Hall", viz: VIZ.life(+bd.born.slice(0, 4), bd.died ? +String(bd.died).slice(0, 4) : null, 1900, now.getFullYear()), big: bd.name,
+        bd && bd.days <= 31 && tile("gl-bday", "ncmhof", { icon: "cake", color: "#a0522d", title: bd.days === 0 ? "Happy birthday!" : "Birthday in the Hall", viz: VIZ.life(+bd.born.slice(0, 4), bd.died ? +String(bd.died).slice(0, 4) : null, 1900, now.getFullYear()),
+          // a ▶ beside the name when Apple has a preview of their song (Brad, Dec. 24, 2026: "if an apple music preview is
+          // available, place play button beside name")
+          big: bd.song?.preview ? h("span", { class: "gl-bd-name" }, bd.name, playBtn({ ...bd.song, title: `${bd.song.title.replace(/ \(Remastered\)$/, "")}, by ${bd.name}` })) : bd.name,
           label: `${bd.days === 0 ? "today" : bd.days === 1 ? "tomorrow" : `${wd(bd.on)}, ${md(bd.on)}`}${bd.died ? `, would be ${bd.years}` : `, turns ${bd.years}`}` }),
         kt && tile("gl-ktown", "ktown", { icon: "mic", color: "#7b2cbf", title: "Press play", big: `Episode ${kt.ep}`, viz: VIZ.cols(eps.map((e) => e.video?.views || 0)),
           label: `${kt.title.split(" | ")[0]}${kt.video?.views ? `: ${kt.video.views.toLocaleString()} views` : ""}` }),

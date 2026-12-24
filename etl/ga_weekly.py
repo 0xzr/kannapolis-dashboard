@@ -16,6 +16,13 @@ fairer measure of what people want, and small counts are noise: the report marks
   python3 etl/ga_weekly.py --daily    # yesterday's
   python3 etl/ga_weekly.py --out f.md
 
+Clusters (the layout since Dec. 23, 2026; Brad, Dec. 24: "make sure our daily and weekly GA email scripts take into
+account our new GA custom attributes for clusters"): a Clusters section from the event-scoped custom dimensions Layout
+(layout: clusters or tabs, on every event from Dec. 24 evening; blank before, when the site set it in a way GA4 ignored),
+Cluster (cluster_open's cluster), Opened Via (its via), Glance action (glance_action's action) and Index letter
+(index_letter's letter). A lead-in's showings are widget_view events for cluster-<id>; their taps are cluster_open with
+via lead-in, so lead-ins get their own rates and stay out of the widget tables (a lead-in tap opens a page, never a widget).
+
 Google searches come from Search Console (property https://kannapolistalk.com/), read view-only as Brad: Search Console
 wouldn't add the service account, so it's his own sign-in (Google Cloud project kannapolis-talk, the "Kannapolis Talk
 reports" OAuth app, scope webmasters.readonly), saved as GSC_TOKEN_FILE (default .secrets/gsc-token.json). Without that
@@ -104,6 +111,73 @@ def searches(start: str, end: str) -> dict | None:
     return {"total": tot[0] if tot else {"clicks": 0, "impressions": 0, "position": 0}, "queries": q(["query"], 10), "pages": q(["page"], 5)}
 
 
+CLUSTER_NAMES = {"today": "Today", "city": "City", "news": "News", "jobs": "Jobs", "transportation": "Transit", "schools": "Schools",
+                 "food": "Food & Drink", "shopping": "Shop", "fun": "Entertainment", "entertainment": "Entertainment", "about": "About This Site"}
+VIA_NAMES = {"lead-in": "lead-ins", "list": "list tiles", "front-page": "News's front page tile", "see-all": "See all"}
+
+
+def safe(f, *a, **k):
+    """A section's report, or None when GA doesn't know a dimension (not registered, or renamed): the rest still runs."""
+    try:
+        return f(*a, **k)
+    except Exception as e:  # noqa: BLE001
+        if "customEvent:" in str(e) or "not a valid dimension" in str(e):
+            return None
+        raise
+
+
+def clusters(c, start: str, end: str, shown: dict[str, int] | None) -> dict:
+    """The clusters' own numbers: visitors and widget opens by layout, cluster pages opened (by cluster and how), each
+    lead-in's showings and taps, glance-tile buttons and A–Z letters."""
+    lay = {k or "": (int(u), int(n)) for k, u, n in safe(report, c, start, end, ["customEvent:layout"], ["totalUsers", "eventCount"]) or []}
+    lay_open = {k or "": int(n) for k, n in safe(report, c, start, end, ["customEvent:layout"], ["eventCount"], event="widget_open") or []}
+    opened = safe(report, c, start, end, ["customEvent:cluster", "customEvent:via"], ["eventCount"], event="cluster_open", limit=500) or []
+    by: dict[str, dict[str, int]] = {}
+    for cl, via, n in opened:
+        by.setdefault(cl, {})[via] = int(n)
+    leads = {w.removeprefix("cluster-"): n for w, n in (shown or {}).items() if w.startswith("cluster-")}
+    glance = [(w, a, int(n)) for w, a, n in safe(report, c, start, end, ["customEvent:widget_id", "customEvent:action"], ["eventCount"], event="glance_action") or []]
+    letters = [(L, int(n)) for L, n in safe(report, c, start, end, ["customEvent:letter"], ["eventCount"], event="index_letter", limit=40) or []]
+    return {"layout": lay, "layout_opens": lay_open, "opened": by, "leads": leads, "glance": glance, "letters": letters}
+
+
+def cluster_lines(K: dict, P: dict, daily: bool) -> list[str]:
+    """The report's Clusters section (K this period, P the one before)."""
+    out = ["", "## Clusters", ""]
+    lay = {k: v for k, v in K["layout"].items() if k in ("clusters", "tabs")}
+    if lay:
+        parts = [f"{'Clusters' if k == 'clusters' else 'Tabs (?clusters=0)'}: {u:,} visitor{'s' if u != 1 else ''}, {K['layout_opens'].get(k, 0):,} widget opens" for k, (u, _) in sorted(lay.items())]
+        out += ["**By layout:** " + "; ".join(parts) + "."]
+    else:
+        out += ["_By layout: not recorded in this period (the site sends it on every event from Dec. 24, 2026)._"]
+    name = lambda k: CLUSTER_NAMES.get(k, k)  # noqa: E731
+    opened, leads = K["opened"], K["leads"]
+    total = sum(sum(v.values()) for v in opened.values())
+    if total:
+        was = sum(sum(v.values()) for v in P["opened"].values())
+        via: dict[str, int] = {}
+        for v in opened.values():
+            for k, n in v.items():
+                via[k] = via.get(k, 0) + n
+        out += ["", f"**Cluster pages opened:** {total} ({change(total, was) or 'no change'} from {was}), from "
+                + ", ".join(f"{VIA_NAMES.get(k, k)} {n}" for k, n in sorted(via.items(), key=lambda kv: -kv[1])) + "."]
+    ids = sorted(set(opened) | set(leads), key=lambda k: -(sum(opened.get(k, {}).values()) * 1000 + leads.get(k, 0)))
+    if ids:
+        out += ["", "| Cluster | Lead-in shown | Lead-in taps | Taps per 100 showings | Page opens, all ways |", "|---|---|---|---|---|"]
+        for k in ids[: 8 if daily else 12]:
+            n, t = leads.get(k, 0), opened.get(k, {}).get("lead-in", 0)
+            rate = f"{t / n * 100:.0f}{' (few)' if n < FEW else ''}" if n else "–"
+            out.append(f"| {name(k)} | {n} | {t} | {rate} | {sum(opened.get(k, {}).values())} |")
+    if K["glance"]:
+        out += ["", "**Glance-tile buttons:** " + ", ".join(f"{a} on {w} ({n})" for w, a, n in sorted(K["glance"], key=lambda x: -x[2])[:8]) + "."]
+    if K["letters"]:
+        n = sum(x for _, x in K["letters"])
+        out += ["", f"**A–Z letters tapped:** {n}: " + ", ".join(f"{L} {x}" for L, x in sorted(K["letters"], key=lambda x: -x[1])[:10]) + "."]
+    if len(out) == 4 and not lay:
+        out += ["", "_No cluster events in this period._"]
+    return out
+
+
 def totals(c, start: str, end: str) -> dict[str, int]:
     r = report(c, start, end, [], ["totalUsers", "sessions", "screenPageViews"])
     return dict(zip(("people", "visits", "views"), (int(x) for x in r[0]))) if r else {"people": 0, "visits": 0, "views": 0}
@@ -152,7 +226,7 @@ def coming_up(today: dt.date, days: int = 14) -> list[str]:
     return [f"{t} ({d:%a} {d:%b} {d.day})" for d, t in sorted(out)[:6]]
 
 
-def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g) -> list[str]:
+def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g, K=None) -> list[str]:
     """Suggestions for next week (Brad, Dec. 17, 2026), each from last week's numbers, and left out when those are too
     small to mean anything. Rules, not judgment: they point at something to look at, Brad decides."""
     tips = []
@@ -197,6 +271,17 @@ def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g) -> list[
     if r_now >= FEW or r_before >= FEW:
         tips.append(f"**Returning visitors:** {r_now} ({change(r_now, r_before) or 'no change'} from {r_before}). "
                     + ("" if r_now >= r_before else "If this keeps falling, a Home Screen nudge or a reason to come back daily could help."))
+    # 8. Clusters: the lead-ins seen most but tapped least (its big fact may be enough, or a livelier one could draw people in),
+    # and clusters against tabs when both had visitors
+    if K:
+        rated = sorted(((k, K["opened"].get(k, {}).get("lead-in", 0) / n, n) for k, n in K["leads"].items() if n >= 50), key=lambda x: x[1])[:2]
+        if rated and rated[0][1] < 0.05:
+            tips.append("**Lead-ins seen but rarely tapped:** " + ", ".join(f"{CLUSTER_NAMES.get(k, k)} ({r * 100:.0f} taps per 100 showings)" for k, r, n in rated)
+                        + ". Its big fact may answer it on its face; if not, a livelier fact or picture could draw people in.")
+        lay = K["layout"]
+        if all(lay.get(k, (0, 0))[0] >= FEW for k in ("clusters", "tabs")):
+            per = lambda k: K["layout_opens"].get(k, 0) / lay[k][0]  # noqa: E731
+            tips.append(f"**Clusters vs. tabs:** {per('clusters'):.1f} widget opens per visitor with clusters, {per('tabs'):.1f} with tabs.")
     return ["", "## Suggestions for next week", ""] + [f"- {t}" for t in tips] if tips else []
 
 
@@ -215,8 +300,11 @@ def main() -> None:
     c = client()
     t, pt = totals(c, s, e), totals(c, ps, pe)
     now, before = opens(c, s, e), opens(c, ps, pe)
-    shown = showings(c, s, e)
+    shown_all = showings(c, s, e)
+    shown = {w: n for w, n in shown_all.items() if not w.startswith("cluster-")} if shown_all is not None else None  # lead-ins: the Clusters section
     how = ways(c, s, e)
+    K = clusters(c, s, e, shown_all)
+    P = clusters(c, ps, pe, None)
     tapped = lambda wid: how.get(wid, {}).get("tile", 0)  # noqa: E731 - only a tile tap follows a showing
 
     span = f"{start:%b} {start.day}–{end:%b} {end.day}, {end.year}"
@@ -257,6 +345,8 @@ def main() -> None:
         all_ = sum(via.values())
         out += ["", "## How widgets were opened", "", ", ".join(f"{names.get(k, k)} {n} ({n / all_ * 100:.0f}%)" for k, n in sorted(via.items(), key=lambda kv: -kv[1]))]
 
+    out += cluster_lines(K, P, daily)
+
     rose = sorted(((w, o["opens"] - before.get(w, {}).get("opens", 0)) for w, o in now.items()), key=lambda x: -x[1])
     fell = sorted(((w, o["opens"] - now.get(w, {}).get("opens", 0)) for w, o in before.items()), key=lambda x: -x[1])
     least = 3 if daily else 5
@@ -296,7 +386,7 @@ def main() -> None:
             out += ["", "Pages shown:", ""] + [
                 f"- {r['keys'][0].replace(GSC_SITE, '/')}: {int(r['impressions'])} shown, {int(r['clicks'])} clicked" for r in g["pages"]]
     if not daily:
-        out += suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g)
+        out += suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g, K)
     if launches or hints:  # the iPhone "Add to Home Screen" banner (site/js/homescreen.js), from Dec. 16, 2026
         out += ["", "## Home Screen", "", f"{launches} visit{'s' if launches != 1 else ''} opened from a Home Screen icon; "
                 f"the iPhone banner was shown, or answered, {hints} time{'s' if hints != 1 else ''}."]
