@@ -8,7 +8,7 @@
 //   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows } from "./os.js";
 import { h } from "./ui.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
@@ -26,6 +26,7 @@ import { birthdays } from "./sections/ncmhof.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
 import { trackCluster, trackLetter, trackPageView } from "./analytics.js";
+import { fitSoon } from "./fit.js";
 
 const AT = new URLSearchParams(location.search).get("at");
 const NOW = () => (AT ? new Date(AT) : new Date());
@@ -997,6 +998,171 @@ function pilotPage(c) {
   return h("div", { class: "cl-page cl-pilot", style: `--cl:${c.color}` }, pageHead(c), ordered.map((x, i) => x.el(i)));
 }
 
+// ---- every page in the language (Brad, Dec. 24, 2026: "it's time to apply our design language and philosophy to other
+// pages") ----
+// The hybrid (Dec. 23: "a beautiful hybrid place between the old creativity and the new"): each chapter of a tab becomes
+// a cluster, a lead-in (its name, its blurb, what's inside) beside the tab's own tiles at the tab's own sizes, so every
+// picture and show stays; packed with no blank spots; each chapter a shade of its page's color; a timely widget grows
+// ("Right now") and brings its chapter to the top. News keeps its front page. ?pages=0 shows the tabs as they were.
+const NEW_PAGES = new URLSearchParams(location.search).get("pages") !== "0";
+const newPage = (c) => NEW_PAGES && c && isTab(c.id) && c.id !== "news" && !PILOT.has(c.id);
+
+/** A shade of a color from its own family: the hue turned a little each way, the same strength (the color philosophy). */
+function shade(hex, i) {
+  if (!i || !/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  let hue = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue = hue * 60 + [0, 20, -20, 38, -38, 54, -54, 70][i % 8];
+  return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+}
+
+/** Areas for a chapter: the lead-in two rows tall at one side, then each tile at its own size (small 1×1, medium 2×1,
+ *  large 2×2, tall 1×2, extra large the full width or beside the lead-in), first fit in four columns; any space left
+ *  is taken by a neighbor stretching into it, so nothing's blank. */
+function packChapter(els, { leadRight = false } = {}) {
+  const C = 4;
+  const dim = (el) => { const z = (el.className.match(/size-(\w+)/) || [])[1];
+    return z === "xl" ? [[4, 2], [3, 2]] : z === "l" ? [[2, 2]] : z === "m" ? [[2, 1]] : z === "tall" ? [[1, 2]] : [[1, 1]]; };
+  const attempt = (order, lw = 1) => {
+    const cells = [], at = (r, c) => (cells[r] || [])[c];
+    const set = (r, c, v) => { while (cells.length <= r) cells.push(Array(C).fill(null)); cells[r][c] = v; };
+    const free = (r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) if (x >= C || at(y, x)) return false; return true; };
+    const put = (name, r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) set(y, x, name); };
+    put("st", 0, leadRight ? C - lw : 0, lw, 2);
+    const kept = [];
+    for (const el of order) {
+      // the earliest place any of its shapes fits (an extra large one beside the lead-in rather than below it)
+      let best = null;
+      for (const [w, hh] of dim(el)) for (let r = 0; r < 40 && !(best && r > best.r); r++) for (let c = 0; c <= C - w; c++)
+        if (free(r, c, w, hh)) { if (!best || r < best.r || (r === best.r && c < best.c)) best = { r, c, w, hh }; break; }
+      if (best) { put(`t${els.indexOf(el)}`, best.r, best.c, best.w, best.hh); kept.push(el); }
+    }
+    // stretch neighbors into any holes (left, right, above, below); the lead-in only grows down
+    const span = (name) => { let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1; cells.forEach((row, y) => row.forEach((v, x) => { if (v === name) { r0 = Math.min(r0, y); r1 = Math.max(r1, y); c0 = Math.min(c0, x); c1 = Math.max(c1, x); } })); return { r0, r1, c0, c1 }; };
+    let holes = 0, stretch = 0;
+    for (let guard = 0; guard < 200; guard++) {
+      let hole = null; cells.forEach((row, y) => row.forEach((v, x) => { if (!v && !hole) hole = [y, x]; }));
+      if (!hole) break;
+      const [y, x] = hole; let grown = false;
+      const tries = [[y, x - 1, "h"], [y, x + 1, "h"], [y - 1, x, "v"], [y + 1, x, "v"]].map(([yy, xx, dir]) => [at(yy, xx), dir]).filter(([n, dir]) => n && n !== "." && !(n === "st" && dir === "h"));
+      for (const [n, dir] of tries) { const sp = span(n);
+        if (dir === "h" && y >= sp.r0 && y <= sp.r1 && Array.from({ length: sp.r1 - sp.r0 + 1 }, (_, k) => !at(sp.r0 + k, x)).every(Boolean)) { for (let k = sp.r0; k <= sp.r1; k++) set(k, x, n); stretch += sp.r1 - sp.r0 + 1; grown = true; break; }
+        if (dir === "v" && x >= sp.c0 && x <= sp.c1 && Array.from({ length: sp.c1 - sp.c0 + 1 }, (_, k) => !at(y, sp.c0 + k)).every(Boolean)) { for (let k = sp.c0; k <= sp.c1; k++) set(y, k, n); if (n !== "st") stretch += sp.c1 - sp.c0 + 1; grown = true; break; } }
+      if (!grown) { set(y, x, "."); holes++; }
+    }
+    return { cells, kept, holes, cost: holes * 1000 + stretch + (lw - 1) * 1.5 }; // a stretched tile grows its pictures; a wide lead-in costs a little too
+  };
+  // the tab's order first; if that leaves a gap, other orders (biggest first, then each tile moved to the front), the
+  // first with none
+  const area = (el) => dim(el)[0][0] * dim(el)[0][1];
+  const orders = [els, [...els].sort((a, b) => area(b) - area(a)), ...els.map((el, i) => [el, ...els.filter((_, k) => k !== i)]), [...els].reverse()];
+  // and the lead-in two columns wide, when that saves stretching tiles (a chapter of large tiles)
+  let best = null;
+  for (const lw of [1, 2]) for (const o of orders) { const a = attempt(o, lw); if (!best || a.cost < best.cost) best = a; if (!a.cost) break; }
+  best.kept.forEach((el) => el.style.setProperty("--a", `t${els.indexOf(el)}`));
+  return { areas: best.cells.map((row) => `"${row.join(" ")}"`).join(" "), kept: best.kept };
+}
+
+/** Big facts for the lead-ins (Brad, Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts"):
+ *  the numbers Home's glance tiles already show, by the widget each opens (a number, never an "open now"). */
+function glanceFacts() {
+  const out = {};
+  for (const c of CLUSTERS) {
+    if (!c.glance) continue;
+    let list = []; try { list = c.glance() || []; } catch { /* none today */ }
+    for (const t of list) {
+      if (!t?.[2] || !t[3] || out[t[3]]) continue;
+      let el = null; try { el = t[2](); } catch { continue; }
+      const n = el?.querySelector?.(".gl-big")?.textContent?.trim(), label = el?.querySelector?.(".gl-label")?.textContent?.trim();
+      if (n && label && /\d/.test(n) && !/open now/i.test(label) && !/^\d{3}-\d{3}-\d{4}$/.test(n) && n.length <= 14 && label.length <= 70) out[t[3]] = { n, label };
+    }
+  }
+  return out;
+}
+
+/** Big facts of the chapters' own, where no glance tile has one (by "ch:<page>:<chapter name>" or a widget id). */
+function chapterFacts() {
+  const out = {}, add = (key, f) => { try { const v = f(); if (v && v.n != null) out[key] = v; } catch { /* no data today */ } };
+  const n = (x) => Number(x).toLocaleString();
+  // City (fire.json facts, council.json, budget.json headline, census.json ACS, parks.json, the county boards, NCGA, Congress)
+  add("ch:city:Public Safety", () => { const f = D("fire")?.facts; return f?.stations ? { n: f.stations, label: `fire stations, ${f.per_shift} on duty each shift` } : null; });
+  add("ch:city:City Hall", () => { const m = D("council")?.members; return m?.length ? { n: m.length, label: "seats on City Council, the Mayor's included" } : null; });
+  add("ch:city:Budget & Taxes", () => { const b = D("budget")?.headline; return b?.total_budget_fy2027 ? { n: `$${(b.total_budget_fy2027 / 1e6).toFixed(1)}M`, label: `City budget for fiscal 2027, ${n(b.full_time_positions_fy2027)} full-time jobs` } : null; });
+  add("ch:city:People & Growth", () => { const k = D("census")?.geographies?.Kannapolis; return k?.population ? { n: n(k.population), label: `people live in Kannapolis (Census, ${D("census").years.replace("-", "–")})` } : null; });
+  add("ch:city:Downtown & Parks", () => { const p = D("parks")?.parks; return p?.length ? { n: p.length, label: "city parks and fields, from Bakers Creek to Lentz" } : null; });
+  add("ch:city:County", () => { const a = D("commissioners")?.members?.length, b = D("rowan")?.members?.length; return a && b ? { n: a + b, label: `county commissioners: ${a} in Cabarrus, ${b} in Rowan` } : null; });
+  add("ch:city:State", () => { const m = D("legislators")?.members; return m ? { n: Object.keys(m).length, label: `state legislators for Kannapolis, ${D("legislators").session} session` } : null; });
+  add("ch:city:Federal", () => { const f = D("federal"); return f ? { n: f.representatives.length + f.senators.length, label: `in Congress for Kannapolis: ${f.representatives.length} in the House, ${f.senators.length} in the Senate` } : null; });
+  // Schools
+  add("ch:schools:Which District?", () => { const d = D("school_districts"); return d ? { n: d.districts.length, label: `school districts share the city's ${d.city_sqmi} square miles` } : null; });
+  add("ch:schools:Students", () => { const k = D("homeless")?.districts?.[0], y = k?.years?.at(-1); return y ? { n: n(y.students), label: `students in ${k.name} counted as homeless, ${y.year}` } : null; });
+  add("ch:schools:Higher Education", () => { const f = D("rccc")?.prospect?.facts?.find((x) => x.label === "degrees"); return f ? { n: f.n, label: `degrees at Rowan-Cabarrus, ${f.more}` } : null; });
+  add("ch:schools:Winter Break", () => ({ n: 3, label: "school districts' winter breaks, side by side" }));
+  // Entertainment
+  add("ch:fun:Shows & Events", () => { const e = D("events") ? upcomingEvents(D("events")).length : 0; return e ? { n: e, label: "events coming up around town" } : null; });
+  add("ch:fun:Kannapolis Lens", () => { const r = D("romanda"); return r?.galleries?.length ? { n: r.galleries.length, label: `photo galleries from ${r.full_name}` } : null; });
+  add("ch:fun:Hometown Music", () => ({ n: 2, label: "hometown musicians: Kameron Marlowe and George Clinton" }));
+  add("ch:fun:NC Music Hall of Fame", () => { const i = D("ncmhof")?.inductees; return i?.length ? { n: i.length, label: "inductees in the Hall, right here in Kannapolis" } : null; });
+  add("ch:fun:Read & Listen", () => { const b = D("library")?.kannapolis_branches; return b?.length ? { n: b.length, label: "library branches for Kannapolis, and a hometown podcast" } : null; });
+  // Food (how many of each kind the chapter holds) and Shop
+  add("ch:shopping:Kannapolis Antiquing", () => { const m = D("marketplace")?.tagline?.match(/Over (\d+) vendors/); return m ? { n: `${m[1]}+`, label: "vendors under one roof at Marketplace on Main" } : null; });
+  add("ch:shopping:Fashion", () => ({ n: 3, label: "women's boutiques on West Avenue, and a mama & baby shop" }));
+  add("ch:shopping:Local Merch", () => ({ n: 2, label: "hometown shops online: Old Armor Beer and K-Town Connection" }));
+  // Jobs: openings by sector, as the Jobs window counts them
+  const SECT = { "Public Service": ["government"], "Health Care": ["health"], "Colleges & Universities": ["colleges"], Industry: ["manufacturing", "distribution", "construction"], "Retail & More": ["retail", "sports", "other"] };
+  for (const [name, list] of Object.entries(SECT)) add(`ch:jobs:${name}`, () => {
+    const e = (D("jobs")?.employers || []).filter((x) => list.includes(x.sector)), k = (x) => (typeof x.jobs === "number" ? x.jobs : x.jobs?.length || 0), t = e.reduce((a, x) => a + k(x), 0);
+    const hiring = e.filter((x) => k(x)).length;
+    return t ? { n: n(t), label: hiring === e.length ? `openings at the ${e.length} employers we follow` : `openings at ${hiring} of the ${e.length} employers we follow` } : null; });
+  return out;
+}
+
+function chapterPage(c) {
+  const T = timelyNow(), FACTS = { ...glanceFacts(), ...chapterFacts() };
+  let rows = []; try { rows = storyRows(); } catch (e) { console.warn("story", e); }
+  const groups = [];
+  for (const r of rows) {
+    if (r.t.spacer || /^About This Site$/.test(r.chapter.name)) continue;
+    let g = groups.find((x) => x.ch.index === r.chapter.index);
+    if (!g) groups.push(g = { ch: r.chapter, rows: [] });
+    g.rows.push(r);
+  }
+  const sections = groups.map((g, gi) => {
+    const hot = g.rows.filter((r) => (T[r.t.id]?.score || 0) >= GROW).sort((a, b) => T[b.t.id].score - T[a.t.id].score)[0];
+    const els = g.rows.map((r) => {
+      const grow = hot && r === hot, size = grow && ["s", "m"].includes(r.size) ? "l" : r.size;
+      const el = buildTile(r.t, size); if (!el) return null;
+      if (grow) { el.classList.add("cl-hot-tile"); el.prepend(h("span", { class: "cl-hot-tag" }, "Right now")); }
+      return el;
+    }).filter(Boolean);
+    if (hot) { const i = els.findIndex((el) => el.classList.contains("cl-hot-tile")); if (i > 0) els.unshift(...els.splice(i, 1)); }
+    const inside = [...new Set(g.rows.map((r) => windowList().find((w) => w.id === r.t.opens)?.title).filter(Boolean))];
+    const color = shade(c.color, gi);
+    // the chapter's big fact: its own, or the first of its widgets' (in the tab's order)
+    const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses downtown", "Around the Area": "local businesses around the area" };
+    const PLACE = (r) => !["southerntea", "inspections"].includes(r.t.id); // a video series isn't a place to go
+    const fact = FACTS[`ch:${c.id}:${g.ch.name}`] || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find(Boolean)
+      || (COUNT[g.ch.name] ? { n: g.rows.filter(PLACE).length, label: COUNT[g.ch.name] } : null);
+    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead" },
+      h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
+        fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,
+        hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
+        g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null,
+        inside.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list cl-list-one" }, inside.map((x) => h("li", {}, x)))] : null));
+    lead.style.setProperty("--a", "st");
+    return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
+      const packed = packChapter(els, { leadRight: turn % 2 === 1 });
+      const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-chapter-grid cl-page-grid" }, lead, packed.kept);
+      grid.style.setProperty("--areas", packed.areas);
+      return h("section", { class: `cl cl-glance cl-chapter${hot ? " cl-hot cl-grow" : ""}`, id: `ch-${g.ch.id || gi}`, "aria-label": g.ch.name, style: `--cl:${color}` }, grid);
+    } };
+  });
+  const ordered = [...sections.filter((x) => x.hot).sort((a, b) => b.hot - a.hot), ...sections.filter((x) => !x.hot)];
+  return h("div", { class: "cl-page cl-pilot cl-newpage", style: `--cl:${c.color}` }, pageHead(c), ordered.map((x, i) => x.el(i)));
+}
+
 function route({ fresh = false } = {}) {
   const c = byId.get(pageNow());
   const root = document.getElementById("stories");
@@ -1004,7 +1170,16 @@ function route({ fresh = false } = {}) {
   if (pg) { pg.hidden = true; pg.replaceChildren(); }
   if (head) head.remove();
   document.body.classList.remove("cl-on-page", "cl-on-tab", "cl-on-pilot");
-  if (c && PILOT.has(c.id)) { // the page in the new language (the Transit pilot), in place of the tab
+  if (c && newPage(c) && storyRows().length) { // every other page in the language: the tab's chapters as clusters (the tab counts its own view)
+    if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
+    pg.replaceChildren(chapterPage(c));
+    root.hidden = true; pg.hidden = false;
+    fitSoon(pg); // long lists drop rows from the end rather than run out the bottom, as on the tabs
+    document.body.classList.add("cl-on-page", "cl-on-pilot");
+    document.title = `${c.name} | Kannapolis Talk`;
+    if (fresh) window.scrollTo(0, 0);
+    watchViz(pg);
+  } else if (c && PILOT.has(c.id)) { // the page in the new language (the Transit pilot), in place of the tab
     if (!pg) root.after(pg = h("div", { id: "cl-pagewrap" }));
     pg.replaceChildren(pilotPage(c));
     root.hidden = true; pg.hidden = false;
