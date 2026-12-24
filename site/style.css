@@ -6946,3 +6946,8 @@ html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:
 }
 /* two rows of 13 on desktop (Brad, Dec. 24, 2026, after seeing both: "I actually think I like the two row version, go
    with that"): wide keys, A–M over N–Z; phones keep three rows of 9 */
+/* the News cluster's burgundy a little stronger around the newspaper (Brad, Dec. 24, 2026) */
+#stories > .cl[aria-label="News"], #stories .cl[aria-label="News"] { background: color-mix(in srgb, var(--cl) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cl) 32%, transparent); }
+/* the News page: the newspaper page itself dark burgundy, its cream ink as before (Brad, Dec. 24, 2026: "on the news page,
+   the rectangle background of the newspaper page was dark burgandy") */
+:root:not([data-theme="light"]) html.clusters body.cl-on-tab #folder.folder-news .fp, html.clusters:not([data-theme="light"]) body.cl-on-tab #folder.folder-news .fp { --paper: #221014; --hair: rgb(236 230 214 / .2); }
