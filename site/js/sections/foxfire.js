@@ -93,7 +93,8 @@ export function foxfireTile(f, kcs, size, head) {
   const top = h("div", { class: "lib-tile-head" }, head("bowling", f.color, "Foxfire Lanes"), logo(f, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, f.kind), shopStatus(f, { compact: true }), laneLine(f, true));
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
-  if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top fx-m" },
+  // the ball rolls down the lane along the foot of the medium tile too (Brad, Dec. 23, 2026: "animations like bowling")
+  if (size === "m") return h("div", { class: "tile-body fx-mshow" }, top, lane(), h("div", { class: "tile-split top fx-m" },
     h("div", {}, info, h("p", { class: "fx-phone-a" }, h("b", {}, "A+"), ` ${f.students.short}: bring your report card`), buttons(f, true)), h("div", {}, priceCard(f, { compact: true }), aCard(f, kcs, { compact: true }))));
   const a = art(f), pic = h("img", { class: `fx-pic${a === f.fox ? " fox" : ""}`, src: a.src, alt: a.alt, loading: "lazy" });
   if (size === "l") return h("div", { class: "tile-body fx-body" }, top, h("div", { class: "fx-big" },
