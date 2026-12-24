@@ -35,6 +35,7 @@ import { renderSkateland } from "./sections/skateland.js";
 import { renderRomanda } from "./sections/romanda.js";
 import { renderMarlowe } from "./sections/marlowe.js";
 import { renderClinton } from "./sections/clinton.js";
+import { renderJoeDavis } from "./sections/joedavis.js";
 import { renderNcmhof } from "./sections/ncmhof.js";
 import { renderCrossword, shownPuzzle } from "./sections/crossword.js";
 import { renderSlide, shownSlide } from "./sections/slide.js";
@@ -138,7 +139,7 @@ function main() {
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
     swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), douglas: load("douglas.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), eatcakes: load("eatcakes.json", { optional: true }), made: load("made.json", { optional: true }),
-    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), quarry: load("quarry.json", { optional: true }), missing: load("missing.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
+    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), romanda: load("romanda.json", { optional: true }), slide: load("slide.json", { optional: true }), quarry: load("quarry.json", { optional: true }), missing: load("missing.json", { optional: true }), marlowe: load("marlowe.json", { optional: true }), clinton: load("clinton.json", { optional: true }), joedavis: load("joedavis.json", { optional: true }), ncmhof: load("ncmhof.json", { optional: true }), crossword: load("crossword.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }), ktv: load("ktv.json", { optional: true }),
@@ -221,6 +222,7 @@ function main() {
   if (oldArmor(D.made)?.events?.length) win("oldarmor", { title: "Old Armor Events", icon: "beer", color: "#3f6e3c", render: () => renderOldArmor(oldArmor(D.made)) });
   if (D.marlowe?.album?.songs?.length) win("marlowe", { title: "Kameron Marlowe", icon: "guitar", color: D.marlowe.color, render: () => renderMarlowe(D.marlowe) });
   if (D.clinton?.classics?.length) win("clinton", { title: "George Clinton", icon: "ufo", color: D.clinton.color, render: () => renderClinton(D.clinton) });
+  if (D.joedavis?.songs?.length) win("joedavis", { title: "The Joe Davis Band", icon: "guitar", color: D.joedavis.color, render: () => renderJoeDavis(D.joedavis) });
   // Kannapolis Crossword: #crossword opens the newest puzzle, #crossword/car-town that one (each puzzle's share page,
   // /crossword/car-town/, links there and shows that puzzle's picture, so a post keeps its puzzle when a newer one comes)
   let cwPick = null;
@@ -326,8 +328,14 @@ function main() {
     }, 30000);
   }
 
-  const gen = [D.census, D.budget, D.property, D.zoning].map((d) => d?.generated).filter(Boolean).sort().at(-1);
-  if (gen) document.getElementById("updated").textContent = `Data last refreshed ${gen}.`;
+  // the footer's date: the newest of every data set the site reads, written out ("Dec. 24, 2026", AP style)
+  const gen = Object.values(D).map((d) => (typeof d?.generated === "string" ? d.generated.slice(0, 10) : null)).filter((g) => /^\d{4}-\d\d-\d\d$/.test(g || "")).sort().at(-1);
+  if (gen) {
+    const dt = new Date(`${gen}T12:00`), mo = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."][dt.getMonth()];
+    const el = document.getElementById("updated"); el.textContent = `Data refreshed ${mo} ${dt.getDate()}, ${dt.getFullYear()}`;
+    const days = Math.round((new Date(new Date().toDateString()) - new Date(dt.toDateString())) / 864e5);
+    el.closest(".ft-updated")?.classList.toggle("old", days > 2);
+  }
 
   // Charts bake in literal colors and widths: redraw on theme change and real width changes.
   // Clusters, the default (index.html sets html.clusters unless a visitor chose tabs with ?clusters=0): Home as clusters, each tab a cluster page.

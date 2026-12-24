@@ -1,0 +1,33 @@
+{
+  "_source": "The Joe Davis Band, a power trio from Kannapolis (Brad, Dec. 24, 2026: \"this rocker is from Kannapolis\", with its Bandcamp and Apple Music pages; Entertainment's Hometown Music). Hand-kept, each with its source: the band's own words (thejoedavisband.com, Who We Are, read Dec. 24, 2026: no members are named there, so none are here), Bandcamp's location line (\"Kannapolis, North Carolina\") and its three albums that aren't on Apple Music (dates, tracks and covers from each album's Bandcamp page, read Dec. 24, 2026), and the songs to hear (picked by title from Apple's catalog; Test the Line is the song the band's own home page plays). Read daily by etl/build_joedavis.py: the releases and 30-second previews from Apple's public catalog, and the newest videos from the band's YouTube channel. The site's show page holds only a blank flier, so there are no shows.",
+  "id": "joedavis",
+  "name": "The Joe Davis Band",
+  "color": "#b4472b",
+  "apple_artist": 253822559,
+  "youtube_channel": "UCeK1HzRAFgZVY-yfyB-UD6A",
+  "links": {
+    "site": "https://thejoedavisband.com/",
+    "bandcamp": "https://thejoedavisband.bandcamp.com/",
+    "apple": "https://music.apple.com/us/artist/the-joe-davis-band/253822559",
+    "youtube": "https://www.youtube.com/@THEJOEDAVISBAND",
+    "facebook": "https://www.facebook.com/jdbrocks",
+    "instagram": "https://www.instagram.com/joedavisband/"
+  },
+  "tagline": "A guitar rock power trio from Kannapolis",
+  "about": {
+    "text": "“The Joe Davis Band is a guitar rock spectacle. As seen in Guitar World magazine and Guitar Legends. The award winning power trio hails from Kannapolis, North Carolina.”",
+    "source": "The Joe Davis Band: Who We Are",
+    "url": "https://thejoedavisband.com/who-we-are/"
+  },
+  "photo": { "src": "photos/local/joedavis.jpg", "sq": "photos/local/joedavis-sq.jpg", "alt": "Joe Davis playing his Gibson under the trees, shot from below", "_source": "Brad supplied the photo, Dec. 24, 2026 (a Facebook image)" },
+  "tags": { "text": "heavy metal, rock, shred, southern, southern metal", "source": "Bandcamp's tags for The Blue and the Gray", "url": "https://thejoedavisband.bandcamp.com/album/the-blue-and-the-gray" },
+  "picks": ["Test the Line", "You Can't Stop Me", "The Brink of Destruction", "Swamp Woman", "Dixie Chicken Splitter", "Bigger Meaner Louder Faster", "Tales from the Hard South"],
+  "featured_song": "Test the Line",
+  "bandcamp_albums": [
+    { "title": "The Blue and the Gray", "date": "2022-01-17", "tracks": 12, "art": "https://f4.bcbits.com/img/a1192942808_2.jpg", "url": "https://thejoedavisband.bandcamp.com/album/the-blue-and-the-gray",
+      "songs": ["Hero", "Feel the Power", "Swamp Rocker", "The Blue and The Gray", "Forever My Child", "Chaotic War", "The Dirt", "Out of The Darkness", "Run", "Never Know Why", "Iron Chicken", "Hand of God"],
+      "line": "The Hand of God is stronger than all." },
+    { "title": "Little Songs", "date": "2022-01-03", "tracks": 10, "art": "https://f4.bcbits.com/img/a1896015953_2.jpg", "url": "https://thejoedavisband.bandcamp.com/album/little-songs" },
+    { "title": "Guitar Magic", "date": "2021-12-25", "tracks": 11, "art": "https://f4.bcbits.com/img/a0748616753_2.jpg", "url": "https://thejoedavisband.bandcamp.com/album/guitar-magic", "with": "The Skydog Woody Project" }
+  ]
+}

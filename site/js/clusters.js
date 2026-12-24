@@ -25,6 +25,7 @@ import { albumState } from "./sections/marlowe.js";
 import { birthdays } from "./sections/ncmhof.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
+import { fmtCount, ago } from "./sections/about.js";
 import { trackCluster, trackLetter, trackPageView } from "./analytics.js";
 import { fitSoon } from "./fit.js";
 
@@ -51,6 +52,37 @@ const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try 
 //   they fill a 4×2 rectangle with the lead-in (tall): a large tile and two small, or a large and a tall, or a tall and two medium
 // page: every tile on its page (default sizes), or a tab whose widget list it takes (minus what other clusters claim)
 // when: how much the cluster matters at a time and day (0–10); it orders the clusters and picks which are full
+/** About This Site, Home's last cluster (draw()): no page of its own; the lead-in and every tile open About the Data. */
+// colors (Brad, Dec. 24, 2026: "make it prettier colors"): the lead-in a warm peach, each tile in the color of one of the
+// site's own clusters (City's indigo, Transit's green, Today's blue, Shop's rose, Entertainment's teal), since this one is about them all
+const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["about"], open: "about", list: () => [],
+  stats: () => tileDefList().find((t) => t.id === "about")?.stats?.(),
+  big: () => { const s = ABOUT.stats(); return s ? { n: s.n.toLocaleString(), label: "official sources behind every number here" } : null; },
+  lede: () => ["Every number on this site links to where it came from. Tap for the whole list."],
+  glance: () => {
+    const s = ABOUT.stats(); if (!s) return [];
+    const tile = (id, o, size = "s") => [id, size, () => SHAPED.glance({ opens: "about", icon: "about", ...o }), "about"];
+    const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62"];
+    const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
+    const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
+    const ABBR = { "Cooperative Christian Ministry": "CCM", "Kannapolis City Schools": "KCS", "Cabarrus County Schools": "CCS", "Rowan-Salisbury Schools": "RSS",
+      "Rowan-Cabarrus Community College": "RCCC", "U.S. Census Bureau": "Census", "Old Armor Beer Company": "Old Armor", Wikipedia: "Wiki" }; // the mosaic's names, short enough to fit their blocks
+    const short = (p) => ABBR[p] || p.replace(/^U\.S\. /, "").replace(/^North Carolina /, "NC ");
+    const pubs = s.pubs.slice(0, 9);
+    const fm = s.formats.slice(0, 4).map(([f, c]) => ({ label: f, value: c })), fmRest = s.formats.slice(4).reduce((n, [, c]) => n + c, 0);
+    return [
+      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`,
+        viz: VIZ.mosaic(pubs.map(([p, l]) => ({ label: short(p), value: l.length })), PAL) }, "tall"), // tall (Brad, Dec. 24, 2026)
+      watched.length && tile("gl-about-harvest", { color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
+        viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
+      tile("gl-about-pulse", { color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
+      tile("gl-about-kinds", { color: "#d0459a", icon: "book", title: `${s.formats.length} kinds of sources`, big: fmtCount(s.formats[0][0], s.formats[0][1]).replace(/^\d+ /, "").replace(/^./, (c) => c.toUpperCase()),
+        viz: VIZ.waffle([...fm, { label: "Other", value: fmRest }], PAL), label: `${Math.round((s.formats[0][1] / s.n) * 100)} of every 100 sources` }),
+      tile("gl-about-radar", { color: "#11a0c4", icon: "gauge", title: "Data radar", big: `${watched.filter((f) => f.age <= 7).length} this week`, viz: VIZ.radar(watched.map((f) => f.age)),
+        label: "each dot a data set, the newest in the center" }), // (Brad: "the data radar explanation is unclear")
+    ].filter(Boolean);
+  } };
+
 const CLUSTERS = [
   { id: "today", name: "Today", color: "var(--icon-1)", always: 1,
     big: () => { const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0); const n = D("events") ? upcomingEvents(D("events")).filter((e) => +e._next === +t0).length : 0;
@@ -477,7 +509,7 @@ function leadIn(c, size) {
   if (picEl) el.classList.add("cl-has-pic");
   el.style.setProperty("--cl", c.color);
   // the lead-in opens its cluster's page (before the tile's own button sees the tap)
-  el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); trackCluster(c.id, "lead-in"); go(c.id); } }, true);
+  el.addEventListener("click", (e) => { if (e.target.closest(".tile-open")) { e.stopPropagation(); e.preventDefault(); trackCluster(c.id, "lead-in"); if (c.open) openWindow(c.open); else go(c.id); } }, true);
   return el;
 }
 
@@ -785,7 +817,12 @@ function draw() {
     compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
   const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : c.band ? bandSection(c) : section(c, false)));
-  root.replaceChildren(siteSection(), ...fullEls, ...compactEls);
+  // About the Data closes Home, as its "About This Site" chapter did before clusters (Brad, Dec. 24, 2026: "missing
+  // widgets: About The Data on bottom of home"): the widget's own tile, full width
+  // (Dec. 24, 2026: "bring About The Data tile on home up to our modern design standards"): a cluster like the others, a
+  // lead-in with its big fact and glance tiles with pictures, each opening the About the Data window
+  const aboutEl = defs.get("about")?.stats ? glanceSection(ABOUT) : null;
+  root.replaceChildren(siteSection(), ...fullEls, ...compactEls, ...(aboutEl ? [aboutEl] : []));
   watchViz(root); // the glance pictures come in as they scroll into view
 }
 

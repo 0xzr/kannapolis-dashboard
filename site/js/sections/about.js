@@ -34,6 +34,7 @@ export function datasets(D) {
     ["RomanDA Photography galleries", "romanda", D.romanda, DAILY, 2],
     ["Kameron Marlowe music & videos", "marlowe", D.marlowe, DAILY, 2],
     ["George Clinton music & videos", "clinton", D.clinton, DAILY, 2],
+    ["The Joe Davis Band music & videos", "joedavis", D.joedavis, DAILY, 2],
     ["NC Music Hall of Fame inductees & events", "ncmhof", D.ncmhof, DAILY, 2],
     ["Kannapolis Crossword (hand-kept puzzles)", "crossword", D.crossword, WEEKLY, 9],
     ["Kannapolis Slide Puzzle (hand-kept photos)", "slide", D.slide, WEEKLY, 9],

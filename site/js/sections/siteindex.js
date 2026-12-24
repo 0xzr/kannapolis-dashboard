@@ -35,7 +35,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
   "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
-  "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
+  "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Rock music": [["joedavis"], "guitar", "#b4472b"], "Heavy metal": [["joedavis"], "guitar", "#b4472b"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
   "Missing": [["missing"], "search", "#2f6db5"], "Missing persons": [["missing"], "search", "#2f6db5"], "Missing children": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],

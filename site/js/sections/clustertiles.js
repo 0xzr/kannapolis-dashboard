@@ -175,6 +175,53 @@ export const VIZ = {
     return el;
   },
   /** A whole split in two: part of total lit. */
+  // About This Site's pictures (Brad, Dec. 24, 2026: "need something exciting besides simple bar graphs. need interesting
+  // visualizations of what is happening"); each moves only by transform and opacity, and holds still for reduced motion
+  /** Today's harvest: a dot for each data set, those read today lighting up one after another, overdue ones red:
+   *  [{ status: "today" | "fresh" | "stale" }]. */
+  harvest(items) {
+    const order = { today: 0, fresh: 1, stale: 2 }, list = [...items].sort((a, b) => order[a.status] - order[b.status]);
+    return h("span", { class: "gl-viz gl-harvest", "aria-hidden": "true", "data-viz": "harvest" },
+      list.map((x, i) => h("i", { class: x.status, style: `--d:${(i * 0.035).toFixed(2)}s` })));
+  },
+  /** A radar: each data set a blip, today's at the center and older ones farther out (two weeks at the edge), a beam
+   *  sweeping round: [age in days]. */
+  radar(ages) {
+    const R = 46, blips = ages.map((a, i) => { const r = 4 + (Math.min(a, 14) / 14) * (R - 6), t = i * 2.39996;
+      return `<circle cx="${(50 + r * Math.cos(t)).toFixed(1)}" cy="${(50 + r * Math.sin(t)).toFixed(1)}" r="${a <= 0 ? 2.6 : 1.9}" class="${a <= 0 ? "b-now" : a > 7 ? "b-old" : "b-mid"}"/>`; }).join("");
+    const el = svgEl("radar", `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="r-ring"/><circle cx="50" cy="50" r="31" class="r-ring"/><circle cx="50" cy="50" r="16" class="r-ring"/><path d="M50 4V96M4 50H96" class="r-ring"/>${blips}</svg>`);
+    el.prepend(h("i", { class: "r-beam" }));
+    return el;
+  },
+  /** Who we cite: a mosaic of publishers, each tile's area its number of sources, the big ones named: [{ label, value }]. */
+  mosaic(rows, colors) {
+    const total = rows.reduce((s, r) => s + r.value, 0), el = h("span", { class: "gl-viz gl-mosaic", "aria-hidden": "true", "data-viz": "mosaic" });
+    // slice and dice, alternating the cut, the biggest first: simple, and every tile a fair share of the box
+    const place = (items, x, y, w, hh, across) => {
+      if (!items.length) return;
+      if (items.length === 1) { const r = items[0]; el.append(h("i", { style: `left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--c:${r.color};--d:${r.k * 0.06}s`, title: r.label }, h("b", {}, r.label, h("small", {}, String(r.value))))); return; }
+      const sum = items.reduce((s, r) => s + r.value, 0), first = items[0], f = first.value / sum;
+      if (across) { place([first], x, y, w * f, hh, !across); place(items.slice(1), x + w * f, y, w * (1 - f), hh, !across); }
+      else { place([first], x, y, w, hh * f, !across); place(items.slice(1), x, y + hh * f, w, hh * (1 - f), !across); }
+    };
+    place(rows.map((r, k) => ({ ...r, k, color: colors[k % colors.length] })), 0, 0, 100, 100, true);
+    el.dataset.total = total;
+    return el;
+  },
+  /** A heartbeat: a pulse line running across, a beat for each day's reading. */
+  heartbeat() {
+    const beat = (x) => `L${x} 20 L${x + 4} 20 L${x + 7} 6 L${x + 10} 33 L${x + 13} 14 L${x + 15} 20`;
+    const d = `M0 20 ${[10, 40, 70, 100, 130, 160].map(beat).join(" ")} L200 20`;
+    return svgEl("heartbeat", `<span class="hb-run"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${d}"/></svg><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${d}"/></svg></span>`);
+  },
+  /** A waffle of 100 squares, colored by share: [{ label, value }], the rest gray. */
+  waffle(rows, colors) {
+    const total = rows.reduce((s, r) => s + r.value, 0), cells = [];
+    rows.forEach((r, k) => { const n = Math.round((r.value / total) * 100); for (let i = 0; i < n && cells.length < 100; i++) cells.push(k); });
+    while (cells.length < 100) cells.push(-1);
+    return h("span", { class: "gl-viz gl-waffle", "aria-hidden": "true", "data-viz": "waffle" },
+      cells.map((k, i) => h("i", { style: `--c:${k < 0 ? "rgba(255,255,255,.12)" : colors[k % colors.length]};--d:${(((i % 20) + Math.floor(i / 20)) * 0.02).toFixed(3)}s` })));
+  },
   split(part, total) {
     return h("span", { class: "gl-viz gl-split", "aria-hidden": "true", "data-viz": "split" }, h("i", { style: `width:${((part / total) * 100).toFixed(1)}%` }));
   },
@@ -322,6 +369,7 @@ export const SHAPED = {
     const rows = [
       ["marlowe", "Kameron Marlowe", al?.date ? `New album ${short(new Date(`${al.date}T12:00`))}` : D("marlowe") ? "Country singer from Kannapolis" : null],
       ["clinton", "George Clinton", D("clinton")?.tagline],
+      ["joedavis", "The Joe Davis Band", D("joedavis")?.tagline],
       ["ktown", "K-Town Connection", k ? `Ep. ${k.ep}: ${k.title}` : null],
       ["romanda", r?.name || "RomanDA Photography", r?.photographer ? `Photographs by ${r.photographer}` : null],
       ["made", "Made in Kannapolis", m?.name || null],
@@ -370,7 +418,7 @@ export const SHAPED = {
   // the number, a big ring with `inside` (the number) in its middle, a calendar page
   glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
     hero && inside != null && viz ? h("div", { class: "gl-ringhero" }, viz, h("b", { class: "gl-in-ring" }, inside), big ? h("b", { class: "gl-big" }, big) : null)
-    : ["ring", "moon", "dome", "sun"].includes(viz?.dataset.viz) ? h("div", { class: "gl-ringrow" }, viz, big ? h("b", { class: "gl-big" }, big) : null)
+    : ["ring", "moon", "dome", "sun", "radar"].includes(viz?.dataset.viz) ? h("div", { class: "gl-ringrow" }, viz, big ? h("b", { class: "gl-big" }, big) : null)
       : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
     label ? h("span", { class: "gl-label" }, label) : null,
     action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),

@@ -4831,6 +4831,20 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   5.5% { transform: scaleX(3); } 7% { transform: scaleX(1.5); } 9% { transform: scaleX(2.4); } 11% { transform: scaleX(1.3); }
   14% { transform: scaleX(1.9); } 18% { transform: scaleX(1.15); } 23% { transform: scaleX(1.4); }
 }
+/* The Joe Davis Band's stage lights (sections/joedavis.js stage(); Dec. 24, 2026): three beams swinging from the rig
+   above, in amber, red and white, over a dark stage; the same frame as the lava lamp, so still for reduced motion and
+   in the share picture */
+.jd-fx i { top: -12%; width: 34%; height: 150%; transform-origin: 50% 0; opacity: .3; mix-blend-mode: screen; filter: blur(6px);
+  background: linear-gradient(to bottom, var(--beam) 0%, transparent 92%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  animation: jd-sweep 9s ease-in-out infinite alternate; }
+.jd-fx .l1 { left: 4%; --beam: #ffb43a; }
+.jd-fx .l2 { left: 36%; --beam: #ff3b2f; animation-duration: 11s; animation-delay: -4s; opacity: .26; }
+.jd-fx .l3 { left: 66%; --beam: #fff3d6; animation-duration: 7.5s; animation-delay: -2s; opacity: .2; }
+@keyframes jd-sweep { 0% { transform: rotate(-24deg); } 100% { transform: rotate(24deg); } }
+.jd-body .km-when, .jd-hero .km-when { color: #f2a93b; }
+.jd-face { object-fit: cover; object-position: 50% 30%; }
+.jd-quote { font-size: 17px; line-height: 1.45; font-style: italic; margin: 0 0 6px; }
+.jd-list { columns: 2 170px; margin: 6px 0 4px; padding-left: 22px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .gc-fx i { animation: none; } }
 .card-mode .gc-fx i { animation: none !important; } /* the share picture: the lights caught mid-show */
 .gc-feature { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: center; }
@@ -6917,9 +6931,9 @@ html.clusters[data-theme="light"] .cl-story-tile.size-s.cl-has-pic .cl-more { co
 html.clusters[data-theme="light"] .cl-today-lead button.cl-more { color: color-mix(in srgb, var(--cl) 65%, #000); }
 /* two shows drawn for a dark stage (the guitar's wood, the lava lamp's glow, which brightens what's under it) stay dark in
    the light theme, like a lit stage on a pale page */
-html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava) {
+html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava), html[data-theme="light"] .tile-w:has(.jd-fx) {
   color-scheme: dark; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #a3a29b; --border: rgba(255,255,255,.1); }
-html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava) { color: var(--text-primary); }
+html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava), html[data-theme="light"] .tile-w:has(.jd-fx) { color: var(--text-primary); }
 
 /* the Index picker reworked (Brad, Dec. 24, 2026: "the index picker at top of home needs some work to make it better"):
    the letters had become slivers (9–18px wide, overlapping at 721–900px). Now the logo tile takes what it needs and the
@@ -6951,3 +6965,76 @@ html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:
 /* the News page: the newspaper page itself dark burgundy, its cream ink as before (Brad, Dec. 24, 2026: "on the news page,
    the rectangle background of the newspaper page was dark burgandy") */
 :root:not([data-theme="light"]) html.clusters body.cl-on-tab #folder.folder-news .fp, html.clusters:not([data-theme="light"]) body.cl-on-tab #folder.folder-news .fp { --paper: #221014; --hair: rgb(236 230 214 / .2); }
+
+/* About the Data at the bottom of Home (clusters.js draw()), across the whole width */
+.cl-about .cl-about-tile { grid-column: 1 / -1; }
+
+/* About This Site's pictures (clustertiles.js VIZ harvest, radar, mosaic, heartbeat, waffle; Dec. 24, 2026): transform and
+   opacity only; html.gl-anim + .gl-go plays them as they come into view; still for reduced motion */
+.gl-harvest { display: grid; grid-template-columns: repeat(auto-fill, minmax(7px, 1fr)); gap: 3px; margin-top: 8px; }
+.gl-harvest i { aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); }
+.gl-harvest i.today { background: var(--gc); box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 70%, transparent); }
+.gl-harvest i.stale { background: #e0533d; }
+html.gl-anim .gl-harvest.gl-go i.today { animation: gl-pop .45s var(--d) cubic-bezier(.3,1.6,.5,1) both, gl-twinkle 3.2s calc(var(--d) + 1s) ease-in-out infinite; }
+@keyframes gl-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes gl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.gl-radar { position: relative; display: block; width: 70px; flex: none; aspect-ratio: 1; margin: 0; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gc) 16%, transparent), transparent 72%); }
+.gl-radar svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-radar .r-ring { fill: none; stroke: color-mix(in srgb, var(--gc) 35%, transparent); stroke-width: .7; }
+.gl-radar .b-now { fill: #fff; } .gl-radar .b-mid { fill: var(--gc); } .gl-radar .b-old { fill: color-mix(in srgb, var(--gc) 45%, #555); }
+.gl-radar .r-beam { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--gc) 55%, transparent), transparent 70deg); }
+html.gl-anim .gl-radar.gl-go .r-beam, html:not(.gl-anim) .gl-radar .r-beam { animation: gl-sweep 4s linear infinite; }
+@keyframes gl-sweep { to { transform: rotate(-360deg); } }
+.gl-mosaic { position: relative; display: block; flex: 1; min-height: 76px; margin-top: 6px; }
+.gl-mosaic i { container-type: size; position: absolute; box-sizing: border-box; border: 2px solid var(--surface-1, #1c1c1b); border-radius: 7px; background: var(--c); overflow: hidden; }
+.gl-mosaic b { position: absolute; left: 7px; top: 5px; right: 4px; font-size: 12px; line-height: 1.15; color: #fff; font-weight: 600; }
+.gl-mosaic b small { display: block; font-size: 15px; font-weight: 800; opacity: .9; }
+html.gl-anim .gl-mosaic.gl-go i { animation: gl-tile .5s var(--d) ease-out both; }
+@keyframes gl-tile { from { transform: scale(.6); opacity: 0; } }
+.gl-heartbeat { display: block; height: 40px; margin-top: 8px; overflow: hidden; color: var(--gc);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 70%, transparent); }
+.gl-heartbeat .hb-run { display: flex; width: 200%; height: 100%; }
+.gl-heartbeat svg { width: 50%; height: 100%; flex: none; }
+.gl-heartbeat path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+html.gl-anim .gl-heartbeat.gl-go .hb-run, html:not(.gl-anim) .gl-heartbeat .hb-run { animation: gl-beat 3.6s linear infinite; }
+@keyframes gl-beat { to { transform: translateX(-50%); } }
+.gl-waffle { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; width: min(100%, 200px); margin-top: 6px; }
+.gl-waffle i { aspect-ratio: 1; border-radius: 3px; background: var(--c); }
+html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both; }
+.cl-glance-grid .gl-hero.gl-has-mosaic { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .gl-radar .r-beam, .gl-heartbeat .hb-run, .gl-harvest i { animation: none !important; } }
+/* each mosaic block names itself when it has room, its count alone when it's small, nothing when it's a sliver */
+@container (max-width: 44px) or (max-height: 30px) { .gl-mosaic b { font-size: 0; } .gl-mosaic b small { font-size: 12px; } }
+@container (max-width: 13px) or (max-height: 16px) { .gl-mosaic b { display: none; } }
+.gl-mosaic b { overflow: hidden; max-height: calc(100% - 8px); }
+@container (max-width: 84px) { .gl-mosaic b { font-size: 10.5px; left: 5px; } .gl-mosaic b small { font-size: 13px; } }
+/* the radar on a narrow tile: smaller, beside a number that fits */
+@media (max-width: 440px) { .gl-ringrow .gl-radar { width: 50px; } .gl-has-radar .gl-ringrow .gl-big { font-size: 17px; } }
+/* a tall, narrow mosaic block names itself sideways (Brad, Dec. 24, 2026: "attempt to label more") */
+@container (max-width: 46px) and (min-height: 60px) { .gl-mosaic b { white-space: nowrap; font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); left: auto; right: 4px; top: auto; bottom: 6px; max-height: calc(100% - 12px); } .gl-mosaic b small { display: inline; font-size: 13px; margin-top: 4px; } }
+/* the narrowest phones: the About pictures' big lines on one line, the radar above its number */
+@media (max-width: 340px) { .gl-has-harvest .gl-big, .gl-has-heartbeat .gl-big { font-size: 16px; white-space: nowrap; } .gl-has-radar .gl-ringrow { flex-direction: column; align-items: flex-start; gap: 4px; } .gl-has-radar .gl-ringrow .gl-big { font-size: 16px; } }
+
+/* The footer as a closing card (Brad, Dec. 24, 2026: "I want better formatting for" the one-line footer): what the site is,
+   its three links as pills, and on the right when the data was refreshed and the credit; it stacks on phones */
+.site-footer .ft-card { display: flex; gap: 24px 40px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+  padding: 22px 26px; border-radius: 24px; background: color-mix(in srgb, var(--surface-1, #1c1c1b) 88%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; color: var(--text-secondary); }
+.ft-about { flex: 1 1 420px; min-width: 0; }
+.ft-lead { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-primary); }
+.ft-lead b { font-weight: 800; }
+.ft-note { margin: 4px 0 0; color: var(--text-muted); font-size: 13.5px; }
+.ft-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ft-links a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 13.5px;
+  color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 8%, transparent); box-shadow: inset 0 0 0 1px var(--border); }
+.ft-links a:hover, .ft-links a:focus-visible { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.ft-links small { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .02em; }
+.ft-side { flex: 0 1 auto; text-align: right; }
+.ft-updated { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-primary); }
+.ft-dot { width: 9px; height: 9px; border-radius: 50%; background: #3fbf6f; box-shadow: 0 0 8px #3fbf6f99; }
+.ft-updated.old .ft-dot { background: #e0a13a; box-shadow: 0 0 8px #e0a13a99; }
+.ft-side .footer-credit { margin: 8px 0 0; text-align: right; }
+@media (max-width: 640px) { .site-footer .ft-card { padding: 18px; } .ft-side, .ft-side .footer-credit { text-align: left; } .ft-about { flex-basis: 100%; } }
+.site-footer .ft-card { margin-inline: 17px; }
+@media (max-width: 720px) { .site-footer .ft-card { margin-inline: 11px; } }

@@ -513,9 +513,10 @@ function story(list, blanks = []) {
   let right = false;
   chs.forEach((ch, ci) => {
     // a new widget (pulse.js NEW_WIDGETS) goes first in its chapter, in the biggest slot, on every tab (Brad, Dec. 9, 2026)
-    const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (r.fresh ? 2 : big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
+    const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (r.fresh && !ch.c.fixed ? 2 : big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
     const order = (r) => { const i = ch.c.ids.indexOf(r.t.id); return i < 0 ? 999 : i; };
-    // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
+    // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right),
+    // a new widget too (Hometown Music: Kameron, George, then Joe; Brad, Dec. 24, 2026: "make joe last tile after kam and george")
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
     // A widget whose news is happening now (pulse.js `xl`: a crash on I-85) opens its chapter full width (large on a phone)

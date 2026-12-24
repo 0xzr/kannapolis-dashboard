@@ -635,6 +635,14 @@
       <div class="kpd" id="clinton-body"></div>
     </section>
 
+    <section id="joedavis" aria-labelledby="joedavis-h">
+      <header class="section-head">
+        <h2 id="joedavis-h">The Joe Davis Band</h2>
+        <p class="section-sub">A guitar rock power trio from Kannapolis: songs to hear, the albums and videos</p>
+      </header>
+      <div class="kpd" id="joedavis-body"></div>
+    </section>
+
     <section id="crossword" aria-labelledby="crossword-h">
       <header class="section-head">
         <h2 id="crossword-h">Kannapolis Crossword</h2>
@@ -998,9 +1006,22 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>An independent, community-built dashboard using public data. Not an official City of Kannapolis publication. <a href="#about">Where the data comes from</a> · <a href="https://github.com/bradspry/kannapolis-dashboard">Source code</a> (GPL-3.0) · <a href="/privacy/">Privacy</a>.
-        <span id="updated"></span></p>
-      <p class="footer-credit">🧠 From the Mind of Kannapolitan, Brad Spry</p>
+      <!-- the closing card (Brad, Dec. 24, 2026: "I want better formatting for" the footer line) -->
+      <div class="ft-card">
+        <div class="ft-about">
+          <p class="ft-lead"><b>Kannapolis Talk</b> is an independent, community-built dashboard using public data.</p>
+          <p class="ft-note">Not an official City of Kannapolis publication.</p>
+          <nav class="ft-links" aria-label="About this site">
+            <a href="#about">Where the data comes from</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="https://github.com/bradspry/kannapolis-dashboard">Source code <small>GPL-3.0</small></a>
+          </nav>
+        </div>
+        <div class="ft-side">
+          <p class="ft-updated"><span class="ft-dot" aria-hidden="true"></span><span id="updated"></span></p>
+          <p class="footer-credit">🧠 From the Mind of Kannapolitan, Brad Spry</p>
+        </div>
+      </div>
     </div>
   </footer>
   <div id="tooltip" class="tooltip" role="status" hidden></div>
