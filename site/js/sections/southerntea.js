@@ -35,11 +35,13 @@ const links = (s, compact) => h("div", { class: `st-links${compact ? " compact" 
   compact ? h("a", { class: "btn-primary el-call compact st-promote-btn", href: "#southerntea" }, h("span", { class: "st-mega", "aria-hidden": "true" }, "📣 "), "Promote Your Business") : null);
 
 export function teaTile(s, size, head) {
-  const bar = head("cup", s.color, s.name), top = size === "s" ? bar : h("div", { class: "lib-tile-head" }, bar, logo(s, size)), face = s.owner_photo && size !== "s"; // Erin at the right of the header (medium and up), like the shops' owners
+  const bar = head("cup", s.color, s.name), top = size === "s" || size === "tall" ? bar : h("div", { class: "lib-tile-head" }, bar, logo(s, size)), face = s.owner_photo && size !== "s" && size !== "tall"; // Erin at the right of the header (medium and up), like the shops' owners
   if (face) bar.classList.add("tile-head-chief"), bar.append(h("div", { class: "tile-chief" }, h("div", { class: "tile-chief-text" }, h("b", {}, s.owner), h("span", {}, "Creator")),
     h("img", { src: s.owner_photo, alt: `${s.owner}, creator of ${s.name}`, loading: "lazy" })));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.topics), face ? null : h("p", { class: "tile-meta" }, `Videos by ${s.owner}`));
   if (size === "s") return h("div", { class: "tile-body" }, top, info, pour("small"));
+  // tall, one column wide (Brad, Dec. 23, 2026: "'spilling' is cutting off. make it tall for now"): room for the whole pour
+  if (size === "tall") return h("div", { class: "tile-body st-tall" }, top, info, links(s, false), pour("big")); // the watch links in the room above the pour (no Promote button: no room)
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "st-m" }, h("div", {}, info, links(s, true)), pour()));
   const quote = h("p", { class: "st-quote" }, `“${s.about}”`);
   if (size === "l") return h("div", { class: "tile-body" }, top, info, pour("big"), quote, links(s, true));

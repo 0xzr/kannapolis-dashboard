@@ -410,6 +410,17 @@ export const SHAPED = {
     try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
     return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
   },
+  // A tall list (Brad, Dec. 23, 2026: "mix in some new tall tiles to bring the design home"): a title, rows (a colored
+  // dot, a name with a line under it, a value, a bar for its share), a line at the foot. Rows slide in as it scrolls
+  // into view, like the other pictures.
+  listTall: ({ icon, color, title, rows, label = null, opens = "" }) => h("div", { class: "tile-body gl gl-tall", style: `--gc:${color}`, "data-opens": opens },
+    head(icon, color, title),
+    h("ol", { class: "gl-viz gl-list", "data-viz": "list" }, rows.map((r) => h("li", { class: r.mine ? "mine" : null },
+      r.dot ? h("i", { class: "gl-list-dot", style: `background:${r.dot}` }) : null,
+      h("span", { class: "gl-list-l" }, r.l, r.sub ? h("small", {}, r.sub) : null),
+      h("b", { class: "gl-list-v" }, r.v),
+      r.bar != null ? h("span", { class: "gl-list-bar" }, h("i", { style: `width:${(Math.max(0.03, r.bar) * 100).toFixed(1)}%` })) : null))),
+    label ? h("span", { class: "gl-label" }, label) : null),
   // trains: the next six, both ways
   trainTall: () => {
     const tr = D("train"); if (!tr) return null;

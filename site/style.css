@@ -6761,3 +6761,68 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
   @keyframes cl-hot-in { from { opacity: 0; transform: scale(.96); } }
   .cl-hot-tile { animation: cl-hot-in .5s cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* Pages in the new language: the Transit pilot (Brad, Dec. 23, 2026). Its chapters as clusters: a lead-in and four
+   glance tiles, three columns on a desktop; the tab itself stays hidden */
+html.clusters body.cl-on-pilot #home, html.clusters body.cl-on-pilot #now { display: none !important; }
+.cl-pilot .cl-chapter { margin-top: 14px; }
+.cl-chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 196px; }
+.cl-chapter-lead { cursor: default; }
+.cl-list-one { grid-template-columns: 1fr; }
+@media (max-width: 1000px) {
+  .cl-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .cl-chapter-grid > .cl-chapter-lead { grid-column: 1 / -1; }
+  .cl-chapter-grid > .tile-w:not(.cl-chapter-lead):not(.cl-hot-tile):not(:has(.gl-alert)) { min-height: 200px; }
+}
+@media (min-width: 1001px) { .cl-chapter-grid { grid-auto-rows: 214px; } }
+/* chapter tiles: names (Charlotte, Allegiant) need a wider label column than Home's Here/NC */
+@media (min-width: 721px) { .cl-chapter .gl-bars:not(.gl-bars-stack) .gl-bar { grid-template-columns: 70px 1fr auto; } .cl-chapter .gl-bar-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* the pilot's chapters in Home's four columns, with tall list tiles (Brad, Dec. 23, 2026: "mix in some new tall tiles") */
+.cl-chapter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gl-tall { gap: 4px; }
+.gl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+.gl-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; font-size: 13px; color: var(--text-secondary); }
+.gl-list li:not(:has(.gl-list-dot)) { grid-template-columns: minmax(0, 1fr) auto; }
+.gl-list-dot { width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.gl-list-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-weight: 600; }
+.gl-list-l small { display: block; font-size: 11px; font-weight: 450; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+.gl-list-v { font-size: 13px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.gl-list li.mine .gl-list-v, .gl-list li.mine .gl-list-l { color: color-mix(in srgb, var(--gc) 35%, #fff); }
+.gl-list-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--gc) 16%, transparent); margin-top: 3px; overflow: hidden; }
+.gl-list-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gc); }
+.gl-tall .gl-label { margin-top: auto; padding-top: 6px; }
+/* rows slide in, one after another, as the tile comes into view */
+@keyframes gl-row-in { from { opacity: 0; transform: translateX(-10px); } }
+.gl-go.gl-list li { animation: gl-row-in .4s cubic-bezier(.2,.8,.2,1) both; }
+.gl-go.gl-list li:nth-child(2) { animation-delay: .05s; } .gl-go.gl-list li:nth-child(3) { animation-delay: .1s; } .gl-go.gl-list li:nth-child(4) { animation-delay: .15s; }
+.gl-go.gl-list li:nth-child(5) { animation-delay: .2s; } .gl-go.gl-list li:nth-child(6) { animation-delay: .25s; } .gl-go.gl-list li:nth-child(7) { animation-delay: .3s; }
+.gl-go.gl-list .gl-list-bar i { animation: gl-grow-x .7s .2s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+@media (max-width: 1000px) {
+  .cl-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cl-chapter-grid > .size-tall:not(.cl-story-tile) { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) { .cl-chapter-grid > .size-tall .gl-list li:nth-child(n+6) { display: none; } }
+@media (min-width: 1001px) { .cl-chapter-grid.cl-fixed > .tile-w { grid-area: var(--a) !important; } }
+
+/* no blank spots on phones: an odd small tile out takes the full width (clusters.js pack) */
+@media (max-width: 1000px) { .cl-grid > .tile-w.cl-wide-phone { grid-column: 1 / -1; } }
+@media (min-width: 1001px) and (max-width: 1180px) { .gl-label { font-size: 12.5px; line-height: 1.3; } }
+@media (min-width: 1001px) and (max-width: 1180px) { .gl-has-ticket .gl-big { font-size: 19px; } }
+@media (min-width: 1001px) and (max-width: 1100px) { .gl-ringhero, .gl-ringhero .gl-ring { width: 76px; height: 76px; } .gl-ringhero .gl-in-ring { font-size: 22px; } .gl-label { font-size: 12px; } .gl-big { font-size: 21px; } .gl-people i { width: 10px; height: 20px; } }
+@media (min-width: 1001px) and (max-width: 1100px) { .gl-ticks { gap: 1.5px; } .gl-ticks i { height: 4px; } }
+/* the skater and the bowling lane along the foot of their medium tiles (room kept for them) */
+.tile-body.sk-mshow { padding-bottom: 30px; } .tile-body.fx-mshow { padding-bottom: 24px; }
+/* the shows stay on phones too: Shop Local keeps Surcee's candle and the Falls diamond beside its tall shop */
+@media (max-width: 720px) { .cl-band .cl-grid > .size-s:not(.cl-story-tile) { display: block; } }
+.st-tall { display: flex; flex-direction: column; gap: 8px; } .st-tall > :last-child { margin-top: auto; }
+@media (min-width: 1001px) { .cl-glance-grid.cl-fixed > .tile-w { grid-area: var(--a) !important; } }
+.st-tall .st-art.big svg { max-height: 150px; } .st-tall .el-info + * { margin-top: 2px; }
+.st-tall .st-srcs { gap: 5px; } .st-tall .st-srcs .pill-btn { padding: 3px 9px; font-size: 12px; }
+/* photo to the top beside its words (Brad, Dec. 24, 2026: "align photo to top") */
+.cl-grid .km-lead { align-items: flex-start; }
+.cl-grid .tile-w.size-s .km-lead { gap: 10px; } .cl-grid .tile-w.size-s .km-lead .km-art { width: 64px; height: 64px; } .cl-grid .tile-w.size-s .km-lead .gc-photo small { display: none; }
+.cl-grid .tile-w.size-s .km-title { font-size: 17px; line-height: 1.15; } .cl-grid .tile-w.size-s .km-when { font-size: 13px; line-height: 1.3; } .cl-grid .tile-w.size-s .km-lead .bb-next-label { font-size: 10.5px; }
+/* "Feedback" beside the mailbox (Brad, Dec. 24, 2026: "it should say Feedback beside the mailbox") */
+@media (min-width: 1100px) { .st-fd-btn span:last-child { display: inline; } .st-brand-row > .st-fd-btn, .st-fd-btn { padding-left: 14px !important; padding-right: 16px !important; } }
+@media (min-width: 1001px) and (max-width: 1100px) { .cl-chapter-lead .cl-big b { font-size: 36px; } .cl-chapter-lead .cl-lede { font-size: 13px; } }

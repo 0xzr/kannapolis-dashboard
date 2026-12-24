@@ -51,8 +51,9 @@ export function skatelandTile(s, size, head) {
   const n = nextSession(s), top = h("div", { class: "lib-tile-head" }, head("skate", s.color, "Skateland"), logo(s, size));
   const label = h("div", { class: "bb-next-label" }, n.on ? "Open now" : "Next session");
   if (size === "s") return h("div", { class: "tile-body" }, top, label, status(n), h("p", { class: "tile-meta" }, `$${n.price} + $${s.rental} skates`));
-  if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top sk-m" },
-    h("div", { class: "fx-now" }, status(n), holiday(n), cost(s, n)), h("div", {}, week(s, n), buttons(s, true))));
+  // the skater rolls along the foot of the medium tile too (Brad, Dec. 23, 2026: "not losing our fun widget ... animations")
+  if (size === "m") return h("div", { class: "tile-body sk-mshow" }, top, h("div", { class: "tile-split top sk-m" },
+    h("div", { class: "fx-now" }, status(n), holiday(n), cost(s, n)), h("div", {}, week(s, n), buttons(s, true))), floor());
   const now = h("div", { class: "fx-now" }, label, status(n), holiday(n), cost(s, n), buttons(s, true));
   const rule = h("p", { class: "sk-rule" }, h("b", {}, "Under 18 without your own skates?"), " A parent has to stay.");
   if (size === "l") return h("div", { class: "tile-body fx-body" }, top, h("div", { class: "fx-big" }, now, pic(s.photos.blacklight, "fx-pic"), week(s, n), rule), floor());

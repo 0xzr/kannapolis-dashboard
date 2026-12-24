@@ -153,6 +153,9 @@ export function defineTiles(defs) { tileDefs = defs; }
 /** Every widget's tile definition, and one tile built at a size: for Home's clusters (clusters.js) and the layout prototypes. */
 export const tileDefList = () => (typeof tileDefs === "function" ? tileDefs() : tileDefs || []).filter(Boolean);
 export const buildTile = (t, size) => makeTile(t, size);
+/** The current tab's story as the tab draws it (each widget with its chapter, size and timely reason): for the cluster
+ *  pages (clusters.js chapterPage), so a page keeps the tab's own sizes, order and shows. Empty before the first draw. */
+export const storyRows = () => (currentDefs?.length ? rank(ordered(currentDefs)) : []);
 
 // ---------- home screen ----------
 export function renderHome() {
