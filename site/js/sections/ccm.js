@@ -33,14 +33,11 @@ export function pantryStatus(d, now = cardNow()) {
   const iso = ymd(now), c = closingOn(d, iso), t = now.getHours() * 60 + now.getMinutes();
   if (c) return { open: false, label: `Closed today: ${c.reason}`, closing: c };
   const today = windows(d, now.getDay());
-  if (CARD) return today.length ? { open: true, label: `Open ${today.map((r) => `${fmtClock(r.open)} – ${fmtClock(r.close)}`).join(" & ")} today` } : { open: false, label: "Closed today" };
-  const cur = today.find((r) => t >= mins(r.open) && t < mins(r.close));
-  if (cur) return { open: true, label: mins(cur.close) - t <= 30 ? `Open, closes soon (${fmtClock(cur.close)})` : `Open until ${fmtClock(cur.close)}` };
-  const later = today.find((r) => t < mins(r.open));
-  if (later) return { open: false, label: `Opens ${fmtClock(later.open)} today` };
+  // posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+  if (today.length) return { open: false, label: `Today ${today.map((r) => `${fmtClock(r.open)} – ${fmtClock(r.close)}`).join(" & ")}` };
   for (let i = 1; i <= 21; i++) {
     const d2 = addDays(now, i), w = windows(d, d2.getDay());
-    if (w.length && !closingOn(d, ymd(d2))) return { open: false, label: `Opens ${i === 1 ? "tomorrow" : DAYS[d2.getDay()]} ${fmtClock(w[0].open)}` };
+    if (w.length && !closingOn(d, ymd(d2))) return { open: false, label: `Closed today · opens ${i === 1 ? "tomorrow" : DAYS[d2.getDay()]} ${fmtClock(w[0].open)}` };
   }
   return { open: false, label: "Closed" };
 }

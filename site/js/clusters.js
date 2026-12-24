@@ -39,7 +39,7 @@ const EAT = ["eatcakes", "girlgrind", "editions", "provisions", "bktea", "southe
 // a Right now or Coming up item, by its words (the app's own lines, so a lead-in never says something they don't)
 const nowLine = (re) => [...document.querySelectorAll(".now-item")].map((b) => b.textContent.trim()).find((t) => re.test(t));
 const cdLine = (re) => [...document.querySelectorAll(".cd-item")].map((b) => [b.querySelector(".cd-label")?.textContent, b.querySelector("b")?.textContent]).find(([l]) => re.test(l || ""));
-const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try { return shopOpen(s, NOW()).open; } catch { return false; } });
+const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try { return shopOpen(s, NOW()).today; } catch { return false; } });
 
 // ---- the clusters ----
 // Names: one short word, the live site's tab names where a tab exists (Brad, Dec. 23, 2026: the long names "will be a
@@ -235,7 +235,7 @@ const CLUSTERS = [
           label: "restaurant average" }),
         newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect 100!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
           viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}'s kitchen, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
-        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.open ? "Open" : ps.closing ? "Closed" : "Closed now",
+        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.closing ? "Closed" : todayHours.length ? "Open today" : "Closed today", // posted hours (Brad, Dec. 24, 2026), never "open now"
           viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
         fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
@@ -246,7 +246,8 @@ const CLUSTERS = [
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
     row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d9822b",
-    big: () => { const o = openNow(EAT).length, n = EAT.filter(D).length; return o ? { n: o, label: `of ${n} local places to eat open now` } : { n, label: "local places to eat" }; },
+    // a count, never "open now" (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+    big: () => { const n = EAT.filter(D).length; return { n, label: "local places to eat" }; },
     home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["inspections", "m"], ["food", "m"]], page: "food",
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
@@ -262,8 +263,9 @@ const CLUSTERS = [
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
-    lede: () => { const o = openNow([...DOWNTOWN, ...AROUND]); const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
-      return [o.length ? `${o.length} open right now, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
+    // a fact, not "open now" (Brad, Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts")
+    lede: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
+      return [n ? `${n} local shops, ${d} of them downtown, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
   { id: "jobs", chapters: "jobs", // the bridge: the jobs tab's own chapters on its page
     // glance tiles with pictures (Brad, Dec. 23, 2026: "Transit looks amazing! Continue on with glance tile work"); the
     // lead-in has the total, so these: what's new, in which fields, where most, part-time, the jobless rate, KANDEX

@@ -41,15 +41,18 @@ def parse_events(t: str, today: dt.date) -> list[dict]:
     if not m:
         return []
     out = []
-    for em in re.finditer(r"(\d{1,2})/(\d{1,2})\s+(.*?)(?=\s+\d{1,2}/\d{1,2}\s|$)", m.group(1)):
-        month, day, title = int(em.group(1)), int(em.group(2)), em.group(3).strip()
-        year = today.year
+    # a date may carry its year ("1/1/27"); words after a lone "CLOSED" are the page's notes, not that day's event
+    for em in re.finditer(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\s+(.*?)(?=\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?\s|$)", m.group(1)):
+        month, day, title = int(em.group(1)), int(em.group(2)), em.group(4).strip()
+        year = (2000 + int(em.group(3)) if len(em.group(3)) == 2 else int(em.group(3))) if em.group(3) else today.year
         try:
             date = dt.date(year, month, day)
         except ValueError:
             continue
-        if date < today - dt.timedelta(days=60):
+        if not em.group(3) and date < today - dt.timedelta(days=60):
             date = dt.date(year + 1, month, day)
+        if re.match(r"CLOSED\b", title, re.I):
+            title = "CLOSED"
         time = None
         tm = re.search(r"(\d{1,2}(?::\d{2})?\s*[ap]\.?m)\s*(?:-|–|to)?\s*(until\.*|\d{1,2}(?::\d{2})?\s*[ap]\.?m)?", title, re.I)
         late = False
@@ -105,7 +108,12 @@ def main() -> None:
         menu = {"sandwiches": prev.get("sandwiches", []), "small_plates": prev.get("small_plates", [])}
         log(f"provisions: couldn't read the Deli Menu ({e}); keeping the last {len(menu['sandwiches'])} sandwiches")
     from build_shops import ktown_for  # K-Town Connection episodes about the POM
-    write_json("provisions.json", {**info, "events": events, **menu, "ktown": ktown_for(info)})
+    # a day the events list says CLOSED is a closed day for the open/closed line too (Brad, Dec. 24, 2026: the tile said
+    # "Opens tomorrow 11 AM" over "Dec 24 CLOSED"); hand-kept special hours for that date win
+    special = list(info.get("special", []))
+    have = {x["date"] for x in special}
+    special += [{"date": e["date"], "closed": True, "label": "posted on their site"} for e in events if e["title"] == "CLOSED" and e["date"] not in have]
+    write_json("provisions.json", {**info, "events": events, **menu, "special": special, "ktown": ktown_for(info)})
 
 
 if __name__ == "__main__":

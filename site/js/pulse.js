@@ -50,10 +50,10 @@ const shopPulse = (s, now) => {
   const weekly = (s.hours || []).find((r) => r.days.includes(now.getDay())) || null;
   const sp = (s.special || []).find((x) => x.date === today);
   const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
+  const t = (x) => new Date(2000, 0, 1, ...x.split(":").map(Number)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
   if (sp?.closed && weekly) found.push({ score: 55, reason: `${name} closed today${sp.label ? ` (${sp.label})` : ""}` });
   else if (sp && !sp.closed) {
     // Different hours today: before opening, say if it opens early; once open, say if it stays late or closes early.
-    const t = (x) => new Date(2000, 0, 1, ...x.split(":").map(Number)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
     const at = 60 * now.getHours() + now.getMinutes();
     if (!weekly) { if (at < mins(sp.close)) found.push({ score: 35, reason: `${name} open today, ${t(sp.open)}–${t(sp.close)}` }); }
     else if (at < mins(sp.open)) { if (mins(sp.open) < mins(weekly.open)) found.push({ score: 35, reason: `${name} opens early today, at ${t(sp.open)}` }); }
@@ -63,7 +63,7 @@ const shopPulse = (s, now) => {
     }
   }
   const hrs = sp ? (sp.closed ? null : sp) : weekly, nowMin = 60 * now.getHours() + now.getMinutes();
-  if (hrs && nowMin >= mins(hrs.open) && nowMin < mins(hrs.close)) found.push({ score: 12, reason: `${name} is open` }); // ranks open shops first; under 30, so no headline
+  if (hrs && nowMin >= mins(hrs.open) && nowMin < mins(hrs.close)) found.push({ score: 12, reason: `${name}: today ${t(hrs.open)}–${t(hrs.close)}` }); // ranks open shops first; under 30, so no headline
   return found.sort((a, b) => b.score - a.score)[0] || null;
 };
 
@@ -145,7 +145,7 @@ const RULES = {
     const s = D.skateland; if (!s) return null;
     if (s.notes?.length) return { score: 38, reason: clip(s.notes[0], 60) };
     const n = nextSession(s, now);
-    return n?.days === 0 && !n.holiday ? { score: 28, reason: `Skating ${n.on ? "now" : n.open >= "17:00" ? "tonight" : "today"} at Skateland: $${n.price}` } : null;
+    return n?.days === 0 && !n.holiday ? { score: 28, reason: `Skating ${n.open >= "17:00" ? "tonight" : "today"} at Skateland: $${n.price}` } : null;
   },
   foxfire(D, now) {
     // Closed for a holiday or the New Year's Eve party; then Homeschool Friday (the first of the month), Saturday's light show, and report cards.
@@ -563,10 +563,11 @@ const RULES = {
     if (today && weekday(now)) return { score: 32, help: true, reason: `CCM's food pantry is closed today (${today.reason})${today.note ? `: ${today.note}` : ""}` };
     // Open right now (Brad, Dec. 8, 2026: "open now type things"): the Crisis Center pantry, or else a CCM satellite pantry.
     const cc = !today && (c.crisis_center?.hours || []).find((r) => r.days.includes(now.getDay()) && t >= clockMin(r.open) && t < clockMin(r.close));
-    if (cc) return { score: 36, help: true, reason: `CCM's food pantry is open until ${clock(cc.close)}${cc.note ? ` (${cc.note})` : ""}` };
+    // posted hours, not a live call (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+    if (cc) return { score: 36, help: true, reason: `CCM's food pantry hours today: ${clock(cc.open)}–${clock(cc.close)}${cc.note ? ` (${cc.note})` : ""}` };
     const nth = Math.ceil(now.getDate() / 7);
     const sat = (c.satellites || []).find((s) => s.town === "Kannapolis" && s.days.includes(now.getDay()) && (!s.nth || s.nth === nth) && t >= clockMin(s.open) && t < clockMin(s.close));
-    if (sat) return { score: 34, help: true, reason: `Open now: ${sat.name}${sat.host !== sat.name && !sat.name.includes(sat.host.replace(/ Church$/, "")) ? ` at ${sat.host}` : ""}, until ${clock(sat.close)}` };
+    if (sat) return { score: 34, help: true, reason: `Pantry today: ${sat.name}${sat.host !== sat.name && !sat.name.includes(sat.host.replace(/ Church$/, "")) ? ` at ${sat.host}` : ""}, ${clock(sat.open)}–${clock(sat.close)}` };
     if (tomorrow && !shut(d0) && weekday(addDays(now, 1)) && now.getHours() >= 12) return { score: 33, reason: `CCM's food pantry is closed tomorrow (${tomorrow.reason})` };
     return null;
   },
@@ -580,7 +581,7 @@ const RULES = {
     const short = (n) => n.replace(/\s*\b(Food Pantry|Food Bank|Pantry)\b/i, "").replace(/ Church\b/, "").trim();
     const list = openToday(D.food, now).filter((x) => x.days <= 4 && !/samaritan/i.test(x.r.name)).map((x) => ({ x, span: timeRange(x.text) }))
       .filter(({ span }) => span && t < span[1])
-      .map(({ x, span }) => ({ at: span[0], text: t >= span[0] ? `${short(x.r.name)} open now, until ${hm(span[1])}` : `${short(x.r.name)} ${hm(span[0])}` }));
+      .map(({ x, span }) => ({ at: span[0], text: `${short(x.r.name)} ${hm(span[0])}–${hm(span[1])}` })); // posted hours, never "open now"
     const c = D.ccm, nth = Math.ceil(now.getDate() / 7);
     const sup = c?.samaritans_table?.sites.find((x) => x.day === now.getDay() && !(x.except && nth === 2));
     // CCM's Crisis Center pantry before it opens (once open, CCM's own line says so), unless it's closed today.

@@ -100,13 +100,13 @@ function hoursOn(lib, code, d) {
 export function openStatus(lib, code) {
   if (!lib.branches[code].hours) return null;
   const now = cardNow(), today = hoursOn(lib, code, now);
-  if (CARD) return today ? { open: true, text: `Open ${fmtTime(today[0])} – ${fmtTime(today[1])} today` } : { open: false, text: "Closed today" }; // a share picture: the day's hours
-  if (today && now >= today[0] && now < today[1]) return { open: true, text: `Open until ${fmtTime(today[1])}` };
-  for (let i = 0; i < 8; i++) {
+  // posted hours, not a live open/closed call (Brad, Dec. 24, 2026: consistent with every shop)
+  if (today) return { open: false, text: `Today ${fmtTime(today[0])} – ${fmtTime(today[1])}` };
+  for (let i = 1; i < 8; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), hrs = hoursOn(lib, code, d);
-    if (hrs && hrs[0] > now) return { open: false, text: `Closed · opens ${i === 0 ? "" : i === 1 ? "tomorrow " : `${d.toLocaleDateString("en-US", { weekday: "short" })} `}${fmtTime(hrs[0])}` };
+    if (hrs) return { open: false, text: `Closed today · opens ${i === 1 ? "tomorrow " : `${d.toLocaleDateString("en-US", { weekday: "short" })} `}${fmtTime(hrs[0])}` };
   }
-  return { open: false, text: "Closed" };
+  return { open: false, text: "Closed today" };
 }
 export function statusLine(lib, codes = lib.kannapolis_branches) {
   const sts = codes.map((c) => [c, openStatus(lib, c)]).filter(([, st]) => st);

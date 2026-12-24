@@ -35,20 +35,18 @@ export function hoursOn(s, d) {
 }
 
 /** Open now? If not, when it opens next (special hours included). */
+// Posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed";
+// "every shop's status line show posted hours"): today's posted hours (a holiday's own, from `special`), or the posted
+// day off and the next posted opening. `open` stays false (no green light); `today` says whether hours are posted today.
 export function shopOpen(s, now = cardNow()) {
-  const t = now.getHours() * 60 + now.getMinutes(), today = hoursOn(s, now);
-  if (CARD) return today ? { open: true, label: `Open ${fmtClock(today.open)} – ${fmtClock(today.close)} today` } : { open: false, label: "Closed today" }; // a share picture: the day's hours
-  if (today && t >= mins(today.open) && t < mins(today.close)) {
-    const left = mins(today.close) - t;
-    return { open: true, label: left <= 60 ? `Open, closes soon (${fmtClock(today.close)})` : `Open until ${fmtClock(today.close)}` };
-  }
-  if (today && t < mins(today.open)) return { open: false, label: `Closed · opens ${fmtClock(today.open)} today` };
+  const today = hoursOn(s, now), sp = (s.special || []).find((x) => x.date === ymd(now));
+  if (today) return { open: false, today: true, label: `Today ${fmtClock(today.open)} – ${fmtClock(today.close)}${sp?.label ? ` (${sp.label})` : ""}` };
   for (let i = 1; i <= 7; i++) {
     const d = new Date(now); d.setDate(d.getDate() + i);
     const r = hoursOn(s, d);
-    if (r) return { open: false, label: `Closed · opens ${i === 1 ? "tomorrow" : DAYS[d.getDay()]} ${fmtClock(r.open)}` };
+    if (r) return { open: false, today: false, label: `Closed today${sp?.label ? ` (${sp.label})` : ""} · opens ${i === 1 ? "tomorrow" : DAYS[d.getDay()]} ${fmtClock(r.open)}` };
   }
-  return { open: false, label: "Closed" };
+  return { open: false, today: false, label: "Closed today" };
 }
 
 /** Special hours in the next two weeks: "Thursday, Nov 26: Closed (Thanksgiving)". */
