@@ -175,7 +175,7 @@ function main() {
   if (D.sky?.moon) win("sky", { title: "Tonight's Night Sky", icon: "moon", color: SKY_COLOR, render: () => renderSky(D.sky, D.starmap) });
   if (D.baseball) win("baseball", { title: "Kannapolis Cannon Ballers", icon: "baseball", color: "var(--icon-6)", render: () => renderBaseball(D.baseball, D.ballpark) });
   if (D.utility) win("utility", { title: "Pay Utility Bill", icon: "bill", color: "var(--icon-3)", render: () => renderUtility(D.utility) });
-  if (D.parks) win("parks", { title: "Parks & Recreation", icon: "tree", color: "var(--icon-6)", render: () => renderParks(D.parks) });
+  if (D.parks) win("parks", { title: "Parks & Recreation", icon: "tree", color: "var(--icon-6)", render: () => renderParks(D.parks, D.trails, D.boundaries) });
   if (D.gem) win("gem", { title: "The Gem Theatre", icon: "gem", color: "var(--icon-5)", render: () => renderGem(D.gem) });
   if (D.swanee) win("swanee", { title: "The Swanee Theatre", icon: "mic", color: "var(--icon-7)", render: () => renderSwanee(D.swanee) });
   if (D.made) win("made", { title: "Made in Kannapolis", icon: "mug", color: "var(--icon-2)", render: () => renderMade(D.made) });

@@ -4,6 +4,7 @@
 import { h, contactButtons, fill } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { openWindow } from "../os.js";
+import { greenwayCluster } from "./trails.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const directions = (p) => (p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`
@@ -157,7 +158,7 @@ export const allTags = (pr) => [...new Set(pr.parks.flatMap((p) => p.tags))];
 
 let tagFilter = null;
 
-export function renderParks(pr) {
+export function renderParks(pr, trails = null, boundaries = null) {
   const root = document.getElementById("parks-body");
   const tags = allTags(pr);
   const chips = h("div", { class: "chips", role: "group", "aria-label": "What do you want to do?" });
@@ -222,12 +223,12 @@ export function renderParks(pr) {
       h("b", {}, s.what), h("span", { class: `pk-status ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", st.label),
       h("p", {}, `${st.season.label ? `${st.season.label}: ` : ""}${st.season.price}. ${st.season.note}.`)); })),
 
-    h("h3", { class: "about-h" }, "Greenways: walk & bike"),
-    h("div", { class: "ub-ways" }, pr.greenways.map((g) => h("div", { class: "card ub-way" },
-      h("b", {}, g.name), h("span", { class: "pk-size" }, g.length), h("p", {}, g.route), h("p", {}, h("b", {}, "Parking: "), g.parking)))),
+    // the greenways as tiles, in Greenways & Trails' style, its lead-in opening that window (Dec. 26, 2026); the plain
+    // cards stay when the trails data is missing
+    greenwayCluster(trails, boundaries, pr.greenways) || [h("h3", { class: "about-h" }, "Greenways: walk & bike"),
+      h("div", { class: "ub-ways" }, pr.greenways.map((g) => h("div", { class: "card ub-way" },
+        h("b", {}, g.name), h("span", { class: "pk-size" }, g.length), h("p", {}, g.route), h("p", {}, h("b", {}, "Parking: "), g.parking))))],
     h("p", { class: "pk-inline-links" }, pr.greenway_links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener" }, `${l.title} ↗`))),
-    // the greenways are links in the Carolina Thread Trail: its map, what's planned and the preserves nearby (Dec. 26, 2026)
-    h("p", { class: "pk-inline-links" }, h("button", { type: "button", class: "link-btn", onclick: () => openWindow("trails") }, "The Carolina Thread Trail in Kannapolis: Greenways & Trails ›")),
 
     h("h3", { class: "about-h" }, "Sports & programs"),
     h("div", { class: "ub-ways" }, pr.programs.map(card)),
