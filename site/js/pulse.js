@@ -730,6 +730,7 @@ export const NEW_WIDGETS = {
   slide: "2026-12-15",
   ncmhof: "2026-12-14",
   joedavis: "2026-12-24",
+  trails: "2026-12-26",
   clinton: "2026-12-14",
   marlowe: "2026-12-14",
   winterbreak: "2026-12-14",
@@ -785,7 +786,7 @@ export const STORIES = {
         // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width: above Friday Night Out
         // in the morning, under it from noon
         5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true, morning: true } } },
-    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "ktv", "marlowe", "clinton", "joedavis", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "sundial", "library"], big: ["gem", "ktv", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
+    { id: "out", name: "Sights & Sounds", blurb: "Things to do and hometown music to hear", ids: ["events", "parade", "gem", "swanee", "oldarmor", "ktv", "marlowe", "clinton", "joedavis", "ncmhof", "baseball", "putthaus", "foxfire", "skateland", "parks", "trails", "sundial", "library"], big: ["gem", "ktv", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, rotate: true /* the quiet ones take turns day to day (Brad, Dec. 8, 2026) */, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "pickleball", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
@@ -881,7 +882,7 @@ export const STORIES = {
     { id: "hometown", name: "Hometown Music", blurb: "Kannapolis' own musicians: new music, videos and shows", ids: ["marlowe", "clinton", "joedavis"], xl: ["marlowe", "clinton", "joedavis"], phoneTall: ["marlowe", "clinton", "joedavis"], fixed: true },
     // NC Music Hall of Fame, a chapter of its own (Brad, Dec. 14, 2026), right after Kannapolis' own musicians
     { id: "halloffame", name: "NC Music Hall of Fame", blurb: "Right here in Kannapolis: free to visit, every inductee's hometown on a map, and their music", ids: ["ncmhof"], xl: ["ncmhof"], phoneTall: ["ncmhof"] },
-    { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },
+    { id: "outside", name: "Games & Getting Out", blurb: "Parks, greenways, Cannon Ballers games, bowling, roller skating, pickleball and indoor mini golf", ids: ["parks", "trails", "sundial", "baseball", "foxfire", "skateland", "pickleball", "putthaus"], big: ["foxfire", "skateland", "pickleball"], noSmall: true },
     { id: "read", name: "Listen", blurb: "K-Town Connection, a hometown podcast", ids: ["ktown"] },
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
@@ -955,7 +956,9 @@ export function countdowns(D, now = new Date()) {
   if (film) add("🎬", `${film.title} at The Gem`, film.start, "gem");
   const shower = (D.sky?.showers || []).find((x) => x.peak >= today);
   if (shower) add("☄️", `${shower.name} peak`, shower.peak, "sky");
-  const kcs = (D.kcs?.events || []).find((e) => e.date > today && /break|holiday|first|last/.test(e.kind));
+  // the schools' own day for Christmas or New Year's reads oddly ("KCS New Year's"): the plain holiday counts down
+  // instead, and the schools show their next other date (Brad, Dec. 26, 2026: "let's just have a generic new years count")
+  const kcs = (D.kcs?.events || []).find((e) => e.date > today && /break|holiday|first|last/.test(e.kind) && !/-(12-25|01-01)$/.test(e.date));
   if (kcs) add("🏫", `KCS ${kcs.title.replace(/ Holiday$/, "")}`, kcs.date, "kcs");
   if (D.marlowe?.album?.date > today) add("🎸", "Kameron Marlowe's new album", D.marlowe.album.date, "marlowe"); // Brad, Dec. 14, 2026
   const opener = (D.baseball?.games || []).find((g) => g.home && g.date >= today);
@@ -963,7 +966,7 @@ export function countdowns(D, now = new Date()) {
   const y = +today.slice(0, 4);
   for (const [icon, label, md] of [["🎁", "Christmas", "12-25"], ["🎆", "New Year's Day", "01-01"]]) {
     const d = `${y}-${md}` >= today ? `${y}-${md}` : `${y + 1}-${md}`;
-    if (!(label === "New Year's Day" && kcs && kcs.date === d)) add(icon, label, d, null);
+    add(icon, label, d, null);
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -1,0 +1,123 @@
+{
+  "_note": "Greenways & Trails (Brad, Dec. 26, 2026). Hand-kept: the trail details from each trail's page on the Carolina Thread Trail's map (read Dec. 26, 2026) and the Thread Trail's own figures from carolinathreadtrail.org. The segments, open or planned, and the preserves' trailheads are read weekly by etl/build_trails.py from the Catawba Lands Conservancy's public map. Photos: from each trail's page on the Thread Trail map, with the credit that page gives (none given: credited to the Carolina Thread Trail); shown small (build_trails makes thumbnails) and linked to the page.",
+  "color": "#3a8f4e",
+  "ctt": {
+    "name": "Carolina Thread Trail",
+    "about": "A regional network of connected greenways, trails and blueways across 15 counties in two states, led by Catawba Lands Conservancy.",
+    "miles_open": 425,
+    "blueway_open": 170,
+    "to_build": "1,175+",
+    "counties": 15,
+    "url": "https://www.carolinathreadtrail.org/",
+    "map": "https://www.carolinathreadtrailmap.org/trails",
+    "clc_map": "https://catawbalands.org/where-we-conserve/map/",
+    "read": "2026-12-26"
+  },
+  "trails": [
+    {
+      "seg": "Irish Buffalo Creek Greenway",
+      "where": "Kannapolis",
+      "miles": 3.1,
+      "kind": "Paved greenway and gravel",
+      "text": "A 2.7-mile paved greenway, 10 feet wide, built by Kannapolis along Irish Buffalo Creek with three bridge crossings, plus a 0.4-mile gravel stretch through the woods of Cabarrus County's Vietnam Veterans Park. Oakwood Avenue's sidewalks make loops of different lengths.",
+      "uses": "Walking, running, biking",
+      "hours": "Dawn to dusk",
+      "restrooms": true,
+      "parking": "Vietnam Veterans Park, 50 to 75 spaces",
+      "lat": 35.4415,
+      "lon": -80.6395,
+      "page": "https://www.carolinathreadtrailmap.org/trails/trail/irish-buffalo-creek-greenway",
+      "bridges": 3,
+      "photo": {
+        "src": "https://files.aptuitivcdn.com/JVXM9wad0E-1708/images/trails/trail-system/IrishBuffalo-Amy-Moore-7-25-14-large-2-57.1773311125.jpg",
+        "alt": "The paved greenway beside a wooden fence under tall trees",
+        "credit": "Carolina Thread Trail"
+      }
+    },
+    {
+      "seg": "Bakers Creek Greenway",
+      "where": "Kannapolis",
+      "kind": "Paved greenway",
+      "city": true,
+      "text": "Part of the City's 2-mile loop with the 8th Street Greenway: Bakers Creek Park, West A Street, 8th Street, Loop Road and Village Park.",
+      "parking": "Village Park and the YMCA (open any time); Bakers Creek Park is gated at park hours"
+    },
+    {
+      "seg": "8th Street Greenway",
+      "where": "Kannapolis",
+      "kind": "Paved greenway",
+      "city": true,
+      "text": "The other half of the City's 2-mile loop, joining Bakers Creek to downtown and Village Park."
+    },
+    {
+      "seg": "DT Kannapolis Sidewalk",
+      "label": "Downtown Kannapolis sidewalks",
+      "where": "Kannapolis",
+      "kind": "Sidewalk",
+      "text": "The Thread Trail's way through downtown on sidewalks, linking the greenways."
+    },
+    {
+      "seg": "Walter Safrit Park",
+      "where": "Kannapolis",
+      "kind": "Paved path",
+      "text": "A short open piece at Walter Safrit Park, at the north end of the planned link from Irish Buffalo Creek Greenway."
+    },
+    {
+      "seg": "Lake Corriher Wilderness Trail",
+      "where": "Landis",
+      "miles": 0.7,
+      "kind": "Natural surface",
+      "text": "The Thread Trail's loop around Lake Landis in the 98-acre Lake Corriher Wilderness Area, which has over five miles of trails, fishing (with a pass), campsites, disc golf and kayaking.",
+      "uses": "Walking, hiking, mountain biking",
+      "hours": "8 a.m. to 8 p.m. April through September; 8 a.m. to 5 p.m. October through March",
+      "restrooms": true,
+      "lat": 35.564,
+      "lon": -80.605,
+      "page": "https://www.carolinathreadtrailmap.org/trails/trail/lake-corriher-wilderness-trail",
+      "area_miles": "5+",
+      "photo": {
+        "src": "https://files.aptuitivcdn.com/JVXM9wad0E-1708/images/trails/trail-system/lake-corriher-park-trail-45-57.1773311125.jpg",
+        "alt": "A lake under autumn trees, a dock on the far shore",
+        "credit": "Carolina Thread Trail"
+      }
+    }
+  ],
+  "preserves": [
+    {
+      "name": "Buffalo Creek Preserve",
+      "trail": "Buffalo Creek Preserve Trail",
+      "where": "Mount Pleasant",
+      "acres": 393,
+      "miles": 2.1,
+      "difficulty": "Moderate",
+      "text": "A natural-surface trail through a restored Piedmont oak savanna, past hay and grain fields, then through young forest on a bluff above Adams Creek. The 393-acre preserve protects streams, ponds and wetlands.",
+      "hours": "Dawn to dusk",
+      "restrooms": true,
+      "parking": "22 spaces",
+      "page": "https://www.carolinathreadtrailmap.org/trails/trail/buffalo-creek-preserve-trail",
+      "photo": {
+        "src": "https://files.aptuitivcdn.com/JVXM9wad0E-1708/images/trails/trail-system/Buffalo-Creek_24-57.1773311125.jpg",
+        "alt": "A dirt trail winding up a wooded hill in evening light",
+        "credit": "Nancy Pierce"
+      }
+    },
+    {
+      "name": "Pharr Family Preserve",
+      "trail": "Pharr Family Trail",
+      "where": "Midland",
+      "acres": 66,
+      "miles": 1.7,
+      "difficulty": "Easy",
+      "text": "An out-and-back trail (3.4 miles round trip) through an alluvial forest along the Rocky River, with a canoe and kayak launch about 300 yards from the trailhead.",
+      "hours": "7 a.m. to 8 p.m. March through November; 8 a.m. to 5 p.m. November through March",
+      "restrooms": false,
+      "parking": "20 spaces",
+      "page": "https://www.carolinathreadtrailmap.org/trails/trail/pharr-family-trail",
+      "photo": {
+        "src": "https://files.aptuitivcdn.com/JVXM9wad0E-1708/images/trails/trail-system/20220611_123146.1773311125.jpg",
+        "alt": "A man and a boy walking a leafy woodland trail, seen from behind",
+        "credit": "Allen Family"
+      }
+    }
+  ]
+}

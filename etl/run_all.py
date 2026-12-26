@@ -97,6 +97,7 @@ STEPS = [
     ("food", _step("build_food")),  # headless Chrome + Node 22 (etl/food_hub.mjs); keeps the last copy without them
     ("parks", _step("build_parks")),
     ("parade", _step("build_parade")),
+    ("trails", _step("build_trails")),  # Greenways & Trails: the Thread Trail around Kannapolis, from the Catawba Lands Conservancy's public map (weekly)
     ("zoning", _step("build_zoning")),
     ("property", _step("build_property")),  # slowest: ~26k parcels + ~18 yearly snapshots
     ("ktv", _step("build_ktv")),  # after every widget it draws on (videos, ktown, gem, boards ...): KTV's channel lineup

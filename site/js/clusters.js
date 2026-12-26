@@ -23,6 +23,7 @@ import { pantryStatus } from "./sections/ccm.js";
 import { gemLineup } from "./sections/gem.js";
 import { albumState, playBtn } from "./sections/marlowe.js";
 import { birthdays } from "./sections/ncmhof.js";
+import { freshWidgets } from "./pulse.js";
 import { frontPage } from "./sections/frontpage.js"; // News's sections, for its lead-in
 import { renderIndex } from "./sections/siteindex.js";
 import { fmtCount, ago } from "./sections/about.js";
@@ -357,13 +358,17 @@ const CLUSTERS = [
       const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
       const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), wd = (d) => d.toLocaleDateString("en-US", { weekday: "long" });
       const sleeps = (n) => `${n} sleep${n === 1 ? "" : "s"}`;
-      const gem = D("gem"), M = D("marlowe"), N = D("ncmhof"), ktv = D("ktv"), pb = D("pickleball");
+      const gem = D("gem"), M = D("marlowe"), N = D("ncmhof"), ktv = D("ktv"), pb = D("pickleball"), tr = D("trails");
       let film = null; try { film = gem ? gemLineup(gem).now : null; } catch { /* the window has it */ }
       const adult = gem?.prices?.find((p) => /adult/i.test(p.who))?.price, kid = gem?.prices?.find((p) => /kid/i.test(p.who))?.price;
       const al = M?.album?.date ? albumState(M.album, now) : null;
       let bd = null; try { bd = N?.inductees ? birthdays(N, now)[0] : null; } catch { /* the window has it */ }
       const kt = D("ktown")?.episodes?.[0], eps = (D("ktown")?.episodes || []).slice(0, 8).reverse(); // the last eight, oldest first: views of each
       return [
+        // Greenways & Trails (Dec. 26, 2026): the Thread Trail open in the city, beside what's planned in it; first in
+        // its first week (pulse.js NEW_WIDGETS), so the animated tiles that take spots from the end leave it on Home
+        tr?.miles && freshWidgets(now).has("trails") && tile("gl-trails", "trails", { icon: "trail", color: tr.color || "#3a8f4e", title: "Take a walk", viz: VIZ.split(tr.miles.open_city, tr.miles.open_city + tr.miles.planned_city),
+          big: `${tr.miles.open_city} miles`, label: `of greenway on the Carolina Thread Trail, ${tr.miles.planned_city} more planned in the city` }),
         film && tile("gl-gem", "gem", { icon: "film", color: "#b83b5e", title: "Movie night", viz: adult ? VIZ.ticket(adult) : null, big: film.title,
           label: [adult, kid && `kids ${kid}`].filter(Boolean).join(", ") + ", at the Gem" }),
         al && !al.out && tile("gl-album", "marlowe", { hero: true, inside: String(al.days), icon: "guitar", color: "#b5651d", title: "Kameron's new album",
@@ -378,6 +383,9 @@ const CLUSTERS = [
         ktv?.channels?.length && tile("gl-ktv", "ktv", { icon: "tv", color: "#1b2f9e", title: "Grab the remote", viz: VIZ.keys(ktv.channels.length), big: `${ktv.channels.length} channels`,
           label: "of hometown TV: Earnhardt, K-Town, Swap 'N Shop…" }),
         pb && tile("gl-pickle", "pickleball", { icon: "paddle", color: pb.color || "#2e7d5b", title: "Pickleball", hero: true, viz: VIZ.dots(+pb.courts || 10, "court"), big: `${pb.courts || 10} courts`, label: "indoors, so rain can't stop you" }),
+        // Greenways & Trails after its first week: last, a spot the animated tiles may take
+        tr?.miles && !freshWidgets(now).has("trails") && tile("gl-trails", "trails", { icon: "trail", color: tr.color || "#3a8f4e", title: "Take a walk", viz: VIZ.split(tr.miles.open_city, tr.miles.open_city + tr.miles.planned_city),
+          big: `${tr.miles.open_city} miles`, label: `of greenway on the Carolina Thread Trail, ${tr.miles.planned_city} more planned in the city` }),
       ].filter(Boolean);
     },
      // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to

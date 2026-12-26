@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-632 sources.
+638 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -642,3 +642,9 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [The Joe Davis Band on Bandcamp](https://thejoedavisband.bandcamp.com/) | Bandcamp | Web page | Its location (Kannapolis, North Carolina) and the three albums only there: The Blue and the Gray, Little Songs and Guitar Magic (read Dec. 24, 2026) |
 | [Apple Music: The Joe Davis Band (Apple's public catalog, the iTunes Search API)](https://music.apple.com/us/artist/the-joe-davis-band/253822559) | Apple | Web page / JSON API | Its releases, the songs' 30-second previews and Apple Music links; read daily |
 | [The Joe Davis Band's YouTube channel](https://www.youtube.com/@THEJOEDAVISBAND) | YouTube | Web page / RSS | Its newest videos; read daily |
+| [Catawba Lands Conservancy: Property Map (its public ArcGIS map: Carolina Thread Trail segments, public trailheads, protected properties)](https://catawbalands.org/where-we-conserve/map/) | Catawba Lands Conservancy | Web page / JSON API | The Thread Trail's segments around Kannapolis, open or planned, with their routes; the two preserves' trailheads; the conservancy's protected properties in Cabarrus County (count and acres); read weekly |
+| [Carolina Thread Trail](https://www.carolinathreadtrail.org/) | Carolina Thread Trail / Catawba Lands Conservancy | Web page | What the Thread Trail is; 425 miles of trail and 170 miles of blueway open, 1,175+ miles to be built, 15 counties (read Dec. 26, 2026) |
+| [Carolina Thread Trail map: Irish Buffalo Creek Greenway](https://www.carolinathreadtrailmap.org/trails/trail/irish-buffalo-creek-greenway) | Carolina Thread Trail | Web page | 3.1 miles (2.7 paved, 0.4 gravel in Vietnam Veterans Park), three bridges, hours, parking, restrooms; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
+| [Carolina Thread Trail map: Lake Corriher Wilderness Trail](https://www.carolinathreadtrailmap.org/trails/trail/lake-corriher-wilderness-trail) | Carolina Thread Trail | Web page | 0.7 miles around Lake Landis; the 98-acre wilderness area, its trails, fishing, camping, disc golf, kayaking; hours; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
+| [Carolina Thread Trail map: Buffalo Creek Preserve Trail](https://www.carolinathreadtrailmap.org/trails/trail/buffalo-creek-preserve-trail) | Carolina Thread Trail | Web page | 2.1 miles, the 393-acre preserve, what the trail passes, hours, parking, restrooms; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
+| [Carolina Thread Trail map: Pharr Family Preserve Trail](https://www.carolinathreadtrailmap.org/trails/trail/pharr-family-trail) | Carolina Thread Trail | Web page | 1.7 miles one way on 66 acres along the Rocky River, the kayak launch, hours, parking; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |

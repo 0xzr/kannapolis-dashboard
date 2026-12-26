@@ -73,6 +73,7 @@ const PATHS = {
   bowling: '<circle cx="12" cy="12" r="9"/><circle cx="12.2" cy="7.6" r="1"/><circle cx="15.8" cy="9.4" r="1"/><circle cx="12.4" cy="11.4" r="1"/>', // a bowling ball
   flag: '<path d="M7 21V3"/><path d="M7 4h10l-3 3.5L17 11H7"/><ellipse cx="12" cy="21" rx="7" ry="1.6"/>',
   cone: '<path d="M10.2 4h3.6l4.7 15H5.5z"/><path d="M8.3 10h7.4M7 14.5h10"/><path d="M3 19h18"/>',
+  trail: '<path d="M12 21c-4-3 4-5 0-8s3-4 1-7"/><path d="M5 9l2.5-4L10 9z"/><path d="M7.5 9v3"/><path d="M15 14l2.5-4 2.5 4z"/><path d="M17.5 14v3"/>', // a footpath winding between two trees (Greenways & Trails)
   road: '<path d="M9 3 5 21M15 3l4 18"/><path d="M12 4v2.5M12 10.5v3M12 17.5V20"/>',
   wine: '<path d="M8 3h8l-.4 5.2a3.6 3.6 0 0 1-7.2 0z"/><path d="M12 12v8"/><path d="M8.5 20h7"/><path d="M8.2 7h7.6"/>',
   cap: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2"/><path d="M22 9.5V15"/>',
