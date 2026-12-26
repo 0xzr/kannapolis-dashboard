@@ -7226,3 +7226,9 @@ html.gl-anim .gl-photo.gl-go { opacity: 1; transform: none; transition: opacity 
 .tt-shortlist b { font-weight: 600; } .tt-shortlist span { color: var(--text-secondary); white-space: nowrap; }
 .tt-shortlist .link-btn b { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 2px; }
 .tt-shortlist .link-btn { background: none; border: 0; border-radius: 0; color: inherit; min-height: 0; box-shadow: none; } .tt-shortlist li { flex-wrap: wrap; column-gap: 6px; row-gap: 0; } .tt-shortlist span { margin-left: auto; }
+/* Parks' greenways (trails.js greenwayCluster): the lead-in's way into Greenways & Trails, the City's parking advice */
+.tt-lead .cl-more { margin: 10px 0 0; font-weight: 650; color: var(--cl); }
+.tt-park { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-secondary); position: relative; z-index: 2; }
+.tt-park b { color: var(--text-primary); font-weight: 650; }
+#pk-greenways { margin: 22px 0 12px; }
+.gl-locator { overflow: hidden; border-radius: 10px; } .gl-locator svg { overflow: hidden; }

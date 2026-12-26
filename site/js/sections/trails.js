@@ -92,9 +92,19 @@ function trailMap(T, boundaries, cls = "", walk = true) {
   for (const s of T.segments) for (const p of s.paths) lines.push(s.open ? { coords: p, stroke: OPEN, width: 11, cls: "tt-open" } : { coords: p, stroke: PLANNED, width: 6, dash: "14 12", cls: "tt-plan" });
   lines.sort((a, b) => (a.cls === "tt-open") - (b.cls === "tt-open")); // open on top
   const m = T.miles, pad = 0.04;
-  const box = miniMap({ boundaries, lines, cls: `tt-map ${cls}`, label: `Map of the Carolina Thread Trail in Kannapolis: ${m.open_city} miles open (solid green) and ${m.planned_city} more planned inside the city limits (dashed)`, pad });
+  // zoomed in on the trails open in the city, with a margin of town around them, not the whole city limits
+  // (Brad, Dec. 26, 2026: "do the same nice trail zoom in on greenways page tiles that have little maps")
+  const pts = T.segments.filter((s) => s.open && s.city).flatMap((s) => s.paths).flat();
+  let fit = null;
+  if (pts.length) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const hw = Math.max((Math.max(...xs) - Math.min(...xs)) * 0.75, 0.04), hh = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.75, 0.03);
+    fit = [[cx - hw, cy - hh], [cx + hw, cy + hh]];
+  }
+  const box = miniMap({ boundaries, lines, fit, cls: `tt-map ${cls}`, label: `Map of the Carolina Thread Trail in Kannapolis: ${m.open_city} miles open (solid green) and ${m.planned_city} more planned inside the city limits (dashed)`, pad });
   const city = cityRings(boundaries);
-  if (walk && city.length) { const w = hiker(T, boundaries, projection(city.flat(), { pad })); if (w) box.append(w); }
+  if (walk && city.length) { const w = hiker(T, boundaries, projection(fit || city.flat(), { pad })); if (w) box.append(w); }
   return box;
 }
 
@@ -178,9 +188,14 @@ function locator(T, boundaries, pick, dashed = false) {
     const all = T.segments.filter((s) => pick(s) && s.name === n).flatMap((s) => s.paths).flat(); const mid = all[Math.floor(all.length / 2)];
     return { lon: mid[0], lat: mid[1], r: 34, fill: "#3a8f4e", cls: "tt-pin" };
   });
-  const frame = [...city.flat(), ...mine.flat()];
+  // zoomed in on this trail with some of the town around it, not the whole city (Brad, Dec. 26, 2026: "you could
+  // certainly zoom in a little bit on these maps"): the trail's own extent, at least about 1.4 miles wide
+  const xs = mine.flat().map((p) => p[0]), ys = mine.flat().map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const hw = Math.max((Math.max(...xs) - Math.min(...xs)) * 0.8, 0.012), hh = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.8, 0.007);
+  const frame = [[cx - hw, cy - hh], [cx + hw, cy + hh]];
   const el = h("span", { class: "gl-viz gl-locator", "aria-hidden": "true", "data-viz": "locator" });
-  el.append(miniMap({ boundaries, lines, points: pts, fit: frame, aspect: 0.55, cls: "tt-loc", label: "", pad: 0.06, labels: false }));
+  el.append(miniMap({ boundaries, lines, points: pts, fit: frame, aspect: 0.45, cls: "tt-loc", label: "", pad: 0.02, labels: false }));
   return el;
 }
 
@@ -198,13 +213,14 @@ function spans(weights, cap) {
 
 /** One part of the window in Home's style: a lead-in with its big fact, then glance tiles packed without gaps.
  *  tiles: [{ el, w }] (w: how many of a row's three columns it takes on a computer; two on a phone). */
-function part({ id, name, color, big, unit, label, lede, tiles, cols = 3 }) {
+function part({ id, name, color, big, unit, label, lede, tiles, cols = 3, open = null, more = null }) {
   const d = spans(tiles.map((t) => t.w || 1), cols), p = spans(tiles.map((t) => Math.min(t.w || 1, 2)), 2);
   tiles.forEach((t, i) => { t.el.style.setProperty("--sd", d.out[i]); t.el.style.setProperty("--sp", p.out[i]); });
   const lead = h("article", { class: "tile-w size-tall cl-story-tile tt-lead", style: `--cl:${color}` },
+    open ? h("button", { class: "tile-open", type: "button", "aria-label": open.label, onclick: open.go }) : null,
     h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, name),
       big ? h("div", { class: "cl-big" }, h("b", {}, String(big)), unit ? h("span", { class: "cl-big-unit" }, unit) : null, h("span", { class: "cl-big-label" }, label)) : null,
-      lede ? h("p", { class: "cl-lede" }, lede) : null));
+      lede ? h("p", { class: "cl-lede" }, lede) : null, more ? h("p", { class: "cl-more" }, more) : null));
   const el = h("section", { class: "cl cl-glance tt-cl tt-part", id, style: `--cl:${color}`, "aria-label": name }, lead, h("div", { class: `tt-tiles${cols === 4 ? " c4" : ""}` }, tiles.map((t) => t.el)));
   requestAnimationFrame(() => watchViz(el));
   return el;
@@ -356,3 +372,30 @@ export function renderTrails(T, boundaries) {
 }
 
 const linkBack = () => h("button", { type: "button", class: "pill-btn", onclick: () => openWindow("parks") }, "Parks & Recreation ›");
+
+/** The Parks & Recreation window's greenways, in this window's style (Brad, Dec. 26, 2026, of the plain cards left
+ *  there: "we did all that amazing work on the greenways window and this is what you put on the Parks page? Tsk
+ *  tsk"): a lead-in that opens Greenways & Trails, Irish Buffalo Creek's photo, and a tile for each of the City's two
+ *  greenways with its locator map and the City's own parking advice (parks.json greenways). */
+export function greenwayCluster(T, boundaries, cityWays = []) {
+  if (!T?.segments?.length) return null;
+  const all = openTrails(T, true), ibc = all.find((t) => /Irish Buffalo/.test(t.name));
+  const park = (re) => cityWays.find((g) => re.test(g.name))?.parking;
+  const parking = (txt) => txt ? h("p", { class: "tt-park" }, h("b", {}, "Parking: "), txt) : null;
+  const both = (a, b) => (a || b) ? h("div", {}, a, b) : null;
+  const tiles = [];
+  if (ibc?.photo) tiles.push({ el: photoTile(ibc) });
+  if (ibc) tiles.push({ el: gTile({ icon: "trail", color: "#3a8f4e", title: "Irish Buffalo Creek", big: `${ibc.miles || mi(ibc.mapMiles)}${ibc.miles ? " mi" : ""}`,
+    viz: locator(T, boundaries, (s) => s.open && s.name === ibc.name), label: `${ibc.bridges ? `${ibc.bridges} bridges` : "Paved + gravel"} · ${walkTime(ibc.miles || ibc.mapMiles)} walk`,
+    action: ibc.lat ? { href: dir(ibc), label: "Directions" } : null }, ibc.page, `${ibc.label}: its page on the Thread Trail map`,
+    both(amenityRow(ibc.amenities), parking(park(/Irish Buffalo/)))) });
+  const loop = cityWays.find((g) => /Bakers/.test(g.name));
+  if (loop) tiles.push({ el: gTile({ icon: "trail", color: "#4f9e3c", title: "Bakers Creek & 8th Street", big: loop.length.replace(/-mile loop/, " mi"),
+    viz: locator(T, boundaries, (s) => s.open && /Bakers|8th/.test(s.name)), label: /loop/.test(loop.length) ? "a loop, Bakers Creek Park to Village Park" : loop.route },
+    null, loop.name, parking(loop.parking)) });
+  const el = part({ id: "pk-greenways", name: "Greenways: walk & bike", color: "#3a8f4e", big: T.miles.open_city, unit: "miles",
+    label: "of greenway open in Kannapolis, every piece a link in the Carolina Thread Trail",
+    lede: "The trails near you, what's planned and the nature preserves nearby:", more: "Greenways & Trails ›",
+    open: { label: "Open Greenways & Trails", go: () => openWindow("trails") }, tiles });
+  return el;
+}
