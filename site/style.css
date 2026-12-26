@@ -569,15 +569,17 @@ button.chapter-lede.linked:focus-visible { outline: 2px solid var(--accent); out
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 12px 32px -16px rgba(0, 0, 0, .45);
   transition: transform .18s ease, box-shadow .18s ease;
 }
-.tile-w:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 18px 40px -16px rgba(0, 0, 0, .55); }
-.tile-w:active { transform: scale(.985); }
+/* only a tile that opens something lifts, presses in and shows the open arrow; one that opens nothing stays still
+   (Brad, Dec. 26, 2026: tiles that "bounce up and down, but do nothing. I don't like that") */
+.tile-w:has(> .tile-open):hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 18px 40px -16px rgba(0, 0, 0, .55); }
+.tile-w:has(> .tile-open):active { transform: scale(.985); }
 .tile-w::after {
   content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; opacity: 0; transition: opacity .15s;
   background: var(--text-muted);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.tile-w:hover::after, .tile-w:focus-within::after { opacity: 1; }
+.tile-w:has(> .tile-open):hover::after, .tile-w:has(> .tile-open):focus-within::after { opacity: 1; }
 .tile-open { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; margin: 0; background: transparent; border-radius: inherit; cursor: pointer; }
 .tile-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Mouse users: the tile's open area shows a magnifier-plus, since clicking it opens the window. Buttons/links on the tile keep the hand. */
@@ -7224,5 +7226,3 @@ html.gl-anim .gl-photo.gl-go { opacity: 1; transform: none; transition: opacity 
 .tt-shortlist b { font-weight: 600; } .tt-shortlist span { color: var(--text-secondary); white-space: nowrap; }
 .tt-shortlist .link-btn b { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 2px; }
 .tt-shortlist .link-btn { background: none; border: 0; border-radius: 0; color: inherit; min-height: 0; box-shadow: none; } .tt-shortlist li { flex-wrap: wrap; column-gap: 6px; row-gap: 0; } .tt-shortlist span { margin-left: auto; }
-.tile-w.tt-still:hover, .tile-w.tt-still:active { transform: none; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 12px 32px -16px rgba(0, 0, 0, .45); }
-.tile-w.tt-still::after { display: none; }

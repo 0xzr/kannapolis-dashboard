@@ -950,7 +950,9 @@ export function countdowns(D, now = new Date()) {
   if (film) add("🎬", `${film.title} at The Gem`, film.start, "gem");
   const shower = (D.sky?.showers || []).find((x) => x.peak >= today);
   if (shower) add("☄️", `${shower.name} peak`, shower.peak, "sky");
-  const kcs = (D.kcs?.events || []).find((e) => e.date > today && /break|holiday|first|last/.test(e.kind));
+  // the schools' own day for Christmas or New Year's reads oddly ("KCS New Year's"): the plain holiday counts down
+  // instead, and the schools show their next other date (Brad, Dec. 26, 2026: "let's just have a generic new years count")
+  const kcs = (D.kcs?.events || []).find((e) => e.date > today && /break|holiday|first|last/.test(e.kind) && !/-(12-25|01-01)$/.test(e.date));
   if (kcs) add("🏫", `KCS ${kcs.title.replace(/ Holiday$/, "")}`, kcs.date, "kcs");
   if (D.marlowe?.album?.date > today) add("🎸", "Kameron Marlowe's new album", D.marlowe.album.date, "marlowe"); // Brad, Dec. 14, 2026
   const opener = (D.baseball?.games || []).find((g) => g.home && g.date >= today);
@@ -958,7 +960,7 @@ export function countdowns(D, now = new Date()) {
   const y = +today.slice(0, 4);
   for (const [icon, label, md] of [["🎁", "Christmas", "12-25"], ["🎆", "New Year's Day", "01-01"]]) {
     const d = `${y}-${md}` >= today ? `${y}-${md}` : `${y + 1}-${md}`;
-    if (!(label === "New Year's Day" && kcs && kcs.date === d)) add(icon, label, d, null);
+    add(icon, label, d, null);
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

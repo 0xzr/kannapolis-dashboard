@@ -336,9 +336,6 @@ export function renderTrails(T, boundaries) {
     h("p", { class: "tile-meta tt-src" }, `Trail routes from the Catawba Lands Conservancy's public map, read weekly (last ${T.generated}); `, ext(C.clc_map, "its map ↗"),
       `. Trail details from each trail's page on the Thread Trail's map; its figures from its site (read ${C.read}). Lengths are the trails' own where they post one, else measured on the map.`));
 
-  // a tile that opens nothing doesn't lift, press or show the open arrow (Brad, Dec. 26, 2026: tiles that "bounce up
-  // and down, but do nothing. I don't like that")
-  body.querySelectorAll(".tile-w").forEach((t) => { if (!t.querySelector(":scope > .tile-open")) t.classList.add("tt-still"); });
   const bounds = [[-80.70, 35.43], [-80.59, 35.57]];
   makeMap(mapBox, { bounds }).then((map) => {
     // the window was still opening when the map was made: fit again once it has its size
