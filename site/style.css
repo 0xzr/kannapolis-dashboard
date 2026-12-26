@@ -5508,7 +5508,7 @@ body.card-mode .dx-conv { height: 80px; }
 .ix-strip span { color: color-mix(in oklab, var(--text-primary) 25%, transparent); }
 .ix-count { margin: 4px 0 0; }
 .ix-letter { scroll-margin-top: 64px; }
-.ix-letter:last-child { min-height: 80dvh; } /* room below the last letters, so a jump to Z puts Z at the top too */
+.ix-letter:last-child { min-height: 80vh; min-height: 80dvh; } /* room below the last letters, so a jump to Z puts Z at the top too */
 .ix-big { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; line-height: 1; font-weight: 700; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .ix-list { list-style: none; margin: 0; padding: 0; }
 .ix-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 2px; color: inherit; text-decoration: none; border-radius: 10px; }
@@ -7049,3 +7049,26 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 .gl-waffle[data-on] i:not(.dim) { transform: scale(1.12); }
 .gl:has(.gl-waffle[data-on]) .gl-big { color: var(--wc, inherit); transition: color .45s ease; }
 @media (prefers-reduced-motion: reduce) { .gl-waffle i { transition: none; } }
+
+/* channel 13 statement pages (ktv.js wxPages): the Weather Service's own words a page at a time, a size smaller to fit
+   three lines and the sender inside the panel */
+.kv-cg .kw-alert .kw-what.kw-paged { font-size: 4.8cqw; line-height: 1.12; }
+/* a long alert name ("Special Weather Statement") on one line, so its box no longer covers the WEATHER BULLETIN heading */
+.kv-cg .kw-alert .kw-ev.long { font-size: 5.6cqw; }
+/* hourly page: the chance-of-rain column pushed the TONIGHT box past the panel's right edge (Brad's screenshot, Dec. 24);
+   the hours a touch smaller, their columns and the gaps tighter */
+.kv-cg .kw-hrs { grid-template-columns: 11cqw 7cqw fit-content(32cqw) auto; column-gap: 1.3cqw; font-size: 5cqw; }
+.kv-cg .kw-hrly { gap: 2cqw; } .kv-cg .kw-sum { min-width: 20cqw; }
+
+/* loading: our logo dialing in the middle of the page (index.html #boot; Brad, Dec. 26, 2026). It waits a quarter second
+   before showing, so a quick load never flashes it; main.js fades it after the first draw; on its own it goes after 20 s
+   (the code never ran). The plate dials on its own layer, transform only; still for reduced motion. */
+.boot { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--page);
+  opacity: 0; animation: boot-in .3s ease .25s forwards, boot-giveup .4s ease 20s forwards; transition: opacity .35s ease; }
+.boot.gone { opacity: 0 !important; animation: none; pointer-events: none; }
+.boot .boot-mark { width: 96px; height: 96px; border-radius: 26px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 12px 28px -10px var(--accent); }
+.boot .boot-mark svg { width: 96px; height: 96px; }
+.boot .bm-plate { animation-duration: 5.2s; animation-delay: -.2s; }
+@keyframes boot-in { to { opacity: 1; } }
+@keyframes boot-giveup { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .boot { animation: boot-in 0s .25s forwards, boot-giveup 0s 20s forwards; } .boot .bm-plate { animation: none; } }
