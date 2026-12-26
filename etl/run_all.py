@@ -37,6 +37,7 @@ import build_commute
 import build_sky
 import build_org
 import build_parade
+import build_trails
 import build_incidents
 import build_pickers
 import build_gaelicalley
@@ -167,6 +168,7 @@ STEPS = [
     ("food", build_food.main),  # headless Chrome + Node 22 (etl/food_hub.mjs); keeps the last copy without them
     ("parks", build_parks.main),
     ("parade", build_parade.main),
+    ("trails", build_trails.main),  # Greenways & Trails: the Thread Trail around Kannapolis, from the Catawba Lands Conservancy's public map (weekly)
     ("zoning", build_zoning.main),
     ("property", build_property.main),  # slowest: ~26k parcels + ~18 yearly snapshots
     ("ktv", build_ktv.main),  # after every widget it draws on (videos, ktown, gem, boards ...): KTV's channel lineup

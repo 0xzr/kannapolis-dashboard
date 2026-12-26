@@ -45,6 +45,9 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
   "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],
   "Today": [["page:today"], "weather", "#e0a020"],
+  // Greenways & Trails (Dec. 26, 2026)
+  "Greenways": [["trails"], "trail", "#3a8f4e"], "Carolina Thread Trail": [["trails"], "trail", "#3a8f4e"], "Thread Trail": [["trails"], "trail", "#3a8f4e"],
+  "Hiking": [["trails"], "trail", "#3a8f4e"], "Walking trails": [["trails"], "trail", "#3a8f4e"], "Nature preserves": [["trails"], "leaf", "#3a8f4e"], "Biking": [["trails"], "trail", "#3a8f4e"],
   // every page by its own name (Brad, Dec. 24, 2026: "News does not appear in the Index!"): a page isn't a widget, so the
   // Index only had the ones a word already pointed to (Transit, Shop, Today); the colors are the pages' own
   "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],

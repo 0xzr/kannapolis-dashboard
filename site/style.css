@@ -7072,3 +7072,157 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 @keyframes boot-in { to { opacity: 1; } }
 @keyframes boot-giveup { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .boot { animation: boot-in 0s .25s forwards, boot-giveup 0s 20s forwards; } .boot .bm-plate { animation: none; } }
+
+/* Greenways & Trails (sections/trails.js): the Thread Trail over the city limits, open in green, planned dashed */
+.tt-body .tt-big { display: grid; gap: 2px; align-content: start; }
+.tt-body .tt-big b { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.05; color: #3a8f4e; letter-spacing: -.01em; }
+.tt-body .tt-big span { font-size: 13px; color: var(--text-secondary); }
+.tt-map svg { width: 100%; height: auto; display: block; }
+.tt-map .tr-city { fill: color-mix(in oklab, #3a8f4e 9%, transparent); stroke: color-mix(in oklab, var(--text-primary) 22%, transparent); stroke-width: 3; }
+.tt-map .mm-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tt-map.sm { max-height: 140px; } .tt-map.sm svg { max-height: 140px; }
+.tt-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tt-sw { display: inline-block; width: 18px; height: 0; border-top: 4px solid #3a8f4e; border-radius: 2px; vertical-align: middle; }
+.tt-sw.plan { border-top: 3px dashed #9aa59c; margin-left: 8px; }
+.tt-mini li span { white-space: nowrap; }
+.tt-live { height: 480px; border-radius: 14px; overflow: hidden; margin: 12px 0 6px; }
+@media (max-width: 440px) { .tt-live { height: 300px; } }
+.tt-card-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.tt-mi { font-weight: 700; color: #3a8f4e; white-space: nowrap; }
+.tt-kind { color: var(--text-muted); font-size: 12.5px; }
+.tt-facts { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
+.tt-note { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; }
+.tt-plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tt-plans li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in oklab, var(--text-primary) 5%, transparent); font-size: 14px; }
+.tt-plans li span { color: var(--text-secondary); text-align: right; }
+.tt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0; }
+.tt-stats div { display: grid; gap: 2px; padding: 12px; border-radius: 12px; background: color-mix(in oklab, #3a8f4e 10%, transparent); }
+.tt-stats b { font-size: 24px; color: #3a8f4e; } .tt-stats span { font-size: 12.5px; color: var(--text-secondary); }
+@media (max-width: 440px) { .tt-stats { grid-template-columns: 1fr; } }
+.tt-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 6px; }
+.tt-ways { align-items: start; }
+.tt-also-h { margin: 12px 0 6px; }
+/* Greenways & Trails tile: the city faintly filled (no outline: its many small islands speckled), names in full */
+.tt-map .tr-city { stroke: none; fill: color-mix(in oklab, #3a8f4e 16%, transparent); }
+.tt-mini li { grid-template-columns: minmax(0, 1fr) auto; }
+.tt-mini li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-m { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; min-height: 0; }
+.tt-m .tt-map.sm, .tt-m .tt-map.sm svg { max-height: 120px; }
+.tt-map svg { overflow: hidden; }
+.tt-body .tt-key { margin-top: auto; }
+
+/* Greenways & Trails, the fun (Brad, Dec. 26, 2026: "format the widget more fun"): a hiker on the map, a wooden signpost */
+.tt-map { position: relative; }
+.tt-walker { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.tt-hiker { position: absolute; left: 0; top: 0; display: block; font-size: 18px; line-height: 1; margin: -17px 0 0 -9px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .7)); will-change: transform; }
+.tt-map.sm .tt-hiker { font-size: 14px; margin: -13px 0 0 -7px; }
+.tt-post { position: relative; display: grid; gap: 6px; margin: 10px 0 4px; padding: 0 0 8px; }
+.tt-pole { position: absolute; left: 50%; top: -4px; bottom: 0; width: 10px; margin-left: -5px; border-radius: 3px;
+  background: linear-gradient(90deg, #5a3a1e, #8a5a2e 45%, #5a3a1e); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.tt-board { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 18px 6px 12px;
+  color: #fbecc8; font-size: 12.5px; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0, 0, 0, .55);
+  background: repeating-linear-gradient(176deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 7px), linear-gradient(180deg, #a2683a, #7c4b26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .35);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.tt-board.l { padding: 6px 12px 6px 18px; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+.tt-board b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tt-board span { white-space: nowrap; color: #ffd27a; font-weight: 700; }
+.tt-walk { margin: 2px 0 0 !important; font-size: 12.5px !important; color: #3a8f4e !important; font-weight: 600; flex: none !important; }
+@media (prefers-reduced-motion: reduce) { .tt-walker, .tt-hiker { animation: none; } }
+.tt-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 22px; align-items: center; padding: 18px; }
+.tt-hero-text { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.tt-hero-text p { margin: 0; flex: 1 1 320px; }
+.tt-sign { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 18px 16px 16px; border-radius: 12px; color: #fbecc8;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .12);
+  background: repeating-linear-gradient(178deg, rgba(255, 255, 255, .045) 0 2px, transparent 2px 9px), linear-gradient(180deg, #8a5630, #5e3a1d);
+  border: 3px solid #4a2c14; box-shadow: inset 0 0 0 2px rgba(251, 236, 200, .35), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+.tt-sign small { font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; opacity: .9; }
+.tt-sign b { font-size: clamp(26px, 4vw, 38px); letter-spacing: .06em; text-transform: uppercase; line-height: 1.05; }
+.tt-sign span { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: #3a8f4e; color: #fff; font-weight: 700; font-size: 14px; text-shadow: none; }
+.tt-post.lg .tt-board { font-size: 14px; padding-top: 8px; padding-bottom: 8px; }
+@media (max-width: 560px) { .tt-hero { grid-template-columns: 1fr; } }
+.tt-map { overflow: hidden; }
+.tt-hiker { font-size: 21px; margin: -19px 0 0 -10px; }
+/* Greenways & Trails window, Home's style at its top (trails.js glanceCluster): lead-in, the sign-and-signpost tall tile,
+   four glance tiles; two columns on phones */
+.tt-cl { margin: 0 0 14px; padding: 12px; border-radius: 22px; background: color-mix(in oklab, var(--cl) 12%, transparent); }
+.tt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "st a b c" "st a d e"; grid-auto-rows: minmax(176px, auto); gap: 12px; }
+.tt-grid > .tile-w { position: relative; min-width: 0; }
+.tt-grid .tile-open { position: absolute; inset: 0; z-index: 1; background: none; border: 0; cursor: pointer; border-radius: inherit; }
+.tt-signtile { display: grid; align-content: start; gap: 6px; }
+.tt-sign.sm { padding: 10px 10px 9px; border-width: 2px; }
+.tt-sign.sm b { font-size: 22px; } .tt-sign.sm small { font-size: 10px; letter-spacing: .16em; }
+.tt-signtile .tt-post { margin-top: 6px; }
+.tt-signtile .tt-board { font-size: 12px; padding-top: 5px; padding-bottom: 5px; }
+@media (max-width: 900px) { .tt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "st a" "st a" "b c" "d e"; } }
+@media (max-width: 520px) { .tt-grid { grid-template-areas: "st st" "a a" "b c" "d e"; grid-auto-rows: minmax(160px, auto); } .tt-cl { padding: 8px; border-radius: 18px; } .tt-grid { gap: 8px; } }
+.tt-inside button { color: inherit; font: inherit; padding: 0; text-align: left; } .tt-inside button:hover { text-decoration: underline; }
+.tt-lead .cl-list { position: relative; z-index: 2; }
+.tt-inside button { background: none; border: 0; border-radius: 0; min-height: 0; box-shadow: none; cursor: pointer; }
+/* Greenways & Trails window, every part in Home's style (Brad, Dec. 26, 2026: "apply philosophy to below the cluster too.
+   I consider it the cure for 'too much information'"): lead-in beside its tiles, each row filled (trails.js part/spans) */
+.tt-part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 12px; align-items: stretch; scroll-margin-top: 12px; }
+.tt-part .tt-lead { min-height: 100%; }
+.tt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(176px, auto); gap: 12px; }
+.tt-tiles > .tile-w { position: relative; min-width: 0; grid-column: span var(--sd, 1); }
+.tt-tiles .tile-open { position: absolute; inset: 0; z-index: 1; background: none; border: 0; cursor: pointer; border-radius: inherit; }
+.tt-tiles .gl-act { position: relative; z-index: 2; }
+.tt-maptile .tile-body { padding: 10px; display: grid; gap: 6px; }
+.tt-maptile .tt-live { height: 340px; margin: 0; }
+.gl-tshape { display: block; width: 100%; }
+.gl-tshape svg { display: block; width: 100%; height: 46px; overflow: visible; }
+.gl-tshape path { fill: none; stroke: var(--gc, #3a8f4e); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.gl-tshape.dashed path { stroke-width: 5; stroke-dasharray: 12 10; }
+html.gl-anim .gl-tshape.gl-wait { opacity: 0; transform: translateX(-12px); }
+html.gl-anim .gl-tshape.gl-go { opacity: 1; transform: none; transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.tt-src { margin-top: 4px; }
+@media (max-width: 900px) {
+  .tt-part { grid-template-columns: 1fr; }
+  .tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-tiles > .tile-w { grid-column: span var(--sp, 1); }
+}
+@media (max-width: 520px) { .tt-tiles { gap: 8px; grid-auto-rows: minmax(160px, auto); } .tt-part { gap: 8px; } .tt-maptile .tt-live { height: 280px; } }
+@media (prefers-reduced-motion: reduce) { html.gl-anim .gl-tshape.gl-wait { opacity: 1; transform: none; } }
+.gl-tshape svg { height: 64px; }
+.gl-tshape path { stroke-width: 6; } .gl-tshape.dashed path { stroke-width: 4; stroke-dasharray: 9 7; }
+/* a trail's tile picture: where it is (trails.js locator) */
+.gl-locator { display: block; width: 100%; color: color-mix(in oklab, var(--text-primary) 22%, transparent); }
+.gl-locator .mm-box, .gl-locator svg { display: block; width: 100%; height: 84px; }
+.gl-locator .tr-city { fill: color-mix(in oklab, var(--text-primary) 8%, transparent); stroke: none; }
+.gl-locator .mm-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+html.gl-anim .gl-locator.gl-wait { opacity: 0; transform: scale(.94); }
+html.gl-anim .gl-locator.gl-go { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { html.gl-anim .gl-locator.gl-wait { opacity: 1; transform: none; } }
+.gl-locator .tt-mine { stroke: var(--gc, #3a8f4e); } .gl-locator .tt-other { stroke: currentColor; }
+.gl-locator .mm-box, .gl-locator svg { height: 104px; }
+.gl-locator .tt-pin { fill: var(--gc, #3a8f4e); stroke: #fff; stroke-width: 8; }
+.gl-locator .tt-other { opacity: .8; }
+/* trail amenities (trails.js amenityRow): small chips, icon and a word or two */
+.tt-am { list-style: none; margin: 6px 0 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 5px; position: relative; z-index: 2; pointer-events: none; }
+.tt-am li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 11.5px; line-height: 1.5;
+  background: color-mix(in oklab, var(--gc, #3a8f4e) 16%, transparent); color: var(--text-primary); }
+.tt-am li span { font-size: 12px; }
+.tt-am li.no { background: color-mix(in oklab, var(--text-primary) 8%, transparent); color: var(--text-secondary); }
+/* photos from the trail pages, credit on the picture */
+.gl-photo { position: relative; display: block; width: 100%; height: 110px; border-radius: 12px; overflow: hidden; background: #1a2a1e; }
+.gl-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gl-photo small { position: absolute; right: 6px; bottom: 5px; padding: 1px 6px; border-radius: 6px; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .55); }
+.tt-phototile .tile-body { padding: 0; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+.gl-photo.big { height: 100%; min-height: 150px; border-radius: 0; }
+.tt-photo-cap { padding: 8px 12px 10px; font-size: 13.5px; }
+html.gl-anim .gl-photo.gl-wait { opacity: 0; transform: scale(1.04); }
+html.gl-anim .gl-photo.gl-go { opacity: 1; transform: none; transition: opacity .6s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { html.gl-anim .gl-photo.gl-wait { opacity: 1; transform: none; } }
+.gl-photo small { white-space: nowrap; font-size: 9.5px; }
+.gl-photo small { white-space: normal; max-width: calc(100% - 12px); text-align: right; line-height: 1.3; }
+.tt-tiles.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tt-tiles.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the short pieces, one line each (trails.js shortTile) */
+.tt-shortlist { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; position: relative; z-index: 2; font-size: 12.5px; }
+.tt-shortlist li, .tt-shortlist .link-btn { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; width: 100%; }
+.tt-shortlist .link-btn { padding: 0; text-align: left; font: inherit; }
+.tt-shortlist b { font-weight: 600; } .tt-shortlist span { color: var(--text-secondary); white-space: nowrap; }
+.tt-shortlist .link-btn b { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 2px; }
+.tt-shortlist .link-btn { background: none; border: 0; border-radius: 0; color: inherit; min-height: 0; box-shadow: none; } .tt-shortlist li { flex-wrap: wrap; column-gap: 6px; row-gap: 0; } .tt-shortlist span { margin-left: auto; }
+.tile-w.tt-still:hover, .tile-w.tt-still:active { transform: none; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 12px 32px -16px rgba(0, 0, 0, .45); }
+.tile-w.tt-still::after { display: none; }

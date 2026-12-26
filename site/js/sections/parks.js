@@ -3,6 +3,7 @@
 // "Nearest park" uses the device's location only on the device; it is never sent anywhere.
 import { h, contactButtons, fill } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
+import { openWindow } from "../os.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const directions = (p) => (p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`
@@ -225,6 +226,8 @@ export function renderParks(pr) {
     h("div", { class: "ub-ways" }, pr.greenways.map((g) => h("div", { class: "card ub-way" },
       h("b", {}, g.name), h("span", { class: "pk-size" }, g.length), h("p", {}, g.route), h("p", {}, h("b", {}, "Parking: "), g.parking)))),
     h("p", { class: "pk-inline-links" }, pr.greenway_links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener" }, `${l.title} ↗`))),
+    // the greenways are links in the Carolina Thread Trail: its map, what's planned and the preserves nearby (Dec. 26, 2026)
+    h("p", { class: "pk-inline-links" }, h("button", { type: "button", class: "link-btn", onclick: () => openWindow("trails") }, "The Carolina Thread Trail in Kannapolis: Greenways & Trails ›")),
 
     h("h3", { class: "about-h" }, "Sports & programs"),
     h("div", { class: "ub-ways" }, pr.programs.map(card)),

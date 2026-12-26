@@ -60,6 +60,7 @@ export function datasets(D) {
     ["KANDEX stock prices", "stocks", D.stocks, "Daily (last market close)", 4],
     ["Rider bus schedule", "rider", D.transit, "Weekly; live buses in your browser", 9],
     ["Flights", "flights", D.flights, WEEKLY, 9],
+    ["Greenways & Trails (Carolina Thread Trail)", "trails", D.trails, WEEKLY, 9],
     ["Traffic incidents (DriveNC)", "incidents", D.incidents, "With every site rebuild", 1],
     ["City roads", "roads", D.roads, WEEKLY, 9],
     ["Homeless students", "homeless", D.homeless, "Weekly (federal data runs about two years behind)", 9],
