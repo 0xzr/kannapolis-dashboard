@@ -208,6 +208,27 @@ export const VIZ = {
     el.dataset.total = total;
     return el;
   },
+  /** A works-cited page (Brad, Dec. 26, 2026: the mosaic "beautiful, but useless"; "Bibliography page"): a few real
+   *  citations from our sources, set like a bibliography, each a link to the document; a new few every 7 seconds, faded
+   *  in and out (opacity only, held still for reduced motion). items: [{ pub, title, format, url }] */
+  biblio(items, per = 3) {
+    const page = h("span", { class: "gl-viz gl-biblio", "data-viz": "biblio" }), list = h("span", { class: "bib-list" });
+    const cite = (s) => h("a", { class: "bib-cite", href: s.url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() },
+      `${s.pub}. `, h("i", {}, s.title), `. ${s.format}.`);
+    let at = 0;
+    const show = () => list.replaceChildren(...Array.from({ length: Math.min(per, items.length) }, (_, k) => cite(items[(at + k) % items.length])));
+    show();
+    page.append(h("span", { class: "bib-head", "aria-hidden": "true" }, "Works Cited"), list);
+    if (items.length > per && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t = setInterval(() => {
+        if (!page.isConnected) { clearInterval(t); return; }
+        if (document.hidden || page.matches(":hover, :focus-within")) return; // never swap a citation from under a finger
+        list.classList.add("bib-out");
+        setTimeout(() => { at = (at + per) % items.length; show(); list.classList.remove("bib-out"); }, 400);
+      }, 7000);
+    }
+    return page;
+  },
   /** A heartbeat: a pulse line running across, a beat for each day's reading. */
   heartbeat() {
     const beat = (x) => `L${x} 20 L${x + 4} 20 L${x + 7} 6 L${x + 10} 33 L${x + 13} 14 L${x + 15} 20`;

@@ -10,6 +10,7 @@
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
 import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows } from "./os.js";
 import { h } from "./ui.js";
+import { icon } from "./icons.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
@@ -66,14 +67,26 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
     const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62"];
     const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
     const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
-    const ABBR = { "Cooperative Christian Ministry": "CCM", "Kannapolis City Schools": "KCS", "Cabarrus County Schools": "CCS", "Rowan-Salisbury Schools": "RSS",
-      "Rowan-Cabarrus Community College": "RCCC", "U.S. Census Bureau": "Census", "Old Armor Beer Company": "Old Armor", Wikipedia: "Wiki" }; // the mosaic's names, short enough to fit their blocks
-    const short = (p) => ABBR[p] || p.replace(/^U\.S\. /, "").replace(/^North Carolina /, "NC ");
-    const pubs = s.pubs.slice(0, 9);
+    // the bibliography page's citations (Brad, Dec. 26, 2026, in place of the mosaic): taking turns across publishers so
+    // it isn't all City Hall, in a fresh order each day; a title that starts with its publisher's name loses it
+    const citations = (pubs) => {
+      // no logos (Brad, Dec. 26, 2026: "don't cite logos on tile"): a shop's logo or a site's icon isn't a work worth
+      // showing; nor a private message or feed, nor an obituary on a playful tile; a title's aside in parentheses ("link
+      // from Brad", the pages read) is dropped, and so is a leading publisher's name
+      const skip = (x) => { const t = x.title.replace(/\([^)]*\)/g, "");
+        return /\blogos?\b|\bicons?\b|favicon|wordmark/i.test(t) || x.format === "Message" || /private|obituary/i.test(x.title); };
+      const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const lists = pubs.map(([pub, l]) => l.filter((x) => !skip(x)).map((x) => ({ pub, format: x.format, url: x.url,
+        title: x.title.replace(/\s*\([^)]*\)/g, "").replace(new RegExp(`^${esc(pub)}:\\s*`), "").trim().replace(/^[a-z]/, (c) => c.toUpperCase()) })).filter((x) => x.title));
+      let seed = Math.floor(Date.now() / 864e5); const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      lists.forEach((l) => l.sort(() => rnd() - 0.5));
+      const out = []; for (let i = 0; out.length < 60 && lists.some((l) => l[i]); i++) lists.forEach((l) => l[i] && out.push(l[i]));
+      return out;
+    };
     const fm = s.formats.slice(0, 4).map(([f, c]) => ({ label: f, value: c })), fmRest = s.formats.slice(4).reduce((n, [, c]) => n + c, 0);
     return [
-      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`,
-        viz: VIZ.mosaic(pubs.map(([p, l]) => ({ label: short(p), value: l.length })), PAL) }, "tall"), // tall (Brad, Dec. 24, 2026)
+      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`, // tall (Brad, Dec. 24, 2026)
+        label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
       watched.length && tile("gl-about-harvest", { color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
       tile("gl-about-pulse", { color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
@@ -864,8 +877,12 @@ function go(page) {
 }
 const back = () => (entered ? history.back() : go(null)); // came from Home: back to it, where you were
 
+const homeButton = (c) => h("button", { class: "pg-back", type: "button", onclick: back, style: neon(c.id === "fun" ? "entertainment" : c.id), "aria-label": "Back to Home" },
+  h("span", { class: "pg-back-arrow", "aria-hidden": "true" }, "←"), icon("home", 18), h("span", {}, "Home"));
 function pageHead(c, extra = null) {
-  return [h("button", { class: "pg-back", type: "button", onclick: back }, "← Home"),
+  // a big pill that stays at the top while the page scrolls, in the page's neon colors (Brad, Dec. 26, 2026: "maybe the
+  // Home link at the top of pages needs to be more prominent somehow")
+  return [homeButton(c),
     h("h1", { class: "pg-title", style: `--cl:${c.color}` }, c.name),
     ...c.lede().filter(Boolean).map((l, i) => h("p", { class: i ? "pg-sub" : "pg-lede" }, l)), extra];
 }
@@ -1369,7 +1386,7 @@ function route({ fresh = false } = {}) {
     // News: the Home link alone over its front page (Brad, Dec. 24, 2026: "on the news page remove the line and the news text
     // at top, leaving only home back link"); the newspaper's own masthead names it
     document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` },
-      c.id === "news" ? h("button", { class: "pg-back", type: "button", onclick: back }, "← Home") : pageHead(c)));
+      c.id === "news" ? homeButton(c) : pageHead(c)));
     root.hidden = true;
     document.body.classList.add("cl-on-page", "cl-on-tab");
     document.title = `${c.name} | Kannapolis Talk`;
