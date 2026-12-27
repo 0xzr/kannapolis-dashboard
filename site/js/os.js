@@ -126,6 +126,8 @@ export function windowList() { return [...windows].map(([id, w]) => ({ id, ...w 
 /** Register the timeliness scorer (pulse.js): () => { tileId: { score, reason } }. */
 /** A tab drawn as a page of its own in Smart mode instead of tiles (Mine and Edit still show its tiles). */
 export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
+let relatedFn = null; // the cluster a window belongs to, for the footer under a shared window (clusters.js)
+export function defineRelated(fn) { relatedFn = fn; }
 export function definePulse(fn, quiet = null, countdown = null) { pulseFn = fn; quietFn = quiet; countdownFn = countdown; }
 /** { tileId: { score, reason } } for what's timely now (pulse.js), for Clusters' rising and growing tiles. */
 export function timelyNow() { try { return pulseFn?.() || {}; } catch { return {}; } }
@@ -886,6 +888,31 @@ function moreFooter(id) {
     if (r.goTab) { leave(); setTab(r.goTab); return; }
     openWindow(r.t.opens, null, { via: "more" });
   };
+  // in the window's own cluster (Brad, Dec. 27, 2026: "it needs to be more context and cluster related"): what's timely
+  // there first, in Right now's words, then the cluster's other widgets, and a way to its page
+  let rel = null; try { rel = relatedFn?.(id) || null; } catch { /* none */ }
+  if (rel) {
+    const mine = new Set(rel.ids), timely = nowItems.filter((r) => r.t.opens !== id && !r.goTab && mine.has(r.t.opens) && windows.has(r.t.opens));
+    const shown = new Set(timely.map((r) => r.t.opens));
+    const SITE = new Set(["about", "freshness", "index", "privacy"]); // about the site, not the city (Brad, Dec. 27, 2026: "Why is works cited in list?")
+    // a job listing's window has its employer's name (KCS's jobs are "Kannapolis City Schools", like KCS's calendar): say
+    // so, and no name twice or the window's own (Brad, Dec. 27, 2026: "the kcs window shows KCS again in suggestions")
+    const named = (w) => { const t = windows.get(w).title; return w.startsWith("job-") && rel.name !== "Jobs" && !/^jobs?\b/i.test(t) && !/drivers?$/i.test(t) ? `Jobs at ${t}` : t; };
+    const seenName = new Set([windows.get(id)?.title]);
+    let others = rel.ids.filter((w) => w !== id && !shown.has(w) && !SITE.has(w) && windows.has(w)).map((w) => ({ id: w, title: named(w) }))
+      .filter((o) => !seenName.has(o.title) && seenName.add(o.title));
+    const turn = others.length ? Math.floor(Date.now() / 864e5) % others.length : 0; // each widget its turn, day by day
+    others = [...others.slice(turn), ...others.slice(0, turn)];
+    const list = [...timely.map((r) => ({ id: r.t.opens, text: r.reason, hot: true })), ...others.map((o) => ({ id: o.id, text: o.title }))].slice(0, matchMedia("(max-width: 440px)").matches ? 6 : 9); // a few more when there are (Brad, Dec. 27, 2026)
+    return h("aside", { class: "win-more win-more-rel", "aria-label": `More in ${rel.name}`, style: `--rc:${rel.color}` },
+      h("h2", { class: "win-more-title" }, `More in ${rel.name}`),
+      list.length ? h("ul", { class: "now-items", role: "list" }, list.map((x) => h("li", {},
+        h("button", { type: "button", class: `now-item${x.hot ? " hot" : ""}`, onclick: () => openWindow(x.id, null, { via: "more" }) },
+          h("span", { class: `now-dot ear-${categoryOf(x.id)}`, "aria-hidden": "true" }), x.text)))) : null,
+      h("div", { class: "win-more-btns" }, // side by side (Brad, Dec. 27, 2026)
+        h("button", { type: "button", class: "win-more-all", onclick: () => { leave(); rel.go(); } }, `See all of ${rel.name} →`),
+        h("button", { type: "button", class: "win-more-home", onclick: () => { leave(); if (tab !== "home") setTab("home"); } }, "Everything on Kannapolis Talk →")));
+  }
   return h("aside", { class: "win-more", "aria-label": "More in Kannapolis" },
     h("h2", { class: "win-more-title" }, items.length ? "More in Kannapolis right now" : "There's more on Kannapolis Talk"),
     items.length ? h("ul", { class: "now-items", role: "list" }, items.map((r) => h("li", {},

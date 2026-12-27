@@ -260,6 +260,14 @@ def share_pages(html: str) -> None:
         g = gas_share(json.loads(gas_file.read_text()), DIST)
         if g:
             pages["gas"] = {**g, "window": "gas"}
+    # The quick local build draws no widget pictures (share_cards.widget_shares), so it wrote none of the full widget
+    # pages, and copies left from an earlier full build pointed at code files that are gone: a blank page on the local
+    # preview (Brad, Dec. 27, 2026: "This preview page did not load correctly http://localhost:5180/kcs/"). Write them
+    # anyway, with the site's own picture. Deploys draw the pictures, so this never runs there.
+    for slug in WIDGET_PAGES:
+        if slug not in pages:
+            pages[slug] = {"title": WIDGET_PAGES[slug]["title"], "window": slug, "description": WIDGET_PAGES[slug]["description"],
+                           "image": "share/home.jpg"}
     from share_cards import keep_published, tab_shares
     keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
     # The front page's and each tab page's picture, redrawn daily (share_cards.tab_shares; Brad, Dec. 13, 2026)
