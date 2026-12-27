@@ -7858,3 +7858,6 @@ html.dark .dm-waitline { color: #6fd18a; }
 /* the Closed sign and the holiday under it, centered in their tile (Dec. 27, 2026) */
 .gl-has-closed .gl-closed { margin-left: auto; margin-right: auto; align-self: center; }
 .gl-has-closed .gl-label { align-self: center; text-align: center; }
+/* the credit's name emails its owner (Dec. 27, 2026): the credit's own color, a quiet underline that firms up on hover */
+.footer-credit a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
+.footer-credit a:hover, .footer-credit a:focus-visible { color: var(--text); text-decoration-color: currentColor; }
