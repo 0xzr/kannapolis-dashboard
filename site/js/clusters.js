@@ -8,7 +8,7 @@
 //   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows, defineRelated } from "./os.js";
 import { h } from "./ui.js";
 import { icon } from "./icons.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
@@ -1476,3 +1476,21 @@ export function startClusters() {
   route();
   setInterval(() => { if (!pageNow() && START_HOME) draw(); }, 10 * 60e3);
 }
+
+// the cluster a window belongs to, for the footer under a window opened from a shared link (os.js moreFooter): the first
+// whose page holds it, Today last (it borrows from the others). Set as this loads: a shared window opens before
+// startClusters runs.
+defineRelated((id) => {
+  if (!document.documentElement.classList.contains("clusters")) return null;
+  const defs = new Map(tileDefList().map((t) => [t.id, t]));
+  // a widget on more than one page belongs where it's listed most prominently: the Gem near the top of Entertainment's,
+  // not at the end of City's "also City-run" (Brad, Dec. 27, 2026: "I see City things at the bottom of Gem preview")
+  const where = (x) => { if (!x.page) return null; const ids = pageTiles(x, defs), i = ids.indexOf(id); return i < 0 ? null : { x, ids, at: i / ids.length }; };
+  const pick = (list) => list.map(where).filter(Boolean).sort((a, b) => a.at - b.at)[0];
+  // Upcoming Events lives on Today's page, but its neighbors are the shows and things to do (Brad, Dec. 27, 2026: "Events
+  // showing Today things is odd. How about entertainment events?")
+  const HOME_OF = { events: "fun" };
+  if (HOME_OF[id] && byId.get(HOME_OF[id])) { const x = byId.get(HOME_OF[id]); return { name: x.name, color: x.color, ids: [id, ...pageTiles(x, defs)], go: () => go(x.id) }; }
+  const best = pick(CLUSTERS.filter((x) => !x.always)) || pick(CLUSTERS.filter((x) => x.always));
+  return best ? { name: best.x.name, color: best.x.color, ids: best.ids, go: () => go(best.x.id) } : null;
+});

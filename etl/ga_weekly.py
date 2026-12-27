@@ -226,6 +226,93 @@ def coming_up(today: dt.date, days: int = 14) -> list[str]:
     return [f"{t} ({d:%a} {d:%b} {d.day})" for d, t in sorted(out)[:6]]
 
 
+def promote(today: dt.date, now: dict, how: dict) -> list[str]:
+    """What to promote today (Brad, Dec. 27, 2026: "on morning e-mails I want recommendations of what to promote today"):
+    the day's own reasons from the site's data (an event today or tomorrow, a Council meeting, a school day off or back,
+    a new crossword, the week's rhythm: Work Wednesday, the weekend on Friday), then what spread from shared links
+    yesterday. Each with its link, for Kannapolis and nearby towns' groups. Rules, not judgment: Brad picks."""
+    site = "https://kannapolistalk.com/"
+    picks: list[tuple[int, str]] = []  # (rank, line): lower goes first
+    day = lambda d: f"{d:%a} {d:%b} {d.day}"  # noqa: E731
+    tom = today + dt.timedelta(days=1)
+    try:  # one-time City events today or tomorrow (a nightly light show runs every night: not news on one day)
+        for ev in site_data("events").get("events", []):
+            dates = [dt.date.fromisoformat(x) for x in (ev.get("dates") or [ev["start"][:10]])]
+            if ev.get("canceled") or len(dates) > 3:
+                continue
+            if today in dates:
+                picks.append((10, f"**{ev['title']}**, today{', ' + ev['location'] if ev.get('location') else ''}: {site}events/"))
+            elif tom in dates:
+                picks.append((30, f"**{ev['title']}**, tomorrow{', ' + ev['location'] if ev.get('location') else ''}: {site}events/"))
+    except Exception:  # noqa: BLE001 - each source is a nice-to-have
+        pass
+    try:
+        for m in site_data("meetings").get("meetings", []):
+            d = dt.date.fromisoformat(m["start"][:10])
+            if "Council" in m["title"] and not m.get("canceled") and d in (today, tom):
+                picks.append((5 if d == today else 25, f"**City Council meeting {'tonight' if d == today else 'tomorrow'}**, the agenda in plain words: {site}councilmeeting/"))
+    except Exception:  # noqa: BLE001
+        pass
+    # parents' groups: no school tomorrow, back to school tomorrow, an early release; the districts that share it on one line
+    OFF = ("holiday", "break", "workday", "elearning")
+    school: dict[str, list[str]] = {}
+    for sid, short in (("kcs", "Kannapolis City"), ("ccs", "Cabarrus County"), ("rss", "Rowan-Salisbury")):
+        try:
+            evs: dict[str, list[dict]] = {}
+            for e in site_data(sid).get("events", []):  # an entry can cover days: "date" through "end"
+                d0 = dt.date.fromisoformat(e["date"])
+                for k in range(((dt.date.fromisoformat(e["end"]) - d0).days if e.get("end") else 0) + 1):
+                    evs.setdefault((d0 + dt.timedelta(days=k)).isoformat(), []).append(e)
+            off = lambda d: any(e.get("kind") in OFF for e in evs.get(d.isoformat(), []))  # noqa: E731
+            if tom.weekday() < 5:
+                if off(tom) and not off(today):
+                    school.setdefault(f"No school tomorrow ({next(e['title'] for e in evs[tom.isoformat()] if e.get('kind') in OFF)})", []).append(short)
+                elif off(today) and not off(tom):
+                    school.setdefault("Back to school tomorrow", []).append(short)
+            for d, when in ((today, "today"), (tom, "tomorrow")):
+                for e in evs.get(d.isoformat(), []):
+                    if e.get("kind") in ("early", "first", "last"):
+                        school.setdefault(f"{e['title']} {when}", []).append(short)
+        except Exception:  # noqa: BLE001
+            pass
+    for what, who in school.items():
+        link = f"{site}{'kcs' if 'Kannapolis City' in who else 'ccs' if 'Cabarrus County' in who else 'rss'}/"
+        picks.append((20, f"**{what}**: {' & '.join(who)} {'Schools' if len(who) == 1 else 'schools'}, for parents' groups: {link}"))
+    try:
+        for pz in site_data("crossword").get("puzzles", []):
+            d = dt.date.fromisoformat(pz["published"])
+            if 0 <= (today - d).days <= 2:
+                picks.append((15, f"**New crossword: {pz['title']}** ({pz.get('tagline', '')}): {site}crossword/"))
+    except Exception:  # noqa: BLE001
+        pass
+    wd = today.weekday()
+    if wd == 2:  # Work Wednesday (Brad shares /jobs/ on Facebook)
+        try:
+            J = site_data("jobs")
+            emps = [x for x in J.get("employers", []) if x.get("jobs")]
+            n = sum(len(x["jobs"]) for x in emps)
+            new = sum(1 for x in emps for j in x["jobs"] if j.get("first_seen") and (today - dt.date.fromisoformat(j["first_seen"])).days <= 7)
+            picks.append((1, f"**Work Wednesday**: {n:,} openings at {len(emps)} employers{f', {new:,} new this week' if new else ''}: {site}jobs/"))
+        except Exception:  # noqa: BLE001
+            picks.append((1, f"**Work Wednesday**: {site}jobs/"))
+    elif wd == 4:
+        picks.append((2, f"**This weekend**, what's on Saturday and Sunday: {site}events/"))
+    elif wd == 6:
+        picks.append((40, f"**The Sunday Edition**, the week's local news in one front page: {site}news/"))
+    # what spread from shared links yesterday: worth sharing again in another group
+    spread = sorted(((v.get("url", 0), w) for w, v in how.items() if v.get("url", 0) >= 5), reverse=True)[:2]
+    for n, w in spread:
+        title = now.get(w, {}).get("title") or w
+        picks.append((50, f"**{title}** spread yesterday ({n} opens from shared links); share it in another group: {site}{w}/"))
+    if not picks:
+        return []
+    seen, lines = set(), []
+    for _, line in sorted(picks, key=lambda x: x[0]):
+        if line not in seen:
+            seen.add(line); lines.append(f"- {line}")
+    return ["## Promote today", "", *lines[:5], ""]
+
+
 def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g, K=None) -> list[str]:
     """Suggestions for next week (Brad, Dec. 17, 2026), each from last week's numbers, and left out when those are too
     small to mean anything. Rules, not judgment: they point at something to look at, Brad decides."""
@@ -313,6 +400,8 @@ def main() -> None:
     out = [head, "",
            f"**{t['people']:,} visitors** ({change(t['people'], pt['people']) or 'no change'} from {before_name} {pt['people']:,}), "
            f"{t['visits']:,} visits, {t['views']:,} views.", ""]
+    if daily:  # first thing in the morning email: what to post today
+        out += safe(promote, today, now, how) or []
 
     out += ["## Most opened widgets", "", f"| | Widget | Opens | People | {vs} | From shared links |" + (" Showings | Tile taps per 100 showings |" if shown else ""),
             "|---|---|---|---|---|---|" + ("---|---|" if shown else "")]
