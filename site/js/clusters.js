@@ -10,6 +10,7 @@
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
 import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows } from "./os.js";
 import { h } from "./ui.js";
+import { icon } from "./icons.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
@@ -66,14 +67,26 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
     const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62"];
     const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
     const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
-    const ABBR = { "Cooperative Christian Ministry": "CCM", "Kannapolis City Schools": "KCS", "Cabarrus County Schools": "CCS", "Rowan-Salisbury Schools": "RSS",
-      "Rowan-Cabarrus Community College": "RCCC", "U.S. Census Bureau": "Census", "Old Armor Beer Company": "Old Armor", Wikipedia: "Wiki" }; // the mosaic's names, short enough to fit their blocks
-    const short = (p) => ABBR[p] || p.replace(/^U\.S\. /, "").replace(/^North Carolina /, "NC ");
-    const pubs = s.pubs.slice(0, 9);
+    // the bibliography page's citations (Brad, Dec. 26, 2026, in place of the mosaic): taking turns across publishers so
+    // it isn't all City Hall, in a fresh order each day; a title that starts with its publisher's name loses it
+    const citations = (pubs) => {
+      // no logos (Brad, Dec. 26, 2026: "don't cite logos on tile"): a shop's logo or a site's icon isn't a work worth
+      // showing; nor a private message or feed, nor an obituary on a playful tile; a title's aside in parentheses ("link
+      // from Brad", the pages read) is dropped, and so is a leading publisher's name
+      const skip = (x) => { const t = x.title.replace(/\([^)]*\)/g, "");
+        return /\blogos?\b|\bicons?\b|favicon|wordmark/i.test(t) || x.format === "Message" || /private|obituary/i.test(x.title); };
+      const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const lists = pubs.map(([pub, l]) => l.filter((x) => !skip(x)).map((x) => ({ pub, format: x.format, url: x.url,
+        title: x.title.replace(/\s*\([^)]*\)/g, "").replace(new RegExp(`^${esc(pub)}:\\s*`), "").trim().replace(/^[a-z]/, (c) => c.toUpperCase()) })).filter((x) => x.title));
+      let seed = Math.floor(Date.now() / 864e5); const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      lists.forEach((l) => l.sort(() => rnd() - 0.5));
+      const out = []; for (let i = 0; out.length < 60 && lists.some((l) => l[i]); i++) lists.forEach((l) => l[i] && out.push(l[i]));
+      return out;
+    };
     const fm = s.formats.slice(0, 4).map(([f, c]) => ({ label: f, value: c })), fmRest = s.formats.slice(4).reduce((n, [, c]) => n + c, 0);
     return [
-      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`,
-        viz: VIZ.mosaic(pubs.map(([p, l]) => ({ label: short(p), value: l.length })), PAL) }, "tall"), // tall (Brad, Dec. 24, 2026)
+      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`, // tall (Brad, Dec. 24, 2026)
+        label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
       watched.length && tile("gl-about-harvest", { color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
       tile("gl-about-pulse", { color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
@@ -87,7 +100,7 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
   } };
 
 const CLUSTERS = [
-  { id: "today", name: "Today", color: "var(--icon-1)", always: 1,
+  { id: "today", name: "Today", color: "#f0782a", always: 1, // warm orange for the cluster; its lead-in is the sunset gradient in style.css (Brad, Dec. 26, 2026: "I want Today lead-in to be a different color"; "what about "sunset" instead?")
     big: () => { const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0); const n = D("events") ? upcomingEvents(D("events")).filter((e) => +e._next === +t0).length : 0;
       return n ? { n, label: n === 1 ? "thing happening today" : "things happening today" } : null; },
     home: [["weather", "l"], ["eventsTall", "tall", SHAPED.eventsTall, "events"]],
@@ -864,8 +877,12 @@ function go(page) {
 }
 const back = () => (entered ? history.back() : go(null)); // came from Home: back to it, where you were
 
+const homeButton = (c) => h("button", { class: "pg-back", type: "button", onclick: back, style: neon(c.id === "fun" ? "entertainment" : c.id), "aria-label": "Back to Home" },
+  h("span", { class: "pg-back-arrow", "aria-hidden": "true" }, "←"), icon("home", 18), h("span", {}, "Home"));
 function pageHead(c, extra = null) {
-  return [h("button", { class: "pg-back", type: "button", onclick: back }, "← Home"),
+  // a big pill that stays at the top while the page scrolls, in the page's neon colors (Brad, Dec. 26, 2026: "maybe the
+  // Home link at the top of pages needs to be more prominent somehow")
+  return [homeButton(c),
     h("h1", { class: "pg-title", style: `--cl:${c.color}` }, c.name),
     ...c.lede().filter(Boolean).map((l, i) => h("p", { class: i ? "pg-sub" : "pg-lede" }, l)), extra];
 }
@@ -1020,7 +1037,7 @@ function pilotPage(c) {
   const parts = transitChapters(), T = timelyNow();
   let chs = []; try { chs = storyToday(c.page, NOW()); } catch { /* none */ }
   const crash = roadAlert();
-  const sections = chs.filter((ch) => parts[ch.id]).map((ch) => {
+  const sections = chs.filter((ch) => parts[ch.id]).map((ch, ci) => {
     const part = parts[ch.id];
     // its most timely widget (70 and up), as on Home
     const hotId = (ch.ids || []).filter((id) => T[id]?.score >= GROW && defs.has(id)).sort((a, b) => T[b].score - T[a].score)[0];
@@ -1036,7 +1053,7 @@ function pilotPage(c) {
       if (big) { big.classList.add("cl-hot-tile"); big.prepend(h("span", { class: "cl-hot-tag" }, "Right now")); tiles = [big, ...tiles.filter((el) => el.dataset.opens !== hotId && !el.classList.contains("size-tall"))].slice(0, 3); mode = "grow"; }
     }
 
-    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: "--a:st" },
+    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: `--a:st; ${neon("transportation", ci)}` },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
         part.big ? h("div", { class: "cl-big" }, h("b", {}, part.big.n), h("span", { class: "cl-big-label" }, part.big.label)) : null,
         h("p", { class: "cl-lede" }, ch.blurb)));
@@ -1082,6 +1099,29 @@ function shade(hex, i) {
   const lit = yellow ? l * 100 + [0, -9, 5, -15, 8, -5, 2, -12][i % 8] : l * 100;
   return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(lit)}%)`;
 }
+
+// ---- neon night (Brad, Dec. 26, 2026: "I dub this look a "neon night theme""; "update lead-in colors on pages to match
+// their new home lead-in colors"): each cluster's bright pair, as on Home (style.css has the same pairs for Home's
+// lead-ins); a page's chapters turn it a shade each, like their --cl, and lighten it until black type reads 4.5:1 ----
+const NEON = { today: ["#ffc46b", "#ff7a95"], shopping: ["#f562a4", "#d63584"], news: ["#f0566e", "#c54f6c"],
+  entertainment: ["#22b8e0", "#0b7fb5"], fun: ["#22b8e0", "#0b7fb5"], food: ["#ff8a65", "#e8433a"],
+  transportation: ["#2fc275", "#0f8a5c"], city: ["#7aa2ff", "#5c6ee3"], schools: ["#ffd54a", "#f0a500"],
+  jobs: ["#c08bff", "#8f59e7"], about: ["#2ec4a6", "#0d8c7c"] };
+const rgbOf = (c) => { // "#rrggbb" or "hsl(h s% l%)" to [r, g, b] 0–255
+  if (c[0] === "#") { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  const [hh, ss, ll] = c.match(/[\d.]+/g).map(Number), S = ss / 100, L = ll / 100;
+  const k = (n) => (n + hh / 30) % 12, a = S * Math.min(L, 1 - L);
+  return [0, 8, 4].map((n) => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+};
+const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+  .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+const readable = (c) => { // lightened toward white until black on it is 4.5:1 (4.7, a little to spare)
+  let rgb = rgbOf(c);
+  for (let t = 0; (lum(rgb) + 0.05) / 0.05 < 4.7 && t < 1; t += 0.02) rgb = rgbOf(c).map((v) => Math.round(v + (255 - v) * t));
+  return `rgb(${rgb.join(" ")})`;
+};
+/** The neon pair for a cluster's chapter i, as CSS custom properties. */
+const neon = (id, i = 0) => { const p = NEON[id]; return p ? `--l1:${readable(shade(p[0], i))}; --l2:${readable(shade(p[1], i))}` : ""; };
 
 /** Areas for a chapter: the lead-in two rows tall at one side, then each tile at its own size (small 1×1, medium 2×1,
  *  large 2×2, tall 1×2, extra large the full width or beside the lead-in), first fit in four columns; any space left
@@ -1301,7 +1341,7 @@ function chapterPage(c) {
     const repeats = (f) => { const t = num(f); return t && new RegExp(`(^|[^\\d,])${t.replace(/,/g, ",?")}(?![\\d,])`).test(tileText); };
     const fact = FACTS[`ch:${c.id}:${g.ch.name}`] || (COUNT[g.ch.name] ? { n: g.rows.filter(PLACE).length, label: COUNT[g.ch.name] } : null)
       || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find((f) => f && !repeats(f));
-    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead" },
+    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: neon(c.id, gi) },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
         fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
@@ -1346,7 +1386,7 @@ function route({ fresh = false } = {}) {
     // News: the Home link alone over its front page (Brad, Dec. 24, 2026: "on the news page remove the line and the news text
     // at top, leaving only home back link"); the newspaper's own masthead names it
     document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` },
-      c.id === "news" ? h("button", { class: "pg-back", type: "button", onclick: back }, "← Home") : pageHead(c)));
+      c.id === "news" ? homeButton(c) : pageHead(c)));
     root.hidden = true;
     document.body.classList.add("cl-on-page", "cl-on-tab");
     document.title = `${c.name} | Kannapolis Talk`;
