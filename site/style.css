@@ -7232,3 +7232,48 @@ html.gl-anim .gl-photo.gl-go { opacity: 1; transform: none; transition: opacity 
 .tt-park b { color: var(--text-primary); font-weight: 650; }
 #pk-greenways { margin: 22px 0 12px; }
 .gl-locator { overflow: hidden; border-radius: 10px; } .gl-locator svg { overflow: hidden; }
+/* Parks & Recreation, Goldilocks (parks.js) */
+.pk-lead-tools { position: relative; z-index: 2; display: grid; gap: 8px; margin-top: 8px; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.pk-chips .chip { font-size: 12px; padding: 4px 9px; }
+.pk-find-btn { justify-self: start; }
+.pk-lead-tools .tile-meta { font-size: 11.5px; }
+.pk-maptile .tile-body { padding: 0; }
+.pk-maptile .kfd-map { height: 380px; border-radius: inherit; margin: 0; }
+@media (max-width: 520px) { .pk-maptile .kfd-map { height: 300px; } }
+.pk-am li.hit { background: color-mix(in oklab, var(--gc, #2f9e57) 55%, transparent); color: #fff; }
+.pk-maps { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; position: relative; z-index: 2; font-weight: 500; }
+.pk-rulelist { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; position: relative; z-index: 2; }
+.pk-rulelist li + li { margin-top: 3px; }
+#pk-village .tt-lead { overflow: hidden; }
+#pk-village .pk-snow { z-index: 0; }
+#pk-village .tt-lead .tile-body { position: relative; z-index: 1; }
+/* a brick wall, the middle brick engraved (the bricks you can order) */
+.pk-bricks { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; width: 100%; max-width: 180px; }
+.pk-bricks i { grid-column: span 2; height: 11px; border-radius: 2px; background: color-mix(in oklab, #b5532f 70%, var(--surface-1)); }
+.pk-bricks i:nth-child(14n+8) { grid-column: 2 / span 2; }
+.pk-bricks i.on { background: var(--gc, #c0392b); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+html.gl-anim .pk-bricks.gl-wait i { opacity: 0; transform: translateY(6px); }
+html.gl-anim .pk-bricks.gl-go i { opacity: 1; transform: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+html.gl-anim .pk-bricks.gl-go i:nth-child(n+8) { transition-delay: .1s; } html.gl-anim .pk-bricks.gl-go i:nth-child(n+15) { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { html.gl-anim .pk-bricks.gl-wait i { opacity: 1; transform: none; } }
+@media (max-width: 400px) { .tt-part .gl-label { display: block; -webkit-line-clamp: unset; overflow: visible; } } /* windows: the whole line, there's room */
+@media (max-width: 360px) { .tt-part .gl-big.gl-phone { font-size: 17px; } }
+/* Parks: the director's tile, his portrait and how to reach him */
+.pk-dir { display: flex; flex-direction: column; gap: 10px; }
+.pk-dir-top { display: flex; gap: 12px; align-items: center; }
+.pk-dir-face { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; object-position: top; flex: none; background: var(--surface-2); }
+.pk-dir-top small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.pk-dir-top b { display: block; font-size: 19px; line-height: 1.2; }
+.pk-dir-top span { display: block; font-size: 13px; color: var(--text-secondary); }
+.pk-dir-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; position: relative; z-index: 2; }
+.pk-dir-info li { display: flex; gap: 6px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.pk-dir .gl-act { position: relative; z-index: 2; align-self: flex-start; margin-top: auto; }
+/* aerial imagery under a little map (minimap.js sat): the other trails light, this one bold and bright */
+.gl-locator.sat { color: rgba(255, 255, 255, .55); }
+.gl-locator.sat .tt-mine { stroke: #7CFC8A; filter: drop-shadow(0 0 3px rgba(0,0,0,.8)); }
+.gl-locator.sat .tt-pin { fill: #7CFC8A; stroke: #fff; }
+.gl-locator.sat .mm-svg { background: #2a3a2a; }
+/* the Greenways & Trails tile's map over its aerial: bright lines that read on a photo */
+.tt-map.sat .tt-open { stroke: #7CFC8A; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
+.tt-map.sat .tt-plan { stroke: rgba(255,255,255,.85); }

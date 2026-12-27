@@ -5,8 +5,9 @@
 // Parks & Recreation's greenway cards link here, and this window links back.
 import { h, fill } from "../ui.js";
 import { SHAPED, VIZ, watchViz } from "./clustertiles.js";
+import { part, gTile } from "../goldilocks.js";
 import { openWindow } from "../os.js";
-import { miniMap, projection, cityRings } from "../minimap.js";
+import { miniMap, projection, cityRings, satFrame } from "../minimap.js";
 import { makeMap, maplibregl } from "../maps.js";
 
 const OPEN = "#3a8f4e", PLANNED = "#9aa59c";
@@ -102,9 +103,10 @@ function trailMap(T, boundaries, cls = "", walk = true) {
     const hw = Math.max((Math.max(...xs) - Math.min(...xs)) * 0.75, 0.04), hh = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.75, 0.03);
     fit = [[cx - hw, cy - hh], [cx + hw, cy + hh]];
   }
-  const box = miniMap({ boundaries, lines, fit, cls: `tt-map ${cls}`, label: `Map of the Carolina Thread Trail in Kannapolis: ${m.open_city} miles open (solid green) and ${m.planned_city} more planned inside the city limits (dashed)`, pad });
+  const box = miniMap({ boundaries, lines, fit, sat: "tile:trails", cls: `tt-map ${cls}`, label: `Map of the Carolina Thread Trail in Kannapolis: ${m.open_city} miles open (solid green) and ${m.planned_city} more planned inside the city limits (dashed)`, pad });
   const city = cityRings(boundaries);
-  if (walk && city.length) { const w = hiker(T, boundaries, projection(fit || city.flat(), { pad })); if (w) box.append(w); }
+  const air = satFrame("tile:trails"); // the hiker walks in the same frame as the picture
+  if (walk && city.length) { const w = hiker(T, boundaries, air ? projection(air, { pad: 0 }) : projection(fit || city.flat(), { pad })); if (w) box.append(w); }
   return box;
 }
 
@@ -195,45 +197,13 @@ function locator(T, boundaries, pick, dashed = false) {
   const hw = Math.max((Math.max(...xs) - Math.min(...xs)) * 0.8, 0.012), hh = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.8, 0.007);
   const frame = [[cx - hw, cy - hh], [cx + hw, cy + hh]];
   const el = h("span", { class: "gl-viz gl-locator", "aria-hidden": "true", "data-viz": "locator" });
-  el.append(miniMap({ boundaries, lines, points: pts, fit: frame, aspect: 0.45, cls: "tt-loc", label: "", pad: 0.02, labels: false }));
+  // its aerial picture, by what it shows (etl/build_sat.py makes one for each trail, group and corridor)
+  const picked = T.segments.filter(pick);
+  const sat = dashed ? `plan:${[...new Set(picked.map((x) => (x.corridor || "").replace(/\bRd\b\.?/g, "Road").replace(/\bAv\b\.?/g, "Avenue").trim()))].sort().join("|")}`
+    : `open:${[...new Set(picked.map((x) => x.name))].sort().join("|")}`;
+  if (satFrame(sat)) el.classList.add("sat");
+  el.append(miniMap({ boundaries, lines, sat, points: pts, fit: frame, aspect: 0.45, cls: "tt-loc", label: "", pad: 0.02, labels: false }));
   return el;
-}
-
-/** Spans that fill every row: each item its weight, the last in a row stretched to the row's end (no blank spots). */
-function spans(weights, cap) {
-  const out = []; let left = cap, rows = weights.length ? 1 : 0;
-  weights.forEach((w, i) => {
-    w = Math.min(w, cap);
-    if (w > left) { out[out.length - 1] += left; left = cap; rows++; }
-    out.push(w); left -= w;
-    if (i === weights.length - 1 && left > 0 && left < cap) out[out.length - 1] += left;
-  });
-  return { out, rows };
-}
-
-/** One part of the window in Home's style: a lead-in with its big fact, then glance tiles packed without gaps.
- *  tiles: [{ el, w }] (w: how many of a row's three columns it takes on a computer; two on a phone). */
-function part({ id, name, color, big, unit, label, lede, tiles, cols = 3, open = null, more = null }) {
-  const d = spans(tiles.map((t) => t.w || 1), cols), p = spans(tiles.map((t) => Math.min(t.w || 1, 2)), 2);
-  tiles.forEach((t, i) => { t.el.style.setProperty("--sd", d.out[i]); t.el.style.setProperty("--sp", p.out[i]); });
-  const lead = h("article", { class: "tile-w size-tall cl-story-tile tt-lead", style: `--cl:${color}` },
-    open ? h("button", { class: "tile-open", type: "button", "aria-label": open.label, onclick: open.go }) : null,
-    h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, name),
-      big ? h("div", { class: "cl-big" }, h("b", {}, String(big)), unit ? h("span", { class: "cl-big-unit" }, unit) : null, h("span", { class: "cl-big-label" }, label)) : null,
-      lede ? h("p", { class: "cl-lede" }, lede) : null, more ? h("p", { class: "cl-more" }, more) : null));
-  const el = h("section", { class: "cl cl-glance tt-cl tt-part", id, style: `--cl:${color}`, "aria-label": name }, lead, h("div", { class: `tt-tiles${cols === 4 ? " c4" : ""}` }, tiles.map((t) => t.el)));
-  requestAnimationFrame(() => watchViz(el));
-  return el;
-}
-
-/** A glance tile in a part: a tap opens `to` (a link, or a function), with at most one button of its own; `extra`
- *  (the amenities) goes above the button. */
-function gTile(o, to, label, extra = null) {
-  const open = typeof to === "function" ? h("button", { class: "tile-open", type: "button", "aria-label": label, onclick: to })
-    : to ? h("a", { class: "tile-open", href: to, target: "_blank", rel: "noopener", "aria-label": label }) : null;
-  const body = SHAPED.glance({ opens: "trails", ...o });
-  if (extra) body.insertBefore(extra, body.querySelector(".gl-act"));
-  return h("article", { class: "tile-w size-s tt-gt" }, open, body);
 }
 
 /** The page's hours, shorter: "8a–8p Apr–Sep; 8a–5p Oct–Mar" (each time range with its months, whichever order the

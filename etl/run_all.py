@@ -44,6 +44,7 @@ import build_gaelicalley
 import build_shops
 import build_provisions
 import build_parks
+import build_sat
 import build_police
 import build_property
 import build_site
@@ -169,6 +170,7 @@ STEPS = [
     ("parks", build_parks.main),
     ("parade", build_parade.main),
     ("trails", build_trails.main),  # Greenways & Trails: the Thread Trail around Kannapolis, from the Catawba Lands Conservancy's public map (weekly)
+    ("sat", build_sat.main),  # after trails and parks: the little maps' aerial pictures (USGS), fetched only when a frame changes
     ("zoning", build_zoning.main),
     ("property", build_property.main),  # slowest: ~26k parcels + ~18 yearly snapshots
     ("ktv", build_ktv.main),  # after every widget it draws on (videos, ktown, gem, boards ...): KTV's channel lineup

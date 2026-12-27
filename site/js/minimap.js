@@ -14,7 +14,8 @@ export function projection(pts, { pad = 0.06, W = 1000, aspect = null } = {}) {
   const H = aspect ? Math.round(W * aspect) : Math.max(200, Math.round(W * dy / dx)), px = pad * W;
   const s = Math.min((W - 2 * px) / dx, (H - 2 * px) / dy);
   const ox = (W - dx * s) / 2, oy = (H - dy * s) / 2;
-  return { W, H, s, pt: ([x, y]) => [ox + (x - x0) * k * s, H - (oy + (y - y0) * s)] };
+  const lonAt = (x) => x0 + (x - ox) / (k * s), latAt = (y) => y0 + (H - y - oy) / s;
+  return { W, H, s, pt: ([x, y]) => [ox + (x - x0) * k * s, H - (oy + (y - y0) * s)], bbox: [lonAt(0), latAt(H), lonAt(W), latAt(0)] };
 }
 
 export const pathOf = (pt, line) => `M${line.map((p) => pt(p).map((v) => v.toFixed(1)).join(",")).join("L")}`;
@@ -34,13 +35,24 @@ export const cityRings = (boundaries) => boundaries?.features?.find((f) => f.pro
  * fit: extra [lon,lat] to include in the frame (defaults to points + the city).
  * roads: [{ lines: [[[lon,lat],…],…], cls }], drawn first as a backdrop, one path per group.
  */
-export function miniMap({ boundaries, points = [], lines = [], roads = [], fit = null, aspect = null, cls = "", label = "Map", pad = 0.07, labels = true }) {
-  const city = cityRings(boundaries);
-  const frame = fit || [...points.map((p) => [p.lon, p.lat]), ...city.flat()];
-  const P = projection(frame, { aspect, pad });
-  const svg = svgEl("svg", { viewBox: `0 0 ${P.W} ${P.H}`, class: `mm-svg ${cls}`, role: "img", "aria-label": label, preserveAspectRatio: "xMidYMid meet" });
+/** Aerial pictures under the little maps (Brad, Dec. 26, 2026: "I love the satellite maps"): the USGS National Map's
+ *  orthoimagery (public domain), one small picture per map saved at build time (etl/build_sat.py -> sat.json), each
+ *  for its map's exact frame. setSat() once with the day's data; miniMap({ sat: key }) draws over it. */
+let SAT = {};
+export const setSat = (d) => { SAT = d?.maps || {}; };
+export const hasSat = (key) => !!SAT[key];
+/** The frame a map with a picture is drawn in, as [lon, lat] corners (for things laid over it, like the hiker). */
+export const satFrame = (key) => SAT[key] ? [[SAT[key].bbox[0], SAT[key].bbox[1]], [SAT[key].bbox[2], SAT[key].bbox[3]]] : null;
+
+export function miniMap({ boundaries, points = [], lines = [], roads = [], fit = null, aspect = null, cls = "", label = "Map", pad = 0.07, labels = true, sat = false }) {
+  const city = cityRings(boundaries), aerial = sat ? SAT[sat] : null;
+  // with a picture: exactly its frame (its box already has the map's shape, so no padding)
+  const frame = aerial ? [[aerial.bbox[0], aerial.bbox[1]], [aerial.bbox[2], aerial.bbox[3]]] : fit || [...points.map((p) => [p.lon, p.lat]), ...city.flat()];
+  const P = aerial ? projection(frame, { aspect: null, pad: 0 }) : projection(frame, { aspect, pad });
+  const svg = svgEl("svg", { viewBox: `0 0 ${P.W} ${P.H}`, class: `mm-svg ${cls}`, role: "img", "aria-label": label, preserveAspectRatio: aerial ? "xMidYMid slice" : "xMidYMid meet" }); // an aerial fills its box, trimmed at the edges
+  if (aerial) svg.append(svgEl("image", { href: aerial.src, x: 0, y: 0, width: P.W, height: P.H, preserveAspectRatio: "none", class: "mm-sat" }));
   for (const g of roads) if (g.lines.length) svg.append(svgEl("path", { class: `mm-road ${g.cls || ""}`, d: g.lines.map((l) => pathOf(P.pt, l)).join("") }));
-  if (city.length) svg.append(svgEl("path", { class: "tr-city", d: city.map((r) => pathOf(P.pt, r) + "Z").join("") }));
+  if (city.length && !aerial) svg.append(svgEl("path", { class: "tr-city", d: city.map((r) => pathOf(P.pt, r) + "Z").join("") }));
   for (const l of lines) svg.append(svgEl("path", { class: `mm-line ${l.cls || ""}`, d: pathOf(P.pt, l.coords), stroke: l.stroke, "stroke-width": l.width ?? 6, "stroke-dasharray": l.dash }));
   const lab = svgEl("g", { class: "mm-labels" });
   for (const p of points) {
@@ -57,5 +69,5 @@ export function miniMap({ boundaries, points = [], lines = [], roads = [], fit =
     }
   }
   svg.append(lab);
-  return h("div", { class: `mm-box ${cls}` }, svg);
+  return h("div", { class: `mm-box ${cls}${aerial ? " sat" : ""}` }, svg);
 }
