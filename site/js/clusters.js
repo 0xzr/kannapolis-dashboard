@@ -1020,7 +1020,7 @@ function pilotPage(c) {
   const parts = transitChapters(), T = timelyNow();
   let chs = []; try { chs = storyToday(c.page, NOW()); } catch { /* none */ }
   const crash = roadAlert();
-  const sections = chs.filter((ch) => parts[ch.id]).map((ch) => {
+  const sections = chs.filter((ch) => parts[ch.id]).map((ch, ci) => {
     const part = parts[ch.id];
     // its most timely widget (70 and up), as on Home
     const hotId = (ch.ids || []).filter((id) => T[id]?.score >= GROW && defs.has(id)).sort((a, b) => T[b].score - T[a].score)[0];
@@ -1036,7 +1036,7 @@ function pilotPage(c) {
       if (big) { big.classList.add("cl-hot-tile"); big.prepend(h("span", { class: "cl-hot-tag" }, "Right now")); tiles = [big, ...tiles.filter((el) => el.dataset.opens !== hotId && !el.classList.contains("size-tall"))].slice(0, 3); mode = "grow"; }
     }
 
-    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: "--a:st" },
+    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: `--a:st; ${neon("transportation", ci)}` },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
         part.big ? h("div", { class: "cl-big" }, h("b", {}, part.big.n), h("span", { class: "cl-big-label" }, part.big.label)) : null,
         h("p", { class: "cl-lede" }, ch.blurb)));
@@ -1082,6 +1082,29 @@ function shade(hex, i) {
   const lit = yellow ? l * 100 + [0, -9, 5, -15, 8, -5, 2, -12][i % 8] : l * 100;
   return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(lit)}%)`;
 }
+
+// ---- neon night (Brad, Dec. 26, 2026: "I dub this look a "neon night theme""; "update lead-in colors on pages to match
+// their new home lead-in colors"): each cluster's bright pair, as on Home (style.css has the same pairs for Home's
+// lead-ins); a page's chapters turn it a shade each, like their --cl, and lighten it until black type reads 4.5:1 ----
+const NEON = { today: ["#ffc46b", "#ff7a95"], shopping: ["#f562a4", "#d63584"], news: ["#f0566e", "#c54f6c"],
+  entertainment: ["#22b8e0", "#0b7fb5"], fun: ["#22b8e0", "#0b7fb5"], food: ["#ff8a65", "#e8433a"],
+  transportation: ["#2fc275", "#0f8a5c"], city: ["#7aa2ff", "#5c6ee3"], schools: ["#ffd54a", "#f0a500"],
+  jobs: ["#c08bff", "#8f59e7"], about: ["#2ec4a6", "#0d8c7c"] };
+const rgbOf = (c) => { // "#rrggbb" or "hsl(h s% l%)" to [r, g, b] 0–255
+  if (c[0] === "#") { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  const [hh, ss, ll] = c.match(/[\d.]+/g).map(Number), S = ss / 100, L = ll / 100;
+  const k = (n) => (n + hh / 30) % 12, a = S * Math.min(L, 1 - L);
+  return [0, 8, 4].map((n) => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+};
+const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+  .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+const readable = (c) => { // lightened toward white until black on it is 4.5:1 (4.7, a little to spare)
+  let rgb = rgbOf(c);
+  for (let t = 0; (lum(rgb) + 0.05) / 0.05 < 4.7 && t < 1; t += 0.02) rgb = rgbOf(c).map((v) => Math.round(v + (255 - v) * t));
+  return `rgb(${rgb.join(" ")})`;
+};
+/** The neon pair for a cluster's chapter i, as CSS custom properties. */
+const neon = (id, i = 0) => { const p = NEON[id]; return p ? `--l1:${readable(shade(p[0], i))}; --l2:${readable(shade(p[1], i))}` : ""; };
 
 /** Areas for a chapter: the lead-in two rows tall at one side, then each tile at its own size (small 1×1, medium 2×1,
  *  large 2×2, tall 1×2, extra large the full width or beside the lead-in), first fit in four columns; any space left
@@ -1301,7 +1324,7 @@ function chapterPage(c) {
     const repeats = (f) => { const t = num(f); return t && new RegExp(`(^|[^\\d,])${t.replace(/,/g, ",?")}(?![\\d,])`).test(tileText); };
     const fact = FACTS[`ch:${c.id}:${g.ch.name}`] || (COUNT[g.ch.name] ? { n: g.rows.filter(PLACE).length, label: COUNT[g.ch.name] } : null)
       || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find((f) => f && !repeats(f));
-    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead" },
+    const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: neon(c.id, gi) },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
         fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
