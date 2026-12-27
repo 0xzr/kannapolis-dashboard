@@ -6,7 +6,7 @@ An open-data dashboard for **Kannapolis, North Carolina**, built by a resident f
 
 It's **a static site** built by a small Python script: a small page for the front page and for each tab (/city/, /food/, /jobs/ …), all sharing two files (the code and the day's data). No Node, no venv, nothing to install.
 
-[![The Kannapolis Talk home screen on Saturday, December 26, 2026, dark theme: the top bar (the rotary-dial logo, the Facebook Group, Feedback and light/dark buttons, and the A–Z Index as letter buttons); then the Today cluster, its lead-in a sunset gradient with black type (Right now: live music at Old Armor, 43 new openings this week, tomorrow's Celebration of Lights, back to school, tonight's sky), beside the weather, a Coming up countdown and Upcoming Events, with the sunrise, tonight's moon and the space station's next pass under it; the Shop cluster begins below](docs/home.jpg)](https://kannapolistalk.com/)
+[![The Kannapolis Talk home screen on Saturday, December 26, 2026, dark theme: the top bar (the rotary-dial logo, the Facebook Group, Feedback and light/dark buttons, and the A–Z Index as letter buttons); then the Today cluster, its lead-in a sunset gradient with black type (Right now: live music at Old Armor, 43 new openings this week, tomorrow's Celebration of Lights, back to school, tonight's sky), beside the weather, a Coming up countdown and Upcoming Events, with the sunrise, tonight's moon and the space station's next pass under it; the Shop cluster begins below](https://kannapolistalk.com/share/readme/home-2026-12-26.jpg)](https://kannapolistalk.com/)
 
 ## Quick start
 
