@@ -79,7 +79,7 @@ TAB_SLUGS = {"city", "news", "schools", "food", "entertainment", "jobs", "transp
 def is_page(path: str) -> bool:
     """The front page or a tab's page (/city/): the ones that rebuild the site first when sources changed."""
     p = path.split("?")[0].split("#")[0]
-    return p in ("/", "/index.html") or p.strip("/").removesuffix("/index.html") in TAB_SLUGS
+    return p in ("/", "/index.html") or p.strip("/").removesuffix("/index.html") in TAB_SLUGS | {"works-cited"}
 
 
 def ensure_fresh() -> None:
@@ -88,7 +88,7 @@ def ensure_fresh() -> None:
         log("serve: sources changed — rebuilding")
         # pick up edits to the build code itself without restarting the server: the modules it imports first (share_cards
         # gained tab_shares on Dec. 12, 2026 and a stale copy broke every rebuild), then build_site
-        for name in ("common", "share_cards"):
+        for name in ("common", "share_cards", "build_workscited"):
             if name in sys.modules:
                 importlib.reload(sys.modules[name])
         importlib.reload(build_site)

@@ -31,6 +31,8 @@ jobs:
       tab_cards: ${{ steps.tabs.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the whole history: Works Cited dates each hand-kept source from when its row was added (git blame)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

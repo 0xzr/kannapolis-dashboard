@@ -1,9 +1,13 @@
 // About the data: official sources (grouped by publisher), data freshness, and caveats.
 // Shared helpers feed both the window and the home tile.
 import { h } from "../ui.js";
+import { initSheet } from "../sheet.js";
+import { part, gTile } from "../goldilocks.js";
+import { VIZ } from "./clustertiles.js";
 
 export const REPO = "https://github.com/bradspry/kannapolis-dashboard";
 const CONTACT = "bradspry@gmail.com";
+const MAIL = `mailto:${CONTACT}?subject=${encodeURIComponent("Kannapolis Talk dashboard: data problem")}&body=${encodeURIComponent("What looks wrong (widget, number, and where you saw it):\n\n")}`;
 const DAY_MS = 86400000;
 
 /** Each dataset, when it was last fetched, and how often it should refresh. */
@@ -150,82 +154,76 @@ export function formatCounts(sources) {
 const statusLabel = { fresh: "Up to date", stale: "Due for refresh", manual: "Machine-parsed snapshot" };
 export const statusDot = (st) => h("span", { class: `fresh-dot ${st}`, "aria-hidden": "true" });
 
-let fmtFilter = "All";
 
 export function renderAbout(D) {
   const { budget } = D;
   const sources = budget.sources;
   const nSources = Object.keys(sources).length;
-  const cited = ["general_fund_by_function", "general_fund_revenue", "funds_fy2027", "tax_rate_history", "debt_history", "debt_service_fy2027"]
-    .reduce((s, k) => s + (budget[k]?.length || 0), 0);
   const fresh = datasets(D);
-  const newest = fresh.reduce((a, b) => (b.date > a.date ? b : a), fresh[0]);
   const body = document.getElementById("about-body");
 
+
+  // Works Cited (Brad, Dec. 26, 2026: About the Data as "an useful Works Cited page, which people could download"): the
+  // sheet etl/build_workscited.py writes beside the site, loaded when the window opens (639 citations in three styles
+  // are too many to carry in every page), its controls from sheet.js
+  const sheetWrap = h("div", { class: "wc-wrap" }, h("p", { class: "about-sub" }, "Loading the list…"));
+  fetch("/works-cited/sheet.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((t) => {
+    sheetWrap.innerHTML = t; initSheet(sheetWrap.querySelector(".wc"));
+  }).catch(() => sheetWrap.replaceChildren(h("p", { class: "about-sub" }, "The list didn't load. ", h("a", { href: "/works-cited/" }, "Open Works Cited ↗"))));
+
+  // "Things to know" became the sheet's Notes, footnotes on the sources they're about (Brad, Dec. 26, 2026)
+
+  // the site itself, in the Goldilocks style (Brad, Dec. 26, 2026: "this probably needs to be put in a modern cluster"):
+  // a lead-in and six glance tiles, two full rows, in place of the old row of numbers and the cards at the bottom
+  const watched = fresh.filter((f) => f.status !== "manual"), readToday = watched.filter((f) => f.age <= 0).length;
+  const toFresh = () => { location.hash = "freshness"; };
+  const site = part({ id: "wc-site", name: "About this site", color: "#5c6bc0", big: nSources.toLocaleString(), label: "official sources behind every number here",
+    lede: "Free, citizen-run and open source. Every number links to where it came from, and the whole list is below.",
+    tiles: [
+      { el: gTile({ opens: "about", icon: "news", color: "#b0304f", title: "In the news", big: "Salisbury Post", viz: VIZ.page(new Date("2026-12-03T12:00")),
+        label: "“Citizen-run Kannapolis site makes city data accessible,” Dec. 3, 2026" },
+        "https://www.salisburypost.com/2026/12/03/citizen-run-kannapolis-site-makes-city-data-accessible/", "Read the Salisbury Post story") },
+      { el: gTile({ opens: "about", icon: "mail", color: "#d64b3a", title: "Spot a problem?", big: "Tell us",
+        label: "every chart has a “Show data” table, and budget figures link to their PDF page",
+        action: { href: MAIL, label: "Email a correction" } }, MAIL, "Email a correction") },
+      { el: gTile({ opens: "about", icon: "gauge", color: "#11a0c4", title: "How fresh", big: `${readToday} read today`,
+        viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: "when each data set was last read" }, toFresh, "How Fresh Is the Data") },
+      { el: gTile({ opens: "about", icon: "about", color: "#2e9e5b", title: "Privacy", big: "No ads", label: "no accounts either; what the site collects, and what it doesn't" },
+        "/privacy/", "Privacy") },
+      { el: gTile({ opens: "about", icon: "people", color: "#9c5cd4", title: "About you?", big: "Ask us",
+        label: "something about you, your family or your business, corrected or taken down" }, "/privacy/#corrections", "Corrections and removal") },
+      { el: gTile({ opens: "about", icon: "grid", color: "#d9a400", title: "Open source", big: "GPL-3.0", label: "the code is free to use, change and share with its copyright notice and license kept; every source still belongs to its publisher" },
+        REPO, "The site's code on GitHub") },
+    ] });
+
+  body.replaceChildren(site,
+    h("h3", { class: "about-h", id: "works-cited" }, "Works Cited"),
+    h("p", { class: "about-sub" }, "Every source behind the numbers, names and pictures on this site. Pick a style, find one, copy it or download them all. ",
+      h("a", { href: "/works-cited/", target: "_blank", rel: "noopener" }, "Open as its own page ↗")),
+    sheetWrap);
+}
+
+/** How Fresh Is the Data (Brad, Dec. 26, 2026: "How fresh is the data needs to break out of the works cited page as it's
+ *  own tile that these three update related tiles link to"): every data set, when it was last read and how often,
+ *  overdue first; Today's harvest, Heartbeat and Data radar open it. */
+export function renderFreshness(D) {
+  const fresh = datasets(D), body = document.getElementById("freshness-body");
+  const order = { stale: 0, fresh: 1, manual: 2 };
+  const sorted = [...fresh].sort((a, b) => order[a.status] - order[b.status] || a.age - b.age);
+  const per = (c) => fresh.filter((f) => f.cadence === c).length, stale = fresh.filter((f) => f.status === "stale").length;
+  const today = fresh.filter((f) => f.status !== "manual" && f.age <= 0).length;
   const stat = (value, label, extra) => h("div", { class: "tile about-stat" }, h("div", { class: "value" }, value), h("div", { class: "label" }, label), extra ? h("div", { class: "context" }, extra) : null);
-
-  // Sources, filterable by format
-  const groupsWrap = h("div", { class: "src-groups" });
-  const chips = h("div", { class: "chips", role: "group", "aria-label": "Filter sources by format" });
-  const drawSources = () => {
-    chips.replaceChildren(...[["All", nSources], ...formatCounts(sources)].map(([f, n]) =>
-      h("button", { class: "chip", type: "button", "aria-pressed": String(fmtFilter === f), onclick: () => { fmtFilter = f; drawSources(); } }, f === "All" ? `All ${n}` : fmtCount(f, n))));
-    groupsWrap.replaceChildren(...byPublisher(sources).map(([pub, list]) => {
-      const shown = list.filter((s) => fmtFilter === "All" || s.format === fmtFilter);
-      if (!shown.length) return null;
-      return h("section", { class: "src-group card" },
-        h("h4", {}, pub, h("span", { class: "src-count" }, shown.length)),
-        h("ul", { role: "list" }, shown.map((s) => h("li", {},
-          h("span", { class: `fmt fmt-${s.format.toLowerCase().replace(/[^a-z]+/g, "-")}` }, s.format),
-          h("div", {},
-            h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.title),
-            h("p", {}, s.used_for))))));
-    }).filter(Boolean));
-  };
-  drawSources();
-
-  const caveats = [
-    ["Two counties", "Kannapolis sits in both Cabarrus and Rowan counties. Property, growth and zoning cover the Cabarrus part only; Census and budget figures cover the whole city."],
-    ["Survey estimates", "Census figures are five-year American Community Survey estimates and carry margins of error."],
-    ["Nominal dollars", "Dollar amounts are not adjusted for inflation."],
-    ["Adopted, not actual", "Budget figures are adopted budgets, not year-end spending."],
-    ...budget.notes.filter((n) => !/^Budget figures are adopted/.test(n)).map((n) => ["Budget note", n]),
-  ];
-
   body.replaceChildren(
     h("div", { class: "tiles about-stats" },
-      stat(String(nSources), "Official sources", `${formatCounts(sources).map(([f, n]) => fmtCount(f, n)).slice(0, 3).join(" · ")}`),
-      stat(String(cited), "Machine-parsed figures", "each linked to its PDF page"),
-      stat(newest ? ago(newest.age) : "—", "Last data refresh", newest ? fmtDate(newest.date) : ""),
-      stat("GPL-3.0", "Open source", h("a", { href: REPO, target: "_blank", rel: "noopener" }, "View the code ↗"))),
-
-    // In the news: coverage of this site (Brad, Dec. 15, 2026; the same story is pinned on the News front page)
-    h("h3", { class: "about-h" }, "In the news"),
-    h("div", { class: "card about-press" }, h("div", { class: "bb-next-label" }, "Salisbury Post · Dec. 3, 2026"),
-      h("a", { class: "about-press-head", href: "https://www.salisburypost.com/2026/12/03/citizen-run-kannapolis-site-makes-city-data-accessible/", target: "_blank", rel: "noopener" },
-        "Citizen-run Kannapolis site makes city data accessible ↗")),
-
-    h("h3", { class: "about-h" }, "Official sources"),
-    h("p", { class: "about-sub" }, "Every number on this dashboard comes from these public documents and data services."),
-    chips, groupsWrap,
-
-    h("h3", { class: "about-h" }, "How fresh is the data"),
+      stat(String(today), "Read today", `of ${fresh.length} data sets`),
+      stat(String(per("daily")), "Read every day", `${per("weekly")} weekly, ${per("manual")} by hand`),
+      stat(String(stale), "Overdue", stale ? "listed first, in red" : "everything on schedule")),
     h("div", { class: "card table-wrap" }, h("table", { class: "fresh-table" },
       h("thead", {}, h("tr", {}, ["Data", "Last updated", "Schedule", "Status"].map((c) => h("th", { scope: "col" }, c)))),
-      h("tbody", {}, fresh.map((f) => h("tr", {},
+      h("tbody", {}, sorted.map((f) => h("tr", {},
         h("td", {}, h("a", { href: f.href }, f.name)),
         h("td", {}, `${fmtDate(f.date)} `, h("span", { class: "muted" }, `(${ago(f.age).toLowerCase()})`)),
         h("td", {}, f.schedule),
         h("td", {}, statusDot(f.status), statusLabel[f.status])))))),
-
-    h("h3", { class: "about-h" }, "Things to know"),
-    h("div", { class: "caveats" }, caveats.map(([t, txt]) => h("div", { class: "caveat card" }, h("b", {}, t), h("p", {}, txt)))),
-
-    h("div", { class: "card about-cta" },
-      h("div", {}, h("b", {}, "Spot a problem?"),
-        h("p", {}, "Every chart has a “Show data” table, and budget figures link to the exact PDF page they came from. If something looks wrong, email ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), ".")),
-      h("a", { class: "btn-primary", href: `mailto:${CONTACT}?subject=${encodeURIComponent("Kannapolis Talk dashboard: data problem")}&body=${encodeURIComponent("What looks wrong (widget, number, and where you saw it):\n\n")}` }, "Email a correction")),
-    h("p", { class: "about-sub" }, "What this site collects, and what it doesn't: ", h("a", { href: "/privacy/" }, "Privacy"),
-      ". Something about you, your family or your business you'd like corrected or taken down: ", h("a", { href: "/privacy/#corrections" }, "Corrections and removal"), "."),
-  );
+    h("p", { class: "about-sub" }, "Where each one comes from: ", h("a", { href: "#about" }, "Works Cited"), "."));
 }

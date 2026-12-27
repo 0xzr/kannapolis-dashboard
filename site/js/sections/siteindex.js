@@ -53,6 +53,10 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],
   "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
   "Local news": [["tab:news"], "news", "#b0304f"],
+  // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
+  "Works Cited": [["about"], "book", "#5c6bc0"], "Bibliography": [["about"], "book", "#5c6bc0"], "Citations": [["about"], "book", "#5c6bc0"],
+  "Sources": [["about"], "book", "#5c6bc0"], "MLA, APA, Chicago": [["about"], "book", "#5c6bc0"],
+  "Data freshness": [["freshness"], "gauge", "#11a0c4"], "Last updated": [["freshness"], "gauge", "#11a0c4"], "Overdue data": [["freshness"], "gauge", "#11a0c4"],
 };
 /** With clusters on (html.clusters) the tabs are pages: "Food & Drink page", the cluster's own short names
  *  (Transit, Shop), and a tap goes through clusters.js ("cl-go"), which puts the page's heading over it. */

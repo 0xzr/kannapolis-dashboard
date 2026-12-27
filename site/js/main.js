@@ -100,7 +100,7 @@ import { frontPage } from "./sections/frontpage.js";
 import { renderNotices } from "./sections/notices.js";
 import { renderEvents } from "./sections/events.js";
 import { renderDebtService } from "./sections/debtservice.js";
-import { renderAbout } from "./sections/about.js";
+import { renderAbout, renderFreshness } from "./sections/about.js";
 
 function load(name, { optional = false } = {}) {
   const d = window.KDASH_DATA?.[name];
@@ -279,7 +279,8 @@ function main() {
   if (D.meetings) win("meetings", { title: "Public Meetings", icon: "meetings", color: "var(--icon-4)", render: () => renderMeetings(D.meetings, D.cityboards) });
   if (D.council) win("council", { title: "City Council", icon: "council", color: "var(--icon-1)", render: () => renderCouncil(D.council, D.videos) });
   if (D.org) win("org", { title: "Who Runs the City", icon: "org", color: "var(--icon-3)", render: () => renderOrg(D.org) });
-  win("about", { title: "About the Data", icon: "about", color: "var(--muted-fill)", render: () => renderAbout(D) });
+  win("about", { title: "Works Cited", icon: "book", color: "#5c6bc0", render: () => renderAbout(D) }); // was About the Data (Dec. 26, 2026: the sources became Works Cited)
+  win("freshness", { title: "How Fresh Is the Data", icon: "gauge", color: "#11a0c4", render: () => renderFreshness(D) });
 
   setSources(D.budget.sources);
   startWeather(D.weatherMeta);

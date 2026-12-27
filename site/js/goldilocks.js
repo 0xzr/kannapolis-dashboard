@@ -44,7 +44,7 @@ export function repack(grid) {
  *  (the amenities) goes above the button. */
 export function gTile(o, to, label, extra = null) {
   const open = typeof to === "function" ? h("button", { class: "tile-open", type: "button", "aria-label": label, onclick: to })
-    : to ? h("a", { class: "tile-open", href: to, target: "_blank", rel: "noopener", "aria-label": label }) : null;
+    : to ? h("a", { class: "tile-open", href: to, ...(/^https?:/.test(to) ? { target: "_blank", rel: "noopener" } : {}), "aria-label": label }) : null;  // the site's own pages in the same tab
   const body = SHAPED.glance({ opens: "trails", ...o });
   if (extra) body.insertBefore(extra, body.querySelector(".gl-act"));
   return h("article", { class: "tile-w size-s tt-gt" }, open, body);

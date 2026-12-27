@@ -238,7 +238,13 @@ export const VIZ = {
   /** A waffle of 100 squares, colored by share: [{ label, value }], the rest gray. */
   waffle(rows, colors) {
     const total = rows.reduce((s, r) => s + r.value, 0), cells = [];
-    rows.forEach((r, k) => { const n = Math.round((r.value / total) * 100); for (let i = 0; i < n && cells.length < 100; i++) cells.push(k); });
+    // exactly 100 squares: each kind its share (largest remainders), and a small one at least its square, taken from the
+    // biggest (Brad, Dec. 26, 2026: "the cycle says Code, but there are no dots": rounding up made 101, and the cap cut Code's)
+    const raw = rows.map((r) => (r.value / total) * 100), n = raw.map((x, k) => (rows[k].value > 0 ? Math.max(1, Math.floor(x)) : 0));
+    const order = raw.map((x, k) => k).sort((a, b) => (raw[b] - n[b]) - (raw[a] - n[a]));  // what each is still short of its share
+    for (let i = 0, sum = n.reduce((a, b) => a + b, 0); sum < 100 && total > 0; i++, sum++) n[order[i % order.length]]++;
+    for (let sum = n.reduce((a, b) => a + b, 0); sum > 100; sum--) n[n.indexOf(Math.max(...n))]--;
+    rows.forEach((r, k) => { for (let i = 0; i < n[k]; i++) cells.push(k); });
     while (cells.length < 100) cells.push(-1);
     const el = h("span", { class: "gl-viz gl-waffle", "aria-hidden": "true", "data-viz": "waffle" },
       cells.map((k, i) => h("i", { "data-k": k, style: `--c:${k < 0 ? "rgba(255,255,255,.12)" : colors[k % colors.length]};--d:${(((i % 20) + Math.floor(i / 20)) * 0.02).toFixed(3)}s` })));
