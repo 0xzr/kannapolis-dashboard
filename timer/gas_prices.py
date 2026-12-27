@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gas prices from Brad's server, at 9:00 and noon (kdash-gas.timer). GasBuddy has refused GitHub's servers since Nov. 28,
+"""Gas prices from the owner's server, at 9:00 and noon (kdash-gas.timer). GasBuddy has refused GitHub's servers since Nov. 28,
 2026 but answers this one. It runs the site's own etl/build_gas.py from a fresh copy of the repo, then hands the result to
 the "Refresh gas" workflow, which checks it (etl/accept_gas.py), commits it and rebuilds the site. So the server needs only
 refresh_timer.py's token (Actions: read and write), not write access to the code. If GasBuddy refuses, nothing is sent.

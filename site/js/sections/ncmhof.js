@@ -1,4 +1,4 @@
-// The North Carolina Music Hall of Fame, in Kannapolis (Brad, Dec. 14, 2026: Entertainment, a chapter of its own after
+// The North Carolina Music Hall of Fame, in Kannapolis (Dec. 14, 2026: Entertainment, a chapter of its own after
 // Hometown Music). Whether the museum is open now (its split weekday hours, closed on federal holidays), the visiting
 // details, a map of North Carolina with a dot at every inductee's hometown (click a name and the map flies there), the
 // inductees from right around Kannapolis, the newest class, events and news. The inductees, photos, years, events and
@@ -9,7 +9,7 @@ import { openWindow } from "../os.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { playBtn, video } from "./marlowe.js";
 
-// Apple's 30-second previews (Brad, Dec. 14, 2026: "tastefully integrate apple music previews"): a small ▶ beside an
+// Apple's 30-second previews (Dec. 14, 2026: "tastefully integrate apple music previews"): a small ▶ beside an
 // inductee's name wherever names are listed, the song named in the map's popups, with a link to Apple Music.
 const play = (p) => (p?.song?.preview ? playBtn({ title: `${p.song.title} by ${p.song.artist}`, preview: p.song.preview }) : h("span", { class: "nh-noplay", "aria-hidden": "true" }));
 const songLine = (p) => p.song ? h("span", { class: "nh-song" }, playBtn({ title: `${p.song.title} by ${p.song.artist}`, preview: p.song.preview }),
@@ -33,7 +33,7 @@ const holidayOn = (d) => federalHolidays(d.getFullYear())[ymd(d)] || (d.getMonth
 const mins = (s) => { const [a, b] = s.split(":").map(Number); return a * 60 + b; };
 const clock = (m) => { const hh = Math.floor(m / 60), mm = m % 60; return hh === 12 && !mm ? "noon" : `${((hh + 11) % 12) + 1}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`; };
 
-/** The museum's posted hours, not a live open/closed call (Brad, Dec. 24, 2026: consistent with every shop): "Today 10 AM –
+/** The museum's posted hours, not a live open/closed call (Dec. 24, 2026: consistent with every shop): "Today 10 AM –
  *  noon & 1 – 4 PM", or "Closed today (holiday) · opens Monday 10 AM". */
 export function hallStatus(N, now = new Date()) {
   const H = N.hours, hol = holidayOn(now), openDay = (d) => H.days.includes(d.getDay()) && !holidayOn(d);
@@ -56,7 +56,7 @@ export function nearby(N) {
     .filter((r) => r.d <= 48).sort((a, b) => a.d - b.d || a.p.name.localeCompare(b.p.name));
 }
 const spotPerson = (N) => N.spotlight && N.inductees.find((p) => p.slug === N.spotlight.slug);
-/** Eddie Ray (Brad, Dec. 14, 2026: "we need to spotlight Eddie Ray"): Franklin-born record man, the Hall's first
+/** Eddie Ray (Dec. 14, 2026: "we need to spotlight Eddie Ray"): Franklin-born record man, the Hall's first
  *  executive director, the namesake of its lifetime achievement award; died June 21, 2026. From the Hall's own pages. */
 function spotlight(N) {
   const S = N.spotlight, p = spotPerson(N); if (!S) return null;
@@ -72,7 +72,7 @@ function spotlight(N) {
       h("p", { class: "tile-meta" }, p?.places?.length ? [h("button", { type: "button", class: "link-btn", onclick: () => { document.getElementById("ncmhof-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => document.querySelector(`.nh-name[data-slug="${S.slug}"]`)?.click(), 500); } }, `Franklin on the map ›`), " · "] : null,
         S.sources.flatMap((x, i) => [i ? " · " : null, ext(x.url, `${x.label} ↗`)]))));
 }
-/** Birthdays (Brad, Dec. 19, 2026): every dated person (born, from data/manual/ncmhof.json via the builder), soonest
+/** Birthdays (Dec. 19, 2026): every dated person (born, from data/manual/ncmhof.json via the builder), soonest
  *  first from today: { p, name, born, on (this year's or next year's date), days, years, song, town }. A pair's entry
  *  (Lulu Belle & Scotty) names the one whose birthday it is. The song is theirs on Apple (the inductee's, or Eddie
  *  Ray's spotlight song). */
@@ -87,7 +87,7 @@ export function birthdays(N, now = new Date()) {
     return { p, name: b.who || p.name, born: b.born, died: b.died || null, on, days: Math.round((on - today) / 864e5), years: on.getFullYear() - y, song, town, source: b.source };
   })).sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
 }
-/** Someone who has died (Brad, Dec. 19, 2026: "not apparent in the birthday card if someone has passed"): "1926–2026",
+/** Someone who has died (Dec. 19, 2026: "not apparent in the birthday card if someone has passed"): "1926–2026",
  *  "died June 21, 2026" (a year alone where that's all the source gives), "would have been 100". */
 export const lifeSpan = (b) => (b.died ? `${b.born.slice(0, 4)}–${b.died.slice(0, 4)}` : null);
 const diedOn = (b) => (b.died.length > 4 ? new Date(`${b.died}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : b.died);
@@ -138,7 +138,7 @@ function dotMap(N) {
   return svg;
 }
 
-/** The Facebook picture on an inductee's birthday (Brad, Dec. 19, 2026): the share card (os.js cardMode draws the
+/** The Facebook picture on an inductee's birthday (Dec. 19, 2026): the share card (os.js cardMode draws the
  *  extra-large tile, share_shots.mjs shoots it each deploy, the file named for the day) becomes a birthday card:
  *  their photo, "Happy Birthday", the name, born when and where, the milestone, the song. Two on one day: both
  *  photos side by side. No "today" in it: the card is kept and reshared (fixedDates would make it a date). */
@@ -250,7 +250,7 @@ export function renderNcmhof(N) {
     h("div", { class: "card" }, N.events?.length ? h("ul", { class: "nh-news", role: "list" }, N.events.map((e) => h("li", {}, h("b", {}, new Date(`${e.date}T12:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })), " ", ext(e.url, e.title), e.venue ? h("small", {}, ` · ${e.venue}${e.cost ? ` · ${e.cost}` : ""}`) : null)))
       : h("p", { class: "tile-meta" }, "Nothing on the Hall's calendar right now. ", ext(`${N.site}/events/`, "Its events page ↗"))),
 
-    // Watch (Brad, Dec 21, 2026): the Hall's newest YouTube videos, a series in part order; tap to play here
+    // Watch (Dec 21, 2026): the Hall's newest YouTube videos, a series in part order; tap to play here
     N.videos?.length ? [h("h3", { class: "about-h" }, "Watch"), h("div", { class: "card" }, h("div", { class: "km-videos" },
       [...N.videos].map((v, i) => ({ v, i, part: +(v.title.match(/PART\s+(\d+)/i)?.[1] || 0) }))
         .sort((a, b) => (a.v.date === b.v.date && a.part && b.part ? a.part - b.part : a.i - b.i)).slice(0, 8)

@@ -1,4 +1,4 @@
-// Carolina Pickleball Club, 724 Chipola St: indoor pickleball, 10 courts (Brad, Dec. 19, 2026: "new widget:
+// Carolina Pickleball Club, 724 Chipola St: indoor pickleball, 10 courts (Dec. 19, 2026: "new widget:
 // https://carolinapickleball.net"). Open now or when it opens, the upcoming sessions (read daily from the club's program
 // pages), what a court costs, memberships, the beginner path, juniors and groups. From data/generated/pickleball.json
 // (etl/build_pickleball.py; the details hand-kept from the club's own pages in data/manual/pickleball.json).
@@ -16,7 +16,7 @@ const logo = (P, cls = "") => h("span", { class: `cp-logo ${cls}` }, h("img", { 
 const span = (a, b) => { const x = fmtClock(a), y = fmtClock(b); return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)}–${y}` : `${x}–${y}`; };
 const hoursOn = (P, day) => P.hours.find((x) => x.days.includes(day));
 
-/** Posted hours, not a live open/closed call, like every shop (Brad, Dec. 24, 2026: "switch Pickleball and Skateland to be
+/** Posted hours, not a live open/closed call, like every shop (Dec. 24, 2026: "switch Pickleball and Skateland to be
  *  consistent"): today's hours, or the day off and the next posted opening. */
 export function openState(P, now = cardNow()) {
   const today = hoursOn(P, now.getDay());
@@ -53,12 +53,12 @@ function sessionList(P, n, { links = false } = {}) {
 
 const bookBtn = (P, compact) => ext(P.book, "🏓 Book a court ↗", `btn-primary${compact ? " compact" : ""}`);
 const pic = (p, cls = "") => h("img", { class: cls, src: p.src, alt: p.alt, loading: "lazy" });
-/** A rally at the bottom of the tile (Brad, Dec. 19, 2026: "side view of court, net in middle of widget, ball back and
+/** A rally at the bottom of the tile (Dec. 19, 2026: "side view of court, net in middle of widget, ball back and
  *  forth tennis style over the net"): a paddle at each end swings, the ball arcs over the net, bounces once on the far
  *  side and is hit back (style.css, .cp-court; transforms only). */
 const court = (doubles) => h("div", { class: `cp-court${doubles ? " dbl" : ""}`, "aria-hidden": "true" },
   h("i", { class: "cp-net" }), h("i", { class: "cp-end l" }, h("i", { class: "cp-pad" })), h("i", { class: "cp-end r" }, h("i", { class: "cp-pad" })),
-  // the window plays doubles (Brad, Dec. 20, 2026: "there should be a four player, four paddle game happening"): a partner
+  // the window plays doubles (Dec. 20, 2026: "there should be a four player, four paddle game happening"): a partner
   // up near the net on each side, the ball going back left, back right, front left, front right (style.css, .cp-court.dbl)
   ...(doubles ? [h("i", { class: "cp-end l f" }, h("i", { class: "cp-pad" })), h("i", { class: "cp-end r f" }, h("i", { class: "cp-pad" }))] : []),
   h("i", { class: "cp-fly" }, h("i", { class: "cp-shadow" })), h("i", { class: "cp-fly" }, h("i", { class: "cp-ball" })));
@@ -87,7 +87,7 @@ export function renderPickleball(P) {
         holidays() ? h("p", { class: "cp-holiday" }, "🎄 ", P.holiday_note) : null,
         h("p", { class: "tile-meta" }, ext(P.map, `${P.address} ↗`), " · ", h("a", { href: tel(P.phone) }, `☎ ${P.phone}`))),
       h("div", { class: "el-hero-actions" }, bookBtn(P), ext(P.programs_url, "Find a game ↗", "pill-btn"), ext(P.map, "Directions ↗", "pill-btn")),
-      court(true)), // the tile's rally, as doubles, plays along the foot of the window's hero too (Brad, Dec. 20, 2026)
+      court(true)), // the tile's rally, as doubles, plays along the foot of the window's hero too (Dec. 20, 2026)
     h("p", { class: "cp-intro" }, P.welcome, " ", P.no_membership),
     h("div", { class: "cp-photos" }, P.photos.slice(0, 3).map((p) => pic(p))),
     h("section", { class: "card" }, h("h3", {}, "Coming up"),

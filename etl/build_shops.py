@@ -172,7 +172,7 @@ def parse_sweetest(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, notes
 
 
-SWEETEST_MIX = [  # (collection, tag): one of each in turn, after the home page's featured products (Brad, Dec. 5, 2026: "more product variety")
+SWEETEST_MIX = [  # (collection, tag): one of each in turn, after the home page's featured products (Dec. 5, 2026: "more product variety")
     ("new-arrivals", "New"), ("baby-clothing", "Baby"), ("maternity-clothes", "Women's"), ("for-mom", "For mom"),
     ("gifts", "Gift"), ("christmas", "Christmas"), ("books-for-littles", "Book"), ("for-dad", "For dad")]
 
@@ -387,7 +387,7 @@ def parse_spicetea(page: str, site: str) -> tuple[list[dict], list[str], list[di
         log(f"shops: The Spice & Tea Exchange's posted hours changed ({posted!r}); update data/manual/spicetea.json")
     if "102 S. Main Street" not in t:
         log("shops: The Spice & Tea Exchange's posted address changed; update data/manual/spicetea.json")
-    # Products (Brad, Dec. 5, 2026): the chain's collections, one page each, 3 seconds apart, stopping for the day at a 429
+    # Products (Dec. 5, 2026): the chain's collections, one page each, 3 seconds apart, stopping for the day at a 429
     # (they answered 429 before; normally on Dec. 5), one from each in turn. They're the chain's online shop: the
     # Kannapolis store carries the same line, but which jars are on its shelves isn't posted.
     month, groups = time.localtime().tm_mon, []
@@ -461,7 +461,7 @@ def parse_oldarmormerch(page: str, site: str) -> tuple[list[dict], list[str]]:
 def parse_surcee(page: str, site: str) -> tuple[list[dict], list[str]]:
     """Surcee Scents' Wix store, its All Products category (12 to a page, so up to 4 pages, a second apart): every product
     with its sale price and the price before ("was"). Then a mix, one of each kind in turn (candles, gift sets, home
-    fragrance, candles on sale, accessories and favors), so a tile shows more than candles (Brad, Dec. 5, 2026). Candles
+    fragrance, candles on sale, accessories and favors), so a tile shows more than candles (Dec. 5, 2026). Candles
     named for home lead theirs (Cannon, Santal 704, My Hometown, Mistletoe On Main)."""
     out, seen, n = [], set(), 1
     total = int((re.search(r'"totalCount":(\d+)', page) or [0, 48])[1])
@@ -647,7 +647,7 @@ FALLS_THUMBS = Thumbs("falls", width=480)  # the same copies main() makes, so ea
 
 
 def good_picture(thumb: str | None) -> bool:
-    """A picture worth showing (Brad, Dec. 5, 2026: not the earrings on a gray stand, not a tiny piece in a big white frame):
+    """A picture worth showing (Dec. 5, 2026: not the earrings on a gray stand, not a tiny piece in a big white frame):
     its corners white, the piece (everything not near-white) filling at least a fourteenth of it, and not in two far-apart specks. Without Pillow, or
     without a local copy, every picture passes."""
     if not thumb or not thumb.startswith("thumbs/"):
@@ -719,7 +719,7 @@ def falls_piece(site: str, u: str, check_picture: bool = True) -> dict | None:
 def parse_falls(page: str, site: str) -> tuple[list[dict], list[str], list[dict]]:
     """Falls Jewelers. `page` is the Kannapolis store's contact page: its posted hours are checked against the snapshot, and
     while Sundays are marked "Holiday Hours" the next two Sundays become special hours. Products: the store's own cases,
-    by category (Brad, Dec. 5, 2026: variety from the store's categories). The category pages load their products by
+    by category (Dec. 5, 2026: variety from the store's categories). The category pages load their products by
     script, so the addresses come from the sitemap (10 MB; read once a week, kept in falls_catalog.json), where each
     product's address names its category. Each day, in a draw that changes daily: the hand-picked pieces (`featured_pieces`,
     the Historical Kannapolis charm), a Falls Signature necklace and earrings (the store's own designs), then one piece
@@ -753,7 +753,7 @@ def parse_falls(page: str, site: str) -> tuple[list[dict], list[str], list[dict]
         write_json("falls_catalog.json", old)
     rng = random.Random(today.isoformat())  # a different draw each day, the same all day
     info = json.loads((MANUAL / "falls.json").read_text())
-    skip = set(info.get("skip_pieces", []))  # pieces Brad passed over (a poor picture), never drawn
+    skip = set(info.get("skip_pieces", []))  # pieces the owner passed over (a poor picture), never drawn
 
     def first_in_stock(urls: list[str], tries: int, prefer_here: bool = True) -> dict | None:
         """The first piece in stock among a few, a Kannapolis one if any of them is."""
@@ -767,10 +767,10 @@ def parse_falls(page: str, site: str) -> tuple[list[dict], list[str], list[dict]
         return got
 
     picks = []
-    for f in info.get("featured_pieces", []):  # chosen by hand (Brad), shown first while in stock; {url, image}: our own picture
+    for f in info.get("featured_pieces", []):  # chosen by hand, shown first while in stock; {url, image}: our own picture
         u, own = (f["url"], f.get("image")) if isinstance(f, dict) else (f, None)
         time.sleep(2)
-        picks += [{**x, "image": own or x["image"]} for x in [falls_piece(site, u, check_picture=False)] if x]  # Brad's own picks: as they are
+        picks += [{**x, "image": own or x["image"]} for x in [falls_piece(site, u, check_picture=False)] if x]  # The owner's own picks: as they are
     for x in picks:
         x["note"] = "Kannapolis" if "kannapolis" in x["name"].lower() else "Featured"
     sig = {}
@@ -851,7 +851,7 @@ def main() -> None:
             if not items and not info.get("no_products"):
                 raise RuntimeError("no products found on the home page (did the theme change?)")
             gone = sum(bool(a.get("sold_out")) for a in items)
-            items = [a for a in items if not a.get("sold_out")]  # sold out: not shown at all (Brad, Dec. 5, 2026)
+            items = [a for a in items if not a.get("sold_out")]  # sold out: not shown at all (Dec. 5, 2026)
             if gone:
                 log(f"shops: {info['name']}: {gone} sold out, left out")
             log(f"shops: {info['name']}: {len(items)} products, {len(notes)} notices")
@@ -861,7 +861,7 @@ def main() -> None:
             items, notes, read = old.get("arrivals", []), old.get("notes", []), old.get("products_read") or old.get("generated") or today
             special = [x for x in old.get("special", []) if x not in info.get("special", [])] or None
             log(f"shops: {info['name']}: couldn't read the home page ({e}); keeping the last {len(items)} products")
-            # shop products fresh at least weekly (Brad, Dec. 24, 2026: "keep shop products fresh, freshen every weekly at least"):
+            # shop products fresh at least weekly (Dec. 24, 2026: "keep shop products fresh, freshen every weekly at least"):
             # past a week without a good read, it's a problem for the Harvester problems issue
             age = (dt.date.today() - dt.date.fromisoformat(str(read)[:10])).days
             if age > 7:

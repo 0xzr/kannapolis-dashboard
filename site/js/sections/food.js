@@ -132,7 +132,7 @@ function resource(r, d, here = false) {
 /** The map: every Kannapolis location (and each nearby place that serves Kannapolis) with a map point (Cabarrus County GIS's address points, or a checked
  *  Census match), green when it's open today; the city limits dashed over the base map's roads. Opens on the city. */
 function foodMap(F, boundaries, now) {
-  const el = h("div", { class: "map fd-map", role: "img", "aria-label": "Map of food pantries, meals and food programs in and around Kannapolis" });
+  const el = h("div", { class: "map fd-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of food pantries, meals and food programs in and around Kannapolis" });
   const pts = ["kannapolis", "serves"].flatMap((g) => (F[g] || []).flatMap((r) => r.locations.filter((l) => l.lat && (g !== "kannapolis" || l.town === "Kannapolis"))
     .map((loc) => ({ r, loc, open: openOn(loc, r, now).open })))); // a Kannapolis place's own sites in other towns stay off the map
   const card = h("section", { class: "card" }, h("h3", {}, "On the map"), el,
@@ -142,7 +142,7 @@ function foodMap(F, boundaries, now) {
   const cb = cityF ? cityRings(boundaries).flat() : pts.filter((p) => p.loc.town === "Kannapolis").map((p) => [p.loc.lon, p.loc.lat]);
   const bounds = cb.length ? [[Math.min(...cb.map((p) => p[0])), Math.min(...cb.map((p) => p[1]))], [Math.max(...cb.map((p) => p[0])), Math.max(...cb.map((p) => p[1]))]] : undefined;
   queueMicrotask(() => makeMap(el, { bounds }).then((map) => { // once the card is on the page (a detached box has no size)
-    // One step closer than the whole city (Brad, Dec. 1, 2026), centered on the Kannapolis places, which cluster north of the city's middle
+    // One step closer than the whole city (Dec. 1, 2026), centered on the Kannapolis places, which cluster north of the city's middle
     const here = pts.filter((p) => p.loc.town === "Kannapolis").map((p) => [p.loc.lon, p.loc.lat]);
     const mid = here.length ? [(Math.min(...here.map((p) => p[0])) + Math.max(...here.map((p) => p[0]))) / 2, (Math.min(...here.map((p) => p[1])) + Math.max(...here.map((p) => p[1]))) / 2] : map.getCenter();
     map.jumpTo({ center: mid, zoom: map.getZoom() + 1 });

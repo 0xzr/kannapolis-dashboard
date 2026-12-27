@@ -64,6 +64,8 @@ import { bkTile } from "./sections/bktea.js";
 import { teaTile } from "./sections/southerntea.js";
 import { putthausTile } from "./sections/putthaus.js";
 import { pickleballTile } from "./sections/pickleball.js";
+import { roadreadyTile } from "./sections/roadready.js";
+import { dmvTile } from "./sections/dmv.js";
 import { dixieTile } from "./sections/dixie.js";
 import { indexTile } from "./sections/siteindex.js";
 import { sundialTile } from "./sections/sundial.js";
@@ -138,7 +140,7 @@ const chiefBadge = (p, role) => (p ? h("div", { class: "tile-chief" },
   p.photo ? h("img", { src: p.photo, alt: `${p.name}, ${role}`, loading: "lazy" }) : null) : null);
 /** A school district's tile header: its superintendent on the right (not on small tiles). */
 const supHead = (sup, size) => (icon, color, title) => (size === "s" || !sup ? head(icon, color, title) : headWithChief(icon, color, title, { ...sup, name: sup.name.replace(/^Dr\. (\w+) (?:\w\. )?/, "Dr. $1 ") }, "Superintendent"));
-/** Where help is (Brad, Dec. 8, 2026): the poverty figure leads to CCM, Food Resources and Homeless Students. */
+/** Where help is (Dec. 8, 2026): the poverty figure leads to CCM, Food Resources and Homeless Students. */
 export const helpLinks = (cls) => {
   const links = [["ccm", "CCM"], ["food", "Food Resources"], ["homeless", "Homeless Students"]].filter(([id]) => document.getElementById(id));
   return links.length ? h("div", { class: cls }, h("span", {}, "Where help is:"), links.map(([id, label]) =>
@@ -173,7 +175,7 @@ function radarBackdrop(boundaries) {
   if (city) svg.append(svgEl("path", { class: "wx-radar-city", d: city.geometry.coordinates.map((poly) => poly.map((ring) =>
     `M${ring.map(([x, y]) => px(y, x).map((v) => v.toFixed(1)).join(",")).join("L")}Z`).join("")).join("") }));
   const [hx, hy] = px(...RADAR_HOME);
-  // A 📍 on Kannapolis (Brad, Dec. 6, 2026), its point on the city center.
+  // A 📍 on Kannapolis (Dec. 6, 2026), its point on the city center.
   const pin = svgEl("text", { x: hx, y: hy + 5, class: "wx-radar-home" }); // the glyph's point sits a little above its baseline
   pin.textContent = "📍";
   svg.append(pin);
@@ -449,7 +451,7 @@ export function tileDefs(data, COLORS) {
         const tips = h("ul", { class: "pk-rules dr-tile-tips" }, (lv.mandatory ? ["Mandatory rules are in effect. See the City's drought page."] : dr.voluntary_tips.slice(0, 3)).map((x) => h("li", {}, x)));
         const dial = drGauge(dr, `drought-${size}`);
         // Level 0 (Dec. 18, 2026): restrictions lifted, so no cutback goal
-        // with the City's own notice linked (Brad, Dec. 20, 2026: "I want the city's official lift notice linked here")
+        // with the City's own notice linked (Dec. 20, 2026: "I want the city's official lift notice linked here")
         const notice = !dr.city.level && (dr.city.news || []).find((n) => n.date === dr.city.effective);
         const goal = dr.city.level ? `City goal: ${lv.goal.replace(/^Cut/, "cut")}.` : h("span", {}, `All water restrictions lifted ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. `,
           notice ? h("a", { href: notice.url, target: "_blank", rel: "noopener" }, "The City's notice ↗") : null);
@@ -661,6 +663,8 @@ export function tileDefs(data, COLORS) {
     data.sundial && { id: "sundial", opens: "sundial", size: "m", label: "Kannapolis Time", build: (size) => sundialTile(data.sundial, size) },
     { id: "index", opens: "index", size: "s", label: "Index", build: (size) => indexTile(size, head) },
     data.dixie && { id: "dixie", opens: "dixie", size: "m", label: "Dixie Cleaners", build: (size) => dixieTile(data.dixie, size, head) },
+    data.dmv && { id: "dmv", opens: "dmv", size: "l", label: "NCDMV Near Kannapolis", build: (size) => dmvTile(data.dmv, size, head) },
+    data.roadready && { id: "roadready", opens: "roadready", size: "l", label: "Road Ready Driving School", build: (size) => roadreadyTile(data.roadready, size, head) },
     data.pickleball && { id: "pickleball", opens: "pickleball", size: "l", label: "Carolina Pickleball Club", build: (size) => pickleballTile(data.pickleball, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
     data.douglas && { id: "douglas", opens: "douglas", size: "l", label: "Douglas Vineyards", build: (size) => douglasTile(data.douglas, size, head) },
@@ -941,7 +945,7 @@ export function tileDefs(data, COLORS) {
     // City Council Meeting: only while the next meeting's agenda and live stream are both posted (councilmeeting.js).
     (() => { const n = nextCouncil({ meetings, videos }); return n && { id: "councilmeeting", opens: "councilmeeting", size: "m", label: "Upcoming City Council Meeting", build: (size) => councilTile(n, size, head) }; })(),
     // only while it has something to show: a tile that draws nothing still took a slot, leaving a hole in its chapter
-    // (Brad, Dec. 13, 2026: Entertainment's Shows & Events)
+    // (Dec. 13, 2026: Entertainment's Shows & Events)
     parade && paradeStatus(parade) && {
       // Shown from the City's announcement through parade night, then it steps aside until next year's data.
       id: "parade", opens: "parade", size: "m", label: "Christmas Parade",
@@ -966,7 +970,7 @@ export function tileDefs(data, COLORS) {
       },
     },
     parade && {
-      // Parade Road Closures (Brad, Dec. 10, 2026): three days before the parade through parade night, then it steps aside.
+      // Parade Road Closures (Dec. 10, 2026): three days before the parade through parade night, then it steps aside.
       id: "parade-roads", opens: "parade-roads", size: "m", label: "Parade Road Closures",
       build: (size) => {
         const st = roadsStatus(parade);
@@ -1257,13 +1261,13 @@ export function tileDefs(data, COLORS) {
         };
         if (size === "s") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), meta);
         if (size === "m") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), rows(2), meta);
-        const all = [...on, ...soon.filter((e) => new Date(e.start) - now <= 7 * 864e5)]; // maps: this week only (Brad, Dec. 26, 2026)
+        const all = [...on, ...soon.filter((e) => new Date(e.start) - now <= 7 * 864e5)]; // maps: this week only (Dec. 26, 2026)
         // Something happening now (a crash, a closure, snow or ice: Home makes the tile full width, pulse.js `xl`):
         // as much as fits about it: the lead event's nearest camera and nearby signs, winter conditions, the map, the list
         const lead = icLead(incidents, now), live = lead || icActive(incidents, now).length;
         if (live && size === "l") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), icCond(incidents, now),
           icMedia(lead, incidents, { signs: 1, cams: 1 }) || h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-l"), icLegend(all)), meta);
-        if (live && size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "ic-xl-live" }, // status | map | camera (Brad: map in the middle)
+        if (live && size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "ic-xl-live" }, // status | map | camera (map in the middle)
           h("div", {}, icStatus(incidents, now), icCond(incidents, now), rows(4), meta),
           h("div", { class: "ic-tile-map" }, icMap(incidents, all, "ic-tile-xl"), icLegend(all)),
           icMedia(lead, incidents, { cams: 1 })));
@@ -1293,12 +1297,12 @@ export function tileDefs(data, COLORS) {
     data.development?.projects?.length && {
       id: "development", opens: "development", size: "l", label: "City Planning: What's Being Built",
       build: (size) => {
-        // the Director of Planning in the header (not on the small tile), like City Roads' Streets director (Brad, Dec. 9, 2026)
+        // the Director of Planning in the header (not on the small tile), like City Roads' Streets director (Dec. 9, 2026)
         const d = data.development, planner = org?.people?.find((p) => p.title === "Planning" && p.name && !p.vacant);
         const top = size === "s" || !planner ? head("growth", DEV_COLOR, "City Planning: What's Being Built") : headWithChief("growth", DEV_COLOR, "City Planning: What's Being Built", planner, "Director of Planning");
         if (size === "s") return h("div", { class: "tile-body" }, head("growth", DEV_COLOR, "City Planning: What's Being Built"), dvStats(d, { compact: true, brief: true, tiny: true }));
         if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-m" }, dvStats(d, { compact: true, brief: true }), dvMap(d, roads, { cls: "mini" }))); // medium: the headline and the map; it fits
-        // the next Planning & Zoning meeting at the bottom right, clear of the project list (Brad, Dec. 10, 2026)
+        // the next Planning & Zoning meeting at the bottom right, clear of the project list (Dec. 10, 2026)
         if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvList(d, 3)),
           h("div", { class: "dv-right" }, dvMap(d, roads, { cls: "mini" }), dvPz(data.meetings, { compact: true }))));
         return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d)), dvMap(d, roads, { cls: "mini" }),

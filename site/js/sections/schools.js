@@ -53,7 +53,7 @@ export function nextOff(K, now = new Date()) {
   return K.events.filter((e) => NO_SCHOOL.has(e.kind) && e.date > d).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
 }
 
-/** The next day that changes the school day for parents (Brad, Dec. 2, 2026): no school for students, an early release
+/** The next day that changes the school day for parents (Dec. 2, 2026): no school for students, an early release
  *  (pick-up hours earlier) or an e-learning day (children home), from tomorrow on. */
 const CHANGES = new Set([...NO_SCHOOL, "early", "elearning"]);
 export function nextChange(K, now = new Date()) {
@@ -81,7 +81,7 @@ export function earlyAt(K, s) {
   const [hh, mm] = s.end.split(":").map(Number), m = hh * 60 + mm - hrs * 60;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
-/** The school hours, the same for all three districts (Brad, Dec. 14, 2026): each level's start and end, and, where the
+/** The school hours, the same for all three districts (Dec. 14, 2026): each level's start and end, and, where the
  *  district publishes it, its early release time. */
 const times = (K, cls) => {
   const early = K.times.some((s) => earlyAt(K, s) !== undefined);
@@ -92,10 +92,10 @@ const times = (K, cls) => {
 const timesFoot = (K) => [K.times_note ? h("p", { class: "tile-meta" }, K.times_note) : null,
   K.times_source ? h("p", { class: "tile-meta" }, "Times from ", ext(K.times_source.url, K.times_source.label), ".") : null];
 
-/** Ways to give to the district (kcs.json `give`; Brad, Dec. 8, 2026): each organization's purpose, where the money
+/** Ways to give to the district (kcs.json `give`; Dec. 8, 2026): each organization's purpose, where the money
  *  goes and how to give (its own Donate button: there are several ways to give, so the tile links here, not to one). */
 const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
-/** An apple for the teacher (Brad, Dec. 9, 2026): drawn here, its leaf swaying on the stem and a glint of light on its
+/** An apple for the teacher (Dec. 9, 2026): drawn here, its leaf swaying on the stem and a glint of light on its
  *  shoulder. Each moving part is its own layer, moved by transform and opacity only; still under reduced motion. */
 function teacherApple() {
   const svg = (w, hgt, body) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", `0 0 ${w} ${hgt}`); s.setAttribute("aria-hidden", "true"); s.innerHTML = body; return s; };
@@ -111,14 +111,14 @@ function teacherApple() {
 
 function giveOrg(g) {
   // a platform where teachers post their own requests (DonorsChoose): what it is and a link to the live list there;
-  // its listings aren't read here (Brad, Dec. 9, 2026)
+  // its listings aren't read here (Dec. 9, 2026)
   if (g.kind === "link") return h("div", { class: "kcs-give-org kcs-give-link" },
     h("div", {}, h("h4", {}, g.name), h("p", {}, g.purpose)), ext(g.link, `♥ ${g.link_label}`, "ccm-donate give-btn compact"));
   return h("div", { class: "kcs-give-org" },
     h("div", { class: "kcs-give-head" }, g.logo ? h("span", { class: "kcs-give-logo" }, h("img", { src: g.logo, alt: `${g.name} logo` })) : null,
       h("div", {}, h("h4", {}, g.name), h("p", {}, g.purpose))),
     // Where the money goes: a running total and examples (KEF), or the areas a gift can go to, each with its own
-    // donate page (A.L. Brown's WON1DER; Brad, Dec. 9, 2026)
+    // donate page (A.L. Brown's WON1DER; Dec. 9, 2026)
     g.given ? h("div", {}, h("b", {}, `Where the money goes: `), `${g.given} given to the schools so far, including`,
       h("ul", { class: "kcs-give-list" }, g.given_for.map((x) => h("li", {}, x))),
       g.focus ? h("p", { class: "tile-meta" }, `Focus: ${g.focus}`) : null) : null,
@@ -126,8 +126,8 @@ function giveOrg(g) {
       h("ul", { class: "kcs-give-list kcs-give-areas" }, g.areas.map((a) => h("li", { class: a.icon === "apple" ? "has-apple" : null },
         a.icon === "apple" ? teacherApple() : null,
         h("div", { class: "kcs-area-head" }, h("span", {}, h("b", {}, a.name), `: ${a.for}`), ext(a.url, `♥ Give to ${a.name} ↗`, "ccm-donate give-btn compact")),
-        // the choices in the form's "Select your area" list, all shown (Brad, Dec. 9, 2026: not folded)
-        // each with an emoji (Brad, Dec. 9, 2026), as little chips
+        // the choices in the form's "Select your area" list, all shown (Dec. 9, 2026: not folded)
+        // each with an emoji (Dec. 9, 2026), as little chips
         a.choices?.length ? h("div", { class: "kcs-area-choices" },
           h("ul", { class: "kcs-choice-chips", role: "list", "aria-label": `${a.name}: areas you can choose` },
             a.choices.map((c) => h("li", {}, a.icons?.[c] ? h("span", { class: "kcs-choice-emoji", "aria-hidden": "true" }, a.icons[c]) : null, c))),

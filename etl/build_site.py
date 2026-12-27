@@ -1,4 +1,4 @@
-"""Build the site in dist/: a small page for the front page and one for each tab (/city/, /food/ …; Brad, Dec. 8, 2026),
+"""Build the site in dist/: a small page for the front page and one for each tab (/city/, /food/ …; Dec. 8, 2026),
 all sharing two files in dist/assets/: the code (every module in one file, so a page loads few files: Google's renderer
 skips some when there are many) and the day's data (window.KDASH_DATA); the styles are inside each page. Each asset's
 name carries a fingerprint of its contents, so a browser keeps it until it changes and a page never mixes one build's
@@ -42,7 +42,7 @@ PHOTOS: set[str] = set()  # the photos the page uses, published beside it (dist/
 def inline_photos(obj):
     """'photos/...jpg' paths in data stay paths, with a fingerprint (?v=) so a changed photo isn't served stale: the
     photos are published as files beside the page and load as their widgets draw, instead of riding inside the page
-    (Brad, Dec. 6, 2026: they were 10 MB of its 15, and the widgets waited 6 to 8 seconds for them)."""
+    (Dec. 6, 2026: they were 10 MB of its 15, and the widgets waited 6 to 8 seconds for them)."""
     if isinstance(obj, dict):
         return {k: inline_photos(v) for k, v in obj.items()}
     if isinstance(obj, list):
@@ -70,7 +70,7 @@ def build() -> tuple[str, dict[str, bytes]]:
     modules = sorted(p.relative_to(js_dir).as_posix() for p in js_dir.rglob("*.js"))
     if ENTRY not in modules:
         raise SystemExit(f"missing site/js/{ENTRY}")
-    # All the code in one file (Brad, Dec. 8, 2026: Google's renderer fetched only about half of 101 separate files,
+    # All the code in one file (Dec. 8, 2026: Google's renderer fetched only about half of 101 separate files,
     # so the dashboard never started for it). The file carries each module's source; when it runs it hands them to the
     # browser as an import map ("kdash/os.js" -> the module), then starts kdash/main.js. Relative imports are renamed
     # to those names; the code is otherwise as written.
@@ -112,7 +112,7 @@ def build() -> tuple[str, dict[str, bytes]]:
     html = html.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />\n  <base href="/" />', 1)
     head_extra = "\n".join(
         [f'  <link rel="stylesheet" href="{u}" crossorigin>' for u in CDN_CSS]
-        # The styles ride inside each page (Brad, Dec. 8, 2026: Google's renderer skipped the separate stylesheet and drew
+        # The styles ride inside each page (Dec. 8, 2026: Google's renderer skipped the separate stylesheet and drew
         # the page unstyled); about 63 KB compressed.
         + [f"  <style>\n{(SITE / 'style.css').read_text()}\n{(SITE / 'sheet.css').read_text()}\n  </style>"]  # sheet.css: Works Cited, shared with /works-cited/
         # the data first, then the code (both wait for the page to be read, and run in this order)
@@ -124,7 +124,7 @@ def build() -> tuple[str, dict[str, bytes]]:
 
 
 BASE_URL = "https://kannapolistalk.com/"
-# Each tab's own page (Brad, Dec. 8, 2026): the dashboard opening on that tab, with its own title, description and
+# Each tab's own page (Dec. 8, 2026): the dashboard opening on that tab, with its own title, description and
 # link preview, for search engines and sharing. Slugs match site/js/tabs.js; descriptions name the tab's widgets.
 TAB_PAGES = {
     "city": {"tab": "city", "image": "share/city.jpg", "title": "Kannapolis City Services & Government",
@@ -156,7 +156,7 @@ TAB_PAGES = {
 SHARE_SLUG = {"food": "food-resources", "news": "city-news"}
 
 
-# A standing page's picture while its widget is away: the widget's last good one, saved in site/share/w/ (Brad, Dec. 13,
+# A standing page's picture while its widget is away: the widget's last good one, saved in site/share/w/ (Dec. 13,
 # 2026: posts about the parade kept showing it after parade night). Without one it shows the window it opens.
 STANDING_PICTURE = {"parade": "share/w/parade-2026-12-12.jpg", "parade-roads": "share/w/parade-roads-2026-12-12.jpg"}
 STANDING = {  # slug -> (window it opens while the widget is away: the first of these there is; title, description)
@@ -166,12 +166,12 @@ STANDING = {  # slug -> (window it opens while the widget is away: the first of 
                "Kannapolis City Council: watch the next meeting live or catch up on recordings, and reach every council member, on Kannapolis Talk."),
     "parade-roads": ("events", "Parade Road Closures",
                      "Which downtown Kannapolis streets close for the Christmas Parade, and when; after parade night, what's on the City's events calendar, on Kannapolis Talk."),
-    # after parade night, the parade in pictures: RomanDA Photography's galleries (Brad, Dec. 13, 2026), else the events
+    # after parade night, the parade in pictures: RomanDA Photography's galleries (Dec. 13, 2026), else the events
     "parade": (("romanda", "events"), "Kannapolis Christmas Parade",
                "The Kannapolis Christmas Parade in pictures: hundreds of photos from parade night by RomanDA Photography, with prints and downloads; "
                "the next parade's date, route and road closures appear once the City announces it, on Kannapolis Talk."),
 }
-# Widgets with a full page of their own for search engines (Brad, Dec. 16, 2026), instead of a page that only sends
+# Widgets with a full page of their own for search engines (Dec. 16, 2026), instead of a page that only sends
 # visitors on: those that gather many sources or public records and restate no single official page (the middle path:
 # no obituaries, news, gas or one-agency pages). Dec. 16 also: the City tab's data and analysis widgets. Each is the dashboard with that widget's window open, its own search
 # title and description (stable words people search for; the link preview keeps the day's timely one) and its share picture.
@@ -192,7 +192,7 @@ WIDGET_PAGES = {
     "rss": {"title": "Rowan-Salisbury Schools Calendar 2026-27",
             "description": "Rowan-Salisbury Schools calendar: whether there's school today, the next day off, early release, e-learning days, "
                            "breaks and bell times, from the district's 2026-27 calendar."},
-    # The City tab's data and analysis widgets (Brad, Dec. 16, 2026): the site's own work from the City's PDFs and the
+    # The City tab's data and analysis widgets (Dec. 16, 2026): the site's own work from the City's PDFs and the
     # County's and Census's data, which no official page presents this way.
     "people": {"title": "Kannapolis, NC Population and Demographics",
                "description": "Who lives in Kannapolis, NC: population growth, age, income, home values and how the city compares with North "
@@ -262,7 +262,7 @@ def share_pages(html: str) -> None:
             pages["gas"] = {**g, "window": "gas"}
     # The quick local build draws no widget pictures (share_cards.widget_shares), so it wrote none of the full widget
     # pages, and copies left from an earlier full build pointed at code files that are gone: a blank page on the local
-    # preview (Brad, Dec. 27, 2026: "This preview page did not load correctly http://localhost:5180/kcs/"). Write them
+    # preview (Dec. 27, 2026: "This preview page did not load correctly http://localhost:5180/kcs/"). Write them
     # anyway, with the site's own picture. Deploys draw the pictures, so this never runs there.
     for slug in WIDGET_PAGES:
         if slug not in pages:
@@ -270,7 +270,7 @@ def share_pages(html: str) -> None:
                            "image": "share/home.jpg"}
     from share_cards import keep_published, tab_shares
     keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
-    # The front page's and each tab page's picture, redrawn daily (share_cards.tab_shares; Brad, Dec. 13, 2026)
+    # The front page's and each tab page's picture, redrawn daily (share_cards.tab_shares; Dec. 13, 2026)
     drawn = tab_shares(DIST, {"home": "home", **{slug: p["tab"] for slug, p in TAB_PAGES.items()}})
     for slug, img in drawn.items():
         f = DIST / "index.html" if slug == "home" else DIST / slug / "index.html"
@@ -323,7 +323,7 @@ def share_pages(html: str) -> None:
 
 
 def jobs_rss() -> None:
-    """dist/jobs.rss (Brad, Dec. 6, 2026): every job the Jobs tab lists, one item each, newest first. A job is dated by
+    """dist/jobs.rss (Dec. 6, 2026): every job the Jobs tab lists, one item each, newest first. A job is dated by
     the day the dashboard first saw it (first_seen); jobs listed before tracking began carry the tracking date. The
     link is the employer's own posting; nothing is added beyond what the Jobs tab shows."""
     import datetime as dt
@@ -427,7 +427,7 @@ def main() -> None:
         (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
-    # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
+    # come back to it after a newer build is published (site/js/reload.js; Dec. 6, 2026).
     # The front page's link picture carries a version too, as the tab pages' do: Facebook keeps a picture by its address
     home_img = SITE / "share" / "home.jpg"
     if home_img.is_file():
@@ -438,7 +438,7 @@ def main() -> None:
     out = DIST / "index.html"
     out.write_text(html)
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024:.0f} KB)")
-    # A page per tab (Brad, Dec. 8, 2026): /city/, /food/ … each opens the dashboard on its tab.
+    # A page per tab (Dec. 8, 2026): /city/, /food/ … each opens the dashboard on its tab.
     jobs_file = OUT / "jobs.json"
     n_emp = sum(1 for e in json.loads(jobs_file.read_text())["employers"] if e.get("jobs")) if jobs_file.exists() else 0  # as the site shows them: an employer with no openings (Lowes Foods while its careers site is down) is left out
     for slug, p in TAB_PAGES.items():
@@ -449,7 +449,7 @@ def main() -> None:
     share_pages(html)  # after the pages are written: the widget pictures are taken from them
     import build_workscited  # Works Cited (Dec. 26, 2026): the page, its downloads and /works-cited.json for programs
     build_workscited.main()
-    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the front page, the tab pages and the
+    # Search engines (Dec. 8, 2026): crawl everything; the sitemap lists the front page, the tab pages and the
     # widgets with full pages (WIDGET_PAGES, Dec. 16); the other widget pages at /gas/ etc. only send visitors on.
     (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\n# Every source behind the site, for programs: /works-cited.json (CSL-JSON), /works-cited.csv\n"
                                      "Sitemap: https://kannapolistalk.com/sitemap.xml\n")

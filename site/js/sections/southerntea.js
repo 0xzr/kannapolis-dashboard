@@ -40,7 +40,7 @@ export function teaTile(s, size, head) {
     h("img", { src: s.owner_photo, alt: `${s.owner}, creator of ${s.name}`, loading: "lazy" })));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.topics), face ? null : h("p", { class: "tile-meta" }, `Videos by ${s.owner}`));
   if (size === "s") return h("div", { class: "tile-body" }, top, info, pour("small"));
-  // tall, one column wide (Brad, Dec. 23, 2026: "'spilling' is cutting off. make it tall for now"): room for the whole pour
+  // tall, one column wide (Dec. 23, 2026: "'spilling' is cutting off. make it tall for now"): room for the whole pour
   if (size === "tall") return h("div", { class: "tile-body st-tall" }, top, info, links(s, false), pour("big")); // the watch links in the room above the pour (no Promote button: no room)
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "st-m" }, h("div", {}, info, links(s, true)), pour()));
   const quote = h("p", { class: "st-quote" }, `“${s.about}”`);
@@ -48,7 +48,7 @@ export function teaTile(s, size, head) {
   return h("div", { class: "tile-body" }, top, h("div", { class: "st-m xl" }, h("div", {}, info, quote, links(s, true)), pour("big")));
 }
 
-/** Erin promotes local businesses (Brad, Dec. 4, 2026): how to ask. The tile's button opens the window here. */
+/** Erin promotes local businesses (Dec. 4, 2026): how to ask. The tile's button opens the window here. */
 const promote = (s) => h("section", { class: "card st-promote" }, h("div", {}, h("h3", {}, "Promote Your Business"),
   h("p", {}, `${s.owner} helps people promote their businesses. Have a restaurant, shop or event? Get in touch.`),
   h("p", { class: "tile-meta st-contact" }, h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, s.phone), h("a", { href: `mailto:${s.email}` }, s.email))),

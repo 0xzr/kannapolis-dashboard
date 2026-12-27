@@ -1,4 +1,4 @@
-"""George Clinton, born in Kannapolis (the Hometown Music widget; Brad, Dec. 14, 2026).
+"""George Clinton, born in Kannapolis (the Hometown Music widget; Dec. 14, 2026).
 
 Read daily:
   - Apple's public catalog (the iTunes Search API): his classics' 30-second previews and Apple Music links (each found

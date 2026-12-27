@@ -1,4 +1,4 @@
-"""Dixie Cleaners, 307 Jackson Park Rd (Brad, Dec. 20, 2026): hours, the free pickup-and-delivery route, services and
+"""Dixie Cleaners, 307 Jackson Park Rd (Dec. 20, 2026): hours, the free pickup-and-delivery route, services and
 the Request a Pickup link, all hand-kept from the shop's own pages in data/manual/dixie.json. Nothing is fetched: the
 pickup button goes to the shop's customer portal (SMRT), whose robots.txt disallows all robots, so it is only linked."""
 from __future__ import annotations

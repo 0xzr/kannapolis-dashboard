@@ -1,4 +1,4 @@
-// Emergency banner (Brad, Dec. 27, 2026: "if there was anything close to an emergency, I would not want it hiding in
+// Emergency banner (Dec. 27, 2026: "if there was anything close to an emergency, I would not want it hiding in
 // Today... Let's consider an emergency-grade widget"). The National Weather Service's own alerts for Kannapolis' city
 // center, which the page checks live as it opens and every 15 minutes (weather.js): when one is a danger now (a warning,
 // or an emergency message like an AMBER Alert or Shelter in Place) or may soon be (a watch), it goes above everything on

@@ -42,6 +42,8 @@ import build_incidents
 import build_pickers
 import build_gaelicalley
 import build_shops
+import build_roadready
+import build_dmv
 import build_provisions
 import build_parks
 import build_sat
@@ -135,11 +137,13 @@ STEPS = [
     ("flights", build_flights.main),  # needs a kannapolis-travel checkout (.kannapolis-travel)
     ("gas", build_gas.main),  # needs py-gasbuddy (the "Refresh gas" workflow); without it, last prices are kept
     ("pickleball", build_pickleball.main),  # the club's posted sessions, from its program pages
+    ("dmv", build_dmv.main),  # NCDMV near Kannapolis: the office finder's API (offices, hours, holidays, waits by hour)
+    ("roadready", build_roadready.main),  # Road Ready Driving School: prices and driver ed sessions from its public booking page
     ("dixie", build_dixie.main),  # Dixie Cleaners, by hand from the shop's own pages
     ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
     ("ev", build_ev.main),  # EIA's monthly NC home electricity price; the cars by hand (data/manual/ev.json)
     ("roads", build_roads.main),
-    ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Brad, Dec. 9, 2026)
+    ("development", build_development.main),  # weekly (the Monday run): the City map server's robots.txt exception (Dec. 9, 2026)
     ("gaelicalley", build_gaelicalley.main),
     ("shops", build_shops.main),
     ("eatcakes", build_eatcakes.main),  # Eat Cakes Bakery: its Bakesy page, read in a browser (Playwright: the "Refresh jobs" workflow)

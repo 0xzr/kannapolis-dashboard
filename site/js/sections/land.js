@@ -34,7 +34,7 @@ export function renderLand(zoning, zoningGeo) {
       onclick: () => select(c.category) }, c.category));
   }
   body.append(chips, bars);
-  const el = h("div", { class: "map", id: "zoning-map", role: "img", "aria-label": "Zoning map of Kannapolis" });
+  const el = h("div", { class: "map", id: "zoning-map", role: "region", "aria-roledescription": "map", "aria-label": "Zoning map of Kannapolis" });
   body.append(el);
 
   let mapRef = null;

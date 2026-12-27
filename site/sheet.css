@@ -1,4 +1,4 @@
-/* Works Cited (Brad, Dec. 26, 2026): the desk (the controls, in the site's own look) and the paper (cream, a serif face,
+/* Works Cited (Dec. 26, 2026): the desk (the controls, in the site's own look) and the paper (cream, a serif face,
    double-spaced, hanging indents: the last page of a paper), the same in the About the Data window and on /works-cited/.
    The paper stays cream in dark mode, a sheet on a dark desk. */
 .wc { --paper: #fbf8f0; --ink: #1d1b19; --ink-soft: #5d5853; --wc-accent: #5c6bc0; }
@@ -38,11 +38,11 @@
 .wc-letter { position: relative; height: 0; margin: 0; overflow: hidden; font-size: 0; scroll-margin-top: 12px; }
 /* (no letter drawn: the A–Z strip does that job; the marker is where a letter's button jumps to) */
 .wc-letter[hidden] { display: none; }
-/* the A–Z strip down the paper's left edge, coming along as you scroll (Brad, Dec. 26, 2026: "needs to follow you down
+/* the A–Z strip down the paper's left edge, coming along as you scroll (Dec. 26, 2026: "needs to follow you down
    as you scroll"): floated into the margin and sticky, so it stays in view the whole length of the paper */
-.wc-az { position: sticky; top: 12px; z-index: 2; float: left; box-sizing: border-box; margin-left: -54px; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 5px 2px; border: 1px solid rgba(0, 0, 0, .22); border-radius: 10px; background: var(--paper); } /* a rounded outline around it (Brad, Dec. 26, 2026) */
-.wc-az button { font: 600 11px/1 system-ui, sans-serif; width: 26px; height: 20px; border: 0; border-radius: 4px; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0; }
+.wc-az { position: sticky; top: 12px; z-index: 2; float: left; box-sizing: border-box; margin-left: -54px; display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 5px 2px; border: 1px solid rgba(0, 0, 0, .22); border-radius: 10px; background: var(--paper); } /* a rounded outline around it (Dec. 26, 2026) */
+.wc-az button { font: 600 11px/1 system-ui, sans-serif; width: 26px; height: 24px; border: 0; border-radius: 4px; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0; }
 .wc-az button:hover { background: rgba(0, 0, 0, .07); color: var(--ink); }
 .wc-none { text-align: center; color: var(--ink-soft); font-style: italic; }
 .wc [hidden] { display: none !important; }
@@ -50,7 +50,7 @@
   .wc-paper { padding: 26px 18px 30px 40px; }
   .wc-item { font-size: 15px; line-height: 1.75; padding-left: 1.6em; text-indent: -1.6em; }
   .wc-az { margin-left: -35px; top: 8px; padding: 4px 1px; }
-  .wc-az button { width: 24px; height: 18px; font-size: 10.5px; }
+  .wc-az button { width: 24px; height: 24px; font-size: 10.5px; }
   .wc-tabs { padding-left: 10px; }
   .wc-tab { padding: 8px 12px 7px; }
 }
@@ -62,13 +62,13 @@
   .wc-item { font-size: 12pt; line-height: 2; }
   .wc-note { display: none; }
 }
-/* footnotes (Brad, Dec. 26, 2026: "Things to know" as footnotes in the bibliography): superscripts after a citation,
+/* footnotes (Dec. 26, 2026: "Things to know" as footnotes in the bibliography): superscripts after a citation,
    the Notes at the paper's end */
 .wc-fn { text-indent: 0; font: 600 11px/1 system-ui, -apple-system, sans-serif; margin-left: 1px; }
 .wc-fn + .wc-fn::before { content: ","; color: var(--ink-soft); }
 .wc-fn a { color: var(--wc-accent); text-decoration: none; padding: 0 1px; }
 .wc-fn a:hover, .wc-fn a:focus-visible { text-decoration: underline; }
-/* Footnotes at the end in every style (Brad's choice, though MLA and Chicago put them first): MLA and Chicago "1."
+/* Footnotes at the end in every style (the owner's choice, though MLA and Chicago put them first): MLA and Chicago "1."
    full size, APA a bold centered heading and a superscript number; every note's first line indented, later lines flush (Purdue OWL) */
 .wc-notes { margin: 30px 0 0; }
 .wc-notes-apa .wc-sub { font-weight: 700; }
@@ -81,7 +81,7 @@ sup.wc-fnum { font-size: .7em; }
 @keyframes wc-lit { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wc-notes li.wc-lit::after { animation: none; } }
 @media print { .wc-fn a { color: inherit; } }
-/* the way back from a footnote to the citation you came from (Brad, Dec. 26, 2026: "give them a way back") */
+/* the way back from a footnote to the citation you came from (Dec. 26, 2026: "give them a way back") */
 .wc-back { font: 600 12.5px/1 system-ui, -apple-system, sans-serif; padding: 4px 10px; margin-left: 4px; border-radius: 999px; cursor: pointer;
   border: 1px solid color-mix(in srgb, var(--wc-accent) 45%, transparent); background: transparent; color: var(--wc-accent); vertical-align: 1px; }
 .wc-back:hover { background: color-mix(in srgb, var(--wc-accent) 12%, transparent); }

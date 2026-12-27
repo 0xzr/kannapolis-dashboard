@@ -1,6 +1,6 @@
 // Dashboard tabs (manila folders). Any widget can go on any tab; these are only the starting
 // sets for a tab nobody has arranged yet. Home starts with every widget (data/manual/home_layout.json).
-// `slug`: each tab's own page, kannapolistalk.com/<slug>/ (Brad, Dec. 8, 2026: a page per tab, for search engines and
+// `slug`: each tab's own page, kannapolistalk.com/<slug>/ (Dec. 8, 2026: a page per tab, for search engines and
 // sharing; etl/build_site.py writes them). Home is the site's front page.
 export const TABS = [
   { id: "home", name: "Home", slug: "" },
@@ -36,7 +36,7 @@ export const DEFAULT_MEMBERS = {
   fun: ["weather", "gem", "swanee", "oldarmor", "baseball", "parks", "trails", "sundial", "events", "parade", "romanda", "marlowe", "clinton", "joedavis", "ncmhof", "ktv", "ktown", "editions", "library", "putthaus", "pickleball", "foxfire", "skateland"],
   jobs: ["school-bus", "unemployment", "stocks"], // plus every employer widget (job-*): see defaultMembers
   shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "eatcakes", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls", "dixie"],
-  transportation: ["weather", "parade-roads", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "commuting"],
+  transportation: ["weather", "parade-roads", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "dmv", "roadready", "commuting"],
 };
 
 /** A tab's starting widgets, given every widget id. Jobs starts with all the employer widgets. */

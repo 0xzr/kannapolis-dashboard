@@ -44,7 +44,7 @@ const photos = (b, n, cls = "") => h("div", { class: `ec-photos ${cls}` }, b.gal
 
 export function eatCakesTile(b, size, head) {
   const top = h("div", { class: "lib-tile-head" }, headWithOwner(b, size, head), logo(b, size));
-  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, "Bakery · downtown"), status(b),
+  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, "Bakery · Downtown"), status(b),
     h("p", { class: "tile-meta el-where" }, "📍 ", b.address_short, " · ", h("a", { href: tel(b.phone) }, b.phone)));
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" },
@@ -71,7 +71,7 @@ export function renderEatCakes(b) {
   const f = b.featured;
   fill(root,
     h("section", { class: "card el-hero ec-hero" }, logo(b, "lg"),
-      h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, "Bakery · West Avenue, downtown"),
+      h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, "Bakery · West Avenue, Downtown"),
         status(b), h("p", { class: "el-tagline" }, b.tagline),
         h("p", { class: "tile-meta" }, ext(b.map, `${b.address} ↗`), " · ", h("a", { href: tel(b.phone) }, b.phone))),
       h("div", { class: "el-hero-actions" }, buttons(b), ext(b.map, "Directions ↗", "pill-btn"))),

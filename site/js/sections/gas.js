@@ -88,9 +88,9 @@ export function noticeLine(g, { compact = false } = {}) {
   return n ? h("p", { class: `gs-notice${compact ? " compact" : ""}` }, h("b", {}, "⚠ ", n.short), h("span", {}, ` · ${n.left}`)) : null;
 }
 
-/** Charging an electric car at home (Brad, Dec. 19, 2026): a full charge and a half charge for a few common EVs, at the
+/** Charging an electric car at home (Dec. 19, 2026): a full charge and a half charge for a few common EVs, at the
  *  average price North Carolina homes pay for electricity (EIA), from data/generated/ev.json (etl/build_ev.py). */
-/** Electricity for the distance a gallon of regular takes a 30-mpg car (Brad, Dec. 20, 2026: "is there a gallon
+/** Electricity for the distance a gallon of regular takes a 30-mpg car (Dec. 20, 2026: "is there a gallon
  *  equivalent?" … "yes"): the median per-mile cost of the cars on the card × the mpg. */
 function evGallon(E) {
   if (!E?.cars?.length) return null;

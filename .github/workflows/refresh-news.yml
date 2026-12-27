@@ -1,6 +1,6 @@
 name: Refresh news
 
-# Every 30 minutes (Brad, Dec. 15, 2026: a Compass story waited two hours; it was every two hours): the News tab's sources (the Cabarrus Compass, Local Headlines from the Google Alert, City News,
+# Every 30 minutes (Dec. 15, 2026: a Compass story waited two hours; it was every two hours): the News tab's sources (the Cabarrus Compass, Local Headlines from the Google Alert, City News,
 # City Notices with the meetings they come from) and the front page built from them, so a story reaches the site
 # within hours instead of waiting for the daily run. GitHub really runs the schedule about once a day, so
 # timer/refresh_timer.py starts it. The daily "Refresh data" run reads the same sources too.

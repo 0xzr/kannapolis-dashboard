@@ -35,7 +35,7 @@ export const cityRings = (boundaries) => boundaries?.features?.find((f) => f.pro
  * fit: extra [lon,lat] to include in the frame (defaults to points + the city).
  * roads: [{ lines: [[[lon,lat],…],…], cls }], drawn first as a backdrop, one path per group.
  */
-/** Aerial pictures under the little maps (Brad, Dec. 26, 2026: "I love the satellite maps"): the USGS National Map's
+/** Aerial pictures under the little maps (Dec. 26, 2026: "I love the satellite maps"): the USGS National Map's
  *  orthoimagery (public domain), one small picture per map saved at build time (etl/build_sat.py -> sat.json), each
  *  for its map's exact frame. setSat() once with the day's data; miniMap({ sat: key }) draws over it. */
 let SAT = {};

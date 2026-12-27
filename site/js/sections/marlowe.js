@@ -1,4 +1,4 @@
-// Kameron Marlowe, country singer from Kannapolis (Brad, Dec. 14, 2026: Entertainment's Hometown Music). His new
+// Kameron Marlowe, country singer from Kannapolis (Dec. 14, 2026: Entertainment's Hometown Music). His new
 // self-titled album (Jan. 22, 2027) with a countdown, the songs already out with Apple's 30-second previews, his newest
 // videos (played here, in YouTube's no-cookie player, only when tapped), the shows (the ones nearest Kannapolis marked),
 // his Kannapolis story and his albums. Albums, songs, previews and videos: etl/build_marlowe.py, daily (Apple's public
@@ -29,7 +29,7 @@ export const nearShow = (M, now) => upcomingShows(M, now).find((s) => NEAR.test(
 
 // One preview plays at a time; the button that started it shows ❚❚ until it ends or another starts.
 // (The old button is reset right away when another starts: the audio's "pause" event arrives only after the new song
-// has begun, so it's ignored unless the audio really is stopped. Brad, Dec. 14, 2026: buttons stuck on ❚❚.)
+// has begun, so it's ignored unless the audio really is stopped. Dec. 14, 2026: buttons stuck on ❚❚.)
 let audio = null, playing = null;
 const off = (b) => { if (b) { b.classList.remove("on"); b.setAttribute("aria-label", b.dataset.label); } };
 function play(btn, url) {
@@ -51,7 +51,7 @@ export function playBtn(s) {
 const songRow = (s, now) => h("li", { class: "km-song" }, playBtn(s), h("span", { class: "km-song-t" }, s.title),
   s.date && daysTo(s.date, now) > -8 ? h("span", { class: "km-new" }, "New") : null);
 
-/** A big acoustic guitar standing behind the tile and the window's top card, its strings twanging now and then (Brad,
+/** A big acoustic guitar standing behind the tile and the window's top card, its strings twanging now and then (
  *  Dec. 16, 2026, from a photo of Kameron on stage with his sunburst dreadnought), zoomed in on the top of its body,
  *  filling the whole widget (his follow-up asks: zoomed, then less wide, true to a dreadnought's shape). Drawn here, not his photo. The
  *  strings are HTML lines over the drawing so only their transforms animate (compositor-only); still for reduced
@@ -87,7 +87,7 @@ export function marloweTile(M, size, head) {
     h("div", { class: `bb-next-label${st.days === 0 ? " cm-live" : ""}` }, st.label),
     h("div", { class: "km-title" }, A.title),
     h("div", { class: "km-when" }, st.text)));
-  // No Listen on Apple Music button on the tile (Brad, Dec. 16, 2026: a tap should open the widget, not send people off
+  // No Listen on Apple Music button on the tile (Dec. 16, 2026: a tap should open the widget, not send people off
   // to Apple Music right away); it's in the window, like George Clinton's.
   if (size === "s") return h("div", { class: "tile-body gc-body" }, guitar(), top, lead);
   const list = (n) => h("ul", { class: "km-songs", role: "list" }, songs.slice(0, n).map((s) => songRow(s, now)));
@@ -95,7 +95,7 @@ export function marloweTile(M, size, head) {
   const outHead = h("div", { class: "mini-head" }, st.out ? "From the album" : `Out now from the album · ${songs.length} of ${A.songs.length}`);
   if (size === "m") return h("div", { class: "tile-body gc-body" }, guitar(), top, lead, list(2));
   const v = M.videos?.[0];
-  // Large: his newest video beside the album and songs where the tile is wide enough (Brad, Dec. 16, 2026: "plenty of
+  // Large: his newest video beside the album and songs where the tile is wide enough (Dec. 16, 2026: "plenty of
   // room on right side"); it plays right on the tile, so people stay. A narrow Large tile (phones) hides it.
   if (size === "l") return h("div", { class: "tile-body gc-body km-lwrap" }, guitar(), top, h("div", { class: "km-l" },
     h("div", { class: "km-col" }, lead, outHead, list(4), show),

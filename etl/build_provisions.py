@@ -108,7 +108,7 @@ def main() -> None:
         menu = {"sandwiches": prev.get("sandwiches", []), "small_plates": prev.get("small_plates", [])}
         log(f"provisions: couldn't read the Deli Menu ({e}); keeping the last {len(menu['sandwiches'])} sandwiches")
     from build_shops import ktown_for  # K-Town Connection episodes about the POM
-    # a day the events list says CLOSED is a closed day for the open/closed line too (Brad, Dec. 24, 2026: the tile said
+    # a day the events list says CLOSED is a closed day for the open/closed line too (Dec. 24, 2026: the tile said
     # "Opens tomorrow 11 AM" over "Dec 24 CLOSED"); hand-kept special hours for that date win
     special = list(info.get("special", []))
     have = {x["date"] for x in special}

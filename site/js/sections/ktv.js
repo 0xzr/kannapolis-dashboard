@@ -1,4 +1,4 @@
-// KTV, Kannapolis Talk Television (Brad, Dec. 20, 2026): the videos already on the site as cable channels, in a '90s
+// KTV, Kannapolis Talk Television (Dec. 20, 2026): the videos already on the site as cable channels, in a '90s
 // cable TV look. Channel 2 is the KTV Guide, like the old cable guide channel: the schedule scrolls up, a video plays
 // top right, notices top left. Every other channel is a playlist running on a clock (since data.epoch), so everyone
 // tuning in sees the same thing at the same moment; City Council's live stream takes Government over while a meeting
@@ -78,13 +78,13 @@ export function ktvTile(data, size) {
   const t = setInterval(() => { // stops once the tile is gone (a tab change rebuilds tiles)
     if (!tv.isConnected) { if (tick++ > 5) clearInterval(t); return; }
     tick = 0; const s = Math.floor(Date.now() / 1000);
-    if (s % 15 === 0) draw(); if (s % 6 === 0) flip(); if (s % 12 === 0) show(); // a new picture every 12 seconds (Brad, Dec 21: 45 was too slow)
+    if (s % 15 === 0) draw(); if (s % 6 === 0) flip(); if (s % 12 === 0) show(); // a new picture every 12 seconds (Dec 21: 45 was too slow)
   }, 1000);
   return h("div", { class: `tile-body kvt kvt-${size}` }, tv,
     h("ul", { class: "visually-hidden" }, CH.map((c) => h("li", {}, `Channel ${c.num}, ${c.name}`))));
 }
 
-/** The share picture (?card=ktv, 1200×630; Brad, Dec 21: "best foot forward"): the TV on the guide, held still on whole
+/** The share picture (?card=ktv, 1200×630; Dec 21: "best foot forward"): the TV on the guide, held still on whole
  *  rows, Dale Earnhardt's 1998 Daytona 500 in the corner, and beside it the whole lineup, 2–13, on the wood-grain box. */
 function ktvCard(tv, img, tag, infoEl, draw) {
   draw();
@@ -100,9 +100,9 @@ function ktvCard(tv, img, tag, infoEl, draw) {
 
 // ---------------- the window: the TV and the cable box ----------------
 
-// The cable box's keys go down with a chonky mechanical clonk (Brad, Dec 21, 2026), made on the spot with Web Audio,
+// The cable box's keys go down with a chonky mechanical clonk (Dec 21, 2026), made on the spot with Web Audio,
 // no sound file: a sharp click as the key goes down and, for a channel key, a
-// second click as the key that was down pops up (the thud that began it came out: Brad, Dec 21). It's the box, not the TV, so MUTE doesn't silence it.
+// second click as the key that was down pops up (the thud that began it came out: Dec 21). It's the box, not the TV, so MUTE doesn't silence it.
 let ac = null;
 function clonk(latch) {
   try {
@@ -116,7 +116,7 @@ function clonk(latch) {
       s.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = vol;
       s.connect(f).connect(g).connect(out); s.start(at);
     };
-    click(t, 1300, 3.6, 30); // the key going down: deep and loud (no thud; Brad, Dec 21)
+    click(t, 1300, 3.6, 30); // the key going down: deep and loud (no thud; Dec 21)
     click(t + 0.003, 3400, 1.4, 10); // its edge
     if (latch) click(t + 0.07, 2200, 1.5, 16); // the old key letting go
   } catch { /* no Web Audio: a silent box */ }
@@ -242,20 +242,20 @@ function wxChunks(txt, max = 100) { // a long forecast split at sentences, a pag
 function wxPages(c) {
   const w = weather(); if (!w) return [{ wx: "off" }];
   const out = [];
-  // each alert's own words, a page at a time (Brad, Dec. 24, 2026: "channel 13 weather says there's a special weather
+  // each alert's own words, a page at a time (Dec. 24, 2026: "channel 13 weather says there's a special weather
   // statement but never shows the actual statement"): the WHAT section when the alert is written in sections, else its
   // whole description (a Special Weather Statement is one paragraph), else the headline
   for (const a of w.alerts.slice(0, 3)) {
     const text = a.parts?.what || String(a.description || "").replace(/\s+/g, " ").trim() || a.headline || "";
     // a sentence longer than a page goes on over the next, at a word, never cut off with "..."
     const words = (t, max) => t.split(" ").reduce((o, w) => { if (o.at(-1) && (o.at(-1) + " " + w).length > max) o.push(w); else o[o.length - 1] = o.at(-1) ? `${o.at(-1)} ${w}` : w; return o; }, [""]);
-    const pages = wxChunks(text, 100).flatMap((t) => (t.length > 110 ? words(t, 100) : [t])).slice(0, 8); // 100 letters, a size smaller (.kw-paged): three lines and the sender inside the panel, at every width (Brad's screenshot, Dec. 24: 150 ran onto the crawl)
+    const pages = wxChunks(text, 100).flatMap((t) => (t.length > 110 ? words(t, 100) : [t])).slice(0, 8); // 100 letters, a size smaller (.kw-paged): three lines and the sender inside the panel, at every width (the owner's screenshot, Dec. 24: 150 ran onto the crawl)
     pages.forEach((t, i) => out.push({ wx: "alert", a, t, i, n: pages.length }));
   }
   if (w.current) out.push({ wx: "now", c: w.current, st: w.meta?.station?.name });
   if (c.radar) out.push({ wx: "radar", keep: "radar", m: c.radar }, { wx: "radar", keep: "radar", m: c.radar }); // two pages' time, one loop on
   w.periods.slice(0, 3).forEach((p) => wxChunks(p.detail).forEach((t) => out.push({ wx: "local", name: p.name, t })));
-  // the Weather Service calls some hours before sunrise "Sunny"; in the dark they're "Clear" (Brad, Dec. 24, 2026, after
+  // the Weather Service calls some hours before sunrise "Sunny"; in the dark they're "Clear" (Dec. 24, 2026, after
   // TONIGHT read SUNNY under the Moon): the hour's own label and the TONIGHT box both
   const night = (t) => String(t).replace(/^(Mostly |Partly )?Sunny$/i, (m, q) => (q?.trim().toLowerCase() === "partly" ? "Partly Cloudy" : `${q || ""}Clear`));
   const hrs = w.hourly.filter((_, i) => i % 2 === 0).slice(0, 6).map((x) => (sunUp(35.4874, -80.6217, x.time.getTime()) ? x : { ...x, text: night(x.text) }));
@@ -485,7 +485,7 @@ function ff() { // the channel's next video, from its start; the schedule picks 
   snow(300); playNow(); banner(c, 5000);
 }
 // OFF signs the station off first, the way stations did when they didn't broadcast all night: "TV sign off" (Ranger232
-// on YouTube, 1:27; Brad's pick, Dec 21, 2026) plays full screen, then the set switches off and the window closes.
+// on YouTube, 1:27; the owner's pick, Dec 21, 2026) plays full screen, then the set switches off and the window closes.
 // OFF again skips to the end; a channel key, the guide or an arrow key calls it off.
 const SIGNOFF = { id: "Cnchea6LHN0", dur: 87 };
 function signOff() {
@@ -513,7 +513,7 @@ function power(on = S.off, now = false) { // now: off at once, no sign-off
 }
 /** Whether YouTube's player is the picture right now: the guide's preview, a YouTube show, the sign-off. Not on a
  *  Vimeo show, a text channel (Swap 'N Shop, Weather), the test pattern, an empty number or "coming soon", where
- *  it's paused and must stay so: playing it there would bring the last channel's sound back under this one (Brad, Dec 21). */
+ *  it's paused and must stay so: playing it there would bring the last channel's sound back under this one (Dec 21). */
 function ytOn() {
   if (S.signing || !S.tuned) return true;
   if (isStatic()) return false;
@@ -636,7 +636,7 @@ addEventListener("keydown", (e) => {
   }
 });
 
-/** Channel 13 on a little set in the Weather window (Brad, Dec. 21, 2026: "Put the TV playing KTV 13 in the blank
+/** Channel 13 on a little set in the Weather window (Dec. 21, 2026: "Put the TV playing KTV 13 in the blank
  *  spot"): the same pages the channel shows, turning on the same clock, the crawl along the bottom, no sound. A tap
  *  tunes KTV to 13. */
 export function ktvWeatherTV(data, sky) {
@@ -692,7 +692,7 @@ export function renderKtv(data, pickers, sky) {
         <div class="kb-foot"><span class="kb-l"><button type="button" class="kb-pw" data-act="power" title="Turn off">OFF</button><button type="button" class="kb-pw" id="kbsnd" data-act="mute">MUTE</button></span><span class="kb-brand">K-TOWN CABLE</span></div>
       </div>
     </div></div>`;
-  // a channel key turns the sound on too, if it was off (Brad, Dec 21): pressing a key is the tap phones need for sound
+  // a channel key turns the sound on too, if it was off (Dec 21): pressing a key is the tap phones need for sound
   body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => { clonk(true); goNum(2 + +b.dataset.key); if (!S.sound) setSound(true); }));
   body.querySelectorAll(".kb [data-act]").forEach((b) => b.addEventListener("click", () => { clonk(false); act(b.dataset.act); }));
   $("#kvs").addEventListener("click", (e) => { e.stopPropagation(); setSound(!S.sound); });

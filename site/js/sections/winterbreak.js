@@ -1,4 +1,4 @@
-// Schools Winter Break (Brad, Dec. 14, 2026): the three school systems that serve Kannapolis side by side: the early
+// Schools Winter Break (Dec. 14, 2026): the three school systems that serve Kannapolis side by side: the early
 // dismissal before the break, the days students are out, and the day they go back. Nothing new is read: it's worked out
 // from each district's own calendar (data/manual/{kcs,ccs,rss}.json, etl/build_schools.py), the same dates the three
 // School Calendar widgets show. The widget is there from two weeks before the first district's last day until the
@@ -87,18 +87,18 @@ function column(b, size, now) {
     h("dl", { class: "wb-dl" },
       h("div", { class: past(b.last) ? "past" : null }, h("dt", {}, "Early dismissal"), h("dd", {}, b.early ? day(b.early.date, { weekday: "long", month: "short", day: "numeric" }) : "None"),
         // Rowan-Salisbury publishes no early release times (each school sets its own): in the same two rows as the other
-        // districts' times, the schools Kannapolis addresses go to, each with a number to call (Brad, Dec. 14, 2026)
-        b.early && !times && b.K.kannapolis_schools && size === "xl" ? h("ul", { class: "wb-times wb-call", role: "list" },
+        // districts' times, the schools Kannapolis addresses go to, each with a number to call (Dec. 14, 2026)
+        b.early && !times && b.K.kannapolis_schools && size === "xl" ? h("dd", { class: "wb-extra" }, h("ul", { class: "wb-times wb-call", role: "list" },
           b.K.kannapolis_schools.map((x) => h("li", {}, h("span", {}, x.name.replace(/ (Elementary|Middle|High)$/, (m, l) => (l === "Elementary" ? " Elem." : ""))),
             h("a", { href: `tel:${x.phone.replace(/\D/g, "")}`, title: `Call ${x.name}: ${x.phone}`, onclick: (ev) => ev.stopPropagation() }, x.phone.slice(4)))),
-          h("li", { class: "wb-call-note" }, h("span", {}, "Each school sets its time"))) : null,
-        b.early && !times && !(b.K.kannapolis_schools && size === "xl") ? h("small", {}, earlyTimes(b.K) ? "Dismissal times in the window" : "Each school sets its time") : null,
-        times ? h("ul", { class: "wb-times", role: "list" }, times.map((t) => h("li", {}, h("span", {}, t.school.replace(/ schools?$/i, "")), h("b", {}, t.at)))) : null),
-      h("div", { class: past(b.until) ? "past" : null }, h("dt", {}, "Out of school"), h("dd", {}, outSpan(b)), h("small", {}, `${daysOut(b)} days with the weekends`)),
+          h("li", { class: "wb-call-note" }, h("span", {}, "Each school sets its time")))) : null,
+        b.early && !times && !(b.K.kannapolis_schools && size === "xl") ? h("dd", { class: "wb-extra" }, h("small", {}, earlyTimes(b.K) ? "Dismissal times in the window" : "Each school sets its time")) : null,
+        times ? h("dd", { class: "wb-extra" }, h("ul", { class: "wb-times", role: "list" }, times.map((t) => h("li", {}, h("span", {}, t.school.replace(/ schools?$/i, "")), h("b", {}, t.at))))) : null),
+      h("div", { class: past(b.until) ? "past" : null }, h("dt", {}, "Out of school"), h("dd", {}, outSpan(b)), h("dd", { class: "wb-extra" }, h("small", {}, `${daysOut(b)} days with the weekends`))),
       h("div", { class: "wb-back" }, h("dt", {}, "Back to school"), h("dd", {}, day(b.back, { weekday: "long", month: "short", day: "numeric" })))));
 }
 
-/** Kids out playing in the snow along the bottom of the tile (Brad, Dec. 14, 2026), drawn here: a snowman, a kid
+/** Kids out playing in the snow along the bottom of the tile (Dec. 14, 2026), drawn here: a snowman, a kid
  *  catching snowflakes, a snowball fight at a snow fort, a giant snowball being rolled, and a sled run down a hill, the
  *  coats in the three districts' colors. Falling snow, the snowball and the sled move by transform and opacity only;
  *  all still under reduced motion. */
@@ -173,7 +173,7 @@ export function winterTile(D, size, head) {
 }
 
 /** A district's dismissal times on its early-dismissal day (its bell schedule, or the schools' own hours where the
- *  district publishes none). In the Early dismissal card at the top while that day is today or ahead (Brad, Dec. 18,
+ *  district publishes none). In the Early dismissal card at the top while that day is today or ahead (Dec. 18,
  *  2026: the times higher in the window), in the district's card once it has passed. */
 function dismissal(b, times, tag, title = `Dismissal on ${day(b.early.date, { weekday: "long", month: "long", day: "numeric" })}`) {
   return [
@@ -200,7 +200,7 @@ export function renderWinterBreak(D) {
       h("div", { class: "bb-next-label" }, `Winter break ${yr}–${+yr + 1}`),
       h("ul", { class: "wb-summary", role: "list" }, all.map((b) => h("li", { style: `--wb: ${b.K.color}` },
         h("b", {}, short(b.K)), h("span", {}, `Last day ${day(b.last)}${b.early ? " (early dismissal)" : ""} · out ${outSpan(b, { month: "short", day: "numeric" })} · back ${day(b.back, { weekday: "long", month: "short", day: "numeric" })}`)))),
-      // the kids out in the snow here too, along the bottom of the summary (Brad, Dec. 14, 2026)
+      // the kids out in the snow here too, along the bottom of the summary (Dec. 14, 2026)
       Object.assign(snowScene(), { className: "wb-scene wb-scene-win" })),
     all.map((b) => {
       const st = status(b, now), times = earlyTimes(b.K);

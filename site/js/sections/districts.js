@@ -73,7 +73,7 @@ export function renderDistricts(SD, boundaries) {
   const body = document.getElementById("districts-body");
   const kcs = SD.districts.find((d) => d.id === "kcs");
   const where = h("p", { class: "sd-where", role: "status", "aria-live": "polite" }, "Tap the map, or use ◎ to find where you are.");
-  const el = h("div", { class: "map sd-map", id: "sd-map", role: "img", "aria-label": "Street map of Kannapolis with the three school district boundaries" });
+  const el = h("div", { class: "map sd-map", id: "sd-map", role: "region", "aria-roledescription": "map", "aria-label": "Street map of Kannapolis with the three school district boundaries" });
   fill(body,
     h("section", { class: "card" },
       h("p", { class: "gem-p" }, "Kannapolis is served by three public school systems, and their lines don't follow the city limits: an address inside the city can be in any of the three."),

@@ -1,4 +1,4 @@
-"""Tonight's Night Sky over Kannapolis (Entertainment tab; Brad, Dec. 6, 2026). Only what's likely to be seen.
+"""Tonight's Night Sky over Kannapolis (Entertainment tab; Dec. 6, 2026). Only what's likely to be seen.
 
   star chart   stars, constellation lines and names: data/manual/starmap.json (d3-celestial's data, BSD-3; stars from XHIP),
                published as starmap.json; each Space Station pass keeps its path across the sky (every 20 seconds)
@@ -265,7 +265,7 @@ def showers(page: str, today: dt.date) -> list[dict]:
 def radiants(page: str, names: list[str]) -> dict[str, list[float]]:
     """Each shower's radiant (right ascension and declination, degrees), from the data the AMS calendar page carries for
     its own shower details ("07h 28m", "+33°"): each one belongs to the shower named last before it. The sky map points
-    there (Brad, Dec. 11, 2026)."""
+    there (Dec. 11, 2026)."""
     raw = page.replace('\\"', '"')
     at = sorted((m.start(), n) for n in names for m in re.finditer(re.escape(f'"{n}"'), raw))
     out = {}

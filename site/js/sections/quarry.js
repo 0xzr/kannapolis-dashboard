@@ -1,4 +1,4 @@
-// Kannapolis Quarry (Brad, Dec. 19, 2026: "build it as a News widget"): the Dec. 17 Kannapolis Quarry blast, caught on the
+// Kannapolis Quarry (Dec. 19, 2026: "build it as a News widget"): the Dec. 17 Kannapolis Quarry blast, caught on the
 // public seismometer in Gilead, 42 miles away (the first shake, the second shake, the boom through the air), and
 // confirmed by Martin Marietta. A one-time story, told for neighbors and excited about the science.
 // Data: data/manual/quarry.json (etl/build_quarry.py), the recordings reduced once from EarthScope's archive.
@@ -90,7 +90,7 @@ export function quarryTile(Q, size, head) {
     h("blockquote", { class: "qb-quote qb-quote-s" }, h("p", {}, `“${Q.confirm}”`), h("cite", {}, "Martin Marietta, by email, Dec. 19, 2026")));
 }
 
-/** The News tab's front page (Brad, Dec. 19, 2026: "I expected the quarry blast to also show in News tab"): our own story,
+/** The News tab's front page (Dec. 19, 2026: "I expected the quarry blast to also show in News tab"): our own story,
  *  at the top of the right column for its first week, above the Crossword. */
 export const QUARRY_FRONT_DAYS = 7;
 export function quarryBox(Q, read) {
@@ -106,7 +106,7 @@ const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 
 /** The map: the quarry, and the six stations that were listening, each with a line back to the quarry. */
 function stationMap(Q) {
-  const box = h("div", { class: "map qb-map", id: "quarry-map", role: "img", "aria-label": "Map of the Kannapolis Quarry and the six seismometers, 42 to 61 miles away, in North and South Carolina" });
+  const box = h("div", { class: "map qb-map", id: "quarry-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of the Kannapolis Quarry and the six seismometers, 42 to 61 miles away, in North and South Carolina" });
   const q = Q.quarry, all = [[q.lon, q.lat], ...Q.stations.map((s) => [s.lon, s.lat])];
   const lons = all.map((c) => c[0]), lats = all.map((c) => c[1]);
   const bounds = [[Math.min(...lons) - 0.05, Math.min(...lats) - 0.04], [Math.max(...lons) + 0.05, Math.max(...lats) + 0.04]];

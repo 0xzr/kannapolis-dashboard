@@ -44,7 +44,7 @@ export function renderBk(b) {
   const x = b.extras;
   fill(root,
     h("section", { class: "card el-hero bk-hero" }, logo(b, "lg"),
-      h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, "Bubble tea · West Avenue, downtown"), h("p", { class: "el-tagline" }, b.tagline),
+      h("div", { class: "el-hero-text" }, h("div", { class: "bb-next-label" }, "Bubble tea · West Avenue, Downtown"), h("p", { class: "el-tagline" }, b.tagline),
         h("p", { class: "tile-meta" }, ext(b.map, `${b.address} ↗`), " · ", h("a", { href: tel(b.phone) }, b.phone)),
         h("p", { class: "tile-meta" }, b.hours_note)),
       h("div", { class: "el-hero-actions" }, buttons(b), ext(b.map, "Directions ↗", "pill-btn"))),

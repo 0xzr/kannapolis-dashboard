@@ -1,4 +1,4 @@
-"""The Kannapolis Crossword (Brad, Dec. 15, 2026): a series of puzzles made from Kannapolis itself, the first Car Town
+"""The Kannapolis Crossword (Dec. 15, 2026): a series of puzzles made from Kannapolis itself, the first Car Town
 (the car-named streets off Ridge Avenue). Answers, clues, sources and any map's street lines are hand-kept in
 data/manual/crossword.json, one entry per puzzle; this lays out each grid, newest puzzle first.
 
@@ -121,7 +121,7 @@ def main():
                 e["also"] = w["also"]
         entries.sort(key=lambda e: (e["down"], e["number"]))
         out = {**{k: v for k, v in pz.items() if not k.startswith("_") and k != "words"}, "rows": rows, "cols": cols, "entries": entries}
-        if pz.get("states"):  # a map of the states whose answers light them up (State Town; Brad, Dec. 16, 2026)
+        if pz.get("states"):  # a map of the states whose answers light them up (State Town; Dec. 16, 2026)
             out["us_states"] = json.loads((MANUAL / "us_states.json").read_text())["states"]
         puzzles.append(out)
         log(f"crossword {pz['slug']}: {len(entries)} words, {rows}x{cols}, {s[2]} crossings")

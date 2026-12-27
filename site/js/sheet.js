@@ -1,4 +1,4 @@
-// Works Cited's controls (Brad, Dec. 26, 2026: the About the Data page as "an useful Works Cited page, which people could
+// Works Cited's controls (Dec. 26, 2026: the About the Data page as "an useful Works Cited page, which people could
 // download"): the style tabs (MLA, APA, Chicago), Show (a kind), search, a Copy on each citation, the A–Z strip and the
 // downloads, which follow the style and the kind. The sheet itself is written by etl/build_workscited.py, every
 // citation formatted there; this only shows, hides, copies and points the download links. No imports: the same file
@@ -92,7 +92,7 @@ export function initSheet(root) {
     root.querySelectorAll(".wc-lit").forEach((x) => x.classList.remove("wc-lit"));
     if (!n) return;
     void n.offsetWidth; n.classList.add("wc-lit");
-    // the way back (Brad, Dec. 26, 2026: "give them a way back"): to the citation you came from, since a footnote can
+    // the way back (Dec. 26, 2026: "give them a way back"): to the citation you came from, since a footnote can
     // belong to several
     const from = a.closest(".wc-item");
     let back = n.querySelector(".wc-back");

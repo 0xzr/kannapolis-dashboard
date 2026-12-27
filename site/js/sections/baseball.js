@@ -103,7 +103,7 @@ function ballparkSection(bp) {
 }
 
 /** "Team News": the team's own news (build_baseball.py, from its MiLB.com feed). Announcements and features with
- *  their photos; game recaps below them, a line each (Brad, Dec. 9, 2026). */
+ *  their photos; game recaps below them, a line each (Dec. 9, 2026). */
 function newsSection(bb) {
   const items = bb.news || [];
   if (!items.length) return null;
@@ -112,7 +112,7 @@ function newsSection(bb) {
   const stories = items.filter((n) => !n.recap), recaps = items.filter((n) => n.recap);
   return h("section", { class: "card bb-news" }, h("h3", {}, "Team News"),
     stories.length ? h("ul", { class: "bb-news-stories", role: "list" }, stories.map((n) => h("li", {},
-      n.image ? link(n, h("img", { src: n.image, alt: "", loading: "lazy" })) : h("span"),
+      n.image ? link(n, h("img", { src: n.image, alt: `Photo: ${n.title}`, loading: "lazy" })) : h("span"), // says its story (accessibility audit)
       h("div", {}, h("div", { class: "tile-meta" }, n.date ? day(n.date) : ""), h("b", {}, link(n, n.title)),
         n.summary ? h("p", {}, n.summary) : null)))) : null,
     recaps.length ? [h("h4", {}, "Game recaps"), h("ul", { class: "bb-news-recaps", role: "list" }, recaps.map((n) => h("li", {},
@@ -182,7 +182,7 @@ export function renderBaseball(bb, bp) {
         h("ul", { class: "bb-stands", role: "list" }, stands.slice(0, 8).map((s) => h("li", {},
           h("span", { class: "bb-stand-dates" }, standLabel(s)), h("b", {}, `vs ${s.name}`), h("small", {}, `${s.games.length} games`)))))),
     ballparkSection(bp),
-    // the filter and legend sit right on top of the calendars they work (Brad, Dec. 9, 2026)
+    // the filter and legend sit right on top of the calendars they work (Dec. 9, 2026)
     h("div", { class: "bb-key" }, chips,
       h("span", { class: "bb-legend" }, h("span", { class: "bb-swatch home" }), "Home (vs)", h("span", { class: "bb-swatch away" }), "Away (@)"),
       h("span", { class: "tile-meta" }, "Tap a game for details.")),

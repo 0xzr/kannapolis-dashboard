@@ -15,7 +15,7 @@ export function renderPeople(census, budget) {
   composition("age", "Age", "Share of residents", census, "age");
   composition("race", "Race & ethnicity", "Share of residents; Hispanic or Latino of any race, other groups non-Hispanic", census, "race_ethnicity");
   composition("commute", "Getting to work", "How workers 16 and older usually commute", census, "commute");
-  // Linked with the Commuting window (Brad, Dec. 7, 2026): how people get to work here, where they go there.
+  // Linked with the Commuting window (Dec. 7, 2026): how people get to work here, where they go there.
   document.getElementById("commute").append(h("button", { type: "button", class: "link-btn cm-link", onclick: () => openWindow("commuting") }, "Where they go: Kannapolis commuting, by town ›"));
   trend(census);
 }

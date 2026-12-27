@@ -1,4 +1,4 @@
-// Greenways & Trails: the Carolina Thread Trail in and around Kannapolis (Brad, Dec. 26, 2026: "there exists land
+// Greenways & Trails: the Carolina Thread Trail in and around Kannapolis (Dec. 26, 2026: "there exists land
 // conservation and a 'carolina thread trail' that connects kannapolis greenways"; "build it"). The trail's segments,
 // open or planned, from the Catawba Lands Conservancy's public map (etl/build_trails.py, weekly); each trail's details
 // from its page on the Thread Trail's own map, and the Thread Trail's figures, hand-kept (data/manual/trails.json).
@@ -59,7 +59,7 @@ function chain(T, name) {
   return line;
 }
 
-/** A hiker walking the greenway and back on the tile's map (Brad, Dec. 26, 2026: "format the widget more fun"). The
+/** A hiker walking the greenway and back on the tile's map (Dec. 26, 2026: "format the widget more fun"). The
  *  layer over the map moves by transform only (on the compositor), turning to face the way it walks; it walks only while
  *  on screen and the page is showing, and stands still at the trailhead for reduced motion. */
 function hiker(T, boundaries, P) {
@@ -94,7 +94,7 @@ function trailMap(T, boundaries, cls = "", walk = true) {
   lines.sort((a, b) => (a.cls === "tt-open") - (b.cls === "tt-open")); // open on top
   const m = T.miles, pad = 0.04;
   // zoomed in on the trails open in the city, with a margin of town around them, not the whole city limits
-  // (Brad, Dec. 26, 2026: "do the same nice trail zoom in on greenways page tiles that have little maps")
+  // (Dec. 26, 2026: "do the same nice trail zoom in on greenways page tiles that have little maps")
   const pts = T.segments.filter((s) => s.open && s.city).flatMap((s) => s.paths).flat();
   let fit = null;
   if (pts.length) {
@@ -139,7 +139,7 @@ export function trailsTile(T, size, head, boundaries) {
   return h("div", { class: "tile-body tt-body" }, top, h("div", { class: "tile-split top" }, trailMap(T, boundaries, "lg"), h("div", {}, big, signpost(named.slice(0, 5)), ...preserves)), key);
 }
 
-/** The window's top in Home's style (Brad, Dec. 26, 2026: "let's try to apply our home page widget style to the
+/** The window's top in Home's style (Dec. 26, 2026: "let's try to apply our home page widget style to the
  *  window"): a lead-in with the big fact, then glance tiles, each with a picture, a tap taking you to its part below.
  *  The tall one is the trailhead sign over the signpost of the city's trails. */
 function glanceCluster(T, city, plans) {
@@ -153,7 +153,7 @@ function glanceCluster(T, city, plans) {
     h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, "Greenways & Trails"),
       h("div", { class: "cl-big" }, h("b", {}, String(m.open_city)), h("span", { class: "cl-big-unit" }, "Miles"), h("span", { class: "cl-big-label" }, "Of the Carolina Thread Trail open in Kannapolis")),
       h("p", { class: "cl-lede" }, `Kannapolis' greenways are links in a regional network of trails across ${C.counties} counties in two states.`),
-      // jump links to the window's parts (one long page: Brad's CCM pattern)
+      // jump links to the window's parts (one long page: the owner's CCM pattern)
       h("div", { class: "mini-head cl-list-head" }, "Inside"),
       h("ul", { class: "cl-list tt-inside" }, [["tt-live-map", "Map"], ["tt-open", "Open in Kannapolis"], ["tt-near", "Close by"], ["tt-plan", "Planned"], ["tt-pres", "Nature preserves"], ["tt-ctt", "The Carolina Thread Trail"]]
         .map(([id, t]) => h("li", {}, h("button", { type: "button", class: "link-btn", onclick: jump(id) }, t))))));
@@ -178,7 +178,7 @@ function glanceCluster(T, city, plans) {
 }
 
 /** Where a trail is: the city faintly, every trail in thin gray, this one drawn bold in its tile's color (dashed when
- *  only planned). Brad, Dec. 26, 2026, of the trail drawn alone: "it doesn't make visual sense". */
+ *  only planned). Dec. 26, 2026, of the trail drawn alone: "it doesn't make visual sense". */
 function locator(T, boundaries, pick, dashed = false) {
   const mine = T.segments.filter(pick).flatMap((s) => s.paths).filter((p) => p.length > 1);
   if (!mine.length) return null;
@@ -190,7 +190,7 @@ function locator(T, boundaries, pick, dashed = false) {
     const all = T.segments.filter((s) => pick(s) && s.name === n).flatMap((s) => s.paths).flat(); const mid = all[Math.floor(all.length / 2)];
     return { lon: mid[0], lat: mid[1], r: 34, fill: "#3a8f4e", cls: "tt-pin" };
   });
-  // zoomed in on this trail with some of the town around it, not the whole city (Brad, Dec. 26, 2026: "you could
+  // zoomed in on this trail with some of the town around it, not the whole city (Dec. 26, 2026: "you could
   // certainly zoom in a little bit on these maps"): the trail's own extent, at least about 1.4 miles wide
   const xs = mine.flat().map((p) => p[0]), ys = mine.flat().map((p) => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
@@ -218,7 +218,7 @@ function shortHours(raw, now = new Date()) {
   const times = s.match(/\d{1,2}[ap]\s*-\s*\d{1,2}[ap]/g) || [], months = s.match(/[A-Z][a-z]{2}\s*-\s*[A-Z][a-z]{2}/g) || [];
   const dash = (x) => x.replace(/\s*-\s*/, "–");
   if (!times.length || times.length !== months.length) return s0;
-  // only this month's hours (Brad, Dec. 26, 2026: "the hours can be relevant to this month"); a month in two
+  // only this month's hours (Dec. 26, 2026: "the hours can be relevant to this month"); a month in two
   // ranges (a page writing "November-March" and "March-November") shows both, rather than guessing
   const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], m = now.getMonth();
   const has = (r) => { const [a, b] = r.split(/\s*-\s*/).map((x) => M.indexOf(x)); return a <= b ? m >= a && m <= b : m >= a || m <= b; };
@@ -228,7 +228,7 @@ function shortHours(raw, now = new Date()) {
 }
 
 /** What a trail's page lists, as a row of small icons and words: restrooms, parking, dogs, bikes, access, fees,
- *  difficulty and hours (Brad, Dec. 26, 2026: "I want relevant information from these pages added to window; things
+ *  difficulty and hours (Dec. 26, 2026: "I want relevant information from these pages added to window; things
  *  like restrooms, amenities"). Read weekly from the page (build_trails.py). */
 function amenityRow(a) {
   if (!a) return null;
@@ -258,7 +258,7 @@ const photoTile = (t) => h("article", { class: "tile-w size-s tt-gt tt-phototile
 
 export function renderTrails(T, boundaries) {
   const body = document.getElementById("trails-body"), m = T.miles, C = T.ctt;
-  const mapBox = h("div", { class: "map tt-live", id: "tt-live-map", role: "img", "aria-label": `Map of the Carolina Thread Trail around Kannapolis: open segments in green, planned ones dashed` });
+  const mapBox = h("div", { class: "map tt-live", id: "tt-live-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of the Carolina Thread Trail around Kannapolis: open segments in green, planned ones dashed` });
   const city = openTrails(T, true), near = openTrails(T, false).filter((t) => t.mapMiles >= 0.3);
   const plans = plannedCorridors(T), ibc = (T.trails || []).find((t) => t.bridges), lake = (T.trails || []).find((t) => t.area_miles);
   // a trail's tile: its shape, its length, what it's made of and the walk; a tap opens its page on the Thread Trail's map
@@ -267,7 +267,7 @@ export function renderTrails(T, boundaries) {
     label: `${/gravel/i.test(t.kind || "") ? "Paved + gravel" : surface(t)} · ${walkTime(t.miles || t.mapMiles)} walk`,
     action: t.lat ? { href: dir(t), label: "Directions" } : null },
   t.page || (t.city ? () => openWindow("parks") : null), t.page ? `${t.label}: its page on the Thread Trail map` : t.city ? `${t.label}: Parks & Recreation` : t.label, amenityRow(t.amenities));
-  /** The short pieces (under a mile, no page of their own) together in one tile: one map, a line each (Brad,
+  /** The short pieces (under a mile, no page of their own) together in one tile: one map, a line each (
    *  Dec. 26, 2026: "some of these smaller things take up a lot of room"). */
   const isShort = (t) => !t.page && (t.miles || t.mapMiles) < 1;
   const shortTile = (list, color) => {
@@ -293,7 +293,7 @@ export function renderTrails(T, boundaries) {
     glanceCluster(T, city, plans),
 
     part({ id: "tt-open", name: "Open in Kannapolis", color: "#3a8f4e", big: ibc?.bridges, unit: "bridges", label: "over Irish Buffalo Creek on the city's longest greenway",
-      lede: "Paved greenways, a gravel path in the woods and downtown sidewalks: every piece a link in the Thread Trail.",
+      lede: "Paved greenways, a gravel path in the woods and Downtown sidewalks: every piece a link in the Thread Trail.",
       cols: 4, tiles: [{ el: mapTile, w: 4 }, ...pack(city.map((t) => ({ ...t, city: !t.page && /Bakers|8th/.test(t.name) })), ["#3a8f4e", "#4f9e3c", "#2f8a6a", "#5aa05a"])] }),
 
     near.length && part({ id: "tt-near", name: "Close by", color: "#4f9e3c", big: lake?.area_miles, unit: "miles", label: `of trails in the Lake Corriher Wilderness Area, ${lake?.where}`,
@@ -307,9 +307,9 @@ export function renderTrails(T, boundaries) {
 
     pres.length && part({ id: "tt-pres", name: "Nature preserves", color: "#13a0a0", big: T.cabarrus.acres.toLocaleString(), unit: "acres",
       label: `the Catawba Lands Conservancy protects in Cabarrus County, on ${T.cabarrus.properties} properties`, lede: "Two have trails open to everyone.",
-      cols: 4, // each preserve's photo standing tall beside it (Brad, Dec. 26, 2026: "I love the vertical photo")
+      cols: 4, // each preserve's photo standing tall beside it (Dec. 26, 2026: "I love the vertical photo")
       tiles: pres.flatMap((p, i) => { const th = (T.trailheads || []).find((x) => x.trail.replace(/ Preserve/, "") === p.trail.replace(/ Preserve/, "")) || {};
-        return [p.photo && { el: photoTile({ ...p, label: p.name }) }, { el: gTile({ icon: "leaf", color: ["#13a0a0", "#1b8f9e"][i % 2], title: p.name.replace(/ Preserve$/, ""), big: `${p.acres} acres`, viz: VIZ.dots(Math.round(p.acres / 10), "dot"), // a dot for every 10 acres: the dots match the number above them (Brad, Dec. 26)
+        return [p.photo && { el: photoTile({ ...p, label: p.name }) }, { el: gTile({ icon: "leaf", color: ["#13a0a0", "#1b8f9e"][i % 2], title: p.name.replace(/ Preserve$/, ""), big: `${p.acres} acres`, viz: VIZ.dots(Math.round(p.acres / 10), "dot"), // a dot for every 10 acres: the dots match the number above them (Dec. 26)
           label: `${p.miles}-mile trail${/kayak/i.test(p.text) ? " · kayak launch" : ` · ${p.where}`}`, action: th.lat ? { href: dir(th), label: "Directions" } : null }, p.page, `${p.name}: its page on the Thread Trail map`, amenityRow(p.amenities)), w: 1 }].filter(Boolean); }) }),
 
     part({ id: "tt-ctt", name: "The Carolina Thread Trail", color: "#199e70", big: `${C.miles_open}+`, unit: "miles", label: `of trail open across ${C.counties} counties in two states`, lede: "A regional network of greenways, trails and blueways, led by the Catawba Lands Conservancy.",
@@ -343,7 +343,7 @@ export function renderTrails(T, boundaries) {
 
 const linkBack = () => h("button", { type: "button", class: "pill-btn", onclick: () => openWindow("parks") }, "Parks & Recreation ›");
 
-/** The Parks & Recreation window's greenways, in this window's style (Brad, Dec. 26, 2026, of the plain cards left
+/** The Parks & Recreation window's greenways, in this window's style (Dec. 26, 2026, of the plain cards left
  *  there: "we did all that amazing work on the greenways window and this is what you put on the Parks page? Tsk
  *  tsk"): a lead-in that opens Greenways & Trails, Irish Buffalo Creek's photo, and a tile for each of the City's two
  *  greenways with its locator map and the City's own parking advice (parks.json greenways). */

@@ -94,7 +94,7 @@ def plain(s: str) -> str:
 
 def first_file(event_id: int, item: dict) -> str | None:
     """An agenda item's first file on the portal, as the portal lists it: its Staff Report, else its first attachment
-    (Brad, Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
+    (Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
     reports = sorted(item.get("reportsList") or [], key=lambda r: r.get("id") or 0)
     if reports:
         return f"{PORTAL}/event/{event_id}/files/report/{reports[0]['id']}"
@@ -137,7 +137,7 @@ def main() -> None:
         skip += len(page)
     events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
-    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Brad, Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
+    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
         fid = re.search(r"fileId=(\d+)", (m["agenda"] or {}).get("url", ""))
         if fid:
             m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}"

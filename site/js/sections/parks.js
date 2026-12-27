@@ -120,7 +120,7 @@ export const allTags = (pr) => [...new Set(pr.parks.flatMap((p) => p.tags))];
 let tagFilter = null;
 
 
-// ---- The window, Goldilocks (Brad, Dec. 26, 2026: "let's go ahead and work on goldilocking the Parks and Rec window
+// ---- The window, Goldilocks (Dec. 26, 2026: "let's go ahead and work on goldilocking the Parks and Rec window
 // next"): each section a part, a lead-in with one big fact and a row of glance tiles, one picture, a few words and at
 // most one button each; the details stay a tap away (a park's tile opens its spot on the map, with all the City says).
 
@@ -142,7 +142,7 @@ function parkSpot(p, boundaries, trails) {
   if (!p.lat || !boundaries) return VIZ.dots(p.tags.length, "dot"); // no spot on the map: a dot for each thing it has
   const lines = (trails?.segments || []).filter((s) => s.open).flatMap((s) => s.paths).map((c) => ({ coords: c, stroke: "currentColor", width: 4, cls: "tt-other" }));
   const el = h("span", { class: "gl-viz gl-locator", "aria-hidden": "true", "data-viz": "locator" });
-  // its aerial picture, close in on the park itself (etl/build_sat.py; Brad, Dec. 26, 2026: "I love the satellite maps")
+  // its aerial picture, close in on the park itself (etl/build_sat.py; Dec. 26, 2026: "I love the satellite maps")
   const key = `park:${p.name}`, sat = !!satFrame(key);
   if (sat) el.classList.add("sat");
   el.append(miniMap({ boundaries, lines, sat: key, points: [{ lon: p.lon, lat: p.lat, r: sat ? 14 : 34, fill: GREEN, cls: "tt-pin" }],
@@ -264,7 +264,7 @@ function rentPart(pr) {
     t(R(/shelter/i), { icon: "tent", color: "#2f9e57", title: "Picnic shelters", big: "Half-day", viz: VIZ.day([[480, 840]], 0), label: "online; a full day by phone or email", act: "Reserve" }),
     t(R(/building/i), { icon: "landmark", color: "#8e6c3a", title: "Park Building", big: "100 seats", viz: VIZ.people(10, 10), label: "receptions, reunions, showers, meetings", act: "Ask for it" }),
     t(R(/field/i), { icon: "baseball", color: "#3a8f4e", title: "Athletic fields", big: "Rent one", viz: VIZ.dots(6, "court"), label: "for games or practice, by phone or email", act: "Email" }),
-    t(R(/event/i), { icon: "events", color: "#c0392b", title: "Host an event", big: "Apply", viz: VIZ.dots(5, "dot"), label: "in a park or downtown", act: "Apply" }),
+    t(R(/event/i), { icon: "events", color: "#c0392b", title: "Host an event", big: "Apply", viz: VIZ.dots(5, "dot"), label: "in a park or Downtown", act: "Apply" }),
   ];
   return part({ id: "pk-rent", name: "Reserve & rent", color: "#8e6c3a", big: shelterParks, unit: "parks", label: "with picnic shelters to reserve",
     lede: "Book online, or call the Parks office.", more: h("a", { href: pr.actions.reserve_help, target: "_blank", rel: "noopener" }, "How to reserve online (PDF) ↗"), tiles, cols: 4 });
@@ -287,7 +287,7 @@ function knowPart(pr) {
     lede: "Clean up after them, and no pets at concerts or movies.", more: I(/calendar/i) ? h("a", { href: I(/calendar/i).url, target: "_blank", rel: "noopener" }, `${I(/calendar/i).title} ↗`) : null, tiles });
 }
 
-/** The director, his portrait and how to reach him (Brad, Dec. 26, 2026: "I want to see Gary Mills photo and info in
+/** The director, his portrait and how to reach him (Dec. 26, 2026: "I want to see Gary Mills photo and info in
  *  his tile"): the portrait and direct line from Who Runs the City (the City's Executive Team page), the Parks and
  *  Recreation Commission he staffs from the City's boards list. A tap opens Who Runs the City. */
 function directorTile(pr, org, boards) {
@@ -320,7 +320,7 @@ function contactPart(pr, org, boards) {
 
 export function renderParks(pr, trails = null, boundaries = null, org = null, boards = null) {
   const root = document.getElementById("parks-body"), now = new Date();
-  const mapBox = h("div", { class: "map kfd-map", id: "pk-map", role: "img", "aria-label": "Map of Kannapolis parks" });
+  const mapBox = h("div", { class: "map kfd-map", id: "pk-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of Kannapolis parks" });
   const pts = pr.parks.filter((p) => p.lat);
   let map = null, markers = [];
   const popup = (p) => `<b>${p.name}</b><br><small>${p.address} · ${p.hours}</small><p style="margin:.4em 0 0">${p.about}</p>`

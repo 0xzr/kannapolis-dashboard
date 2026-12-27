@@ -4,7 +4,7 @@ deploy ran 5 to 19 hours apart), but starts a run promptly when asked. Run this 
 workflow last ran and starts only the ones that are due, so missed turns (a sleeping computer), pushes and GitHub's own
 schedules never double up. The work itself happens on GitHub: nothing is fetched or built here.
 
-One file, Python 3.8+, no packages. It runs on Brad's server (Amazon Linux, systemd; since Dec. 3, 2026):
+One file, Python 3.8+, no packages. It runs on the owner's server (Amazon Linux, systemd; since Dec. 3, 2026):
   1. Copy this file to ~/kdash/ there, and kdash-refresh.service and kdash-refresh.timer to /etc/systemd/system/.
   2. Make a fine-grained GitHub token: only the kannapolis-dashboard repository, Actions: read and write.
      Put it in ~/.config/kdash/github_token and `chmod 600` that file. When it expires, replace it the same way.
@@ -26,7 +26,7 @@ import urllib.request
 API = "https://api.github.com/repos/bradspry/kannapolis-dashboard/actions/workflows"
 # (workflow, start it when the last run is at least this many minutes old, its inputs)
 JOBS = [
-    ("refresh-news.yml", 25, {}),                           # every 30 minutes (Brad, Dec. 15, 2026; was 2 hours); finishing it also rebuilds the site
+    ("refresh-news.yml", 25, {}),                           # every 30 minutes (Dec. 15, 2026; was 2 hours); finishing it also rebuilds the site
     ("refresh-jobs.yml", 25 * 60, {"employers": "--daily"}),  # daily, if GitHub's own run didn't; never the weekly-only employers
     ("deploy.yml", 25, {}),                                 # every 30 minutes: traffic incidents, eBay listings
 ]

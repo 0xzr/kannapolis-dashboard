@@ -54,7 +54,7 @@ def nearest_exit(mile: str) -> dict | None:
     at, n, road = min(EXITS, key=lambda e: abs(e[0] - m))
     return {"exit": n, "road": road, "off": round(abs(at - m), 2)} if abs(at - m) <= 1.5 else None
 BBOX = (35.415, 35.570, -80.720, -80.540)  # lat_min, lat_max, lon_min, lon_max (kannapolis-spider's)
-# I-85 south to Poplar Tent Rd, exit 52 (Brad, Dec. 22, 2026, after a reader's report of a wreck there): about mile 51
+# I-85 south to Poplar Tent Rd, exit 52 (Dec. 22, 2026, after a reader's report of a wreck there): about mile 51
 # to 54, just the interstate corridor, so downtown Concord stays out. DriveNC's cameras 51.8S and 53.1N are in it.
 POPLAR_BOX = (35.390, 35.415, -80.720, -80.660)
 BOXES = (BBOX, POPLAR_BOX)
@@ -178,11 +178,11 @@ def cameras(key: str) -> list:
                 continue
             mile, near = camera_label(c.get("Location") or "")
             # its name in DriveNC's camera list ("CCTV09-I85-66S_PINERIDGE"): the site links the list searched for it,
-            # so a tap opens that one camera, not all of them (Brad, Dec. 22, 2026)
+            # so a tap opens that one camera, not all of them (Dec. 22, 2026)
             out.append({"id": v.get("Id"), "name": (v.get("Description") or c.get("Location") or "").strip(),
                         "road": (c.get("Roadway") or "").strip(), "direction": (c.get("Direction") or "").strip(),
                         "mile": mile, "near": near, "exit": nearest_exit(mile), "lat": lat, "lon": lon, "img": img})
-    out.sort(key=lambda c: -float(c["mile"] or 0))  # north to south: camera 1 is the northernmost (Brad, Dec. 17, 2026)
+    out.sort(key=lambda c: -float(c["mile"] or 0))  # north to south: camera 1 is the northernmost (Dec. 17, 2026)
     return out
 
 

@@ -134,7 +134,7 @@ function waterPane(ws) {
 /** "Sewer": the system, its overflows on a map, maintenance, and what not to flush. */
 function sewerPane(ws) {
   const sw = ws.sewer, total = sw.overflows.reduce((a, o) => a + o.gallons, 0);
-  const mapBox = h("div", { class: "map wsw-map", id: "wsw-ovf-map", role: "img", "aria-label": "Map of sewer overflows reported to the State" });
+  const mapBox = h("div", { class: "map wsw-map", id: "wsw-ovf-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of sewer overflows reported to the State" });
   const stat = (n, label) => h("div", { class: "wsw-stat" }, h("b", {}, n), h("span", {}, label));
   const causes = {};
   sw.overflows.forEach((o) => (/rag/i.test(o.cause) ? (causes.Rags = (causes.Rags || 0) + 1) : /grease/i.test(o.cause) ? (causes.Grease = (causes.Grease || 0) + 1)
@@ -235,7 +235,7 @@ function servicesPane(ws, director) {
 
 export function renderWaterSewer(ws, water, boundaries, director) {
   const root = document.getElementById("water-body");
-  // One long page, like CCM's (Brad, Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
+  // One long page, like CCM's (Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
   const lakes = h("div", { class: "wsw-lakes" });
   const parts = [["water", "Your water", () => waterPane(ws)], water?.streams ? ["lakes", "Lakes & supply", () => [lakes]] : null,
     ["sewer", "Sewer", () => sewerPane(ws)], ["bill", "Your bill", () => billPane(ws)], ["report", "Report & services", () => servicesPane(ws, director)]].filter(Boolean);

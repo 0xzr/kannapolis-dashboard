@@ -74,7 +74,7 @@ try {
   if (!port) throw new Error("Chrome didn't start (tried twice)");
   const first = await open(port);
   // Tab mode (KDASH_TABS="news=/path/news.jpg,city=…"; share_cards.tab_shares): each tab as the dashboard opens on it,
-  // 1200×630, the header's buttons hidden, for the tab pages' Facebook pictures, redrawn daily (Brad, Dec. 13, 2026).
+  // 1200×630, the header's buttons hidden, for the tab pages' Facebook pictures, redrawn daily (Dec. 13, 2026).
   const tabs = (process.env.KDASH_TABS || "").split(",").filter(Boolean).map((x) => x.split("="));
   if (tabs.length) {
     const done = {};

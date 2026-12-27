@@ -1,5 +1,5 @@
 """Commuting: where Kannapolis residents work, and where the people who work in Kannapolis live (Transportation tab;
-Brad, Dec. 7, 2026).
+Dec. 7, 2026).
 
 Source: the Census Bureau's LEHD Origin-Destination Employment Statistics (LODES 8), the data behind its OnTheMap
 tool: for every pair of census blocks, how many workers live in one and work in the other, from state unemployment-

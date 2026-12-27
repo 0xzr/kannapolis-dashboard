@@ -1,5 +1,5 @@
 """City of Kannapolis "Upcoming Events" calendar, from its public RSS feed (no key), plus the Kannapolis events Explore
-Cabarrus (the county's visitors bureau) lists that the City's calendar doesn't (build_explore.py; Brad, Dec. 5, 2026), and the
+Cabarrus (the county's visitors bureau) lists that the City's calendar doesn't (build_explore.py; Dec. 5, 2026), and the
 dated programs and day trips on Parks & Recreation's Programs & Events page (https://www.kannapolisnc.gov/parksprograms).
 
 https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56
@@ -156,7 +156,7 @@ def _mins(hh: str, mm: str | None, ap: str) -> int:
 
 
 def parks_programs(city: list[dict], today: dt.date) -> list[dict]:
-    """Dated programs and day trips from Parks & Recreation's Programs & Events page (Brad, Dec. 19, 2026: "make sure
+    """Dated programs and day trips from Parks & Recreation's Programs & Events page (Dec. 19, 2026: "make sure
     you have this event source"), which lists some the City's calendar feed doesn't: the adult day trips (a table:
     trip, date, register link, 'SOLD OUT' when full) and each program under an h3 with a date line. Tagged
     `source: "parks"`; one the calendar already has (same day, most title words shared) is left to the calendar."""
@@ -227,9 +227,9 @@ def roster(url: str) -> dict[str, dict]:
 
 
 def run_kannapolis(city: list[dict], today: dt.date) -> list[dict]:
-    """The Run Kannapolis 5K series (Brad, Dec. 19, 2026: "keep an eye out here for next years run events"), from its
+    """The Run Kannapolis 5K series (Dec. 19, 2026: "keep an eye out here for next years run events"), from its
     City page (under a "<year> Run Kannapolis Series" heading, a table: "Name - Sponsor" in one cell, "Month Day" in the
-    next) and the Race Roster series page it links for sign-up (Brad: "they use this site also"), which adds each
+    next) and the Race Roster series page it links for sign-up ("they use this site also"), which adds each
     race's year, prices and whether sign-up is open, and may list a race before the City page does. Upcoming races join
     the calendar (`source: "parks"`, category "Races"); when the next year's series is posted, its races appear on the
     next build. One the calendar already has is left to it."""

@@ -110,8 +110,8 @@ export function renderMeetings(data, boards) {
     const first = new Date(y, mo, 1), daysIn = new Date(y, mo + 1, 0).getDate();
     const label = fmtDay(first, { month: "long", year: "numeric" });
     const nav = (delta) => { viewMonth = new Date(y, mo + delta, 1); drawCalendar(); };
-    const grid = h("div", { class: "cal-grid", role: "grid", "aria-label": `${label} meetings calendar` },
-      WEEKDAYS.map((d) => h("div", { class: "cal-dow", role: "columnheader", "aria-label": d }, d[0])),
+    const grid = h("div", { class: "cal-grid", role: "group", "aria-label": `${label} meetings calendar` },
+      WEEKDAYS.map((d) => h("div", { class: "cal-dow", "aria-hidden": "true" }, d[0])),
       Array.from({ length: first.getDay() }, () => h("div", { class: "cal-cell empty", "aria-hidden": "true" })),
       Array.from({ length: daysIn }, (_, i) => {
         const d = new Date(y, mo, i + 1), key = dayKey(d), ms = byDay[key] || [];
@@ -180,7 +180,7 @@ const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
 const ORD = ["", "1st", "2nd", "3rd", "4th", "5th"];
 const yearOf = (iso) => iso.slice(0, 4);
 
-/** The City's appointed boards and commissions (data/manual/cityboards.json, Brad, Dec. 19, 2026): what each does, when
+/** The City's appointed boards and commissions (data/manual/cityboards.json, Dec. 19, 2026): what each does, when
  *  it meets, and its members' names and terms. Members' home addresses, phones and emails, on the City's lists, are
  *  left out on purpose; the City Clerk takes questions. */
 function boardsSection(B, meetings, now) {

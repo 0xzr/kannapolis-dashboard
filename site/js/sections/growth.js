@@ -46,7 +46,7 @@ function annexMap(property, boundaries) {
     label: i === 0 ? `City by ${l}` : l === "Today" ? `Added after ${labels[i - 1]}` : `Added ${labels[i - 1]}–${l}`,
     color: ramp[i],
   }))));
-  const el = h("div", { class: "map", id: "annex-map", role: "img", "aria-label": `Map of Kannapolis city limits from ${labels[0]} to today` });
+  const el = h("div", { class: "map", id: "annex-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of Kannapolis city limits from ${labels[0]} to today` });
   body.append(el);
   makeMap(el, { bounds: bboxOf(fc) }).then((map) => {
     map.addSource("b", { type: "geojson", data: fc });
@@ -131,7 +131,7 @@ function valueMap(property, grid) {
   const ramp = t.seq.slice(1, 7); // 6 steps
   const labels = ramp.map((_, i) =>
     i === 0 ? `< ${usdCompact(breaks[0], 0)}` : i === ramp.length - 1 ? `${usdCompact(breaks.at(-1), 0)}+` : `${usdCompact(breaks[i - 1], 0)}–${usdCompact(breaks[i], 0)}`);
-  const el = h("div", { class: "map", id: "value-map-el", role: "img", "aria-label": "Map of property value per acre across Kannapolis" });
+  const el = h("div", { class: "map", id: "value-map-el", role: "region", "aria-roledescription": "map", "aria-label": "Map of property value per acre across Kannapolis" });
   body.append(el);
   body.append(h("div", { class: "map-legend" }, h("span", {}, "Value per acre"),
     h("div", { class: "ramp" }, ramp.map((c) => h("span", { style: { background: c } }))),

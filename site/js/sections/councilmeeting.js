@@ -1,4 +1,4 @@
-// Council Meeting: the next City Council meeting, announced the way Brad's Facebook posts do once everything is
+// Council Meeting: the next City Council meeting, announced the way the owner's Facebook posts do once everything is
 // posted: the day and time, the published agenda (and the public speaking opportunity when Speakers from the Floor
 // is on it), and the City's YouTube live stream. The widget exists only while all three are posted and the meeting
 // hasn't ended; then the City Council widget takes over with the recording.
@@ -36,7 +36,7 @@ export const clockText = (d) => d.toLocaleTimeString("en-US", { hour: "numeric",
 
 // Where: CivicClerk leaves the Council's location blank, so the agenda's own cover is the source ("KANNAPOLIS CITY
 // HALL, 401 LAUREATE WAY, KANNAPOLIS, NC", Dec. 14, 2026 agenda packet); a location the City posts on CivicClerk wins.
-// (Brad, Dec. 11, 2026: "should have meeting location")
+// (Dec. 11, 2026: "should have meeting location")
 const CITY_HALL = { name: "Kannapolis City Hall", address: "401 Laureate Way" };
 export const place = (n) => (n.m.location && !/^401 Laureate Way\b/i.test(n.m.location)
   ? { name: null, address: n.m.location.replace(/,\s*Kannapolis$/i, "") } : CITY_HALL);
@@ -57,7 +57,7 @@ export function headline(n, max) {
 }
 const short = (t) => t.replace(/\s*\([^)]*\)\s*$/, "");
 
-// Tiles and share pictures (Brad, Dec. 10, 2026: "the agenda is hard to read"): each item as a small kind label and a
+// Tiles and share pictures (Dec. 10, 2026: "the agenda is hard to read"): each item as a small kind label and a
 // plain title, the case numbers and the clerk's long property descriptions left for the window.
 const KINDS = /^(SET PUBLIC HEARING|PUBLIC HEARING|FIRST READING|SECOND READING|APPOINTMENTS?|RESOLUTION|ORDINANCE|REPORT|MINUTES|PROCLAMATION|RECOGNITION|OATH OF OFFICE|PRESENTATION|CONTRACT|AGREEMENT)\b\s*-?\s*/i;
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
@@ -69,7 +69,7 @@ export function parseItem(t) {
     .replace(/\s+further identified as .*$/i, "").replace(/\s*\+\/-\s*/g, " ").replace(/\s+-\s+/g, ": ").trim();
   return { kind, title };
 }
-// Each kind its own color (Brad, Dec. 10, 2026): hearings orange (your say), appointments violet (people), resolutions
+// Each kind its own color (Dec. 10, 2026): hearings orange (your say), appointments violet (people), resolutions
 // blue, ordinances green, readings aqua, oaths gold, proclamations and recognitions magenta, reports and minutes gray.
 const KIND_COLOR = { "public hearing": 2, "set public hearing": 2, appointment: 7, appointments: 7, resolution: 1, ordinance: 6,
   "first reading": 3, "second reading": 3, "oath of office": 4, proclamation: 5, recognition: 5, presentation: 5 };
@@ -90,10 +90,10 @@ function business(items) {
 }
 /** The consent agenda's ordinances, resolutions and readings (not its minutes or reports). */
 const consent = (items) => items.map(parseItem).filter((x) => /^(ordinance|resolution|set public hearing|first reading)$/i.test(x.kind || ""));
-/** The portrait share picture's agenda (Brad, Dec. 11, 2026: "On the agenda", then the agenda in proper order, all
+/** The portrait share picture's agenda (Dec. 11, 2026: "On the agenda", then the agenda in proper order, all
  *  of it): every section as the meeting takes it up, from the call to order to adjournment; a section with items
  *  lists them (the appointments on one line), one without is a plain line ("Pledge of Allegiance"). */
-// The meeting's own steps each with an emoji, so they stand out among the labeled items (Brad, Dec. 11, 2026)
+// The meeting's own steps each with an emoji, so they stand out among the labeled items (Dec. 11, 2026)
 const STEP_ICONS = [[/call to order/i, "🏛️"], [/pledge/i, "🇺🇸"], [/adoption of agenda/i, "📋"], [/speakers from the floor/i, "🎤"],
   [/manager/i, "💼"], [/comments/i, "💬"], [/adjourn/i, "👋"], [/closed session/i, "🔒"], [/invocation|prayer/i, "💭"]];
 const stepIcon = (section) => STEP_ICONS.find(([re]) => re.test(section))?.[1] || "▪️";
@@ -112,10 +112,10 @@ export function ceremony(n) {
 const agendaList = (items, total = items.length) => h("ul", { class: "cm-items", role: "list", "data-fit-total": total },
   items.map(kindItem), h("li", { class: "fit-more", "data-fit-more": "more on the agenda", style: "display: none" }));
 
-// While the meeting is live, the tile plays the City's stream itself (Brad, Dec. 13, 2026: "live stream in the council
+// While the meeting is live, the tile plays the City's stream itself (Dec. 13, 2026: "live stream in the council
 // tile when the meeting starts"): YouTube's no-cookie player, muted (browsers start only silent video by themselves;
 // tap for sound). data-end tells os.js refreshNow not to redraw Home under it until the meeting ends.
-// A tap on YouTube's player only pauses it; sound needs its small speaker icon (Brad, Dec. 14, 2026). So a cover over the
+// A tap on YouTube's player only pauses it; sound needs its small speaker icon (Dec. 14, 2026). So a cover over the
 // muted stream, "🔊 Tap for sound", unmutes it through the player's own commands (enablejsapi, postMessage) and goes away.
 const livePlayer = (n) => {
   const frame = h("iframe", { src: `https://www.youtube-nocookie.com/embed/${n.video.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`, title: `${n.video.title}: live`,
@@ -127,7 +127,7 @@ const livePlayer = (n) => {
   return h("div", { class: "cm-live-player", "data-end": n.end.getTime() }, frame, cover);
 };
 
-// Opening the window while the tile's stream plays (Brad, Dec. 14, 2026: "can the player magically move to the window
+// Opening the window while the tile's stream plays (Dec. 14, 2026: "can the player magically move to the window
 // while still playing?"): the player moves to a stage just under the window's title bar, outside the part that scrolls
 // (following the scroll lagged: "it feels buggy"), and back to the tile the moment the window starts closing (os.js
 // "closing"). Moving an iframe the usual way reloads it; moveBefore() moves it live: the same stream, still playing,
@@ -176,7 +176,7 @@ function watchWindow(n) {
   dlg.addEventListener("close", undock);
 }
 
-// The agenda item the Facebook picture features, by meeting day, picked by hand (Brad, Dec. 13, 2026: "the eastside
+// The agenda item the Facebook picture features, by meeting day, picked by hand (Dec. 13, 2026: "the eastside
 // park issue"); a meeting without one gets the picture without it.
 const FEATURED = { "2026-12-14": /Eastside Park/i };
 
@@ -184,7 +184,7 @@ export function councilTile(n, size, head) {
   const top = head("gavel", "var(--icon-1)", "Upcoming City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
     h("div", { class: "cm-date" }, whenLine(n.start)));
-  // Small and medium tiles have no room for a separate place line (Brad, Dec. 11, 2026: the buttons were cut off): the
+  // Small and medium tiles have no room for a separate place line (Dec. 11, 2026: the buttons were cut off): the
   // date, then one line with the place, led by "Live now", "Tonight" or "Tomorrow" when it's that soon (the weekday
   // label would only repeat the date).
   const soon = n.live || n.days <= 1, p = place(n);
@@ -208,11 +208,11 @@ export function councilTile(n, size, head) {
   if (size === "s") return h("div", { class: "tile-body" }, top, shortDate, placeLine(true), speaking(n, true));
   if (size === "m") return h("div", { class: "tile-body" }, top, date, placeLine(false, speakInline), buttons(n, { compact: true }));
   // The Facebook picture (?card=, not the &portrait/&wide downloads): just when, where, and how to watch; no agenda
-  // (Brad, Dec. 13, 2026: "too much information").
+  // (Dec. 13, 2026: "too much information").
   const q = new URLSearchParams(location.search);
   if (q.has("card") && !q.has("portrait") && !q.has("wide")) {
     // beside it, the agenda item picked by hand for that meeting (FEATURED); without one, the public hearings, the
-    // residents' say (Brad, Dec. 13, 2026: "highlight Public Hearings as a priority"), as many as fit
+    // residents' say (Dec. 13, 2026: "highlight Public Hearings as a priority"), as many as fit
     const all = tileAgenda(n), pick = FEATURED[n.m.start?.slice(0, 10)], hit = pick && all.find((x) => pick.test(x.title));
     const hearings = all.filter((x) => /^public hearing$/i.test(x.kind || ""));
     const shown = hit ? [hit] : hearings;
@@ -246,7 +246,7 @@ export function renderCouncilMeeting(n) {
       h("p", { class: "tile-meta" }, ext(n.m.agenda_page || n.m.meeting_url, "Agenda packet on CivicClerk ↗"), " · ", ext(n.m.meeting_url, "Meeting files ↗"))),
     h("section", { class: "card" }, h("h3", {}, "Agenda"),
       h("ol", { class: "cm-agenda" }, n.m.agenda_items.map((s) => h("li", {}, h("b", {}, s.section),
-        s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t, i) => h("li", {}, s.files?.[i] ? ext(s.files[i], t) : t))) : null)))), // each item's first file on the portal (Brad, Dec. 10, 2026)
+        s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t, i) => h("li", {}, s.files?.[i] ? ext(s.files[i], t) : t))) : null)))), // each item's first file on the portal (Dec. 10, 2026)
     h("p", { class: "note" }, "Shown once the City has posted the meeting, its agenda and its live stream. The agenda is read from the City's ",
       ext(n.m.agenda_page || n.m.meeting_url, "CivicClerk portal"), " as published (the agenda packet has each item's details, and its cover gives the meeting place); the live stream is the City's YouTube ",
       ext("https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX", "City Council Meetings playlist"), ". Both are checked daily."));

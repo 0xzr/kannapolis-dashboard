@@ -13,7 +13,7 @@ const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopene
 const homeName = (o, d) => o.home_name || (d.homes || []).find((x) => x.id === o.home)?.name || ""; // home_name: a Kannapolis-roots obituary's own home
 
 /** A Kannapolis person: Kannapolis roots, or a local obituary the build tied to Kannapolis (town, or a line such as "at her
- *  home in Kannapolis"). Listed first; everyone else is kept (Brad, Dec. 9, 2026: Kannapolis first, everyone kept). */
+ *  home in Kannapolis"). Listed first; everyone else is kept (Dec. 9, 2026: Kannapolis first, everyone kept). */
 export const isKannapolis = (o) => !!(o.roots || o.kannapolis || o.town === "Kannapolis");
 /** Kannapolis people first, then the rest; each newest first (the build's order). */
 export const kannapolisFirst = (list) => [...list.filter(isKannapolis), ...list.filter((o) => !isKannapolis(o))];
@@ -71,7 +71,7 @@ function recentSection(d, card) {
   return h("section", { class: "card" }, h("div", { class: "ob-recent-head" }, h("h3", {}, "Recent obituaries"), chips), list);
 }
 
-/** The label over a local obituary's quoted line, from what the line says (Brad, Dec. 10, 2026: "born and raised in
+/** The label over a local obituary's quoted line, from what the line says (Dec. 10, 2026: "born and raised in
  *  Kannapolis" isn't just a Kannapolis life): born here first, then raised here, then the rest (school, church, the mills, work). */
 const lifeLabel = (line) => /\bborn(,? and (raised|reared))? in Kannapolis\b|\bKannapolis native\b|\bnative of Kannapolis\b/i.test(line) ? "Kannapolis native"
   : /\b(raised|reared|grew up) in Kannapolis\b/i.test(line) ? "Grew up in Kannapolis" : "Kannapolis life"; // only when the line ties it to Kannapolis ("born in Salisbury, she moved to Kannapolis" stays a life)
@@ -82,7 +82,7 @@ export function renderObits(d) {
     h("div", {}, h("b", {}, ext(o.url, o.name)),
       h("p", { class: "ob-dates" }, o.born ? `${long(o.born)} – ${long(o.died)}` : `Died ${long(o.died)}`),
       h("p", { class: "tile-meta" }, [o.age != null ? `${o.age}` : null, o.town, homeName(o, d)].filter(Boolean).join(" · ")),
-      o.roots ? h("p", { class: "ob-roots" }, h("b", {}, o.tie === "family" ? "Kannapolis family: " : "Kannapolis roots: "), `“${o.roots}”`) : null, // family: a relative here (Brad, Dec. 11, 2026)
+      o.roots ? h("p", { class: "ob-roots" }, h("b", {}, o.tie === "family" ? "Kannapolis family: " : "Kannapolis roots: "), `“${o.roots}”`) : null, // family: a relative here (Dec. 11, 2026)
       !o.roots && o.life ? h("p", { class: "ob-roots" }, h("b", {}, `${lifeLabel(o.life)}: `), `“${o.life}”`) : null,
       (o.services || []).filter((s) => s.date >= today()).map((s) => h("p", { class: "ob-svc-line" }, `${s.kind}: ${weekday(s.date)}${s.time ? `, ${s.time}` : ""}${s.place ? ` · ${s.place}` : ""}`)),
       ext(o.url, "Read the obituary ↗", "ob-more")));

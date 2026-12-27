@@ -100,7 +100,7 @@ function hoursOn(lib, code, d) {
 export function openStatus(lib, code) {
   if (!lib.branches[code].hours) return null;
   const now = cardNow(), today = hoursOn(lib, code, now);
-  // posted hours, not a live open/closed call (Brad, Dec. 24, 2026: consistent with every shop)
+  // posted hours, not a live open/closed call (Dec. 24, 2026: consistent with every shop)
   if (today) return { open: false, text: `Today ${fmtTime(today[0])} – ${fmtTime(today[1])}` };
   for (let i = 1; i < 8; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), hrs = hoursOn(lib, code, d);

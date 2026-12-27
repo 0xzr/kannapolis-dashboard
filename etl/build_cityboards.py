@@ -1,4 +1,4 @@
-"""The City's appointed boards and commissions, for the Public Meetings window (Brad, Dec. 19, 2026: "account for the
+"""The City's appointed boards and commissions, for the Public Meetings window (Dec. 19, 2026: "account for the
 city's boards and commissions"). What each does, when it meets and its members' names and terms are kept by hand in
 data/manual/cityboards.json, from the City's Boards & Commissions page and the member lists (PDFs) it links: the lists
 also carry members' home addresses, phones and emails, which are left out on purpose.

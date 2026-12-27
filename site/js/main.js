@@ -8,6 +8,7 @@ import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse,
 import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startEmergency } from "./emergency.js";
+import { startA11y } from "./a11y.js";
 import { startReloadCheck } from "./reload.js";
 import { initHomeScreen } from "./homescreen.js";
 import { startClusters } from "./clusters.js";
@@ -29,6 +30,8 @@ import { renderBk } from "./sections/bktea.js";
 import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
 import { renderPickleball } from "./sections/pickleball.js";
+import { renderRoadready } from "./sections/roadready.js";
+import { renderDmv } from "./sections/dmv.js";
 import { renderDixie } from "./sections/dixie.js";
 import { renderIndex } from "./sections/siteindex.js";
 import { renderSundial } from "./sections/sundial.js";
@@ -146,7 +149,7 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }), ktv: load("ktv.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), dixie: load("dixie.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), roadready: load("roadready.json", { optional: true }), dmv: load("dmv.json", { optional: true }), dixie: load("dixie.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   setSat(D.sat); // the little maps' aerial pictures (etl/build_sat.py)
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
@@ -188,7 +191,7 @@ function main() {
   if (D.whataburger) win("whataburger", { title: "What-A-Burger #1", icon: "burger", color: "var(--icon-8)", render: () => renderWhatABurger(D.whataburger) });
   if (D.waste) win("waste", { title: "Waste Collection", icon: "trash", color: "var(--icon-3)", render: () => renderWaste(D.waste) });
   // Only employers with openings get a widget: none posted, or a careers site that can't be read (failing past the
-  // 7-day rule, so nothing left to show), and it waits until there are (Brad, Dec. 8 and 9, 2026); paused employers
+  // 7-day rule, so nothing left to show), and it waits until there are (Dec. 8 and 9, 2026); paused employers
   // aren't in the data at all (etl/build_jobs.py).
   if (D.jobs?.employers) D.jobs.employers = D.jobs.employers.filter((e) => e.jobs.length);
   // Jobs: a window per employer, built from the data (no fixed <section> in index.html).
@@ -250,6 +253,8 @@ function main() {
   if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
   win("index", { title: "Index", icon: "book", color: "#8a6d3b", render: renderIndex });
   if (D.dixie) win("dixie", { title: D.dixie.name, icon: "hanger", color: D.dixie.color, render: () => renderDixie(D.dixie) });
+  if (D.dmv) win("dmv", { title: "NCDMV Near Kannapolis", icon: "idcard", color: "#1f4e8c", render: () => renderDmv(D.dmv, { boundaries: D.boundaries, roads: D.roads }) });
+  if (D.roadready) win("roadready", { title: D.roadready.name, icon: "steering", color: D.roadready.color, render: () => renderRoadready(D.roadready) });
   if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
@@ -313,10 +318,11 @@ function main() {
   // The council meeting goes live on the minute it starts, and leaves when it ends, not up to 10 minutes later
   if (cm) for (const at of [cm.start, cm.end]) { const ms = at - Date.now() + 1500; if (ms > 0 && ms < 864e5) setTimeout(refreshNow, ms); }
   initOS({ defaultLayout: load("home_layout.json", { optional: true }) });
-  // The top bar's A–Z button opens the Index (Brad, Dec. 20, 2026: an Index for phone visitors to get around quickly).
+  // The top bar's A–Z button opens the Index (Dec. 20, 2026: an Index for phone visitors to get around quickly).
   document.getElementById("index-btn")?.addEventListener("click", (e) => { e.preventDefault(); openWindow("index", null, { via: "topbar" }); });
   const boot = document.getElementById("boot"); // the dialing logo while the page loads (index.html)
   if (cardMode()) { boot?.remove(); return; } // a share-card picture for the build (os.js cardMode), not the dashboard
+  startA11y(); // site-wide accessibility fixes, as things appear (a11y.js)
   renderHome();
   startEmergency(); // a warning or emergency message above everything, on every page (emergency.js)
   if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 400); }

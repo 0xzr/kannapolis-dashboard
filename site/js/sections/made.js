@@ -22,7 +22,7 @@ export const hoursFor = (m, day) => m.hours.find((r) => r.days.includes(day)) ||
 export const hoursText = (r) => (r ? `${fmtClock(r.open)} – ${fmtClock(r.close)}` : "Closed");
 
 /** Open now? If not, when it opens next. */
-// Posted hours, not a live open/closed call (Brad, Dec. 24, 2026; see shop.js shopOpen)
+// Posted hours, not a live open/closed call (Dec. 24, 2026; see shop.js shopOpen)
 export function openStatus(m, now = cardNow()) {
   const today = hoursFor(m, now.getDay());
   if (today) return { open: false, today: true, label: `Today ${hoursText(today)}` };
@@ -114,7 +114,7 @@ function makerSection(m) {
       h("div", { class: "gem-hero-text" },
         h("div", { class: "bb-next-label" }, `Featured maker · ${m.kind}`),
         h("h3", {}, m.name),
-        h("div", { class: "mk-tags" }, h("span", { class: "mk-tag" }, "🎖 Veteran-owned"), h("span", { class: "mk-tag" }, `Est. ${m.est}`), h("span", { class: "mk-tag" }, "West Avenue, downtown")),
+        h("div", { class: "mk-tags" }, h("span", { class: "mk-tag" }, "🎖 Veteran-owned"), h("span", { class: "mk-tag" }, `Est. ${m.est}`), h("span", { class: "mk-tag" }, "West Avenue, Downtown")),
         h("div", { class: "mk-status" }, statusLine(m, "big")),
         h("p", {}, m.about),
         h("div", { class: "gem-actions" }, siteButton(m),

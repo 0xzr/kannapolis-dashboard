@@ -1,6 +1,6 @@
-// The Kannapolis Crossword (Brad, Dec. 15, 2026): a series of puzzles made from Kannapolis itself, newest first. The
+// The Kannapolis Crossword (Dec. 15, 2026): a series of puzzles made from Kannapolis itself, newest first. The
 // first is Car Town ("make a crossword puzzle out of the names"), the neighborhood off Ridge Avenue where the streets
-// are named for cars: every answer is one of its streets (the ten brands and Austin Ave, the core Brad picked).
+// are named for cars: every answer is one of its streets (the ten brands and Austin Ave, the core the owner picked).
 // Play it in the window: type, the arrow keys move, a second tap on a square turns across into down; Check marks wrong
 // letters, Reveal fills a word or the puzzle. Each puzzle's progress is kept in this browser. A puzzle with a map (its
 // streets' lines) lights each street up with its name once it's solved. Earlier puzzles are listed under the newest.
@@ -115,7 +115,7 @@ function streetMap(X, solved) {
   return svg;
 }
 
-/** The lower 48 (Albers equal-area, the usual U.S. map), each answer's state lit once it's solved (State Town; Brad,
+/** The lower 48 (Albers equal-area, the usual U.S. map), each answer's state lit once it's solved (State Town; the owner,
  * Dec. 16, 2026: CAROLINA lights both Carolinas, DAKOTA both Dakotas). A star marks Kannapolis. */
 function statesMap(X, solved) {
   const NS = "http://www.w3.org/2000/svg", W = 560, H = 350, r = Math.PI / 180;
@@ -181,7 +181,7 @@ export function renderCrossword(S, slug = null) {
   };
 
   const nums = new Map(X.entries.map((e) => [`${e.row},${e.col}`, e.number]));
-  const grid = h("div", { class: "cw-grid", style: `--cols:${X.cols}; --rows:${X.rows}`, role: "grid", "aria-label": "Crossword grid" });
+  const grid = h("div", { class: "cw-grid", style: `--cols:${X.cols}; --rows:${X.rows}`, role: "group", "aria-label": "Crossword grid" });
   for (let r = 0; r < X.rows; r++) for (let c = 0; c < X.cols; c++) {
     const k = `${r},${c}`, cell = cells.get(k);
     if (!cell) { grid.append(h("div", { class: "cw-blank", "aria-hidden": "true" })); continue; }

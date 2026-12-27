@@ -1,5 +1,5 @@
 """Events in Kannapolis from Explore Cabarrus, the county's visitors bureau (explorecabarrus.com; robots.txt allows
-everything): for Upcoming Events (build_events.py merges them with the City's calendar; Brad, Dec. 5, 2026) and, those
+everything): for Upcoming Events (build_events.py merges them with the City's calendar; Dec. 5, 2026) and, those
 at Atrium Health Ballpark, for the Cannon Ballers widget (the team posts its non-game events only on social media). Its events sitemap gives every event page with the date it
 last changed; only pages new or changed in the last 120 days are read (a second apart), and a page already read is read
 again only when it changes, so a normal day is a few requests. Each page gives the date, title, venue, admission, time

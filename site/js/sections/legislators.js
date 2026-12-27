@@ -47,7 +47,7 @@ function districtMap(L, M, boundaries, county) {
   const name = (d) => { const m = who(d); return m ? `${short(m)} ${m.name}` : ""; };
   let chamber = "House";
   const where = h("p", { class: "sd-where", role: "status", "aria-live": "polite" }, "Tap the map, or use ◎ to find where you are.");
-  const el = h("div", { class: "map sd-map", role: "img", "aria-label": `Street map of Kannapolis with its NC House and Senate district lines and the Cabarrus-Rowan county line` });
+  const el = h("div", { class: "map sd-map", role: "region", "aria-roledescription": "map", "aria-label": `Street map of Kannapolis with its NC House and Senate district lines and the Cabarrus-Rowan county line` });
   const key = h("ul", { class: "sd-list lm-key", role: "list" });
   const drawKey = () => key.replaceChildren(...M.districts.filter((d) => d.chamber === chamber).map((d) => { const m = who(d); return h("li", {},
     h("span", { class: "sd-swatch", style: { background: d.color }, "aria-hidden": "true" }),

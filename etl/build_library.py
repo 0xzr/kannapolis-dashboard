@@ -82,7 +82,7 @@ SNAPSHOT = MANUAL / "library_events.ics"
 def ics_events(path, today: dt.date) -> list[dict]:
     """Events from the library's own iCal export (its calendar's "Export Events" .ics, downloaded in a browser), in
     the same shape as the REST API's. Used when the calendar site's Cloudflare check refuses our reader (Dec. 2026):
-    the file is saved by hand to data/manual/library_events.ics, like the KCS board (Brad, Dec. 20, 2026)."""
+    the file is saved by hand to data/manual/library_events.ics, like the KCS board (Dec. 20, 2026)."""
     raw = re.sub(r"\r?\n[ \t]", "", path.read_text())
     def unesc(v: str) -> str:
         return v.replace("\\n", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\").strip()

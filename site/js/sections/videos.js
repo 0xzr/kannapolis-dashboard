@@ -60,7 +60,7 @@ export function headline(v) {
 function agendaList(v) {
   const secs = (v.agenda_items || []).filter((x) => x.items.length || /speakers from the floor|public comment/i.test(x.section));
   if (!secs.length) return null;
-  return h("div", { class: "vd-agenda" }, h("div", { class: "mini-head" }, "On the agenda"),
+  return h("div", { class: "vd-agenda", tabindex: "0", role: "region", "aria-label": "On the agenda" }, h("div", { class: "mini-head" }, "On the agenda"), // scrolls: reachable by keyboard
     h("ul", { class: "vd-agenda-secs", role: "list" }, secs.map((x) => h("li", {}, h("b", {}, sectionName(x.section)),
       x.items.length ? h("ul", { role: "list" }, x.items.map((t) => { const p = itemParts(t); return h("li", {}, p.kind ? h("span", { class: "vd-kind" }, p.kind) : null, p.text); })) : null))));
 }

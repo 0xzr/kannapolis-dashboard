@@ -1,9 +1,9 @@
-"""Area news: Kannapolis stories from local TV stations and the Salisbury Post, via Brad's Google Alert.
+"""Area news: Kannapolis stories from local TV stations and the Salisbury Post, via the owner's Google Alert.
 
 Adapted from kspider (kspider/sources/googlealerts.py). The alert ("Kannapolis") is a private Atom feed; its
 address is GOOGLE_ALERTS_FEED in .env or a GitHub Actions secret. Picked automatically, by these rules only:
   - from an approved outlet (OUTLETS), and about Kannapolis: the city in the headline, or a Kannapolis dateline;
-  - crime stories are included (Brad, 2026-11-29: "let's include crime and see how it goes"); set LEAVE_OUT_CRIME
+  - crime stories are included (2026-11-29: "let's include crime and see how it goes"); set LEAVE_OUT_CRIME
     to leave out headlines with crime words (CRIME);
   - the same story from several outlets becomes one item listing each outlet (headlines within two days of each
     other that share most of their words or three or more, within three days, or two or more within a day).
@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
 
-# Approved by Brad, 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added);
+# Approved by 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added);
 # WFAE, Spectrum News 1, Axios Charlotte and The Charlotte Ledger added 2026-12-09.
 OUTLETS = {
     "salisburypost.com": "Salisbury Post",
@@ -34,7 +34,7 @@ OUTLETS = {
     "qcnews.com": "Queen City News",
     "bizjournals.com/charlotte": "Charlotte Business Journal",  # the site carries every city's edition: Charlotte's only
     "charlotteobserver.com": "Charlotte Observer",
-    # Added by Brad, 2026-12-09: regional newsrooms that sometimes report on Kannapolis.
+    # Added by 2026-12-09: regional newsrooms that sometimes report on Kannapolis.
     "wfae.org": "WFAE",
     "spectrumlocalnews.com/nc": "Spectrum News 1",  # the site carries every state's edition: North Carolina's only
     "axios.com/local/charlotte": "Axios Charlotte",  # Axios Local's Charlotte edition only
@@ -101,14 +101,14 @@ def hits(xml: bytes) -> list[dict]:
 
 # Kept by hand: Kannapolis stories the headline/dateline rule misses (Kannapolis named only in the story).
 HAND_PICKED = {
-    # Brad, Dec. 10, 2026: Cabarrus County Schools also serves Kannapolis, and the $340 million school bond that failed in
+    # Dec. 10, 2026: Cabarrus County Schools also serves Kannapolis, and the $340 million school bond that failed in
     # November 2026 would have funded Kannapolis City Schools too.
     "https://www.charlotteobserver.com/news/local/education/article318477071.html",
 }
 # Added by hand: stories the alert never carried (Kannapolis isn't named in them), each with the reason. Kept like any hit,
 # so they leave after DAYS like the rest.
 HAND_ADDED = [
-    # Brad, Dec. 12, 2026: Cabarrus students without a permanent home, and Cooperative Christian Ministry (the Crisis Center
+    # Dec. 12, 2026: Cabarrus students without a permanent home, and Cooperative Christian Ministry (the Crisis Center
     # widget; it serves Kannapolis families) able to meet less than 10% of the need. WSOC-TV, Dec. 11, 2026, 8:21 PM.
     {"title": "Hundreds of students lack permanent housing as need for help surges in Cabarrus County",
      "url": "https://www.wsoctv.com/news/local/hundreds-students-lack-permanent-housing-need-help-surges-cabarrus-county/VWTQWYZW65FU3NKMKEGPIWM3BU/",
@@ -254,9 +254,9 @@ OBIT = re.compile(r"obituar", re.I)
 
 
 def save_obit_hits(got: list[dict]) -> None:
-    """The alert's obituaries (Brad, Dec. 9, 2026: Kannapolis-connected people's obituaries): every hit whose address or
+    """The alert's obituaries (Dec. 9, 2026: Kannapolis-connected people's obituaries): every hit whose address or
     title says obituary, from any site, kept 60 days in obit_hits.json for build_obits.py, which reads the funeral
-    home's own page for a Kannapolis connection (Legacy.com's become leads for Brad). They aren't news stories here."""
+    home's own page for a Kannapolis connection (Legacy.com's become leads for the owner). They aren't news stories here."""
     path = OUT / "obit_hits.json"
     saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
     seen = {h["url"] for h in saved}

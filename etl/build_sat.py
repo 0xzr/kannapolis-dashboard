@@ -1,4 +1,4 @@
-"""Aerial pictures under the little tile maps (Brad, Dec. 26, 2026: "I love the satellite maps").
+"""Aerial pictures under the little tile maps (Dec. 26, 2026: "I love the satellite maps").
 
 For each little map in Greenways & Trails and Parks & Recreation (a trail, a group of short trails, a planned corridor,
 a park, the Greenways & Trails tile), the map's frame is worked out here and a small picture of exactly that frame is

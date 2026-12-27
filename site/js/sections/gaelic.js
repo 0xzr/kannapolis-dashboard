@@ -34,7 +34,7 @@ function headWithOwner(g, size, head) {
 export function gaelicTile(g, size, head) {
   const ev = pubEvents(g), top = h("div", { class: "lib-tile-head" }, headWithOwner(g, size, head), logo(g, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, `Irish pub · Est. ${g.est}`), statusLine(g, "", { compact: true }),
-    h("p", { class: "tile-meta el-where" }, "📍 ", g.address_short, " · downtown"));
+    h("p", { class: "tile-meta el-where" }, "📍 ", g.address_short, " · Downtown"));
   const next = ev.length ? [h("div", { class: "mini-head" }, "Coming up"), eventList(ev.slice(0, size === "xl" ? 4 : 2))] : null;
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" }, h("div", {}, info, buttons(g, true)), h("div", {}, pic(g.bar, "el-photo m"))));

@@ -106,7 +106,7 @@ PROTOTYPE = SITE.parent / "prototype"  # design prototypes, served here only (ne
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
-        """/prototype/… comes from the repo's prototype/ folder (Brad, Dec. 22, 2026: a separate Home prototype);
+        """/prototype/… comes from the repo's prototype/ folder (Dec. 22, 2026: a separate Home prototype);
         everything else from dist/."""
         p = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
         if p == "/prototype" or p.startswith("/prototype/"):

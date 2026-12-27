@@ -17,8 +17,8 @@ from common import OUT, log, write_json, MANUAL
 
 TOPICS = [  # first match wins; the page shows it as the story's section label
     ("Public Safety", r"\b(police|deput\w*|sheriff|stabb\w*|shoot\w*|shot|fire marshal|firefight\w*|house fire|fire\b|crash\w*|wanted|suspect|arrest\w*|killed|dies|death)"),
-    ("Schools", r"\b(school\w*|student\w*|principal|teacher\w*|elementary|high school|tutor\w*)"),  # before City Hall: a school bond or school board election is Schools (Brad, Dec. 10, 2026)
-    # before City Hall: county commissioners are the County, not City Hall (Brad, Dec. 13, 2026: "it's about County")
+    ("Schools", r"\b(school\w*|student\w*|principal|teacher\w*|elementary|high school|tutor\w*)"),  # before City Hall: a school bond or school board election is Schools (Dec. 10, 2026)
+    # before City Hall: county commissioners are the County, not City Hall (Dec. 13, 2026: "it's about County")
     ("County", r"\b(commissioners|county commission\w*|board of commissioners|county manager|county government|"
                r"(Cabarrus|Rowan) County\b[^.]{0,40}\b(board|director|manager|department|elections?))"),
     ("City Hall", r"\b(council|mayor|city manager|rezoning|zoning|bond|referendum|commission\w*|election|budget|attorney|ordinance|director|retire\w*|promot\w*)"),
@@ -29,7 +29,7 @@ TOPICS = [  # first match wins; the page shows it as the story's section label
 ]
 SERVICE = re.compile(r"\b(closed|closure|closing|delay\w*|holiday schedule|boil|outage|water|road|street|trash|recycling|weather)\b", re.I)
 COLUMN = re.compile(r"^(Friday Five)\b", re.I)
-# How much a story is about Kannapolis (Brad, Dec. 5, 2026: the News tab more Kannapolis-centric): 2 = in its headline or
+# How much a story is about Kannapolis (Dec. 5, 2026: the News tab more Kannapolis-centric): 2 = in its headline or
 # summary (and every City release and every story the Google Alert picked, which needs Kannapolis in the headline or
 # dateline), 1 = named in the story, 0 = not named. `elsewhere`: its headline names another town and not Kannapolis.
 KANNAPOLIS = re.compile(r"\bKannapolis\b|\bK-Town\b", re.I)
@@ -37,7 +37,7 @@ TOWNS = re.compile(r"\b(Concord|Harrisburg|Salisbury|Mount Pleasant|Mt\. Pleasan
                    r"Huntersville|Mooresville|Cornelius|Davidson|Rowan|Stanly|Iredell|Mecklenburg)\b")
 
 
-# The governments that serve Kannapolis residents (Brad, Dec. 9, 2026: "The swearing in of new Cabarrus County officials is
+# The governments that serve Kannapolis residents (Dec. 9, 2026: "The swearing in of new Cabarrus County officials is
 # also important"): Cabarrus and Rowan counties and the three school boards. Their stories are local news here even
 # without the word Kannapolis. `civic`: 2 = one of them, and a change in who leads it (sworn in, takes office, elected
 # chair, appointed, named, retires, resigns; not farewells); 1 = one of them otherwise; 0 = neither. The City's own leadership news
@@ -50,7 +50,7 @@ LEADERSHIP = re.compile(r"\b(sworn in|swear\w* in|take\w* office|took office|ele
                         r"appoint\w*|named|names new|retir\w*|resign\w*|steps? down)\b", re.I)  # who comes in; a farewell is civic 1
 
 
-# An event a story announces (Brad, Dec. 5, 2026: a past event must never lead): the latest date in its headline or
+# An event a story announces (Dec. 5, 2026: a past event must never lead): the latest date in its headline or
 # summary that was still ahead when it was published. Weekdays ("moved to Saturday") count only with a word that looks
 # ahead (will, moved to, this weekend, tonight...), so a report of something that happened "Saturday" isn't an event.
 MONTH_NUM = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -83,7 +83,7 @@ def event_date(text: str, published: str) -> str | None:
     return max(found).isoformat() if found else None
 
 
-# A search that has ended (Brad, Dec. 6, 2026: "I'd rather not see the search story if the person has been captured"):
+# A search that has ended (Dec. 6, 2026: "I'd rather not see the search story if the person has been captured"):
 # a story about searching for someone is superseded by a later one (within 14 days) reporting the arrest or the find,
 # for the same crime in the same town. Each story's headlines from every outlet count.
 SEARCHING = re.compile(r"\b(search\w*|wanted|manhunt|at large|on the run|sought|looking for|missing|armed and dangerous)\b", re.I)
@@ -184,7 +184,7 @@ def main() -> None:
             if not match.get("image") and item.get("image"):
                 match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from"))
             elif item.get("image") and not match.get("image2") and not alike(match.get("image"), item["image"]):
-                # another newsroom's picture of the same story: shown beside the first, linked to its own story (Brad, Dec. 15,
+                # another newsroom's picture of the same story: shown beside the first, linked to its own story (Dec. 15,
                 # 2026: the Compass's story of two appointments pictured Tracy Winecoff, the Salisbury Post's Betsy Barnette)
                 match.update(image2=item["image"], focus2=item.get("focus"), image2_url=sources[0]["url"])
             return
@@ -216,11 +216,11 @@ def main() -> None:
         if ev:
             s["event_date"] = ev
         # the headline's own topic first; the summary only when the headline names none ("names new assistant city
-        # manager" is City Hall, though its summary mentions the fire chief; Brad, Dec. 9, 2026)
+        # manager" is City Hall, though its summary mentions the fire chief; Dec. 9, 2026)
         s["topic"] = topic(s["title"]) or topic(f"{s['title']} {s['dek'][:160]}")
     superseded(stories)
-    # Pinned stories (data/manual/frontpage_pins.json; Brad, Dec. 15, 2026): marked, and brought back from the pin's own
-    # copy if their source no longer lists them, so they stay on the front page until Brad unpins them
+    # Pinned stories (data/manual/frontpage_pins.json; Dec. 15, 2026): marked, and brought back from the pin's own
+    # copy if their source no longer lists them, so they stay on the front page until the owner unpins them
     pf = MANUAL / "frontpage_pins.json"
     for pin in (json.loads(pf.read_text()).get("pins", []) if pf.exists() else []):
         s = next((s for s in stories if any(x["url"] == pin["url"] for x in s["links"])), None)

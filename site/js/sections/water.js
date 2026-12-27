@@ -135,7 +135,7 @@ export function liveWaterMap(box, w, boundaries, { interactive = true, labels = 
 
 /** The street map for the large and extra-large tiles: no zooming or popups, so a tap opens the window. */
 export function tileWaterMap(w, boundaries, id, { labels = true } = {}) {
-  const box = h("div", { class: "map wl-tilemap", id, role: "img", "aria-label": "Map of lakes and stream gauges around Kannapolis, with lines from each water source into the city" });
+  const box = h("div", { class: "map wl-tilemap", id, role: "region", "aria-roledescription": "map", "aria-label": "Map of lakes and stream gauges around Kannapolis, with lines from each water source into the city" });
   box.append(h("span", { class: "wl-credit" }, "© OpenFreeMap © OpenStreetMap"));
   const go = (tries) => (box.isConnected ? liveWaterMap(box, w, boundaries, { interactive: false, labels, sourceLabels: false }) : tries && requestAnimationFrame(() => go(tries - 1)));
   requestAnimationFrame(() => go(120)); // once os.js has put the tile on the page
@@ -156,7 +156,7 @@ function lakeTable(w) {
 /** Lakes & Rivers: the levels, map and supply. Drawn into the City Water & Sewer window's "Lakes & supply" tab. */
 export function renderWater(w, boundaries, root = document.getElementById("water-body")) {
   const missingCube = !w.reservoirs.some((r) => r.source !== "NOAA");
-  const mapBox = h("div", { class: "map wl-live", id: "wl-live-map", role: "img", "aria-label": "Map of lakes and stream gauges around Kannapolis, with lines from each water source into the city" });
+  const mapBox = h("div", { class: "map wl-live", id: "wl-live-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of lakes and stream gauges around Kannapolis, with lines from each water source into the city" });
   fill(root,
     h("section", { class: "card" }, h("h3", {}, "Where Kannapolis' water comes from"),
       h("p", { class: "tile-meta" }, `About ${w.existing_mgd} million gallons a day (MGD) of supply today. Line thickness on the map is MGD.`),

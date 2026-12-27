@@ -46,6 +46,8 @@ export function datasets(D) {
     ["Old Armor events calendar", "oldarmor", D.made, DAILY, 2],
     ["Skateland sessions & prices", "skateland", D.skateland, DAILY, 2],
     ["Carolina Pickleball Club sessions", "pickleball", D.pickleball, DAILY, 2],
+    ["Road Ready driver ed classes and prices", "roadready", D.roadready, DAILY, 2],
+    ["NCDMV offices, hours, holidays and waits", "dmv", D.dmv, DAILY, 2],
     ["Dixie Cleaners (from the shop's own pages, by hand)", "dixie", D.dixie, "Written once, Dec. 20, 2026", 1],
     ["Kannapolis Time (the sundial; the sun worked out in your browser)", "sundial", D.sundial, "Written once, Dec. 19, 2026", null],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],
@@ -163,7 +165,7 @@ export function renderAbout(D) {
   const body = document.getElementById("about-body");
 
 
-  // Works Cited (Brad, Dec. 26, 2026: About the Data as "an useful Works Cited page, which people could download"): the
+  // Works Cited (Dec. 26, 2026: About the Data as "an useful Works Cited page, which people could download"): the
   // sheet etl/build_workscited.py writes beside the site, loaded when the window opens (639 citations in three styles
   // are too many to carry in every page), its controls from sheet.js
   const sheetWrap = h("div", { class: "wc-wrap" }, h("p", { class: "about-sub" }, "Loading the list…"));
@@ -171,9 +173,9 @@ export function renderAbout(D) {
     sheetWrap.innerHTML = t; initSheet(sheetWrap.querySelector(".wc"));
   }).catch(() => sheetWrap.replaceChildren(h("p", { class: "about-sub" }, "The list didn't load. ", h("a", { href: "/works-cited/" }, "Open Works Cited ↗"))));
 
-  // "Things to know" became the sheet's Notes, footnotes on the sources they're about (Brad, Dec. 26, 2026)
+  // "Things to know" became the sheet's Notes, footnotes on the sources they're about (Dec. 26, 2026)
 
-  // the site itself, in the Goldilocks style (Brad, Dec. 26, 2026: "this probably needs to be put in a modern cluster"):
+  // the site itself, in the Goldilocks style (Dec. 26, 2026: "this probably needs to be put in a modern cluster"):
   // a lead-in and six glance tiles, two full rows, in place of the old row of numbers and the cards at the bottom
   const watched = fresh.filter((f) => f.status !== "manual"), readToday = watched.filter((f) => f.age <= 0).length;
   const toFresh = () => { location.hash = "freshness"; };
@@ -203,7 +205,7 @@ export function renderAbout(D) {
     sheetWrap);
 }
 
-/** How Fresh Is the Data (Brad, Dec. 26, 2026: "How fresh is the data needs to break out of the works cited page as it's
+/** How Fresh Is the Data (Dec. 26, 2026: "How fresh is the data needs to break out of the works cited page as it's
  *  own tile that these three update related tiles link to"): every data set, when it was last read and how often,
  *  overdue first; Today's harvest, Heartbeat and Data radar open it. */
 export function renderFreshness(D) {

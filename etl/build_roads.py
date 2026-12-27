@@ -1,5 +1,5 @@
 """City Roads (Transportation tab): which streets in Kannapolis the City maintains and which the state (NCDOT)
-does, from Brad Spry's bradspry/kannapolis-city-roads (kannapolis_city_roads.py).
+does, from the owner's bradspry/kannapolis-city-roads (kannapolis_city_roads.py).
 
 In North Carolina NCDOT maintains interstates, US and NC routes and secondary state roads; a city maintains
 the local streets inside its limits. Like the script, this approximates that split from OpenStreetMap's

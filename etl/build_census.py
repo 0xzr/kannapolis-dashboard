@@ -65,7 +65,7 @@ def metrics(t: dict) -> dict:
             "Worked from home": share(e("B08301", 21), workers),
             "Other": share((workers or 0) - sum(e("B08301", c) or 0 for c in (3, 4, 21)), workers),
         },
-        # the same, as people (estimates; Brad, Dec. 8, 2026: "how many people is that?")
+        # the same, as people (estimates; Dec. 8, 2026: "how many people is that?")
         "commute_people": {
             "Drove alone": e("B08301", 3),
             "Carpooled": e("B08301", 4),

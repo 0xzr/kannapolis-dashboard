@@ -1,4 +1,4 @@
-// Commuting (Transportation tab; Brad, Dec. 7, 2026): where Kannapolis residents work and where the people who work
+// Commuting (Transportation tab; Dec. 7, 2026): where Kannapolis residents work and where the people who work
 // in Kannapolis live, from the Census Bureau's LODES origin-destination data, the data behind OnTheMap
 // (etl/build_commute.py). Primary jobs: one per worker. Published yearly, about two years behind.
 import { h, fill, legend, segmentedBars } from "../ui.js";
@@ -37,7 +37,7 @@ function stats(d, { compact = false } = {}) {
 function flowMap(d, list, boundaries, { labels = 8, cls = "mini" } = {}) {
   const c = tokens().series[0], places = near(d, list, 35).slice(0, 8), max = places[0]?.workers || 1;
   return miniMap({
-    boundaries, cls: `cm-map ${cls}`, label: "Map of where Kannapolis residents work", pad: 0.08, // framed to the places themselves (taller than wide), so the map fills its half of the tile (Brad, Dec. 10, 2026)
+    boundaries, cls: `cm-map ${cls}`, label: "Map of where Kannapolis residents work", pad: 0.08, // framed to the places themselves (taller than wide), so the map fills its half of the tile (Dec. 10, 2026)
     lines: places.map((p) => ({ coords: [[d.home.lon, d.home.lat], [p.lon, p.lat]], stroke: c, width: 3 + 22 * Math.sqrt(p.workers / max), cls: "cm-flow" })),
     points: [{ lon: d.home.lon, lat: d.home.lat, r: 16, fill: "var(--text-primary)", label: null },
       ...places.map((p, i) => ({ lon: p.lon, lat: p.lat, r: 7 + 9 * Math.sqrt(p.workers / max), fill: c, label: i < labels && !p.name.startsWith("Elsewhere in ") ? p.name : null, title: `${p.name}: ${n0(p.workers)}` }))],
@@ -56,7 +56,7 @@ export function commuteTile(d, size, head, boundaries) {
       h("div", {}, stats(d, { compact: true }), h("div", { class: "mini-head" }, "Where residents work"), bars(d.out, size === "xl" ? 8 : 5, undefined, { compact: true }))));
 }
 
-/** "How they get there": the Census survey's Getting to Work chart, in the People window (Brad, Dec. 7, 2026). */
+/** "How they get there": the Census survey's Getting to Work chart, in the People window (Dec. 7, 2026). */
 function howLink(census) {
   const c = census?.geographies?.Kannapolis?.commute;
   if (!c) return null;

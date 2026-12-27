@@ -1,4 +1,4 @@
-// Kannapolis Unemployment (Jobs tab; Brad, Dec. 7, 2026): the city's own monthly figures from the Bureau of Labor
+// Kannapolis Unemployment (Jobs tab; Dec. 7, 2026): the city's own monthly figures from the Bureau of Labor
 // Statistics' Local Area Unemployment Statistics (etl/build_unemployment.py), beside Cabarrus and Rowan counties,
 // North Carolina and the U.S., all not seasonally adjusted, so a month is best compared with the same month a year before.
 import * as Plot from "@observablehq/plot";

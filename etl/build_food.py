@@ -8,7 +8,7 @@ Each resource keeps the hub's own words (name, categories, details, locations wi
   serves      located in a nearby town, but the hub's own words say it serves Kannapolis ("serving Cabarrus County and
               Kannapolis")
   programs    no street address: phone lines, programs and maps (food stamps help, summer meals for kids)
-The widget is about Kannapolis (Brad, Dec. 1, 2026: "focus sources on kannapolis"), so other places in nearby towns
+The widget is about Kannapolis (Dec. 1, 2026: "focus sources on kannapolis"), so other places in nearby towns
 are left out (the hub lists them all). If the page can't be read, the last copy is kept. The hub's
 own disclaimer rides along.
 
@@ -75,7 +75,7 @@ def street_parts(address: str) -> tuple[str, list[str], str | None] | None:
 
 # Typos in the hub's addresses, corrected for the map only (the listing keeps the hub's words).
 ADDRESS_FIXES = {
-    "2532 Ln St": "2532 Lane St",  # Brad, Dec. 1, 2026: "2532 Ln St is Lane Street, Kannapolis"
+    "2532 Ln St": "2532 Lane St",  # Dec. 1, 2026: "2532 Ln St is Lane Street, Kannapolis"
 }
 
 

@@ -52,7 +52,7 @@ export function renderFire(fire, org, boundaries) {
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
   });
 
-  const mapBox = h("div", { class: "map kfd-map", id: "kfd-map", role: "img", "aria-label": "Map of the five Kannapolis fire stations and the city limits" });
+  const mapBox = h("div", { class: "map kfd-map", id: "kfd-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of the five Kannapolis fire stations and the city limits" });
 
   fill(root, 
     callButtons(fire),
@@ -68,7 +68,7 @@ export function renderFire(fire, org, boundaries) {
         fire.scanner.frequencies ? h("a", { class: "pill-btn", href: fire.scanner.frequencies.url, target: "_blank", rel: "noopener" }, fire.scanner.frequencies.label) : null),
       ) : null,
 
-    // Waze alerts from the trucks (Chuck Vavra's Facebook comment; KFD's own post, sent by Brad, Dec. 11, 2026)
+    // Waze alerts from the trucks (Chuck Vavra's Facebook comment; KFD's own post, sent by Dec. 11, 2026)
     fire.waze ? h("div", { class: "card kfd-scanner kfd-waze" },
       h("div", {}, h("b", {}, "🚒 Driving? Waze warns you"), h("p", { class: "muted" }, fire.waze.text)),
       h("div", { class: "kfd-scanner-btns" }, h("a", { class: "pill-btn", href: fire.waze.url, target: "_blank", rel: "noopener" }, fire.waze.label),
@@ -90,7 +90,7 @@ export function renderFire(fire, org, boundaries) {
         h("p", { class: "note" }, "Your location stays on your device; it's only used to measure the distance.")),
       h("div", { class: "card" }, mapBox)),
 
-    // Shown open, not folded away (Brad, Dec. 11, 2026: no collapsed sections), above About KFD
+    // Shown open, not folded away (Dec. 11, 2026: no collapsed sections), above About KFD
     h("h3", { class: "about-h" }, "For businesses & events: permits and forms"),
     h("div", { class: "card kfd-permits" },
       h("ul", { role: "list" }, fire.permits.map((p) => h("li", {}, h("a", { href: p.url, target: "_blank", rel: "noopener" }, `${p.title} ↗`))))),
@@ -116,7 +116,7 @@ export function renderFire(fire, org, boundaries) {
       " website. Station locations mapped with the ", h("a", { href: fire.geocoder, target: "_blank", rel: "noopener" }, "U.S. Census Bureau geocoder"), "."));
 
   // Stations map (after it's in the DOM so it can size itself), over the city limits dashed like the other widgets' maps
-  // (Brad, Dec. 11, 2026); it opens on the whole city, or on the stations if the limits didn't load.
+  // (Dec. 11, 2026); it opens on the whole city, or on the stations if the limits didn't load.
   const cityF = boundaries?.features?.find((f) => f.properties.year === "current");
   const pts = [...(cityF ? cityRings(boundaries).flat() : []), ...fire.stations.map((s) => [s.lon, s.lat])];
   const lons = pts.map((p) => p[0]), lats = pts.map((p) => p[1]), pad = cityF ? [0.005, 0.004] : [0.02, 0.015];

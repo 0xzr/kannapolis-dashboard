@@ -106,7 +106,7 @@ export function renderFlights(F) {
       h("div", { class: "fl-badge", "aria-hidden": "true" }, A.code),
       h("div", { class: "tr-hero-body" },
         h("p", { class: "tr-status big" }, `${F.flights.length} nonstop destinations on ${Object.keys(F.airlines).length} airlines`),
-        h("p", { class: "gem-p" }, `${A.name} is about ${Math.round(milesFromKannapolis(F))} miles southwest of downtown Kannapolis (straight line). Arrive at least ${A.arrive_hours} hours before your flight.`),
+        h("p", { class: "gem-p" }, `${A.name} is about ${Math.round(milesFromKannapolis(F))} miles southwest of Downtown Kannapolis (straight line). Arrive at least ${A.arrive_hours} hours before your flight.`),
         h("p", { class: "gem-p" }, h("b", {}, "Terminal: "), A.terminal, ". ", A.terminal_note),
         h("div", { class: "tr-actions" }, ext(dirs, "Directions to the terminal ↗", "btn-primary tr-btn"), ext(A.links.parking, "Parking ↗", "pill-btn tr-btn"),
           h("a", { class: "pill-btn tr-btn", href: tel(A.phone), "aria-label": `Call the airport: ${A.phone}` }, `📞 Airport ${A.phone}`)))),

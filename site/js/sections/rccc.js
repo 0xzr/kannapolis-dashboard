@@ -71,7 +71,7 @@ export function rcccTile(C, size, head) {
   const count = nt ? h("p", { class: "kcs-off change" }, h("span", {}, `${nt.name} term`), h("b", {}, `${daysUntil(nt.start, now)} days · ${md(nt.start, { weekday: "short", month: "short", day: "numeric" })}`)) : null;
   if (size === "s") return h("div", { class: "tile-body" }, top, status);
   const list = (n) => h("ul", { class: "kcs-list rc-list", role: "list" }, upcoming(C, now, n).map((e) => row(e, now)));
-  // two real buttons, side by side: the college's gold for the newcomer, an outline for the calendar (Brad, Dec. 8, 2026)
+  // two real buttons, side by side: the college's gold for the newcomer, an outline for the calendar (Dec. 8, 2026)
   const btns = h("div", { class: "rc-btns" },
     C.prospect ? h("button", { type: "button", class: "rc-btn gold", onclick: (ev) => { ev.stopPropagation(); openWindow("rccc", null, { at: "rccc-start" }); } }, "🎓 Thinking about college?") : null,
     h("button", { type: "button", class: "rc-btn", onclick: (ev) => { ev.stopPropagation(); openWindow("rccc", null, { at: "rccc-calendar" }); } }, "📅 Academic calendar"));
@@ -86,7 +86,7 @@ export function rcccTile(C, size, head) {
 
 const usd = (n) => `$${n.toLocaleString("en-US")}`;
 
-/** For someone thinking about enrolling (rccc.json `prospect`; Brad, Dec. 8, 2026): the college at a glance, what a
+/** For someone thinking about enrolling (rccc.json `prospect`; Dec. 8, 2026): the college at a glance, what a
  *  semester costs (from the posted rates), the six steps to enroll, the ways in, and where it is. */
 function prospectCard(C) {
   const P = C.prospect; if (!P) return null;
@@ -128,7 +128,7 @@ export function renderRccc(C) {
       h("p", { class: "tile-meta" }, "Term starts and ends, closings, breaks, withdrawal deadlines and graduation."),
       h("ul", { class: "kcs-list big rc-list", role: "list" }, upcoming(C, now, 12).map((e) => row(e, now)))),
     prospectCard(C),
-    // a year's card shows from 90 days before its first date until its last (Brad, Dec. 8, 2026: hide 2027-2028 "until closer")
+    // a year's card shows from 90 days before its first date until its last (Dec. 8, 2026: hide 2027-2028 "until closer")
     ...C.calendars.filter((c) => daysUntil(c.events[0].date, now) <= 90 && endOf(c.events.at(-1)) >= d).map((c, i) => h("section", { class: "card rc-year", id: i ? null : "rccc-calendar" }, h("h3", {}, `The ${c.year} academic year`),
       h("div", { class: "kcs-months rc-terms" }, ["Fall", "Spring", "Summer"].map((s) => {
         const evs = c.events.filter((e) => seasonOf(c, e) === s);

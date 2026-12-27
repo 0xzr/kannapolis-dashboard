@@ -27,7 +27,7 @@ function radarFrames(now = Date.now()) {
 function radarCard(boundaries) {
   if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
   const frames = radarFrames();
-  const el = h("div", { class: "map wx-radar-map", id: "wx-radar-map", role: "img", "aria-label": "Animated weather radar around Kannapolis for the past hour" });
+  const el = h("div", { class: "map wx-radar-map", id: "wx-radar-map", role: "region", "aria-roledescription": "map", "aria-label": "Animated weather radar around Kannapolis for the past hour" });
   const stamp = h("span", { class: "wx-radar-time" });
   const slider = h("input", { type: "range", min: 0, max: frames.length - 1, value: frames.length - 1, "aria-label": "Radar time" });
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -154,7 +154,7 @@ export function renderWeather(w, boundaries, ktv, sky) {
 
   // Next 24 hours: scrollable strip + temperature line.
   const next = w.hourly.slice(0, 24);
-  const strip = h("ul", { class: "wx-strip", role: "list", "aria-label": "Next 24 hours" }, next.map((x, i) => h("li", {},
+  const strip = h("ul", { class: "wx-strip", role: "list", "aria-label": "Next 24 hours", tabindex: "0" }, next.map((x, i) => h("li", {},
     h("span", { class: "wx-strip-time" }, i === 0 ? "Now" : hourLabel(x.time)),
     h("span", { class: "wx-strip-icon", "aria-hidden": "true", title: x.text }, wxIcon(x.text, x.isDay)),
     h("b", {}, `${x.temp}°`),

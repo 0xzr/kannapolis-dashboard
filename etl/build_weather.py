@@ -14,7 +14,7 @@ from common import USER_AGENT, log, write_json
 
 LAT, LON = 35.4874, -80.6217  # Kannapolis city center (Cabarrus County, forecast zone NCZ072)
 # A point inside the city limits on the Rowan County side (zone NCZ057), so an alert sent only for Rowan, where part of
-# Kannapolis is, comes too (Brad, Dec. 27, 2026; the emergency banner, site/js/emergency.js). Checked against the current
+# Kannapolis is, comes too (Dec. 27, 2026; the emergency banner, site/js/emergency.js). Checked against the current
 # city limits (boundaries.geojson) and the weather service's /points answer.
 ROWAN_LAT, ROWAN_LON = 35.535, -80.645
 API = "https://api.weather.gov"

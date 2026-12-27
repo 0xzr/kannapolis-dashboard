@@ -419,13 +419,13 @@ export function renderShuttle(t) {
       h("div", { class: "sh-badge", "aria-hidden": "true" }, "⚡"),
       h("div", { class: "tr-hero-body" },
         statusLine(st, "big"),
-        h("p", { class: "gem-p" }, `${sh.fare}, ADA-accessible shuttles (${sh.nicknames.join(" and ")}) loop between four downtown stops ${sh.days_text}, ${clock(hm(sh.hours[0]))}–${clock(hm(sh.hours[1]))}, ${fmtDate(sh.season[0])}–${fmtDate(sh.season[1])}, ${sh.season[1].slice(0, 4)}. A shuttle reaches each stop about every ${sh.every_minutes} minutes: park once and ride to the ballpark, the Swanee or dinner.`),
+        h("p", { class: "gem-p" }, `${sh.fare}, ADA-accessible shuttles (${sh.nicknames.join(" and ")}) loop between four Downtown stops ${sh.days_text}, ${clock(hm(sh.hours[0]))}–${clock(hm(sh.hours[1]))}, ${fmtDate(sh.season[0])}–${fmtDate(sh.season[1])}, ${sh.season[1].slice(0, 4)}. A shuttle reaches each stop about every ${sh.every_minutes} minutes: park once and ride to the ballpark, the Swanee or dinner.`),
         h("div", { class: "tr-actions" }, ext(sh.links.parking, "Downtown parking ↗", "btn-primary tr-btn"), ext(sh.links.parking_map, "Parking map ↗", "pill-btn tr-btn"), callButton(`City ${sh.phone}`, sh.phone)))),
     h("div", { class: "grid sh-grid" },
       h("section", { class: "card" }, h("h3", {}, "The loop"), mapBox),
       h("section", { class: "card" }, h("h3", {}, "Stops"), h("ol", { class: "sh-stops" }, sh.stops.map((s) => h("li", {}, s.name))),
         h("p", { class: "tile-meta" }, `The shuttles run the loop continuously; there's no timetable. Wait at any stop and one comes within about ${sh.every_minutes} minutes.`))),
-    h("div", { class: "pk-links" }, ext(sh.links.news, "City announcement ↗"), ext(sh.links.parking, "Parking in downtown Kannapolis ↗")),
+    h("div", { class: "pk-links" }, ext(sh.links.news, "City announcement ↗"), ext(sh.links.parking, "Parking in Downtown Kannapolis ↗")),
     h("p", { class: "note" }, `${sh.note} ${sh.stops_source}`));
   const coords = [...sh.path, ...sh.stops.map((s) => [s.lon, s.lat])];
   makeMap(mapBox, { bounds: [[Math.min(...coords.map((c) => c[0])) - 0.0025, Math.min(...coords.map((c) => c[1])) - 0.0015], [Math.max(...coords.map((c) => c[0])) + 0.0025, Math.max(...coords.map((c) => c[1])) + 0.0015]] }).then((map) => {
