@@ -1,6 +1,6 @@
 """The Kameron Marlowe, George Clinton and NC Music Hall of Fame windows cite the sites their daily harvesters read
 (data/manual/sources.csv rows tagged with each window's id, which build the window's Sources line and About the
-Data). A row may cite the public page rather than the feed behind it (Brad's rows, Dec. 16, 2026: music.apple.com
+Data). A row may cite the public page rather than the feed behind it (the owner's rows, Dec. 16, 2026: music.apple.com
 for the iTunes Search API, the artist's own site for its Seated tour widget), so this matches by site. Offline."""
 import csv
 import json

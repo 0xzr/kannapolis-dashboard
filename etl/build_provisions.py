@@ -203,7 +203,7 @@ def event_rows(body: str, today: dt.date) -> list[dict]:
         except ValueError:
             continue
         # a whole day closed followed by the page's own notes ("1/1/27 CLOSED OPEN MIC EVERY WEDNESDAY ..."): the notes
-        # aren't that day's event (Brad, Dec. 24, 2026); "CLOSED EARLY", "CLOSED at 2 pm" and the like keep their words
+        # aren't that day's event (Dec. 24, 2026); "CLOSED EARLY", "CLOSED at 2 pm" and the like keep their words
         if closed := re.match(rf"({CLOSED_DAY})\s+OPEN MIC EVERY\b", title, re.I):
             title = closed.group(1)
         time = None
@@ -255,7 +255,7 @@ def special_hours(manual: list[dict], events: list[dict]) -> list[dict]:
             CLOSED_DAY + r"(?:\s+(?:OPEN MIC EVERY\b|\d{1,2}/\d{1,2}/\d{2,4}\s+CLOSED\b).*)?", title, re.I
         ):
             continue
-        # labeled like Brad's (Dec. 24, 2026): the tile reads "Closed today (posted on their site)"
+        # labeled like the owner's (Dec. 24, 2026): the tile reads "Closed today (posted on their site)"
         result.append({"date": key, "closed": True, "label": "posted on their site"})
         dated.add(key)
     return result

@@ -225,7 +225,7 @@ test("the compact tile stops watching after unmount and never builds a hidden cl
   assert.equal(document.head.children.length, 0);
 });
 
-// Special screenings ("12 p.m. Dec. 21 - Elf") list only the ones still to come (Brad, Dec. 23, 2026), and a run from
+// Special screenings ("12 p.m. Dec. 21 - Elf") list only the ones still to come (Dec. 23, 2026), and a run from
 // December into January dates its January screenings in the next year.
 const playing = { title: "Feature", start: "2026-12-03", end: "2027-01-15", rating: "PG" };
 const withSpecial = (special) => ({ ...schedule, films: [playing, special] });

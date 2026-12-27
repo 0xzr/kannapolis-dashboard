@@ -56,7 +56,7 @@ class LayoutPostTest(unittest.TestCase):
         return json.loads(self.layout.read_text())
 
     def test_the_pages_own_save_still_works(self):
-        for host in ("localhost:5180", "127.0.0.1:5180", "192.168.1.20:5180", "10.0.0.7:5180", "172.20.3.4:5180", "Brads-Mac.local:5180"):
+        for host in ("localhost:5180", "127.0.0.1:5180", "192.168.1.20:5180", "10.0.0.7:5180", "172.20.3.4:5180", "Owners-Mac.local:5180"):
             with self.subTest(host=host):
                 self.layout.write_text("{}\n")
                 self.assertEqual(self.json_post(host, f"http://{host}"), 200)

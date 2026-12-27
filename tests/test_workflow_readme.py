@@ -33,7 +33,7 @@ class ReadmeRewriteTest(unittest.TestCase):
         (bin_ / "sleep").write_text("#!/bin/sh\n")  # the retry pause, skipped
         (bin_ / "sleep").chmod(0o755)
         # Optionally the maintainer pushes a README edit between the bot's pull and its first push, so the loop has to retry
-        race = 'cd "$RACER" && echo "a hand edit" >> README.md && "$REAL_GIT" commit -qam "Brad" && "$REAL_GIT" push -q' if maintainer_edits_readme else "true"
+        race = 'cd "$RACER" && echo "a hand edit" >> README.md && "$REAL_GIT" commit -qam "owner" && "$REAL_GIT" push -q' if maintainer_edits_readme else "true"
         (bin_ / "git").write_text(f'#!/bin/sh\nif [ "$1" = push ] && [ ! -e "$RACE_DONE" ]; then touch "$RACE_DONE"; ({race}); fi\nexec "$REAL_GIT" "$@"\n')
         (bin_ / "git").chmod(0o755)
         real_git = subprocess.run(["sh", "-c", "command -v git"], capture_output=True, text=True, check=True).stdout.strip()

@@ -34,7 +34,7 @@ async function load(t) {
 test("county-wide closure covers every branch on every affected date and the next opening", async t => {
   const { openStatus, pulse, closures, at } = await load(t);
   const lib = library(holiday);
-  at("2026-12-24T02:00Z"); // late Wednesday in Kannapolis: Wednesday's posted hours (Brad, Dec. 24, 2026: posted hours, no live call)
+  at("2026-12-24T02:00Z"); // late Wednesday in Kannapolis: Wednesday's posted hours (Dec. 24, 2026: posted hours, no live call)
   assert.equal(openStatus(lib, "KAN").text, "Today 9 AM – 8 PM");
   assert.equal(pulse(lib), undefined);
   for (const date of [24, 25, 26, 27, 28]) {

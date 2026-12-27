@@ -163,7 +163,7 @@ export function buildGemTile(gem, size, top) {
     const rows = next.flatMap((f) => {
       const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
       if (!shows.length) return [{ date: f.start ? md(f.start) : f.dates || "", label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
-      // only screenings still to come (Brad, Dec. 23, 2026: the Dec. 21 and 22 matinees still showed as "Coming soon"), the
+      // only screenings still to come (Dec. 23, 2026: the Dec. 21 and 22 matinees still showed as "Coming soon"), the
       // year from the special's own start date, and the next year for a month before its start (a run into January)
       const from = f.start ? parseDay(f.start) : today();
       return shows.map(([, time, mon, day, film]) => {

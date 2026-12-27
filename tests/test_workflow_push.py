@@ -40,7 +40,7 @@ class CommitStepTest(unittest.TestCase):
         (bin_ / "sleep").write_text("#!/bin/sh\n")  # the retry pause, skipped
         (bin_ / "sleep").chmod(0o755)
         # The maintainer's push, landing between the bot's pull and its first push
-        (bin_ / "git").write_text('#!/bin/sh\nif [ "$1" = push ] && [ ! -e "$RACE_DONE" ]; then touch "$RACE_DONE"; (cd "$RACER" && "$REAL_GIT" commit -qm "Brad" --allow-empty && "$REAL_GIT" push -q); fi\nexec "$REAL_GIT" "$@"\n')
+        (bin_ / "git").write_text('#!/bin/sh\nif [ "$1" = push ] && [ ! -e "$RACE_DONE" ]; then touch "$RACE_DONE"; (cd "$RACER" && "$REAL_GIT" commit -qm "owner" --allow-empty && "$REAL_GIT" push -q); fi\nexec "$REAL_GIT" "$@"\n')
         (bin_ / "git").chmod(0o755)
         real_git = subprocess.run(["sh", "-c", "command -v git"], capture_output=True, text=True, check=True).stdout.strip()
         self.env = {"PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}", "HOME": str(self.dir), "GIT_CONFIG_GLOBAL": str(self.dir / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1",
@@ -80,7 +80,7 @@ class CommitStepTest(unittest.TestCase):
                 r = self.run_step(workflow, name, bot)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 log = self.git("--git-dir", str(self.dir / "origin.git"), "log", "--format=%s", "main")
-                self.assertIn("Brad", log)
+                self.assertIn("owner", log)
                 self.assertIn("Refresh", log.splitlines()[0])
                 self.assertEqual(self.git("--git-dir", str(self.dir / "origin.git"), "show", f"main:{data_file}"), '{"fresh": true}\n')
 

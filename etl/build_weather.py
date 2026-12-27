@@ -68,7 +68,7 @@ def alert_key(a: dict) -> object:
 
 def alert_snapshot(previous: list) -> list:
     """Only complete feeds (including explicit empty lists) can replace every warning. Two points are read, the city
-    center and the Rowan County side (Brad's emergency banner, Dec. 27, 2026), each alert once; one point not answering
+    center and the Rowan County side (the emergency banner, Dec. 27, 2026), each alert once; one point not answering
     keeps the other's alerts plus the saved ones still in force, and neither answering raises (the saved list stays)."""
     rows, seen, missing = [], set(), 0
     for url in (ALERTS, ALERTS_ROWAN):

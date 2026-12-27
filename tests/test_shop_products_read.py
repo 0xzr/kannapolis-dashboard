@@ -1,4 +1,4 @@
-"""Shop products fresh at least weekly (Brad, Dec. 24, 2026): the day of the last good read is kept, on Kannapolis'
+"""Shop products fresh at least weekly (Dec. 24, 2026): the day of the last good read is kept, on Kannapolis'
 clock, and a shop past seven days without one is a FAILED line for the Harvester problems issue."""
 
 import datetime as dt
