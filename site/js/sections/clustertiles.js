@@ -257,7 +257,9 @@ export const VIZ = {
   },
   /** A heartbeat: a pulse line running across, a beat for each day's reading. */
   heartbeat() {
-    const beat = (x) => `L${x} 20 L${x + 4} 20 L${x + 7} 6 L${x + 10} 33 L${x + 13} 14 L${x + 15} 20`;
+    // every third beat a much larger one (Brad, Dec. 26, 2026); six beats a strip, so the loop stays seamless
+    const beat = (x, i) => i % 3 === 2 ? `L${x} 20 L${x + 4} 20 L${x + 7} 0.5 L${x + 10} 39.5 L${x + 13} 8 L${x + 15} 20`
+      : `L${x} 20 L${x + 4} 20 L${x + 7} 12 L${x + 10} 27 L${x + 13} 17 L${x + 15} 20`;
     const d = `M0 20 ${[10, 40, 70, 100, 130, 160].map(beat).join(" ")} L200 20`;
     return svgEl("heartbeat", `<span class="hb-run"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${d}"/></svg><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${d}"/></svg></span>`);
   },

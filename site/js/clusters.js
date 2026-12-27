@@ -83,8 +83,8 @@ function newsRadar() {
     .filter((x) => x.outlet && x.age >= 0 && x.age <= 7);
   if (stories.length < 5) return null;
   const rooms = new Set(stories.map((x) => x.outlet).filter((o) => !/^City of /.test(o))).size, city = stories.some((x) => /^City of /.test(x.outlet));
-  return ["gl-about-radar", "s", () => SHAPED.glance({ opens: "frontpage", color: "#c54f6c", icon: "news", title: "News radar", beside: true,
-    viz: VIZ.newsradar(stories), label: `Each dot a story from ${rooms} newsrooms${city ? " and City Hall" : ""}, Kannapolis stories in the middle` }), "frontpage"];
+  return ["gl-about-radar", "s", () => SHAPED.glance({ opens: "frontpage", color: "#c54f6c", icon: "news", title: "Kannapolis News Radar", beside: true,
+    viz: VIZ.newsradar(stories), label: `Each dot, a story from ${rooms} newsrooms${city ? " and City Hall" : ""}, Kannapolis stories in the middle` }), "frontpage"];
 }
 
 function kindsTile(s, PAL) {
@@ -289,7 +289,7 @@ const CLUSTERS = [
         w && g("gl-missed", "waste", { icon: "trash", color: "#1f8a8a", title: "Trash left behind?", big: w.missed?.phone || w.phone, label: "Call within 24 hours", action: { href: `tel:${(w.missed?.phone || w.phone).replace(/\D/g, "")}`, label: "Call" } }),
         u && g("gl-bill", "utility", { icon: "bill", color: "#2e7d5b", title: "Your bill", big: "Pay online", label: `or by phone, ${u.phones?.pay_by_phone}`, action: { href: u.portal, label: "Pay" } }),
         ["gl-water", "s", SHAPED.waterGlance, "water"],
-        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water the lawn?", hero: true, viz: VIZ.gauge(Object.keys(dr.levels || {}).length || 5, dr.city.level), big: dr.city.level === 0 ? "Go for it" : dr.city.name, label: `${dr.city.level === 0 ? "no water restrictions " : ""}since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
+        dr?.city && g("gl-drought", "drought", { icon: "gauge", color: "#2a78d6", title: "Water the lawn?", hero: true, viz: VIZ.gauge(Object.keys(dr.levels || {}).length || 5, dr.city.level), big: dr.city.level === 0 ? "Go for it" : dr.city.name, label: `${dr.city.level === 0 ? "no water restrictions, " : ""}since ${new Date(`${dr.city.effective}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
         cm && g("gl-council", "meetings", { icon: "gavel", color: "#5c6bc0", title: "City Council", hero: true, viz: VIZ.page(new Date(cm.start)), label: `Pull up a chair, ${clock(cm.start.slice(11, 16))}` }),
         leaf ? g("gl-leaf", "waste", { icon: "leaf", color: "#b5651d", title: "Loose leaves", viz: VIZ.split(NOW() - new Date(`${leaf.start}T00:00`), new Date(`${leaf.end}T23:59`) - new Date(`${leaf.start}T00:00`)), big: `Through ${new Date(`${leaf.end}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`, label: "Rake 'em to the curb, no bags" })
           : g("gl-bulky", "waste", { icon: "trash", color: "#8a6d3b", title: "Bulky items", big: "Every 2 weeks", label: "At the curb" }),

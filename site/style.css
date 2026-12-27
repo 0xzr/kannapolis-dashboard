@@ -7370,7 +7370,7 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 @media (max-width: 440px) {
   .gl-beside .gl-ringrow { flex-direction: column; align-items: flex-start; gap: 8px; }
   .gl-beside .gl-ringrow { gap: 6px; }
-  .gl-beside .gl-ringrow .gl-radar { width: 62px; }
+  .gl-beside .gl-ringrow .gl-radar { width: 50px; }
   .gl-beside .gl-ringrow .gl-label { font-size: 12px; line-height: 1.3; -webkit-line-clamp: 5; line-clamp: 5; }
 }
-@media (max-width: 340px) { .gl-beside .gl-ringrow .gl-radar { width: 46px; } .gl-beside .gl-ringrow .gl-label { -webkit-line-clamp: 7; line-clamp: 7; } }
+@media (max-width: 340px) { .gl-beside .gl-ringrow .gl-radar { width: 38px; } .gl-beside .gl-ringrow .gl-label { font-size: 11.5px; -webkit-line-clamp: 7; line-clamp: 7; } }
