@@ -114,7 +114,7 @@ def build() -> tuple[str, dict[str, bytes]]:
         [f'  <link rel="stylesheet" href="{u}" crossorigin>' for u in CDN_CSS]
         # The styles ride inside each page (Brad, Dec. 8, 2026: Google's renderer skipped the separate stylesheet and drew
         # the page unstyled); about 63 KB compressed.
-        + [f"  <style>\n{(SITE / 'style.css').read_text()}\n  </style>"]
+        + [f"  <style>\n{(SITE / 'style.css').read_text()}\n{(SITE / 'sheet.css').read_text()}\n  </style>"]  # sheet.css: Works Cited, shared with /works-cited/
         # the data first, then the code (both wait for the page to be read, and run in this order)
         + [f'  <script defer src="/{data_path}"></script>', f'  <script defer src="/{app_path}"></script>']
     )
@@ -210,7 +210,7 @@ WIDGET_PAGES = {
     "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
               "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", "works-cited", "works-cited.json", "works-cited.csv", "llms.txt", *TAB_PAGES}  # addresses the site already uses
 
 
 def widget_page(html: str, slug: str, p: dict) -> str:
@@ -439,11 +439,22 @@ def main() -> None:
         (DIST / slug / "index.html").write_text(tab_page(html, slug, p))
     log(f"site: tab pages {', '.join(f'/{s}/' for s in TAB_PAGES)}")
     share_pages(html)  # after the pages are written: the widget pictures are taken from them
+    import build_workscited  # Works Cited (Dec. 26, 2026): the page, its downloads and /works-cited.json for programs
+    build_workscited.main()
     # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the front page, the tab pages and the
     # widgets with full pages (WIDGET_PAGES, Dec. 16); the other widget pages at /gas/ etc. only send visitors on.
-    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://kannapolistalk.com/sitemap.xml\n")
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\n# Every source behind the site, for programs: /works-cited.json (CSL-JSON), /works-cited.csv\n"
+                                     "Sitemap: https://kannapolistalk.com/sitemap.xml\n")
+    # llms.txt (the convention that points AI tools to a site's useful parts; Works Cited, Dec. 26, 2026)
+    (DIST / "llms.txt").write_text("# Kannapolis Talk\n\n> A free, citizen-run dashboard of public information about Kannapolis, North Carolina: city services, "
+                                   "schools, jobs, news, events, food and shops, each number linked to its official source.\n\n"
+                                   "## Sources\n\n- [Works Cited](https://kannapolistalk.com/works-cited/): every source behind the site, in MLA, APA or Chicago\n"
+                                   "- [Works Cited as CSL-JSON](https://kannapolistalk.com/works-cited.json): the same, for programs\n"
+                                   "- [Works Cited as CSV](https://kannapolistalk.com/works-cited.csv)\n\n"
+                                   "## Pages\n\n- [Home](https://kannapolistalk.com/)\n" + "".join(f"- [{p['title']}]({BASE_URL}{slug}/)\n" for slug, p in TAB_PAGES.items())
+                                   + "- [Privacy](https://kannapolistalk.com/privacy/)\n")
     today = date.today().isoformat()
-    urls = [BASE_URL] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES] + [f"{BASE_URL}{slug}/" for slug in WIDGET_PAGES
+    urls = [BASE_URL, f"{BASE_URL}works-cited/"] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES] + [f"{BASE_URL}{slug}/" for slug in WIDGET_PAGES
                                                                                    if "kdash-open" in ((DIST / slug / "index.html").read_text() if (DIST / slug / "index.html").is_file() else "")]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)

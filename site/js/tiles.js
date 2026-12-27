@@ -1171,7 +1171,19 @@ export function tileDefs(data, COLORS) {
       },
     },
     {
-      id: "about", opens: "about", size: "s", label: "About the Data",
+      // How Fresh Is the Data (Dec. 26, 2026): its own window, opened by Home's Today's harvest, Heartbeat and Data radar;
+      // this tile for the Index and anyone who arranges their own Home
+      id: "freshness", opens: "freshness", size: "s", label: "How Fresh Is the Data",
+      build: () => {
+        const fresh = datasets(data), watched = fresh.filter((f) => f.status !== "manual");
+        const today = watched.filter((f) => f.age <= 0).length, stale = watched.filter((f) => f.status === "stale").length;
+        return h("div", { class: "tile-body" }, head("gauge", "#11a0c4", "How Fresh Is the Data"),
+          h("div", { class: "about-big" }, big(String(today)), h("span", {}, `of ${watched.length} read today`)),
+          h("div", { class: "tile-meta" }, stale ? `${stale} overdue` : "everything on schedule"));
+      },
+    },
+    {
+      id: "about", opens: "about", size: "s", label: "Works Cited",
       // its numbers, for Home's About This Site cluster (clusters.js ABOUT): sources, publishers, formats and freshness
       stats: () => ({ sources: budget.sources, n: Object.keys(budget.sources).length, pubs: byPublisher(budget.sources), formats: formatCounts(budget.sources), fresh: datasets(data) }),
       build: (size) => {
@@ -1179,7 +1191,7 @@ export function tileDefs(data, COLORS) {
         const fresh = datasets(data);
         const newest = fresh.reduce((x, y) => (y.date > x.date ? y : x), fresh[0]);
         const counts = h("ul", { class: "fmt-counts" }, formatCounts(sources).map(([f, c]) => h("li", {}, h("b", {}, c), fmtCount(f, c).slice(String(c).length))));
-        const top = [head("about", COLORS.about, "About the Data"),
+        const top = [head("about", COLORS.about, "Works Cited"),
           h("div", { class: "about-big" }, big(String(n)), h("span", {}, "official sources"))];
         const refreshed = h("div", { class: "tile-meta" }, newest ? `Data refreshed ${ago(newest.age).toLowerCase()} · ${fmtDate(newest.date)}` : "");
         if (size === "s") return h("div", { class: "tile-body" }, ...top, refreshed);
@@ -1200,7 +1212,7 @@ export function tileDefs(data, COLORS) {
         const sorted = [...fresh].sort((a, b) => order[a.status] - order[b.status] || a.age - b.age);
         const fRow = (f) => h("li", {}, statusDot(f.status), h("span", {}, f.name), h("small", {}, f.status === "manual" ? "parsed" : ago(f.age)));
 
-        return h("div", { class: "tile-body" }, head("about", COLORS.about, "About the Data"),
+        return h("div", { class: "tile-body" }, head("about", COLORS.about, "Works Cited"),
           h("div", { class: "about-xl-top" }, h("div", { class: "about-big" }, big(String(n)), h("span", {}, "official sources")), summary),
           h("div", { class: "about-xl two" },
             h("div", {}, h("div", { class: "mini-head" }, "Top publishers"),

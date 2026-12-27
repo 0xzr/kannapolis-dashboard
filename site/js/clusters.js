@@ -57,13 +57,46 @@ const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try 
 /** About This Site, Home's last cluster (draw()): no page of its own; the lead-in and every tile open About the Data. */
 // colors (Brad, Dec. 24, 2026: "make it prettier colors"): the lead-in a warm peach, each tile in the color of one of the
 // site's own clusters (City's indigo, Transit's green, Today's blue, Shop's rose, Entertainment's teal), since this one is about them all
+// sources.csv's formats folded into the Works Cited page's seven kinds: keep in step with kind_of in etl/build_workscited.py
+const WC_KINDS = [["web", "Web pages"], ["data", "Data feeds"], ["docs", "Documents"], ["news", "News & posts"], ["media", "Video & audio"],
+  ["code", "Code"], ["pictures", "Pictures & logos"]];
+function kindOf(fmt) {
+  const f = fmt.toLowerCase(), any = (...p) => p.some((x) => f.startsWith(x));
+  if (any("png", "jpeg", "jpg", "svg", "image", "gif", "webp")) return "pictures";
+  if (any("pdf", "spreadsheet", "text file")) return "docs";
+  if (any("news", "facebook post", "social media post", "message")) return "news";
+  if (any("video", "live audio", "audio", "podcast")) return "media";
+  if (any("python", "code")) return "code";
+  if (any("json", "api", "arcgis rest", "csv", "rss", "xml", "gtfs", "geojson", "topojson", "icalendar", "map tiles", "wms", "data")) return "data";
+  return "web";
+}
+function kindsTile(s, PAL) {
+  const n = {}; for (const [f, c] of s.formats) n[kindOf(f)] = (n[kindOf(f)] || 0) + c;
+  const rows = WC_KINDS.filter(([k]) => n[k]).map(([k, label]) => ({ k, label, value: n[k] })).sort((a, b) => b.value - a.value);
+  const per = (v) => { const p = Math.round((v / s.n) * 100); return p < 1 ? "fewer than 1 in 100" : `${p} of every 100`; };
+  const o = { color: "#d0459a", icon: "book", title: `${rows.length} kinds of sources`, big: rows[0].label,
+    viz: VIZ.waffle(rows.map((r) => ({ ...r, big: r.label, label: `${r.value.toLocaleString()} sources, ${per(r.value)}` })), PAL), label: `${rows[0].value.toLocaleString()} sources, ${per(rows[0].value)}` };
+  return ["gl-about-kinds", "s", () => {
+    const el = SHAPED.glance({ opens: "about", ...o });
+    // open Works Cited showing the kind that's lit (the sheet keeps its Show choice in localStorage)
+    // the tap lands on the tile's open button beside this body, so listen on the tile once it's placed
+    const onTap = () => {
+      const w = el.querySelector(".gl-waffle"), r = w?.querySelector("i.dim") ? rows[Number(w.dataset.on)] : null;  // not taking turns: all of them
+      try { const v = JSON.parse(localStorage.getItem("kdash-wc") || "{}"); localStorage.setItem("kdash-wc", JSON.stringify({ ...v, kind: r ? r.k : "all" })); } catch { /* private mode */ }
+    };
+    requestAnimationFrame(() => el.parentElement?.addEventListener("click", onTap, true));
+    return el;
+  }, "about"];
+}
+
 const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["about"], open: "about", list: () => [],
   stats: () => tileDefList().find((t) => t.id === "about")?.stats?.(),
   big: () => { const s = ABOUT.stats(); return s ? { n: s.n.toLocaleString(), label: "official sources behind every number here" } : null; },
   lede: () => ["Every number on this site links to where it came from. Tap for the whole list."],
   glance: () => {
     const s = ABOUT.stats(); if (!s) return [];
-    const tile = (id, o, size = "s") => [id, size, () => SHAPED.glance({ opens: "about", icon: "about", ...o }), "about"];
+    // the update tiles open How Fresh Is the Data, the others Works Cited (Brad, Dec. 26, 2026)
+    const tile = (id, o, size = "s") => [id, size, () => SHAPED.glance({ opens: "about", icon: "about", ...o }), o.opens || "about"];
     const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62"];
     const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
     const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
@@ -83,18 +116,17 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
       const out = []; for (let i = 0; out.length < 60 && lists.some((l) => l[i]); i++) lists.forEach((l) => l[i] && out.push(l[i]));
       return out;
     };
-    const fm = s.formats.slice(0, 4).map(([f, c]) => ({ label: f, value: c })), fmRest = s.formats.slice(4).reduce((n, [, c]) => n + c, 0);
     return [
       tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`, // tall (Brad, Dec. 24, 2026)
         label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
-      watched.length && tile("gl-about-harvest", { color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
+      watched.length && tile("gl-about-harvest", { opens: "freshness", color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
-      tile("gl-about-pulse", { color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
-      tile("gl-about-kinds", { color: "#d0459a", icon: "book", title: `${s.formats.length} kinds of sources`, big: fmtCount(s.formats[0][0], s.formats[0][1]).replace(/^\d+ /, "").replace(/^./, (c) => c.toUpperCase()),
-        viz: VIZ.waffle([...fm, { label: "Other", value: fmRest }].map((r) => ({ ...r, big: r.label === "Other" ? "Everything else" : fmtCount(r.label, r.value).replace(/^\d+ /, "").replace(/^./, (c) => c.toUpperCase()),
-          label: r.label === "Other" ? `${Math.round((r.value / s.n) * 100)} of every 100: ${s.formats.length - 4} more kinds` : `${Math.round((r.value / s.n) * 100)} of every 100 sources` })), PAL),
-        label: `${Math.round((s.formats[0][1] / s.n) * 100)} of every 100 sources` }),
-      tile("gl-about-radar", { color: "#11a0c4", icon: "gauge", title: "Data radar", big: `${watched.filter((f) => f.age <= 7).length} this week`, viz: VIZ.radar(watched.map((f) => f.age)),
+      tile("gl-about-pulse", { opens: "freshness", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
+      // the Works Cited page's seven kinds, all of them in turn (Brad, Dec. 26, 2026: "I would like it to cycle through more
+      // source types"), folded from the formats as etl/build_workscited.py kind_of does; tapping opens Works Cited showing
+      // the kind on screen
+      kindsTile(s, PAL),
+      tile("gl-about-radar", { opens: "freshness", color: "#11a0c4", icon: "gauge", title: "Data radar", big: `${watched.filter((f) => f.age <= 7).length} this week`, viz: VIZ.radar(watched.map((f) => f.age)),
         label: "each dot a feed we follow, the freshest in the middle" }), // (Brad: "the data radar explanation is unclear")
     ].filter(Boolean);
   } };
