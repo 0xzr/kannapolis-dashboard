@@ -435,7 +435,10 @@ export function conditionsMini(inc, now = new Date()) {
 export function renderIncidents(inc) {
   const root = document.getElementById("incidents-body");
   const now = new Date(), { now: on, soon } = sortEvents(inc, now);
-  const mapBox = h("div", { class: "map ic-live", id: "ic-live-map", role: "img", "aria-label": `Map of ${on.length + soon.length} traffic events around Kannapolis` });
+  // the map shows what's happening and what starts within the week; later work waits in Coming up (Brad, Dec. 26,
+  // 2026: "it shouldn't show that until the week of")
+  const mapped = [...on, ...soon.filter((e) => new Date(e.start) - now <= 7 * 864e5)];
+  const mapBox = h("div", { class: "map ic-live", id: "ic-live-map", role: "img", "aria-label": `Map of ${mapped.length} traffic events around Kannapolis` });
   fill(root,
     h("section", { class: "card ic-hero" }, logo(inc, "ic-logo lg"),
       h("div", { class: "ic-hero-text" }, statusLine(inc, now), h("p", { class: "tile-meta" }, updated(inc, now))),
@@ -443,7 +446,7 @@ export function renderIncidents(inc) {
     conditionsCard(inc, now),
     h("section", { class: "card" }, h("h3", {}, "Right now"),
       on.length ? list(on, on.length, { now, inc }) : h("p", { class: "tile-meta" }, "No crashes, closures or work zones reported around Kannapolis.")),
-    h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend([...on, ...soon]),
+    h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend(mapped),
       h("p", { class: "tile-meta" }, "I-85 from Poplar Tent Road (exit 52) to Old Beatty Ford Road (exit 65), and the streets in and around the city.")),
     signsCard(inc),
     cameraCard(inc),
@@ -451,5 +454,5 @@ export function renderIncidents(inc) {
     soon.length ? h("section", { class: "card" }, h("h3", {}, "Coming up"), list(soon, soon.length, { now, inc })) : null,
     h("p", { class: "note" }, "From NCDOT's ", ext("https://www.drivenc.gov/developers/doc", "DriveNC events feed"),
       ", the same reports as the DriveNC.gov map: crashes, closures and roadwork. The site checks it each time it's rebuilt: usually every half hour during the day, less often overnight. The time of the last check is at the top; for a crash right now, use the live map. Call 911 for an emergency, or *HP (*47) for the Highway Patrol."));
-  incidentMap(mapBox, inc, [...on, ...soon]);
+  incidentMap(mapBox, inc, mapped);
 }

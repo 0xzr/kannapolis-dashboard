@@ -1,10 +1,13 @@
 // Parks & Recreation for residents: find a park by what you want to do, reserve a shelter,
 // sign up for programs, greenways, seasonal attractions, rules and ways to get involved.
 // "Nearest park" uses the device's location only on the device; it is never sent anywhere.
-import { h, contactButtons, fill } from "../ui.js";
+import { h, fill } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { openWindow } from "../os.js";
 import { greenwayCluster } from "./trails.js";
+import { part, gTile, repack } from "../goldilocks.js";
+import { VIZ } from "./clustertiles.js";
+import { miniMap, satFrame } from "../minimap.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const directions = (p) => (p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`
@@ -73,20 +76,6 @@ export function trainButton(hol, { compact = false } = {}) {
   return h("a", { class: `btn-primary pk-train-btn${compact ? " compact" : ""}`, href: hol.tickets.url, target: "_blank", rel: "noopener" }, `🚂 ${label} ↗`);
 }
 
-function trainCard(hol) {
-  const t = hol.train, st = trainStatus(hol);
-  if (!t || !st) return null;
-  return h("div", { class: "pk-train" },
-    h("div", { class: "pk-train-head" }, h("span", { class: "pk-hol-icon", "aria-hidden": "true" }, "🚂"),
-      h("div", {}, h("b", {}, t.name, deco(" ❄️🛤️")), h("span", { class: `pk-status ${st.reserve ? "open" : ""}` }, st.reserve ? "● " : "○ ", st.label))),
-    h("p", {}, t.about, " ", t.price, "."),
-    h("ul", { class: "pk-rules" },
-      h("li", {}, h("b", {}, "Sunday–Thursday: "), t.how),
-      h("li", {}, h("b", {}, "Walk-up: "), t.walkup),
-      h("li", {}, t.rainout)),
-    h("div", { class: "pk-links" }, trainButton(hol), h("a", { href: t.info, target: "_blank", rel: "noopener" }, "Train details ↗")));
-}
-
 export const upcomingHolidayEvents = (hol, now = new Date()) => (hol?.events || []).filter((e) => e.date >= localISO(now));
 
 /** Primary actions: reserve a shelter, sign up for programs. */
@@ -126,65 +115,114 @@ export function snowfall(count = 26, { big = false } = {}) {
 
 const fmtT = (t) => { if (!t) return ""; const [hh, mm] = t.split(":").map(Number); return new Date(2000, 0, 1, hh, mm).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
-function holidaySection(hol) {
-  const st = holidayStatus(hol);
-  if (!st) return null;
-  const evs = upcomingHolidayEvents(hol);
-  return h("section", { class: "card pk-holiday" },
-    snowfall(40),
-    deco("❄️ 🎄 ✨ 🎁 ⛄ 🔔 🎅 🔔 ⛄ 🎁 ✨ 🎄 ❄️", "pk-garland"),
-    h("div", { class: "pk-hol-head" },
-      h("span", { class: "pk-hol-icon", "aria-hidden": "true" }, "🎄"),
-      h("div", {}, h("h3", {}, hol.title), h("p", { class: "sub" }, `Celebration of Lights · ${hol.place} · ${shortDate(hol.start)}–${shortDate(hol.end)}`)),
-      h("span", { class: `pk-status big ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", st.label, st.open ? deco(" ✨") : null)),
-    h("p", {}, hol.summary, deco(" 🎅🍪🔥")),
-    h("ul", { class: "pk-rules" },
-      h("li", {}, deco("🎁 "), hol.free),
-      h("li", {}, deco("🌟 "), `Hours: ${hol.hours["sun-thu"]} Sunday–Thursday; ${hol.hours["fri-sat"]} Friday & Saturday. Closed Thanksgiving, Christmas Eve and Christmas Day.`),
-      hol.train ? null : h("li", {}, hol.tickets.note),
-      h("li", {}, deco("🌧️ "), hol.weather)),
-    trainCard(hol),
-    h("div", { class: "pk-links" },
-      hol.train ? null : trainButton(hol),
-      ...hol.maps.map((m) => h("a", { href: m.url, target: "_blank", rel: "noopener" }, `${m.title} ↗`))),
-    evs.length ? h("div", {}, h("div", { class: "mini-head" }, "Coming up"),
-      h("ul", { class: "pk-hol-events", role: "list" }, evs.map((e) => h("li", {},
-        h("span", { class: "mini-date" }, `${shortDate(e.date)}${e.time ? ` · ${fmtT(e.time)}` : ""}`),
-        h("span", {}, deco(`${eventEmoji(e)} `), h("b", {}, e.title), e.where ? ` · ${e.where}` : "", e.note ? h("small", {}, e.note) : null),
-        e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener" }, `${e.action || "More"} ↗`) : h("span", {}))))) : null);
-}
-
 export const allTags = (pr) => [...new Set(pr.parks.flatMap((p) => p.tags))];
 
 let tagFilter = null;
 
-export function renderParks(pr, trails = null, boundaries = null) {
-  const root = document.getElementById("parks-body");
-  const tags = allTags(pr);
-  const chips = h("div", { class: "chips", role: "group", "aria-label": "What do you want to do?" });
-  const list = h("div", { class: "pk-list" });
-  const near = h("p", { class: "kfd-nearest-out", role: "status", "aria-live": "polite" });
-  const mapBox = h("div", { class: "map kfd-map", id: "pk-map", role: "img", "aria-label": "Map of Kannapolis parks" });
-  let markers = [];
 
+// ---- The window, Goldilocks (Brad, Dec. 26, 2026: "let's go ahead and work on goldilocking the Parks and Rec window
+// next"): each section a part, a lead-in with one big fact and a row of glance tiles, one picture, a few words and at
+// most one button each; the details stay a tap away (a park's tile opens its spot on the map, with all the City says).
+
+const GREEN = "#2f9e57";
+/** "5:30–9 p.m." -> [1050, 1260] minutes, for the day bar (both p.m. when only the end says so). */
+const spanOf = (t) => {
+  const m = String(t || "").match(/(\d{1,2})(?::(\d\d))?\s*(a\.m\.|p\.m\.)?\s*[–-]\s*(\d{1,2})(?::(\d\d))?\s*(a\.m\.|p\.m\.)/);
+  if (!m) return null;
+  const pm2 = m[6] === "p.m.", pm1 = m[3] ? m[3] === "p.m." : pm2;
+  const mins = (hh, mm, pm) => ((+hh % 12) + (pm ? 12 : 0)) * 60 + (+mm || 0);
+  return [mins(m[1], m[2], pm1), mins(m[4], m[5], pm2)];
+};
+const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
+const dateOf = (iso) => new Date(`${iso}T12:00`);
+const longDate = (iso) => dateOf(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** A park's tile picture: where it is, the city faintly, the greenways in thin gray, the park a bold dot. */
+function parkSpot(p, boundaries, trails) {
+  if (!p.lat || !boundaries) return VIZ.dots(p.tags.length, "dot"); // no spot on the map: a dot for each thing it has
+  const lines = (trails?.segments || []).filter((s) => s.open).flatMap((s) => s.paths).map((c) => ({ coords: c, stroke: "currentColor", width: 4, cls: "tt-other" }));
+  const el = h("span", { class: "gl-viz gl-locator", "aria-hidden": "true", "data-viz": "locator" });
+  // its aerial picture, close in on the park itself (etl/build_sat.py; Brad, Dec. 26, 2026: "I love the satellite maps")
+  const key = `park:${p.name}`, sat = !!satFrame(key);
+  if (sat) el.classList.add("sat");
+  el.append(miniMap({ boundaries, lines, sat: key, points: [{ lon: p.lon, lat: p.lat, r: sat ? 14 : 34, fill: GREEN, cls: "tt-pin" }],
+    fit: sat ? [[p.lon - 0.0075, p.lat - 0.0034], [p.lon + 0.0075, p.lat + 0.0034]] : [[p.lon - 0.03, p.lat - 0.016], [p.lon + 0.03, p.lat + 0.016]], // the aerial close in: the park itself
+    aspect: 0.45, pad: 0.02, label: "", labels: false }));
+  return el;
+}
+/** The amenities a park has, as small chips (the one picked in the filter lit). */
+const tagRow = (tags, hit) => h("ul", { class: "tt-am pk-am", "aria-label": "Amenities" }, tags.map((t) => h("li", { class: t === hit ? "hit" : null }, t)));
+/** A brick wall, for the engraved bricks you can order. */
+const bricks = () => h("span", { class: "gl-viz pk-bricks", "aria-hidden": "true", "data-viz": "bricks" }, Array.from({ length: 21 }, (_, i) => h("i", { class: i === 10 ? "on" : null })));
+
+/** Village Park: the Celebration of Lights while it runs (snow falling on its lead-in), otherwise the carousel, the
+ *  train and the splash pad, each with when it's next running. */
+function villagePart(pr, now) {
+  const hol = pr.holiday, st = holidayStatus(hol, now), d = localISO(now);
+  const ride = pr.seasonal.find((s) => /carousel/i.test(s.what)), splash = pr.seasonal.find((s) => /splash/i.test(s.what));
+  const seasonTile = (s, icon, title, color) => {
+    if (!s) return null;
+    const ss = seasonStatus(s, now), next = ss.season;
+    return { el: gTile({ icon, color, title, big: ss.open ? "Open" : next && next.start > d ? longDate(next.start) : "Closed",
+      viz: ss.open ? VIZ.ticket(next.price.replace(/ per .*/, "")) : next && next.start > d ? VIZ.page(dateOf(next.start)) : VIZ.ticket(next.price.replace(/ per .*/, "")),
+      label: ss.open ? ss.label : next && next.start > d ? `next opens · ${next.price}` : `${ss.label} · ${next.price}`, opens: "parks" }, null, title) };
+  };
+  if (st) {
+    const t = hol.train, ts = trainStatus(hol, now);
+    const nights = []; for (let x = dateOf(d > hol.start ? d : hol.start); localISO(x) <= hol.end; x.setDate(x.getDate() + 1)) if (!hol.closed.includes(localISO(x))) nights.push(localISO(x));
+    const all = []; for (let x = dateOf(hol.start); localISO(x) <= hol.end; x.setDate(x.getDate() + 1)) if (!hol.closed.includes(localISO(x))) all.push(localISO(x));
+    const tonight = hoursFor(hol.hours, now), span = spanOf(tonight), evs = upcomingHolidayEvents(hol, now).slice(0, 3);
+    const tiles = [
+      { el: gTile({ icon: "train", color: "#c0392b", title: "The train", big: ts?.closed ? "No train" : ts?.reserve ? "Reserve" : "Walk-up",
+        viz: VIZ.lights(ts?.closed ? "bad" : ts?.reserve ? "ok" : "warn"), label: ts ? ts.short : "", action: ts?.reserve ? { href: hol.tickets.url, label: "Reserve seats" } : null, opens: "parks" },
+        t?.info, `${t?.name}: details on the City's page`) },
+      { el: gTile({ icon: "events", color: "#d4a017", title: "Tonight", big: st.open ? tonight : "Closed", viz: span && st.open ? VIZ.day(span, nowMin(now)) : VIZ.lights("bad"),
+        label: st.open ? ([5, 6].includes(now.getDay()) ? `Sunday–Thursday until ${hol.hours["sun-thu"].split("–")[1]}` : `Friday and Saturday until ${hol.hours["fri-sat"].split("–")[1]}`) : st.label.replace(/^Closed /, "").replace(/^\((.*)\)$/, "$1"), opens: "parks" }, null, "Tonight's hours") },
+      { el: gTile({ icon: "tag", color: "#2e8b57", title: "Free", big: "Free", viz: VIZ.ticket("FREE"), label: "admission, lights and parking; rides $2.50", opens: "parks" }, hol.source, "The Celebration of Lights on the City's page") },
+      evs.length ? { el: gTile({ icon: "parade", color: "#8e44ad", title: "Coming up", big: longDate(evs[0].date), viz: VIZ.page(dateOf(evs[0].date)), label: evs[0].title, action: evs[0].url ? { href: evs[0].url, label: evs[0].action || "More" } : null, opens: "parks" }, null, evs[0].title) } : null,
+      seasonTile(splash, "waves", "Splash pad", "#1f8fb3"),
+    ];
+    return part({ id: "pk-village", name: hol.title, color: "#c0392b", big: d < hol.start ? longDate(hol.start) : String(nights.length), unit: d < hol.start ? "" : nights.length === 1 ? "night left" : "nights left",
+      label: d < hol.start ? "the Celebration of Lights begins at Village Park" : `of the Celebration of Lights at Village Park, through ${longDate(hol.end)}`,
+      lede: hol.summary, more: h("span", { class: "pk-maps" }, hol.maps.map((m) => h("a", { href: m.url, target: "_blank", rel: "noopener" }, `${m.title} ↗`))),
+      deco: snowfall(30), tiles, cols: tiles.filter(Boolean).length >= 4 ? 4 : 3 });
+  }
+  const tiles = [seasonTile(ride, "train", "Carousel & train", "#c0392b"), seasonTile(splash, "waves", "Splash pad", "#1f8fb3")];
+  return part({ id: "pk-village", name: "Village Park", color: "#c0392b", big: ride?.seasons[0]?.price.replace(/ per .*/, ""), unit: "", label: "a ride on the carousel or the Rotary Express train",
+    lede: "Summer concerts and movies in the county's largest amphitheater, a carousel, a train and a splash pad.", tiles });
+}
+
+/** Find a park: what you want to do (chips) and the nearest one (on the device only) in the lead-in, the map, then a
+ *  tile for each park; a tap shows it on the map, with everything the City says about it. */
+function findPart(pr, boundaries, trails, ctx) {
+  const tags = allTags(pr), chips = h("div", { class: "chips pk-chips", role: "group", "aria-label": "What do you want to do?" });
+  const near = h("p", { class: "kfd-nearest-out", role: "status", "aria-live": "polite" });
+  const findBtn = h("button", { class: "btn-primary pk-find-btn", type: "button" }, "📍 Find my nearest park");
+  // a fun fact from what the City says, not a number a tile beside it shows (the acres are on the parks' tiles)
+  const golf = pr.parks.map((p) => [p, (p.about.match(/(\d+)-hole disc golf/) || [])[1]]).find(([, n]) => n);
+  const tiles = pr.parks.map((p, i) => {
+    const el = gTile({ icon: "tree", color: ["#2f9e57", "#3a8f4e", "#4f9e3c", "#2f8a6a"][i % 4], title: p.name.replace(/^Kannapolis Middle School fields$/, "Middle School fields").replace(/^Atrium Health Ballpark$/, "The Ballpark"),
+      big: p.size || null, viz: parkSpot(p, boundaries, trails), label: `${p.hours} · ${p.address}`, action: { href: directions(p), label: "Directions" }, opens: "parks" },
+    () => ctx.show(p), `${p.name}: show it on the map`, tagRow(p.tags, tagFilter));
+    el.dataset.park = p.name;
+    return { el, wp: 2 }; // full width on a phone: room for its name and what it has
+  });
+  const mapTile = h("article", { class: "tile-w tt-gt pk-maptile" }, h("div", { class: "tile-body" }, ctx.mapBox));
+  const el = part({ id: "pk-find", name: "Find a park", color: GREEN, big: golf ? golf[1] : null, unit: "holes",
+    label: golf ? `of disc golf at ${golf[0].name}` : "", lede: "What do you want to do?", extra: h("div", { class: "pk-lead-tools" }, chips, findBtn, h("span", { class: "tile-meta" }, "Your location stays on your device."), near),
+    tiles: [{ el: mapTile, w: 2 }, ...tiles] });
+  const grid = el.querySelector(".tt-tiles");
   const draw = () => {
     chips.replaceChildren(...[null, ...tags].map((tg) => h("button", { class: "chip", type: "button", "aria-pressed": String(tagFilter === tg),
       onclick: () => { tagFilter = tg; draw(); } }, tg ?? "All parks")));
-    const shown = pr.parks.filter((p) => !tagFilter || p.tags.includes(tagFilter));
-    list.replaceChildren(...shown.map((p) => h("article", { class: "card pk-park" },
-      h("div", { class: "pk-head" }, h("h4", {}, p.name), p.size ? h("span", { class: "pk-size" }, p.size) : null),
-      h("div", { class: "pk-meta" }, `${p.address} · ${p.hours}`),
-      h("ul", { class: "pk-tags", "aria-label": "Amenities" }, p.tags.map((t) => h("li", { class: t === tagFilter ? "hit" : null }, t))),
-      h("p", {}, p.about),
-      h("div", { class: "pk-links" },
-        h("a", { href: directions(p), target: "_blank", rel: "noopener" }, "Directions ↗"),
-        p.shelters ? h("a", { href: pr.actions.reserve, target: "_blank", rel: "noopener" }, "Reserve a shelter ↗") : null,
-        p.map ? h("a", { href: p.map, target: "_blank", rel: "noopener" }, p.shelters ? "Shelter map ↗" : "Map ↗") : null,
-        p.link ? h("a", { href: p.link, target: "_blank", rel: "noopener" }, `${p.link_label || "More"} ↗`) : null))));
-    markers.forEach((m) => m.getElement().classList.toggle("dim", !!tagFilter && !shown.some((p) => p.name === m.getElement().title)));
+    tiles.forEach(({ el: t }) => {
+      const p = pr.parks.find((x) => x.name === t.dataset.park);
+      t.hidden = !!tagFilter && !p.tags.includes(tagFilter);
+      t.querySelectorAll(".pk-am li").forEach((li) => li.classList.toggle("hit", li.textContent === tagFilter));
+    });
+    repack(grid);
+    ctx.dim((p) => !!tagFilter && !p.tags.includes(tagFilter));
   };
-
-  const findBtn = h("button", { class: "btn-primary", type: "button" }, "📍 Find my nearest park");
   findBtn.addEventListener("click", () => {
     if (!navigator.geolocation) { near.textContent = "Your browser can't share its location."; return; }
     near.textContent = "Finding you…";
@@ -192,68 +230,129 @@ export function renderParks(pr, trails = null, boundaries = null) {
       const me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       const pool = pr.parks.filter((p) => p.lat && (!tagFilter || p.tags.includes(tagFilter)));
       const best = pool.map((p) => ({ ...p, mi: miles(me, p) })).sort((a, b) => a.mi - b.mi)[0];
-      near.replaceChildren(h("b", {}, best.name), `${tagFilter ? ` (has ${tagFilter.toLowerCase()})` : ""} is about ${best.mi.toFixed(1)} miles away, at ${best.address}. `,
-        h("a", { href: directions(best), target: "_blank", rel: "noopener" }, "Directions ↗"));
+      near.replaceChildren(h("b", {}, best.name), `${tagFilter ? ` (has ${tagFilter.toLowerCase()})` : ""} is about ${best.mi.toFixed(1)} miles away. `,
+        h("button", { type: "button", class: "link-btn", onclick: () => ctx.show(best) }, "Show it"), " · ", h("a", { href: directions(best), target: "_blank", rel: "noopener" }, "Directions ↗"));
     }, () => { near.textContent = "Location not available. Check that location is allowed for this page."; }, { timeout: 10000, maximumAge: 600000 });
   });
+  draw();
+  return el;
+}
 
-  const card = (x) => h("div", { class: "card ub-way" }, h("b", {}, x.title), h("p", {}, x.text),
-    h("a", { href: x.url, ...ext(x.url) }, x.action, arrow(x.url)));
+/** Sports & programs: the cost in the lead-in, a tile for each way in. */
+function sportsPart(pr) {
+  const P = (re) => pr.programs.find((x) => re.test(x.title));
+  const cost = (P(/paying/)?.text || "").match(/\$(\d+) for residents \(\$(\d+)/);
+  const t = (x, o) => x ? { el: gTile({ ...o, action: { href: x.url, label: o.act || x.action }, opens: "parks" }, null, x.title) } : null;
+  const tiles = [
+    t(P(/sign up/i), { icon: "trophy", color: "#2f9e57", title: "Play ball!", big: "Sign up", viz: VIZ.people(10, 10), label: "soccer, baseball and softball, basketball, flag football, classes and camps", act: "Register" }),
+    t(P(/paying/i), { icon: "dollar", color: "#3a8f4e", title: "Help paying", big: null, viz: cost ? VIZ.split(+cost[1], +cost[2]) : null, label: "scholarships for youth sports fees", act: "The policy" }),
+    t(P(/weather/i), { icon: "weather", color: "#1f8fb3", title: "Rained out?", big: pr.weather_hotline, viz: VIZ.lights("warn"), label: "after 4 p.m. weekdays, 8 a.m. Saturdays", act: "Call" }),
+    t(P(/coach/i), { icon: "people", color: "#d4a017", title: "Coach a team", big: "18+", viz: VIZ.people(1, 10), label: "apply and pass a background check", act: "Apply" }),
+    t(P(/tennis/i), { icon: "trophy", color: "#2e8b57", title: "Tennis & pickleball", big: "8 weeks", viz: VIZ.dots(4, "court"), label: "clinics for youth and adults at Bakers Creek Park", act: "Clinics" }),
+    t(P(/5K/i), { icon: "flag", color: "#c0392b", title: "Run Kannapolis", big: "8 races", viz: VIZ.steps(8, 7), label: "5K runs and walks a year, most with a one-mile fun run", act: "The races" }),
+  ];
+  return part({ id: "pk-sports", name: "Sports & programs", color: "#3a8f4e", big: cost ? `$${cost[1]}` : null, unit: "", label: cost ? `for most youth sports if you live in the city ($${cost[2]} if not)` : "",
+    lede: "Register online or at the Parks office.", tiles });
+}
 
-  fill(root, 
-    parkButtons(pr),
-    h("div", { class: "kpd-contact card" },
-      h("div", {}, h("b", {}, "Parks office"), " · ", h("a", { href: tel(pr.phone) }, pr.phone), " · ", h("a", { href: `mailto:${pr.email}` }, pr.email),
-        h("p", { class: "muted" }, `${pr.office_hours}, for reservations and registration payments. Offices: ${pr.offices.join(" and ")}.`)),
-      h("div", {}, h("b", {}, "Game cancelled for weather?"), " ", h("a", { href: tel(pr.weather_hotline) }, pr.weather_hotline),
-        h("p", { class: "muted" }, "Inclement weather hotline: updated after 4 p.m. on weekdays and after 8 a.m. on Saturdays."))),
+/** Reserve & rent: shelters, the Park Building, fields, events. */
+function rentPart(pr) {
+  const R = (re) => pr.rent.find((x) => re.test(x.title));
+  const shelterParks = pr.parks.filter((p) => p.shelters || p.tags.includes("Picnic shelter")).length;
+  const t = (x, o) => x ? { el: gTile({ ...o, action: { href: x.url, label: o.act || x.action }, opens: "parks" }, null, x.title) } : null;
+  const tiles = [
+    t(R(/shelter/i), { icon: "tent", color: "#2f9e57", title: "Picnic shelters", big: "Half-day", viz: VIZ.day([[480, 840]], 0), label: "online; a full day by phone or email", act: "Reserve" }),
+    t(R(/building/i), { icon: "landmark", color: "#8e6c3a", title: "Park Building", big: "100 seats", viz: VIZ.people(10, 10), label: "receptions, reunions, showers, meetings", act: "Ask for it" }),
+    t(R(/field/i), { icon: "baseball", color: "#3a8f4e", title: "Athletic fields", big: "Rent one", viz: VIZ.dots(6, "court"), label: "for games or practice, by phone or email", act: "Email" }),
+    t(R(/event/i), { icon: "events", color: "#c0392b", title: "Host an event", big: "Apply", viz: VIZ.dots(5, "dot"), label: "in a park or downtown", act: "Apply" }),
+  ];
+  return part({ id: "pk-rent", name: "Reserve & rent", color: "#8e6c3a", big: shelterParks, unit: "parks", label: "with picnic shelters to reserve",
+    lede: "Book online, or call the Parks office.", more: h("a", { href: pr.actions.reserve_help, target: "_blank", rel: "noopener" }, "How to reserve online (PDF) ↗"), tiles, cols: 4 });
+}
 
-    holidaySection(pr.holiday),
+/** Good to know: the rules in brief, and ways to help. */
+function knowPart(pr) {
+  const I = (re) => pr.involved.find((x) => re.test(x.title));
+  const vet = pr.parks.find((p) => /^Veterans Park/.test(p.name)), names = (vet?.about.match(/more than ([\d,]+) people/) || [])[1];
+  const t = (x, o) => x ? { el: gTile({ ...o, action: { href: x.url, label: o.act }, opens: "parks" }, null, x.title) } : null;
+  const rules = h("ul", { class: "pk-rulelist" }, pr.rules.map((r) => h("li", {}, r)));
+  const tiles = [
+    { el: gTile({ icon: "clipboard", color: "#5a6b7a", title: "Park rules", big: null, viz: null, label: "", action: { href: pr.rules_link, label: "All rules" }, opens: "parks" }, null, "Park rules", rules), w: 2 },
+    t(I(/^Volunteer$/), { icon: "heart", color: "#c0392b", title: "Volunteer", big: "Sign up", viz: VIZ.people(4, 10), label: "help at events and in the parks", act: "Volunteer" }),
+    t(I(/Veterans Park brick/), { icon: "flag", color: "#2c3e8f", title: "Veterans brick", big: names ? `${names}+` : "Bricks", viz: bricks(), label: names ? "names on the Ring of Honor" : "engraved", act: "Order a brick" }),
+    t(I(/Earnhardt/), { icon: "trophy", color: "#c0392b", title: "Earnhardt brick", big: "9-foot", viz: bricks(), label: "bronze statue on Main Street", act: "Order a brick" }),
+    t(I(/vendor/i), { icon: "guitar", color: "#8e44ad", title: "Vendors & bands", big: "Suggest", viz: VIZ.steps(5, 4), label: "be an event vendor or suggest a band", act: "Tell the City" }),
+  ];
+  return part({ id: "pk-know", name: "Good to know", color: "#5a6b7a", big: "6 ft", unit: "", label: "the longest leash for a pet in a city park",
+    lede: "Clean up after them, and no pets at concerts or movies.", more: I(/calendar/i) ? h("a", { href: I(/calendar/i).url, target: "_blank", rel: "noopener" }, `${I(/calendar/i).title} ↗`) : null, tiles });
+}
 
-    h("h3", { class: "about-h" }, "Find a park"),
-    h("p", { class: "about-sub" }, "What do you want to do? Pick one to see the parks that have it."),
-    chips,
-    h("div", { class: "card pk-top" },
-      h("div", { class: "pk-find" }, findBtn, h("span", { class: "tile-meta" }, "Your location stays on your device."), near),
-      mapBox),
-    list,
+/** The director, his portrait and how to reach him (Brad, Dec. 26, 2026: "I want to see Gary Mills photo and info in
+ *  his tile"): the portrait and direct line from Who Runs the City (the City's Executive Team page), the Parks and
+ *  Recreation Commission he staffs from the City's boards list. A tap opens Who Runs the City. */
+function directorTile(pr, org, boards) {
+  const d = pr.director, me = (org?.people || []).find((p) => p.name === d.name) || {};
+  const board = (boards?.boards || []).find((b) => (b.staff || "").includes(d.name));
+  const first = d.name.split(" ")[0];
+  const body = h("div", { class: "tile-body pk-dir" },
+    h("div", { class: "pk-dir-top" },
+      me.photo ? h("img", { class: "pk-dir-face", src: me.photo, alt: `${d.name}`, width: 96, height: 96, loading: "lazy", decoding: "async" }) : null,
+      h("div", {}, h("small", {}, "Director"), h("b", {}, d.name), h("span", {}, "Parks & Recreation"))),
+    h("ul", { class: "pk-dir-info" },
+      h("li", {}, h("span", { "aria-hidden": "true" }, "📞"), h("a", { href: tel(me.phone || d.phone) }, me.phone || d.phone), me.phone && me.phone !== pr.phone ? h("small", {}, " direct") : null),
+      h("li", {}, h("span", { "aria-hidden": "true" }, "✉️"), h("a", { href: `mailto:${d.email}` }, d.email)),
+      board ? h("li", {}, h("span", { "aria-hidden": "true" }, "🏛️"), `Staff for the ${board.name}${board.size ? ` (${board.size.toLowerCase()})` : ""}`) : null),
+    h("a", { class: "gl-act", href: `mailto:${d.email}` }, `Email ${first}`));
+  const open = org ? h("button", { class: "tile-open", type: "button", "aria-label": "Open Who Runs the City", onclick: () => openWindow("org") }) : null;
+  return { el: h("article", { class: "tile-w size-s tt-gt" }, open, body) };
+}
 
-    h("h3", { class: "about-h" }, "Seasonal at Village Park"),
-    h("div", { class: "ub-ways" }, pr.seasonal.map((s) => { const st = seasonStatus(s); return h("div", { class: "card ub-way" },
-      h("b", {}, s.what), h("span", { class: `pk-status ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", st.label),
-      h("p", {}, `${st.season.label ? `${st.season.label}: ` : ""}${st.season.price}. ${st.season.note}.`)); })),
+/** Contact: the office, the hotline, the director. */
+function contactPart(pr, org, boards) {
+  const tiles = [
+    { el: gTile({ icon: "pin", color: "#2f9e57", title: "Parks office", big: pr.phone, viz: VIZ.day([[480, 1020]], nowMin()), label: `${pr.office_hours}: reservations and payments`, action: { href: tel(pr.phone), label: "Call" }, opens: "parks" }, null, "Parks office") },
+    { el: gTile({ icon: "mail", color: "#3a8f4e", title: "Email", big: "Write", viz: VIZ.steps(3, 2), label: pr.email, action: { href: `mailto:${pr.email}`, label: "Email Parks" }, opens: "parks" }, null, "Email Parks") },
+    directorTile(pr, org, boards),
+  ];
+  return part({ id: "pk-contact", name: "Parks office", color: "#2f9e57", big: "CAPRA", unit: "", label: "nationally accredited by the Commission for Accreditation of Park and Recreation Agencies",
+    lede: "Reservations and registration payments at City Hall or Village Park.", tiles });
+}
 
+export function renderParks(pr, trails = null, boundaries = null, org = null, boards = null) {
+  const root = document.getElementById("parks-body"), now = new Date();
+  const mapBox = h("div", { class: "map kfd-map", id: "pk-map", role: "img", "aria-label": "Map of Kannapolis parks" });
+  const pts = pr.parks.filter((p) => p.lat);
+  let map = null, markers = [];
+  // built as elements, not an HTML string (fork: park text and links never parsed as markup; links pass h()'s scheme check)
+  const out = (href, label) => h("a", { href, target: "_blank", rel: "noopener" }, label);
+  const popup = (p) => h("div", {}, h("b", {}, p.name), h("br"), h("small", {}, `${p.address} · ${p.hours}`), h("p", { style: "margin:.4em 0 0" }, p.about),
+    [p.shelters && out(pr.actions.reserve, "Reserve a shelter ↗"), p.map && out(p.map, `${p.shelters ? "Shelter map" : "Map"} ↗`),
+      p.link && out(p.link, `${p.link_label || "More"} ↗`)].filter(Boolean).map((x) => h("p", { style: "margin:.3em 0 0" }, x)));
+  const ctx = {
+    mapBox,
+    show: (p) => { mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); const m = markers.find((x) => x.getElement().title === p.name);
+      if (map && m) { map.flyTo({ center: [p.lon, p.lat], zoom: 14.5 }); markers.forEach((x) => x.getPopup().isOpen() && x.togglePopup()); m.togglePopup(); } },
+    dim: (f) => markers.forEach((m) => m.getElement().classList.toggle("dim", f(pr.parks.find((p) => p.name === m.getElement().title)))),
+  };
+  fill(root,
+    villagePart(pr, now),
+    findPart(pr, boundaries, trails, ctx),
     // the greenways as tiles, in Greenways & Trails' style, its lead-in opening that window (Dec. 26, 2026); the plain
     // cards stay when the trails data is missing
     greenwayCluster(trails, boundaries, pr.greenways) || [h("h3", { class: "about-h" }, "Greenways: walk & bike"),
       h("div", { class: "ub-ways" }, pr.greenways.map((g) => h("div", { class: "card ub-way" },
         h("b", {}, g.name), h("span", { class: "pk-size" }, g.length), h("p", {}, g.route), h("p", {}, h("b", {}, "Parking: "), g.parking))))],
     h("p", { class: "pk-inline-links" }, pr.greenway_links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener" }, `${l.title} ↗`))),
-
-    h("h3", { class: "about-h" }, "Sports & programs"),
-    h("div", { class: "ub-ways" }, pr.programs.map(card)),
-
-    h("h3", { class: "about-h" }, "Reserve & rent"),
-    h("div", { class: "ub-ways" }, pr.rent.map(card)),
-    h("p", { class: "pk-inline-links" }, h("a", { href: pr.actions.reserve_help, target: "_blank", rel: "noopener" }, "How to reserve online (PDF) ↗")),
-
-    h("div", { class: "grid" },
-      h("section", { class: "card" }, h("h3", {}, "Park rules in brief"),
-        h("ul", { class: "pk-rules" }, pr.rules.map((r) => h("li", {}, r))),
-        h("a", { href: pr.rules_link, target: "_blank", rel: "noopener" }, "All rules & ordinances ↗")),
-      h("section", { class: "card" }, h("h3", {}, "Get involved"),
-        h("ul", { class: "pk-rules" }, pr.involved.map((x) => h("li", {}, h("a", { href: x.url, target: "_blank", rel: "noopener" }, `${x.title} ↗`)))))),
-
-    h("div", { class: "card kpd-chief" },
-      h("div", {}, h("b", {}, pr.director.name), h("span", {}, `${pr.director.title} · ${pr.accreditation}`)),
-      contactButtons(pr.director, `${pr.director.name}, ${pr.director.title}`)));
-
-  draw();
-  const pts = pr.parks.filter((p) => p.lat);
+    sportsPart(pr),
+    rentPart(pr),
+    knowPart(pr),
+    contactPart(pr, org, boards));
+  if (!pts.length) return;
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
-  makeMap(mapBox, { bounds: [[Math.min(...lons) - 0.012, Math.min(...lats) - 0.01], [Math.max(...lons) + 0.012, Math.max(...lats) + 0.01]] }).then((map) => {
+  makeMap(mapBox, { bounds: [[Math.min(...lons) - 0.012, Math.min(...lats) - 0.01], [Math.max(...lons) + 0.012, Math.max(...lats) + 0.01]] }).then((m) => {
+    map = m;
     markers = pts.map((p) => new maplibregl.Marker({ element: h("div", { class: "pk-marker", title: p.name }, "🌳") })
-      .setLngLat([p.lon, p.lat]).setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(h("div", {}, h("b", {}, p.name), h("br"), p.address))).addTo(map));
-    draw();
+      .setLngLat([p.lon, p.lat]).setPopup(new maplibregl.Popup({ offset: 14, maxWidth: "300px" }).setDOMContent(popup(p))).addTo(m));
+    ctx.dim((p) => !!tagFilter && !p.tags.includes(tagFilter));
   });
 }

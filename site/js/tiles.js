@@ -1208,7 +1208,7 @@ export function tileDefs(data, COLORS) {
         };
         if (size === "s") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), meta);
         if (size === "m") return h("div", { class: "tile-body" }, top, icStatus(incidents, now), rows(2), meta);
-        const all = [...on, ...soon];
+        const all = [...on, ...soon.filter((e) => new Date(e.start) - now <= 7 * 864e5)]; // maps: this week only (Brad, Dec. 26, 2026)
         // Something happening now (a crash, a closure, snow or ice: Home makes the tile full width, pulse.js `xl`):
         // as much as fits about it: the lead event's nearest camera and nearby signs, winter conditions, the map, the list
         const lead = icLead(incidents, now), live = lead || icActive(incidents, now).length;

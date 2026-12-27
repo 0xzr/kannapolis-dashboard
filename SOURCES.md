@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-638 sources.
+639 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -648,3 +648,4 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Carolina Thread Trail map: Lake Corriher Wilderness Trail](https://www.carolinathreadtrailmap.org/trails/trail/lake-corriher-wilderness-trail) | Carolina Thread Trail | Web page | 0.7 miles around Lake Landis; the 98-acre wilderness area, its trails, fishing, camping, disc golf, kayaking; hours; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
 | [Carolina Thread Trail map: Buffalo Creek Preserve Trail](https://www.carolinathreadtrailmap.org/trails/trail/buffalo-creek-preserve-trail) | Carolina Thread Trail | Web page | 2.1 miles, the 393-acre preserve, what the trail passes, hours, parking, restrooms; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
 | [Carolina Thread Trail map: Pharr Family Preserve Trail](https://www.carolinathreadtrailmap.org/trails/trail/pharr-family-trail) | Carolina Thread Trail | Web page | 1.7 miles one way on 66 acres along the Rocky River, the kayak launch, hours, parking; the amenities it lists (restrooms, parking, pets, uses, fees, difficulty, hours), read weekly; one photo from its gallery, credited as the page credits it (read Dec. 26, 2026) |
+| [USGS Imagery Only (The National Map orthoimagery)](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) | U.S. Geological Survey | ArcGIS map service | The aerial pictures under the little tile maps (public domain), one per map saved weekly at its frame |
