@@ -12,7 +12,11 @@ import urllib.request
 
 from common import USER_AGENT, log, write_json
 
-LAT, LON = 35.4874, -80.6217  # Kannapolis city center
+LAT, LON = 35.4874, -80.6217  # Kannapolis city center (Cabarrus County, forecast zone NCZ072)
+# A point inside the city limits on the Rowan County side (zone NCZ057), so an alert sent only for Rowan, where part of
+# Kannapolis is, comes too (Brad, Dec. 27, 2026; the emergency banner, site/js/emergency.js). Checked against the current
+# city limits (boundaries.geojson) and the weather service's /points answer.
+ROWAN_LAT, ROWAN_LON = 35.535, -80.645
 API = "https://api.weather.gov"
 
 
@@ -37,12 +41,17 @@ def main() -> None:
         "forecast": pt["forecast"],
         "hourly": pt["forecastHourly"],
         "alerts": f"{API}/alerts/active?point={LAT},{LON}",
+        "alertsRowan": f"{API}/alerts/active?point={ROWAN_LAT},{ROWAN_LON}",
         "observation": f"{API}/stations/{station['stationIdentifier']}/observations/latest",
         "page": f"https://forecast.weather.gov/MapClick.php?lat={LAT}&lon={LON}",
     }
     forecast = get(urls["forecast"])["properties"]["periods"]
     hourly = get(urls["hourly"])["properties"]["periods"][:48]
-    alerts = [f["properties"] for f in get(urls["alerts"]).get("features", [])]
+    alerts, seen = [], set()  # both points, each alert once
+    for u in (urls["alerts"], urls["alertsRowan"]):
+        for f in get(u).get("features", []):
+            if f["properties"].get("id") not in seen:
+                seen.add(f["properties"].get("id")); alerts.append(f["properties"])
     try:
         observation = get(urls["observation"])["properties"]
     except RuntimeError:

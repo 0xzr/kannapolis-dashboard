@@ -73,7 +73,7 @@ export function normalize(meta, raw, source) {
     }
   }
   const alerts = (raw.alerts || []).map((a) => ({
-    event: a.event, headline: a.headline, severity: a.severity, urgency: a.urgency,
+    event: a.event, headline: a.headline, severity: a.severity, urgency: a.urgency, status: a.status, area: a.areaDesc,
     ends: a.ends || a.expires ? new Date(a.ends || a.expires) : null, description: a.description, instruction: a.instruction,
     sender: a.senderName, onset: a.onset ? new Date(a.onset) : null, parts: alertParts(a.description),
   }));
@@ -91,12 +91,16 @@ async function getJSON(url) {
 }
 
 async function fetchLive(meta) {
-  const [fc, hr, al, ob] = await Promise.allSettled([meta.urls.forecast, meta.urls.hourly, meta.urls.alerts, meta.urls.observation].map(getJSON));
+  // alerts for two points: the city center (Cabarrus) and inside the city limits on the Rowan side (build_weather.py)
+  const rowan = meta.urls.alertsRowan || "https://api.weather.gov/alerts/active?point=35.535,-80.645";
+  const [fc, hr, al, ob, al2] = await Promise.allSettled([meta.urls.forecast, meta.urls.hourly, meta.urls.alerts, meta.urls.observation, rowan].map(getJSON));
+  const seen = new Set(), alerts = [al, al2].flatMap((r) => r.status === "fulfilled" ? (r.value.features || []).map((f) => f.properties) : [])
+    .filter((p) => !p.id || (!seen.has(p.id) && seen.add(p.id)));
   if (fc.status !== "fulfilled" || hr.status !== "fulfilled") throw new Error("forecast unavailable");
   return {
     forecast: fc.value.properties.periods,
     hourly: hr.value.properties.periods.slice(0, 48),
-    alerts: al.status === "fulfilled" ? (al.value.features || []).map((f) => f.properties) : [],
+    alerts,
     observation: ob.status === "fulfilled" ? ob.value.properties : null,
   };
 }

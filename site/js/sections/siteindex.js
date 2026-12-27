@@ -24,6 +24,9 @@ export function indexTile(size, head) {
  *  subject entries in a book's index (Brad, Dec. 20, 2026: "maybe a sprinkling of terms needed like Water, which links
  *  to water widget"). Each pointer checked against what the widget actually shows. */
 const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several widgets share the word), its own icon and color]
+  "Emergency alerts": [["weather"], "weather", "#b3122a"], "Tornado warning": [["weather"], "weather", "#b3122a"],
+  "Shelter in place": [["weather"], "weather", "#b3122a"],
+  "Severe weather": [["weather"], "weather", "#b3122a"],
   "Airport": [["flights"], "plane", "#3a7bd5"], "Antiques": [["tab:shopping"], "tag", "#9a6b3f"], "Bakery": [["eatcakes"], "cake", "#d46a8c"],
   "Utility bill": [["utility"], "bill", "#4a8f6a"], "Books": [["library"], "book", "#8a6d3b"],
   "Boutiques": [["tab:shopping"], "dress", "#c05f9a"], "Bowling": [["foxfire"], "bowling", "#c0563a"],

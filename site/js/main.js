@@ -7,6 +7,7 @@ import { h } from "./ui.js";
 import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse, refreshNow, renderHome, invalidate, openFromHash, refreshWindow, setSources, cardMode } from "./os.js";
 import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
+import { startEmergency } from "./emergency.js";
 import { startReloadCheck } from "./reload.js";
 import { initHomeScreen } from "./homescreen.js";
 import { startClusters } from "./clusters.js";
@@ -317,6 +318,7 @@ function main() {
   const boot = document.getElementById("boot"); // the dialing logo while the page loads (index.html)
   if (cardMode()) { boot?.remove(); return; } // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
+  startEmergency(); // a warning or emergency message above everything, on every page (emergency.js)
   if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 400); }
   openFromHash();
   startReloadCheck(); // a tab left open picks up a newer build when you come back to it
