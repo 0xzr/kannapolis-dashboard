@@ -53,6 +53,7 @@ class CdnShimTest(unittest.TestCase):
             (root / "site" / "js" / "main.js").write_text('import * as Plot from "@observablehq/plot";\nPlot.plot({});\n')
             (root / "site" / "index.html").write_text('<head><meta charset="utf-8" /></head>')
             (root / "site" / "style.css").write_text("")
+            (root / "site" / "sheet.css").write_text("")  # build_site inlines it after style.css (Works Cited, upstream c4ab7d9)
             with patch.multiple(build_site, OUT=root / "generated", SITE=root / "site", MANUAL=root, PHOTOS=set()):
                 _, assets = build_site.build()
         loader = next(v for k, v in assets.items() if k.startswith("assets/app-")).decode()

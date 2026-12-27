@@ -22,6 +22,7 @@ class PhotoPathTest(unittest.TestCase):
         (self.site / "js" / "main.js").write_text("// sample\n")
         (self.site / "index.html").write_text('<head><meta charset="utf-8" /></head>')
         (self.site / "style.css").write_text("")
+        (self.site / "sheet.css").write_text("")  # build_site inlines it after style.css (Works Cited, upstream c4ab7d9)
         (self.site / "icons" / "icon.svg").write_text("<svg/>")
         (self.site / "photos" / "ok.jpg").write_bytes(b"photo")
         modules = patch.multiple(build_site, OUT=self.out, SITE=self.site, MANUAL=root, PHOTOS=set())
