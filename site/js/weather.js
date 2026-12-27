@@ -58,9 +58,9 @@ const activeMessage = (a, now) => validMessage(a)
 // response, prefer readable new messages and keep unexpired earlier ones
 // unless a known ID was replaced or explicitly updated/cancelled.
 const messageKey = a => a.id || a["@id"] || JSON.stringify([a.event, a.headline, a.onset, a.expires, a.ends, a.areaDesc]);
-function mergeAlerts(previous, incoming) {
+function mergeAlerts(previous, incoming, partial = false) {
   if (!incoming) return previous;
-  if (incoming.every(completeMessage)) return incoming;
+  if (!partial && incoming.every(completeMessage)) return incoming;
   const known = incoming.filter(validMessage);
   const replaced = new Set();
   for (const a of known) {
@@ -119,7 +119,7 @@ export function normalize(meta, raw, source) {
   }
   const messages = Array.isArray(raw.alerts) ? raw.alerts : [];
   const alerts = messages.filter(a => activeMessage(a, now)).map((a) => ({
-    event: a.event, headline: a.headline, severity: a.severity, urgency: a.urgency,
+    event: a.event, headline: a.headline, severity: a.severity, urgency: a.urgency, status: a.status, area: a.areaDesc,
     ends: a.ends ? new Date(a.ends) : null, description: asText(a.description), instruction: asText(a.instruction),
     sender: a.senderName, onset: a.onset ? new Date(a.onset) : null, parts: alertParts(a.description),
   }));
@@ -141,15 +141,21 @@ async function getJSON(url) {
 }
 
 async function fetchLive(meta) {
-  const [fc, hr, al, ob] = await Promise.allSettled([meta.urls.forecast, meta.urls.hourly, meta.urls.alerts, meta.urls.observation].map(getJSON));
+  // alerts for two points: the city center (Cabarrus) and inside the city limits on the Rowan side (build_weather.py),
+  // each alert once. Both lists answering is complete; one is partial (its alerts plus the saved ones still in force,
+  // never an all-clear: mergeAlerts); neither is unknown (null).
+  const rowan = meta.urls.alertsRowan || "https://api.weather.gov/alerts/active?point=35.535,-80.645";
+  const [fc, hr, al, ob, al2] = await Promise.allSettled([meta.urls.forecast, meta.urls.hourly, meta.urls.alerts, meta.urls.observation, rowan].map(getJSON));
   const forecast = periodsOf(fc.value?.properties?.periods);
   const hourly = periodsOf(hr.value?.properties?.periods).slice(0, 48);
-  const features = al.value?.features;
-  const alerts = Array.isArray(features) ? features.map(f => f?.properties) : null;
+  const lists = [al, al2].map((r) => r.value?.features).filter(Array.isArray), seen = new Set();
+  const once = (p) => { if (!p || typeof p !== "object") return true; const k = messageKey(p); return !seen.has(k) && !!seen.add(k); };
+  const alerts = lists.length ? lists.flat().map(f => f?.properties).filter(once) : null;
   return {
     forecast: forecast.length ? forecast : null,
     hourly: hourly.length ? hourly : null,
     alerts: alerts?.length && !alerts.some(validMessage) ? null : alerts,
+    alertsPartial: lists.length === 1,
     observation: ob.value?.properties ?? null,
   };
 }
@@ -176,8 +182,8 @@ export function startWeather(meta) {
       // An unavailable feed is not a confirmed empty response. Forecast and
       // alert availability are independent; never drop a live warning with it.
       const hasForecast = Array.isArray(live.forecast) && Array.isArray(live.hourly);
-      const alertsCurrent = live.alerts !== null && live.alerts.every(completeMessage);
-      lastAlerts = mergeAlerts(lastAlerts, live.alerts);
+      const alertsCurrent = live.alerts !== null && !live.alertsPartial && live.alerts.every(completeMessage);
+      lastAlerts = mergeAlerts(lastAlerts, live.alerts, live.alertsPartial);
       state = normalize(meta, {
         ...(hasForecast ? live : meta.snapshot), alerts: lastAlerts, alertsCurrent,
       }, hasForecast ? "live" : "snapshot");

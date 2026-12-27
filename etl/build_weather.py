@@ -15,9 +15,14 @@ import urllib.request
 
 from common import OUT, USER_AGENT, log, write_json
 
-LAT, LON = 35.4874, -80.6217  # Kannapolis city center
+LAT, LON = 35.4874, -80.6217  # Kannapolis city center (Cabarrus County, forecast zone NCZ072)
+# A point inside the city limits on the Rowan County side (zone NCZ057), so an alert sent only for Rowan, where part of
+# Kannapolis is, comes too (Brad, Dec. 27, 2026; the emergency banner, site/js/emergency.js). Checked against the current
+# city limits (boundaries.geojson) and the weather service's /points answer.
+ROWAN_LAT, ROWAN_LON = 35.535, -80.645
 API = "https://api.weather.gov"
 ALERTS = f"{API}/alerts/active?point={LAT},{LON}"
+ALERTS_ROWAN = f"{API}/alerts/active?point={ROWAN_LAT},{ROWAN_LON}"
 
 
 def get(url: str, retries: int = 3) -> dict:
@@ -57,21 +62,46 @@ def expiry(a: dict) -> dt.datetime | None:
     return min(times) if times and all(times) else None
 
 
+def alert_key(a: dict) -> object:
+    return a.get("id") or a.get("@id") or tuple(a.get(k) for k in ("event", "headline", "onset", "expires", "ends", "areaDesc"))
+
+
 def alert_snapshot(previous: list) -> list:
-    """Only a complete feed (including an explicit empty list) can replace every warning."""
-    raw = get(ALERTS)
-    rows = raw.get("features") if isinstance(raw, dict) else None
-    if not isinstance(rows, list):
+    """Only complete feeds (including explicit empty lists) can replace every warning. Two points are read, the city
+    center and the Rowan County side (Brad's emergency banner, Dec. 27, 2026), each alert once; one point not answering
+    keeps the other's alerts plus the saved ones still in force, and neither answering raises (the saved list stays)."""
+    rows, seen, missing = [], set(), 0
+    for url in (ALERTS, ALERTS_ROWAN):
+        try:
+            raw = get(url)
+        except RuntimeError as e:
+            log(f"weather: couldn't read alerts at {url} ({e})")
+            missing += 1
+            continue
+        got = raw.get("features") if isinstance(raw, dict) else None
+        if not isinstance(got, list):
+            missing += 1
+            continue
+        for f in got:
+            props = f.get("properties") if isinstance(f, dict) else None
+            if isinstance(props, dict):
+                k = alert_key(props)
+                try:
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                except TypeError:
+                    pass  # an unhashable field: kept once per list, and judged by expiry() below
+            rows.append(f)
+    if missing == 2:
         raise ValueError("no alert list")
     fresh = [f["properties"] for f in rows if isinstance(f, dict) and expiry(f.get("properties"))]
-    if len(fresh) == len(rows) and all(a.get(k) is None or isinstance(a[k], str)
-                                       for a in fresh for k in ("description", "instruction")):
+    if not missing and len(fresh) == len(rows) and all(a.get(k) is None or isinstance(a[k], str)
+                                                       for a in fresh for k in ("description", "instruction")):
         return fresh
 
-    log("weather: unreadable alert fields; keeping other unexpired warnings")
-    def key(a):
-        return a.get("id") or a.get("@id") or tuple(a.get(k) for k in
-            ("event", "headline", "onset", "expires", "ends", "areaDesc"))
+    log("weather: an alert list was missing or unreadable; keeping other unexpired warnings")
+    key = alert_key
 
     replaced = []
     for a in fresh:
@@ -116,6 +146,7 @@ def forecast_snapshot() -> dict:
         "forecast": pt["forecast"],
         "hourly": pt["forecastHourly"],
         "alerts": ALERTS,
+        "alertsRowan": ALERTS_ROWAN,
         "observation": f"{API}/stations/{station['stationIdentifier']}/observations/latest",
         "page": f"https://forecast.weather.gov/MapClick.php?lat={LAT}&lon={LON}",
     }
