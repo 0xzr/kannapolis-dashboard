@@ -689,6 +689,7 @@ function todaySection(c, defs) {
   // built like every other lead-in (Brad, Dec. 23, 2026: "the today tile, should look like other lead-in tiles"): the cluster's
   // tint, the color bar over its name, the lede (the date), its Right now lines in place of a big fact, "See all →"
   const lead = h("article", { class: "tile-w size-l cl-story-tile cl-today-lead", style: `--a:st; --cl:${c.color}` },
+    h("span", { class: "cl-tube", "aria-hidden": "true" }), // its neon tube, which flickers on like a real sign (style.css)
     h("div", { class: "tile-body cl-story" },
       h("h2", { class: "cl-kicker" }, c.name),
       h("p", { class: "cl-lede" }, day(NOW(), { weekday: "long", month: "long", day: "numeric" })),
