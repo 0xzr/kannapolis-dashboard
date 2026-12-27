@@ -9,7 +9,7 @@ const saved = { id: "first", event: "Flood Watch", status: "Actual", expires: la
 const fresh = { id: "second", event: "Wind Advisory", status: "Actual", expires: later };
 const goodPeriod = { startTime: new Date().toISOString(), temperature: 50, shortForecast: "Clear" };
 const feed = (...messages) => ({ features: messages.map(properties => ({ properties })) });
-const urls = { forecast: "daily", hourly: "hourly", alerts: "alerts", observation: "station" };
+const urls = { forecast: "daily", hourly: "hourly", alerts: "alerts", alertsRowan: "rowan", observation: "station" };
 const names = state => state.alerts.map(a => a.event).sort();
 
 async function run(t, alerts, prior = [], snapshot = {}) {
@@ -17,7 +17,7 @@ async function run(t, alerts, prior = [], snapshot = {}) {
   const replies = {
     daily: { properties: { periods: [goodPeriod] } },
     hourly: { properties: { periods: [goodPeriod] } },
-    station: { properties: null }, alerts,
+    station: { properties: null }, alerts, rowan: { features: [] },
   };
   let refresh;
   const before = { fetch, document: globalThis.document, setInterval };

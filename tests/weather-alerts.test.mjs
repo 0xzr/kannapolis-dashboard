@@ -6,11 +6,11 @@ import { setImmediate as settle } from "node:timers/promises";
 const later = new Date(Date.now() + 3600000).toISOString();
 const warning = { event: "Flood Watch", status: "Actual", expires: later };
 const meta = {
-  urls: { forecast: "forecast", hourly: "hourly", observation: "station", alerts: "alerts" },
+  urls: { forecast: "forecast", hourly: "hourly", observation: "station", alerts: "alerts", alertsRowan: "rowan" },
   snapshot: { forecast: [], hourly: [], alerts: [] },
 };
 
-async function start(t, alerts, { saved = [], missingForecast = false } = {}) {
+async function start(t, alerts, { saved = [], missingForecast = false, rowan = { features: [] } } = {}) {
   const api = await import(`../site/js/weather.js?test=${encodeURIComponent(t.name)}`);
   const before = { fetch, document: globalThis.document, setInterval, warn: console.warn };
   t.after(() => {
@@ -23,6 +23,7 @@ async function start(t, alerts, { saved = [], missingForecast = false } = {}) {
   globalThis.setInterval = () => 0;
   console.warn = () => {};
   globalThis.fetch = async url => {
+    if (url === "rowan") { if (!rowan) throw new Error("Unavailable"); return { ok: true, json: async () => rowan }; }
     if ((url === "alerts" && !alerts) || (url === "forecast" && missingForecast)) throw new Error("Unavailable");
     return { ok: true, json: async () => url === "alerts" ? alerts : { properties: { periods: [] } } };
   };
@@ -104,4 +105,26 @@ test("keep the usable message from a structurally incomplete response", async t 
   const state = await start(t, { features: [{ properties: warning }, {}] });
   assert.equal(state.alertsCurrent, false);
   assert.deepEqual(state.alerts.map(a => a.event), [warning.event]);
+});
+
+// Two points (the city center and the Rowan County side, upstream 36d37e3's emergency banner): both lists answering is
+// complete; one answering shows its alerts beside the saved ones still in force and is never an all-clear.
+const tornado = { event: "Tornado Warning", status: "Actual", expires: later };
+
+test("an alert sent only for the Rowan side shows, and one sent for both shows once", async t => {
+  const state = await start(t, { features: [{ properties: warning }] }, { rowan: { features: [{ properties: warning }, { properties: tornado }] } });
+  assert.equal(state.alertsCurrent, true);
+  assert.deepEqual(state.alerts.map(a => a.event).sort(), ["Flood Watch", "Tornado Warning"]);
+});
+
+test("one point not answering keeps the saved warnings and is not an all-clear", async t => {
+  const state = await start(t, { features: [] }, { saved: [warning], rowan: null });
+  assert.equal(state.alertsCurrent, false);
+  assert.equal(state.alerts[0]?.event, warning.event);
+});
+
+test("the point that answers still shows its new warning when the other doesn't", async t => {
+  const state = await start(t, { features: [{ properties: tornado }] }, { rowan: null });
+  assert.equal(state.alertsCurrent, false);
+  assert.equal(state.alerts[0]?.event, tornado.event);
 });

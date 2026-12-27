@@ -19,13 +19,13 @@ def feed(*messages):
     return {"features": [{"properties": row} for row in messages]}
 
 
-def refresh(alerts, *, fail=(), previous=None, periods=None, hourly=None):
+def refresh(alerts, *, fail=(), previous=None, periods=None, hourly=None, rowan="same"):
     saved = {}
     def fetch(url):
         if "/points/" in url:
             name = "point"
         elif "/alerts/active" in url:
-            name = "alerts"
+            name = "rowan" if f"{weather.ROWAN_LAT},{weather.ROWAN_LON}" in url else "alerts"
         elif "/observations/latest" in url:
             name = "observation"
         else:
@@ -38,7 +38,7 @@ def refresh(alerts, *, fail=(), previous=None, periods=None, hourly=None):
             "stations": feed({"stationIdentifier": "ABC", "name": "Example"}),
             "daily": {"properties": {"periods": [PERIOD] if periods is None else periods}},
             "hourly": {"properties": {"periods": [PERIOD] if hourly is None else hourly}},
-            "observation": {"properties": {}}, "alerts": alerts,
+            "observation": {"properties": {}}, "alerts": alerts, "rowan": alerts if rowan == "same" else rowan,
         }
         return replies[name]
 
@@ -73,6 +73,13 @@ class WeatherSnapshotTest(unittest.TestCase):
                 self.assertEqual(snap["forecast"], [PERIOD])
                 self.assertEqual(snap["alerts"], [FIRST])
         self.assertEqual(refresh(feed(), previous=self.old)["snapshot"]["alerts"], [])
+
+    def test_both_points_are_read_and_one_outage_keeps_saved_warnings(self):
+        # the Rowan County side's alerts come in once beside the city center's (upstream 36d37e3, the emergency banner)
+        self.assertCountEqual(refresh(feed(FIRST), rowan=feed(FIRST, SECOND))["snapshot"]["alerts"], [FIRST, SECOND])
+        # one point not answering: the other's new warning, and the saved one still in force
+        snap = refresh(feed(SECOND), previous=self.old, fail={"rowan"})["snapshot"]
+        self.assertCountEqual(snap["alerts"], [FIRST, SECOND])
 
     def test_partial_feed_keeps_valid_siblings_and_existing_warning(self):
         snap = refresh(feed(SECOND, {}), previous=self.old)["snapshot"]
