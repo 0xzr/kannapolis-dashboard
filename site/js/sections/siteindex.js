@@ -53,6 +53,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],
   "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
   "Local news": [["tab:news"], "news", "#b0304f"],
+  "News radar": [["tab:news"], "news", "#b0304f"], "Newsrooms": [["tab:news"], "news", "#b0304f"],  // the About This Site radar (Dec. 26, 2026)
   // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
   "Works Cited": [["about"], "book", "#5c6bc0"], "Bibliography": [["about"], "book", "#5c6bc0"], "Citations": [["about"], "book", "#5c6bc0"],
   "Sources": [["about"], "book", "#5c6bc0"], "MLA, APA, Chicago": [["about"], "book", "#5c6bc0"],

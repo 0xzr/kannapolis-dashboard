@@ -982,7 +982,7 @@ export function tileDefs(data, COLORS) {
         const legend = (n) => h("ul", { class: "mini-legend" }, parts.slice(0, n).map((p) => h("li", {}, h("i", { style: { background: p.c } }), `${p.label} ${usdCompact(p.v)}`)));
         // Lead with what the City owes (latest audit); this year's payments come second.
         const body = [head("debt", COLORS.debt, "City Debt"), big(usdCompact(debt.total_debt)),
-          h("div", { class: "tile-meta" }, `total owed · June 30, ${debt.fiscal_year} audit · ${usd(debt.debt_per_capita)} per resident`)];
+          h("div", { class: "tile-meta" }, `Total owed · June 30, ${debt.fiscal_year} audit · ${usd(debt.debt_per_capita)} per resident`)];
         const pay = (n) => h("div", { class: "ds-tile-pay" }, h("div", { class: "mini-head" }, `Payments this year (FY27): ${usdCompact(tot)}`), bar, n ? legend(n) : null);
         if (size === "s") return h("div", { class: "tile-body" }, ...body, pay(0));
         if (size === "m") return h("div", { class: "tile-body" }, ...body, pay(3));
@@ -1134,7 +1134,7 @@ export function tileDefs(data, COLORS) {
       },
     },
     {
-      // How Fresh Is the Data (Dec. 26, 2026): its own window, opened by Home's Today's harvest, Heartbeat and Data radar;
+      // How Fresh Is the Data (Dec. 26, 2026): its own window, opened by Home's Today's harvest and Heartbeat;
       // this tile for the Index and anyone who arranges their own Home
       id: "freshness", opens: "freshness", size: "s", label: "How Fresh Is the Data",
       build: () => {
@@ -1315,15 +1315,15 @@ export function tileDefs(data, COLORS) {
         const n = emp.jobs.length;
         if (!n && !emp.error) {
           return h("div", { class: "tile-body job-tile" }, top,
-            h("p", { class: "job-none" }, "No openings this week"), h("p", { class: "tile-meta job-where" }, emp.where),
+            h("p", { class: "job-none" }, "No openings this week"), h("p", { class: "tile-meta job-where" }, emp.where.replace(/^[a-z]/, (c) => c.toUpperCase())),
             size === "s" ? null : h("div", { class: "job-actions" }, jobCareers(emp, { compact: true, label: "Careers site ↗" })));
         }
         if (!n) { // the check failed and there's no earlier list: don't say there are no openings
-          return h("div", { class: "tile-body job-tile" }, top, jobStale(emp, { compact: true }), h("p", { class: "tile-meta job-where" }, emp.where),
+          return h("div", { class: "tile-body job-tile" }, top, jobStale(emp, { compact: true }), h("p", { class: "tile-meta job-where" }, emp.where.replace(/^[a-z]/, (c) => c.toUpperCase())),
             h("div", { class: "job-actions" }, jobCareers(emp, { compact: true, label: "Careers site ↗" })));
         }
         const count = h("div", { class: "job-tile-count" }, h("b", {}, n || "0"), h("span", {}, n === 1 ? "opening" : "openings"));
-        const where = h("p", { class: "tile-meta job-where" }, emp.where);
+        const where = h("p", { class: "tile-meta job-where" }, emp.where.replace(/^[a-z]/, (c) => c.toUpperCase()));
         const stale = jobStale(emp, { compact: true });
         const btn = jobCareers(emp, { compact: true, label: n ? "All openings ↗" : "Careers site ↗" });
         const label = (x) => h("div", { class: "mini-head" }, x);

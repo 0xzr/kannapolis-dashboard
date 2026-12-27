@@ -5,7 +5,7 @@
 // runs in the dashboard (About the Data) and on its own page (/works-cited/, where it's copied beside the page).
 
 const KEY = "kdash-wc"; // the style and kind last picked, remembered like the A–Z Index's letter
-const KIND_WORD = { web: "web pages", data: "data feeds", docs: "documents", news: "news & posts", media: "video & audio", code: "code", pictures: "pictures & logos" };
+const KIND_WORD = { web: "web pages", api: "APIs", maps: "maps & GIS", feeds: "RSS feeds", files: "data files", books: "books & papers", docs: "documents", news: "news & posts", media: "video & audio", code: "code", pictures: "pictures & logos" };
 const STYLE_NAME = { mla: "MLA", apa: "APA", chicago: "Chicago" };
 
 const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");

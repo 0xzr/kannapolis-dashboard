@@ -32,9 +32,12 @@ from datetime import date, datetime
 from common import DIST, MANUAL, OUT, SITE, log
 
 BASE = "https://kannapolistalk.com/"
-KINDS = [  # (id, chip label), the order of the Show menu; pictures sit in their own section at the sheet's end
-    ("web", "Web pages"), ("data", "Data feeds"), ("docs", "Documents"), ("news", "News & posts"),
-    ("media", "Video & audio"), ("code", "Code"), ("pictures", "Pictures & logos")]
+KINDS = [  # (id, label), the order of the Show menu; pictures sit in their own section at the sheet's end. Data feeds split
+    # into APIs, maps, RSS feeds and data files, and books and papers out of web pages (Brad, Dec. 26, 2026: "it seems
+    # like there are more source types ... what about APIs?"); keep in step with WC_KINDS and kindOf in site/js/clusters.js
+    ("web", "Web pages"), ("api", "APIs"), ("maps", "Maps & GIS"), ("feeds", "RSS feeds"), ("files", "Data files"),
+    ("docs", "Documents"), ("books", "Books & papers"), ("news", "News & posts"), ("media", "Video & audio"), ("code", "Code"),
+    ("pictures", "Pictures & logos")]
 KIND_LABEL = dict(KINDS)
 STYLES = [("mla", "MLA"), ("apa", "APA"), ("chicago", "Chicago")]
 HEAD = {"mla": "Works Cited", "apa": "References", "chicago": "Bibliography"}  # each style's own name for the list
@@ -138,20 +141,29 @@ long_d = lambda d: f"{MONTHS[d.month - 1]} {d.day}, {d.year}"  # noqa: E731
 
 
 def kind_of(fmt: str) -> str:
-    """sources.csv's ~40 format names folded into seven plain kinds."""
+    """sources.csv's ~70 format names folded into eleven plain kinds (the first rule that fits)."""
     f = fmt.lower()
-    if f.startswith(("png", "jpeg", "jpg", "svg", "image", "gif", "webp")):
+    has = lambda *w: any(x in f for x in w)  # noqa: E731
+    if f.startswith(("png", "jpeg", "jpg", "svg", "image", "gif", "webp", "photograph")):
         return "pictures"
-    if f.startswith(("pdf", "spreadsheet", "text file")):
+    if f.startswith(("pdf", "spreadsheet", "text file", "google doc")):
         return "docs"
-    if f.startswith(("news", "facebook post", "social media post", "message")):
+    if f.startswith(("book", "journal article", "encyclopedia", "historical directory", "regulatory filing")):
+        return "books"
+    if f.startswith(("news", "facebook post", "social media post", "social post", "message", "email", "blog post", "personal communication")):
         return "news"
     if f.startswith(("video", "live audio", "audio", "podcast")):
         return "media"
     if f.startswith(("python", "code")):
         return "code"
-    if f.startswith(("json", "api", "arcgis rest", "csv", "rss", "xml", "gtfs", "geojson", "topojson", "icalendar", "map tiles", "wms", "data")):
-        return "data"
+    if has("arcgis", "topojson", "geojson", "wms", "map tiles", "map data"):
+        return "maps"
+    if has("rss", "atom"):
+        return "feeds"
+    if has("api", "json", "web service", "seismic network"):
+        return "api"
+    if f.startswith(("csv", "xml", "gtfs", "icalendar", "data")):
+        return "files"
     return "web"
 
 
@@ -203,7 +215,7 @@ def records() -> list[dict]:
 e = lambda s: H.escape(s, quote=True)  # noqa: E731
 bare = lambda u: re.sub(r"^https?://(www\.)?", "", u).rstrip("/")  # noqa: E731  MLA drops the https://
 end = lambda s: s if s.endswith((".", "?", "!")) else s + "."  # noqa: E731  no doubled period after a title that ends in one
-APA_DESC = {"data": "Data set", "pictures": "Image", "media": "Video", "code": "Computer software"}  # APA's [description]
+APA_DESC = {"api": "Data set", "maps": "Data set", "files": "Data set", "feeds": "Data set", "pictures": "Image", "media": "Video", "code": "Computer software"}  # APA's [description]
 
 
 def rtf_esc(s: str) -> str:
@@ -221,7 +233,7 @@ def cite(r: dict, style: str) -> tuple[str, str, str]:
         if r["kind"] == "media" and "audio" in r["format"].lower():
             desc = "Audio"
         when = f"({pub.year}, {MONTHS[pub.month - 1]} {pub.day})" if pub else "(n.d.)"
-        where = f" Retrieved {long_d(acc)}, from {u}" if (acc and not pub and r["kind"] in ("web", "data")) else f" {u}"
+        where = f" Retrieved {long_d(acc)}, from {u}" if (acc and not pub and r["kind"] in ("web", "api", "maps", "feeds", "files")) else f" {u}"
         parts = [("", f"{end(p)} {when}. " if p else f"{when}. "), ("i", t), ("", (f" [{desc}]." if desc else ".") + where)]
     else:  # Chicago 17, bibliography: organization. "Title." Medium, date. Accessed date. URL.
         parts = [("", f"{end(p)} " if p else ""), ("", f"\u201c{end(t)}\u201d"),
@@ -243,8 +255,8 @@ def letter(r: dict, style: str) -> str:
 
 
 # ---- files for programs ----
-RIS_TYPE = {"web": "ELEC", "data": "DATA", "docs": "GEN", "news": "NEWS", "media": "VIDEO", "code": "COMP", "pictures": "ART"}
-CSL_TYPE = {"web": "webpage", "data": "dataset", "docs": "document", "news": "article-newspaper", "media": "motion_picture",
+RIS_TYPE = {"web": "ELEC", "api": "DATA", "maps": "MAP", "feeds": "ELEC", "files": "DATA", "books": "BOOK", "docs": "GEN", "news": "NEWS", "media": "VIDEO", "code": "COMP", "pictures": "ART"}
+CSL_TYPE = {"web": "webpage", "api": "dataset", "maps": "map", "feeds": "webpage", "files": "dataset", "books": "book", "docs": "document", "news": "article-newspaper", "media": "motion_picture",
             "code": "software", "pictures": "graphic"}
 
 
