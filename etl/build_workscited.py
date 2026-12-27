@@ -467,7 +467,7 @@ def page(rs: list[dict], body: str) -> str:
 </head>
 <body>
 <main>
-  <a class="pg-back" href="/" aria-label="Back to Kannapolis Talk"><span aria-hidden="true">←</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Home</span></a>
+  <a class="pg-back" href="/" aria-label="Home: back to Kannapolis Talk"><span aria-hidden="true">←</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Home</span></a>
   <p class="intro">Every source behind the numbers, names and pictures on Kannapolis Talk. Pick a style, find a source, copy one
     citation or download them all, for Word, Zotero, EndNote, Mendeley or BibTeX.</p>
   {body}

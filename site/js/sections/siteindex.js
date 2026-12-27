@@ -60,6 +60,9 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
   "Local news": [["tab:news"], "news", "#b0304f"],
   "News radar": [["tab:news"], "news", "#b0304f"], "Newsrooms": [["tab:news"], "news", "#b0304f"],  // the About This Site radar (Dec. 26, 2026)
+  // the Accessibility page (Dec. 27, 2026) and Privacy, plain pages of their own
+  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
+  "ADA (website)": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Privacy": [["url:/privacy/"], "about", "#52514e"], "Cookies": [["url:/privacy/"], "about", "#52514e"],
   // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
   "Works Cited": [["about"], "book", "#5c6bc0"], "Bibliography": [["about"], "book", "#5c6bc0"], "Citations": [["about"], "book", "#5c6bc0"],
   "Sources": [["about"], "book", "#5c6bc0"], "MLA, APA, Chicago": [["about"], "book", "#5c6bc0"],
@@ -69,6 +72,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
  *  (Transit, Shop), and a tap goes through clusters.js ("cl-go"), which puts the page's heading over it. */
 const clusters = () => document.documentElement.classList.contains("clusters");
 const PAGE_NAMES = { transportation: "Transit", shopping: "Shop" };
+const URL_PAGES = { "/accessibility/": "Accessibility page", "/privacy/": "Privacy page" };
 const pageName = (t) => PAGE_NAMES[t.id] || t.name;
 
 export function renderIndex() {
@@ -76,6 +80,7 @@ export function renderIndex() {
   const wins = windowList().filter((w) => w.id !== "index" && document.getElementById(w.id)), byId = new Map(wins.map((w) => [w.id, w]));
   /** A word's destination: a widget, or a whole tab ("tab:food"), named on the right as "Food & Drink tab". */
   const dest = (id) => {
+    if (id.startsWith("url:")) return { id, href: id.slice(4), title: URL_PAGES[id.slice(4)] || "Page" }; // a plain page of its own (Accessibility, Privacy)
     if (id === "page:today") return clusters() ? { id, href: "/?page=today", title: "Today page" } : null;
     if (!id.startsWith("tab:")) return byId.get(id);
     const t = tabById(id.slice(4));
@@ -84,6 +89,7 @@ export function renderIndex() {
   const terms = Object.entries(TERMS).map(([title, [ids, icon, color]]) => ({ term: true, title, icon, color, see: ids.map(dest).filter(Boolean) })).filter((t) => t.see.length);
   const list = [...wins, ...terms].sort((a, b) => key(a.title).localeCompare(key(b.title), "en", { sensitivity: "base" }));
   const open = (id) => (e) => {
+    if (id.startsWith("url:")) return; // an ordinary link: the browser goes there
     e.preventDefault();
     if (!/^(tab|page):/.test(id)) return openWindow(id, null, { via: "index" });
     closeWindow({ animate: false, pop: false });
