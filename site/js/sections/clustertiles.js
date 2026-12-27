@@ -13,7 +13,18 @@ import { moonSvg } from "./sky.js";
 import { ledSign, roadLabel, place, subtypeLabel, timeLabel, cameraLabel } from "./incidents.js";
 
 export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
-export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, title), extra);
+// Tile titles in title case, descriptions with a capital first letter (Brad, Dec. 26, 2026: "I would really like tile
+// titles on home to be title case, descriptions capitalize first letter"): short words stay small inside a title, words
+// that already carry a capital (KCS, NC's, A's) or start with an apostrophe ('er) are left as they are
+const SMALL = new Set(["a", "an", "the", "and", "or", "nor", "but", "of", "in", "on", "at", "to", "for", "by", "with", "from", "per", "vs.", "as", "into", "off", "up"]);
+export const titleCase = (t) => typeof t !== "string" ? t : t.split(" ").map((w, i, all) => {
+  if (!/^[a-z]/.test(w)) return w;
+  const bare = w.toLowerCase().replace(/[^a-z.]+$/, "");
+  if (i > 0 && i < all.length - 1 && SMALL.has(bare) && !(bare === "up" && i === all.length - 1)) return w;
+  return w[0].toUpperCase() + w.slice(1);
+}).join(" ");
+export const capFirst = (t) => typeof t === "string" ? t.replace(/^(\W*)([a-z])/, (_, p, c) => p + c.toUpperCase()) : t;
+export const head = (icon, color, title, extra = null) => h("div", { class: "tile-head" }, chip(icon, color), h("span", { class: "tile-title" }, titleCase(title)), extra);
 const src = (p) => (/^(https?:|\/)/.test(p) ? p : `/${p}`);
 export const short = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -193,6 +204,21 @@ export const VIZ = {
     el.prepend(h("i", { class: "r-beam" }));
     return el;
   },
+  /** News radar (Brad, Dec. 26, 2026: "News Radar. And link tile to News page"): each blip a story from the front page's
+   *  last two weeks (age in half-days, so 7 is 14 days), each newsroom its own slice of the sweep; Kannapolis stories inside the middle ring, the area's outside
+   *  it, the newest nearest the middle; today's Kannapolis ones brightest. stories: [{ outlet, age, kannapolis }] */
+  newsradar(stories) {
+    const outlets = [...new Set(stories.map((x) => x.outlet))].sort(), n = outlets.length || 1, seen = {};
+    const blips = stories.map((x) => {
+      const k = outlets.indexOf(x.outlet), j = (seen[x.outlet] = (seen[x.outlet] || 0) + 1);
+      const t = ((k + 0.5 + ((j * 0.37) % 0.8) - 0.4) / n) * 2 * Math.PI - Math.PI / 2, f = Math.min(x.age, 7) / 7;
+      const r = x.kannapolis ? 5 + f * 22 : 33 + f * 11;
+      return `<circle cx="${(50 + r * Math.cos(t)).toFixed(1)}" cy="${(50 + r * Math.sin(t)).toFixed(1)}" r="${x.kannapolis && x.age <= 1 ? 2.6 : 1.9}" class="${x.kannapolis ? (x.age <= 1 ? "b-now" : "b-mid") : "b-old"}"/>`;
+    }).join("");
+    const el = svgEl("radar", `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="r-ring"/><circle cx="50" cy="50" r="30" class="r-ring"/><circle cx="50" cy="50" r="16" class="r-ring"/><path d="M50 4V96M4 50H96" class="r-ring"/>${blips}</svg>`);
+    el.prepend(h("i", { class: "r-beam" }));
+    return el;
+  },
   /** Who we cite: a mosaic of publishers, each tile's area its number of sources, the big ones named: [{ label, value }]. */
   mosaic(rows, colors) {
     const total = rows.reduce((s, r) => s + r.value, 0), el = h("span", { class: "gl-viz gl-mosaic", "aria-hidden": "true", "data-viz": "mosaic" });
@@ -258,7 +284,7 @@ export const VIZ = {
         el.dataset.on = String(k);
         el.querySelectorAll("i").forEach((c) => c.classList.toggle("dim", c.dataset.k !== String(k)));
         if (big) big.textContent = r.big;
-        if (label) label.textContent = r.label;
+        if (label) label.textContent = capFirst(r.label);
         body?.style.setProperty("--wc", colors[k % colors.length]);
       };
       const step = () => { if (!el.isConnected) return stop(); if (document.hidden) return; k = (k + 1) % rows.length; show(); };
@@ -464,11 +490,14 @@ export const SHAPED = {
   // ring, beside it; tone: "ok" | "warn" | "bad" colors the fact (Traffic)
   // hero: the picture first (Brad, Dec. 23, 2026: "do all three and let me see"): a sparkline the tile's whole width under
   // the number, a big ring with `inside` (the number) in its middle, a calendar page
-  glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
-    hero && inside != null && viz ? h("div", { class: "gl-ringhero" }, viz, h("b", { class: "gl-in-ring" }, inside), big ? h("b", { class: "gl-big" }, big) : null)
+  // beside: the words go to the right of a round picture in place of a big line (Brad, Dec. 26, 2026, the News radar:
+  // "put descriptive text to right of radar and make radar bigger")
+  glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null, beside = false }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}${beside ? " gl-beside" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
+    beside && viz ? h("div", { class: "gl-ringrow" }, viz, label ? h("span", { class: "gl-label" }, capFirst(label)) : null)
+    : hero && inside != null && viz ? h("div", { class: "gl-ringhero" }, viz, h("b", { class: "gl-in-ring" }, inside), big ? h("b", { class: "gl-big" }, big) : null)
     : ["ring", "moon", "dome", "sun", "radar"].includes(viz?.dataset.viz) ? h("div", { class: "gl-ringrow" }, viz, big ? h("b", { class: "gl-big" }, big) : null)
       : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
-    label ? h("span", { class: "gl-label" }, label) : null,
+    label && !(beside && viz) ? h("span", { class: "gl-label" }, capFirst(label)) : null,
     action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
   // A crash or full closure, all of it in one big tile (Brad, Dec. 23, 2026): what and where, since when, NCDOT's own
   // words, the lit sign nearest it, the nearest camera's latest frame (DriveNC, refreshed each minute like the window's)
@@ -516,7 +545,7 @@ export const SHAPED = {
       h("span", { class: "gl-list-l" }, r.l, r.sub ? h("small", {}, r.sub) : null),
       h("b", { class: "gl-list-v" }, r.v),
       r.bar != null ? h("span", { class: "gl-list-bar" }, h("i", { style: `width:${(Math.max(0.03, r.bar) * 100).toFixed(1)}%` })) : null))),
-    label ? h("span", { class: "gl-label" }, label) : null),
+    label ? h("span", { class: "gl-label" }, capFirst(label)) : null),
   // trains: the next six, both ways
   trainTall: () => {
     const tr = D("train"); if (!tr) return null;

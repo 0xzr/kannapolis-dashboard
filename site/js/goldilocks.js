@@ -2,7 +2,7 @@
 // information and legibility and understanding and usability"): a window as parts, each a lead-in with one big fact
 // and a row of glance tiles packed without gaps. First built for Greenways & Trails, then Parks & Recreation.
 import { h } from "./ui.js";
-import { SHAPED, watchViz } from "./sections/clustertiles.js";
+import { SHAPED, watchViz, capFirst, titleCase } from "./sections/clustertiles.js";
 
 /** Spans that fill every row: each item its weight, the last in a row stretched to the row's end (no blank spots). */
 export function spans(weights, cap) {
@@ -24,7 +24,7 @@ export function part({ id, name, color, big, unit, label, lede, tiles, cols = 3,
   const lead = h("article", { class: "tile-w size-tall cl-story-tile tt-lead", style: `--cl:${color}` }, deco,
     open ? h("button", { class: "tile-open", type: "button", "aria-label": open.label, onclick: open.go }) : null,
     h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, name),
-      big ? h("div", { class: "cl-big" }, h("b", {}, String(big)), unit ? h("span", { class: "cl-big-unit" }, unit) : null, h("span", { class: "cl-big-label" }, label)) : null,
+      big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(big))), unit ? h("span", { class: "cl-big-unit" }, titleCase(unit)) : null, h("span", { class: "cl-big-label" }, capFirst(label))) : null,
       lede ? h("p", { class: "cl-lede" }, lede) : null, more ? h("p", { class: "cl-more" }, more) : null, extra));
   const grid = h("div", { class: `tt-tiles${cols === 4 ? " c4" : ""}`, "data-cols": cols }, tiles.map((t) => t.el));
   repack(grid);

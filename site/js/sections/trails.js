@@ -129,7 +129,7 @@ export function trailsTile(T, size, head, boundaries) {
   const m = T.miles, top = head("trail", T.color, "Greenways & Trails");
   const big = h("div", { class: "tt-big" }, h("b", {}, `${m.open_city} miles`), h("span", {}, "of the Carolina Thread Trail open in Kannapolis"));
   const list = (n) => h("ul", { class: "ub-mini tt-mini" }, openTrails(T, true).filter((t) => t.text).slice(0, n).map((t) => h("li", {}, h("b", {}, t.label), h("span", {}, t.miles ? `${t.miles} mi` : mi(t.mapMiles)))));
-  const key = h("p", { class: "tile-meta tt-key" }, h("i", { class: "tt-sw open" }), "open ", h("i", { class: "tt-sw plan" }), `planned: ${m.planned_city} more miles in the city`);
+  const key = h("p", { class: "tile-meta tt-key" }, h("i", { class: "tt-sw open" }), "Open ", h("i", { class: "tt-sw plan" }), `Planned: ${m.planned_city} more miles in the city`);
   if (size === "s") return h("div", { class: "tile-body tt-body" }, top, big);
   if (size === "m") return h("div", { class: "tile-body tt-body" }, top, h("div", { class: "tt-m" }, trailMap(T, boundaries, "sm"), big));
   const preserves = [h("div", { class: "mini-head" }, "Nature preserves nearby"),
@@ -151,7 +151,7 @@ function glanceCluster(T, city, plans) {
   const pres = (T.preserves || [])[0];
   const lead = h("article", { class: "tile-w size-tall cl-story-tile tt-lead", style: "grid-area:st;--cl:#3a8f4e" },
     h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, "Greenways & Trails"),
-      h("div", { class: "cl-big" }, h("b", {}, String(m.open_city)), h("span", { class: "cl-big-unit" }, "miles"), h("span", { class: "cl-big-label" }, "of the Carolina Thread Trail open in Kannapolis")),
+      h("div", { class: "cl-big" }, h("b", {}, String(m.open_city)), h("span", { class: "cl-big-unit" }, "Miles"), h("span", { class: "cl-big-label" }, "Of the Carolina Thread Trail open in Kannapolis")),
       h("p", { class: "cl-lede" }, `Kannapolis' greenways are links in a regional network of trails across ${C.counties} counties in two states.`),
       // jump links to the window's parts (one long page: Brad's CCM pattern)
       h("div", { class: "mini-head cl-list-head" }, "Inside"),

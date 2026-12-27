@@ -15,7 +15,7 @@ import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
 import { nextTrains, countdown } from "./sections/train.js";
-import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz } from "./sections/clustertiles.js";
+import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz, capFirst, titleCase } from "./sections/clustertiles.js";
 import { sunDay, sunAt } from "./sections/sundial.js";
 import { trendText, usd } from "./sections/gas.js";
 import { status as roadStatus, leadEvent, signsNear, roadLabel, place, subtypeLabel, nearestCamera } from "./sections/incidents.js";
@@ -58,23 +58,40 @@ const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try 
 // colors (Brad, Dec. 24, 2026: "make it prettier colors"): the lead-in a warm peach, each tile in the color of one of the
 // site's own clusters (City's indigo, Transit's green, Today's blue, Shop's rose, Entertainment's teal), since this one is about them all
 // sources.csv's formats folded into the Works Cited page's seven kinds: keep in step with kind_of in etl/build_workscited.py
-const WC_KINDS = [["web", "Web pages"], ["data", "Data feeds"], ["docs", "Documents"], ["news", "News & posts"], ["media", "Video & audio"],
-  ["code", "Code"], ["pictures", "Pictures & logos"]];
+const WC_KINDS = [["web", "Web pages"], ["api", "APIs"], ["maps", "Maps & GIS"], ["feeds", "RSS feeds"], ["files", "Data files"],
+  ["docs", "Documents"], ["books", "Books & papers"], ["news", "News & posts"], ["media", "Video & audio"], ["code", "Code"], ["pictures", "Pictures & logos"]];
 function kindOf(fmt) {
-  const f = fmt.toLowerCase(), any = (...p) => p.some((x) => f.startsWith(x));
-  if (any("png", "jpeg", "jpg", "svg", "image", "gif", "webp")) return "pictures";
-  if (any("pdf", "spreadsheet", "text file")) return "docs";
-  if (any("news", "facebook post", "social media post", "message")) return "news";
+  const f = fmt.toLowerCase(), any = (...p) => p.some((x) => f.startsWith(x)), has = (...p) => p.some((x) => f.includes(x));
+  if (any("png", "jpeg", "jpg", "svg", "image", "gif", "webp", "photograph")) return "pictures";
+  if (any("pdf", "spreadsheet", "text file", "google doc")) return "docs";
+  if (any("book", "journal article", "encyclopedia", "historical directory", "regulatory filing")) return "books";
+  if (any("news", "facebook post", "social media post", "social post", "message", "email", "blog post", "personal communication")) return "news";
   if (any("video", "live audio", "audio", "podcast")) return "media";
   if (any("python", "code")) return "code";
-  if (any("json", "api", "arcgis rest", "csv", "rss", "xml", "gtfs", "geojson", "topojson", "icalendar", "map tiles", "wms", "data")) return "data";
+  if (has("arcgis", "topojson", "geojson", "wms", "map tiles", "map data")) return "maps";
+  if (has("rss", "atom")) return "feeds";
+  if (has("api", "json", "web service", "seismic network")) return "api";
+  if (any("csv", "xml", "gtfs", "icalendar", "data")) return "files";
   return "web";
 }
+// News radar (Brad, Dec. 26, 2026: "News Radar. And link tile to News page"), in place of Data radar, which told the
+// same story as Today's harvest: the front page's stories of the last week, from each newsroom the site watches
+function newsRadar() {
+  // the front page's last two weeks (stories stay 14 days), a blip for each newsroom's telling of each story
+  const day = (d) => Math.floor(new Date(`${d}T12:00`).getTime() / 864e5), today = day(new Date().toLocaleDateString("en-CA"));
+  const stories = (D("frontpage")?.stories || []).flatMap((x) => (x.links || []).map((l) => ({ outlet: l.outlet, age: (today - day(x.date)) / 2, kannapolis: !!x.kannapolis })))
+    .filter((x) => x.outlet && x.age >= 0 && x.age <= 7);
+  if (stories.length < 5) return null;
+  const rooms = new Set(stories.map((x) => x.outlet).filter((o) => !/^City of /.test(o))).size, city = stories.some((x) => /^City of /.test(x.outlet));
+  return ["gl-about-radar", "s", () => SHAPED.glance({ opens: "frontpage", color: "#c54f6c", icon: "news", title: "News radar", beside: true,
+    viz: VIZ.newsradar(stories), label: `Each dot a story from ${rooms} newsrooms${city ? " and City Hall" : ""}, Kannapolis stories in the middle` }), "frontpage"];
+}
+
 function kindsTile(s, PAL) {
   const n = {}; for (const [f, c] of s.formats) n[kindOf(f)] = (n[kindOf(f)] || 0) + c;
   const rows = WC_KINDS.filter(([k]) => n[k]).map(([k, label]) => ({ k, label, value: n[k] })).sort((a, b) => b.value - a.value);
   const per = (v) => { const p = Math.round((v / s.n) * 100); return p < 1 ? "fewer than 1 in 100" : `${p} of every 100`; };
-  const o = { color: "#d0459a", icon: "book", title: `${rows.length} kinds of sources`, big: rows[0].label,
+  const o = { color: "#d0459a", icon: "book", title: "Source Types", big: rows[0].label,
     viz: VIZ.waffle(rows.map((r) => ({ ...r, big: r.label, label: `${r.value.toLocaleString()} sources, ${per(r.value)}` })), PAL), label: `${rows[0].value.toLocaleString()} sources, ${per(rows[0].value)}` };
   return ["gl-about-kinds", "s", () => {
     const el = SHAPED.glance({ opens: "about", ...o });
@@ -97,7 +114,7 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
     const s = ABOUT.stats(); if (!s) return [];
     // the update tiles open How Fresh Is the Data, the others Works Cited (Brad, Dec. 26, 2026)
     const tile = (id, o, size = "s") => [id, size, () => SHAPED.glance({ opens: "about", icon: "about", ...o }), o.opens || "about"];
-    const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62"];
+    const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62", "#7cb342", "#a1887f"];
     const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
     const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
     // the bibliography page's citations (Brad, Dec. 26, 2026, in place of the mosaic): taking turns across publishers so
@@ -121,13 +138,13 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
         label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
       watched.length && tile("gl-about-harvest", { opens: "freshness", color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
-      tile("gl-about-pulse", { opens: "freshness", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: `${per("daily")} daily`, viz: VIZ.heartbeat(), label: `data sets read every day; ${per("weekly")} weekly, ${per("manual")} by hand` }),
+      tile("gl-about-pulse", { opens: "freshness", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: "It's Alive!", viz: VIZ.heartbeat(),
+        label: "The site rearranges itself every 10 minutes, so what's timely comes first" }),
       // the Works Cited page's seven kinds, all of them in turn (Brad, Dec. 26, 2026: "I would like it to cycle through more
       // source types"), folded from the formats as etl/build_workscited.py kind_of does; tapping opens Works Cited showing
       // the kind on screen
       kindsTile(s, PAL),
-      tile("gl-about-radar", { opens: "freshness", color: "#11a0c4", icon: "gauge", title: "Data radar", big: `${watched.filter((f) => f.age <= 7).length} this week`, viz: VIZ.radar(watched.map((f) => f.age)),
-        label: "each dot a feed we follow, the freshest in the middle" }), // (Brad: "the data radar explanation is unclear")
+      newsRadar(),
     ].filter(Boolean);
   } };
 
@@ -319,7 +336,7 @@ const CLUSTERS = [
           viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
         fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
-          viz: pop ? VIZ.bars([{ label: "Fed", value: Number(fed.value.replace(/[^0-9]/g, "")), text: fed.value, mine: true }, { label: "Town", value: pop, text: pop.toLocaleString() }]) : null, label: pop && Number(fed.value.replace(/[^0-9]/g, "")) > pop ? `people in a year: more than live in Kannapolis (${pop.toLocaleString()})` : `people fed in ${ccm.impact?.year || "a year"}` }),
+          viz: pop ? VIZ.bars([{ label: "Fed", value: Number(fed.value.replace(/[^0-9]/g, "")), text: fed.value, mine: true }, { label: "Town", value: pop, text: pop.toLocaleString() }]) : null, label: pop && Number(fed.value.replace(/[^0-9]/g, "")) > pop ? `people CCM fed in a year: more than live in Kannapolis (${pop.toLocaleString()})` : `people fed in ${ccm.impact?.year || "a year"}` }),
       ].filter(Boolean);
     },
     // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
@@ -552,7 +569,7 @@ function roadAlert(now = NOW()) {
 function leadIn(c, size) {
   const list = c.list ? c.list() : c.page ? inside(c) : [];
   const lines = list.length ? [] : c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
-  const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, String(big.n)), big.unit ? h("span", { class: "cl-big-unit" }, big.unit) : null, h("span", { class: "cl-big-label" }, big.label)) : null;
+  const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(big.n))), big.unit ? h("span", { class: "cl-big-unit" }, titleCase(big.unit)) : null, h("span", { class: "cl-big-label" }, capFirst(big.label))) : null;
   const picEl = pics?.length ? h("div", { class: `cl-pics n${Math.min(pics.length, 4)}` }, pics.slice(0, 4).map((p) => h("img", { src: /^(https?:|\/)/.test(p.src) ? p.src : `/${p.src}`, alt: p.alt || "", loading: "lazy" }))) : null;
   const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Brad, Dec. 23, 2026)
   const body = size === "s"
@@ -1087,7 +1104,7 @@ function pilotPage(c) {
 
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: `--a:st; ${neon("transportation", ci)}` },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
-        part.big ? h("div", { class: "cl-big" }, h("b", {}, part.big.n), h("span", { class: "cl-big-label" }, part.big.label)) : null,
+        part.big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(part.big.n))), h("span", { class: "cl-big-label" }, capFirst(part.big.label))) : null,
         h("p", { class: "cl-lede" }, ch.blurb)));
     // no "Inside" list on a page's chapters: its tiles sit right beside it (Brad, Dec. 24, 2026: "on subpages, the
     // "inside" portion of lead-ins is redundant"); Home's lead-ins keep theirs, the page's chapters
@@ -1375,7 +1392,7 @@ function chapterPage(c) {
       || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find((f) => f && !repeats(f));
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: neon(c.id, gi) },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
-        fact ? h("div", { class: "cl-big" }, h("b", {}, fact.n), h("span", { class: "cl-big-label" }, fact.label)) : null,
+        fact ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(fact.n))), h("span", { class: "cl-big-label" }, capFirst(fact.label))) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
         g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Brad, Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
