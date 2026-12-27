@@ -1,4 +1,4 @@
-// Pixel-art weather icons for KTV's Local Weather (Brad, Dec 21, 2026): drawn here on a 24-pixel grid, square-edged like
+// Pixel-art weather icons for KTV's Local Weather (Dec 21, 2026): drawn here on a 24-pixel grid, square-edged like
 // an old character generator's, so they match the blocky letters. And the Moon, drawn lit as it is tonight.
 
 const N = 24;

@@ -33,7 +33,7 @@ export function rateCard(p, { compact = false } = {}) {
 export function putthausTile(p, size, head) {
   const top = h("div", { class: "lib-tile-head" }, head("flag", p.color, "Putthaus"), logo(p, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label ph-kind" }, "Mini golf & simulators"), status(p),
-    h("p", { class: "tile-meta el-where" }, "📍 ", p.address_short, " · downtown"));
+    h("p", { class: "tile-meta el-where" }, "📍 ", p.address_short, " · Downtown"));
   const photo = (cls) => h("img", { class: `ph-photo ${cls}`, src: p.photos[0].src, alt: p.photos[0].alt, loading: "lazy" });
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" },

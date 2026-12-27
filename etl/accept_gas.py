@@ -1,4 +1,4 @@
-"""Takes the gas prices Brad's server read (timer/gas_prices.py) into data/generated/gas.json. The "Refresh gas" workflow
+"""Takes the gas prices the owner's server read (timer/gas_prices.py) into data/generated/gas.json. The "Refresh gas" workflow
 runs this when the server starts it, with the server's gas.json in GAS_PRICES. Only the prices are taken from it, and
 each value is checked; the notes, notices, history and trends come from this repo. Anything odd fails the run and
 changes nothing.

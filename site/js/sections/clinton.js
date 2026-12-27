@@ -1,4 +1,4 @@
-// George Clinton, born in Kannapolis (Brad, Dec. 14, 2026: Entertainment's Hometown Music, after Kameron Marlowe). The
+// George Clinton, born in Kannapolis (Dec. 14, 2026: Entertainment's Hometown Music, after Kameron Marlowe). The
 // classics with Apple's 30-second previews, his newest releases, his Kannapolis story, his honors (the NC Music Hall of
 // Fame, here in Kannapolis), the Mothership at the Smithsonian, his newest videos and his shows. Previews, releases
 // and videos: etl/build_clinton.py, daily; the rest hand-kept in data/manual/clinton.json, each with its source.
@@ -20,7 +20,7 @@ export function birthday(C, now = new Date()) {
 export const clintonShows = (C, now = new Date()) => (C.shows || []).filter((s) => (s.end || s.date) >= ymd(now));
 const showWhen = (s) => (s.end ? `${day(s.date, { month: "short", day: "numeric" })}–${noon(s.end).getDate()}` : day(s.date));
 
-/** The P-Funk lava lamp behind the tile and the window's top card (Brad, Dec. 14, 2026, picked over a laser rig):
+/** The P-Funk lava lamp behind the tile and the window's top card (Dec. 14, 2026, picked over a laser rig):
  *  glowing blobs drifting. Only transforms animate, so it stays on the compositor; still for reduced motion and in
  *  the share picture. */
 export const funk = () => h("div", { class: "gc-fx gc-lava", "aria-hidden": "true" }, [1, 2, 3, 4, 5].map((i) => h("i", { class: `b${i}` })));

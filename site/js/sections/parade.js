@@ -27,7 +27,7 @@ export function paradeStatus(p, now = new Date()) {
   return { days, label: `${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })} · ${t}`, short: `In ${days} days` };
 }
 
-/** Parade Day Forecast (Brad, Dec. 7, 2026), from the weather widget's National Weather Service forecast. Within two
+/** Parade Day Forecast (Dec. 7, 2026), from the weather widget's National Weather Service forecast. Within two
  *  days, the hourly forecast for the parade's first three hours; before that, the day and night periods covering parade
  *  day (the night's temperature is its low, near dawn, so it's called that). null until the forecast reaches the date
  *  (about a week ahead) or once the parade is over. */
@@ -93,7 +93,7 @@ export function paradeMap(box, p, { interactive = true, labels = true } = {}) {
 
 /** The map for the medium, large and extra-large tiles: no zooming or popups, so a tap opens the window. */
 export function tileParadeMap(p, id, { labels = true } = {}) {
-  const box = h("div", { class: "map pr-tilemap", id, role: "img", "aria-label": `Map of the Christmas Parade route: ${p.route_text}` });
+  const box = h("div", { class: "map pr-tilemap", id, role: "region", "aria-roledescription": "map", "aria-label": `Map of the Christmas Parade route: ${p.route_text}` });
   box.append(h("span", { class: "wl-credit" }, "© OpenFreeMap © OpenStreetMap"));
   const go = (tries) => (box.isConnected ? paradeMap(box, p, { interactive: false, labels }) : tries && requestAnimationFrame(() => go(tries - 1)));
   requestAnimationFrame(() => go(120)); // once os.js has put the tile on the page
@@ -118,7 +118,7 @@ function shopNotes(p, ed) {
       p.shop_posts?.editions ? ext(p.shop_posts.editions, "Their Facebook post ↗") : null));
 }
 
-/** The line-up (Brad, Dec. 10, 2026): every entry in parade order from the City's line-up PDF, the marching bands
+/** The line-up (Dec. 10, 2026): every entry in parade order from the City's line-up PDF, the marching bands
  *  picked out first so you know when to look up. */
 function lineupCard(p) {
   const L = p.lineup;
@@ -135,7 +135,7 @@ function lineupCard(p) {
 export function renderParade(p, ed) {
   const root = document.getElementById("parade-body");
   const st = paradeStatus(p);
-  const mapBox = h("div", { class: "map pr-live", id: "pr-live-map", role: "img", "aria-label": `Map of the Christmas Parade route: ${p.route_text}` });
+  const mapBox = h("div", { class: "map pr-live", id: "pr-live-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of the Christmas Parade route: ${p.route_text}` });
   fill(root,
     h("section", { class: "card pr-hero" }, snowfall(34, { big: true }),
       h("div", {}, h("div", { class: "bb-next-label" }, st ? (st.days >= 7 ? st.short : st.label) : "Parade"),
@@ -178,7 +178,7 @@ export function routeMiles(p) {
   return m;
 }
 
-// ---------- Parade Road Closures (Transportation; Brad, Dec. 10, 2026) ----------
+// ---------- Parade Road Closures (Transportation; Dec. 10, 2026) ----------
 // A limited-time widget about the closures alone: from three days before the parade through parade night. The City's
 // page names whole streets (no end points), so the map draws each one along the parade: Laureate Way and West Avenue
 // on the route, Main Street as the staging area.
@@ -233,7 +233,7 @@ export function closureMap(box, p, { interactive = true, labels = true, now = ne
       if (!labels) return;
       const [lon, lat] = c.line[Math.floor(c.line.length / 2)];
       const el = h("div", { class: `prr-label ${c.state}` }, h("b", {}, c.short), h("span", {}, fmtTime(c.time)));
-      const left = c.street === "West Avenue"; // West Ave's label sits left of its line, clear of Main Street's (Brad, Dec. 10, 2026)
+      const left = c.street === "West Avenue"; // West Ave's label sits left of its line, clear of Main Street's (Dec. 10, 2026)
       const m = new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? -10 : 10, 0] }).setLngLat([lon, lat]);
       if (interactive) m.setPopup(new maplibregl.Popup({ offset: 12 }).setText(`${c.when}: ${c.what}`));
       m.addTo(map);
@@ -243,7 +243,7 @@ export function closureMap(box, p, { interactive = true, labels = true, now = ne
 
 /** The map for the tiles: no zooming or popups, so a tap opens the window. */
 export function tileClosureMap(p, id, { labels = true } = {}) {
-  const box = h("div", { class: "map pr-tilemap", id, role: "img", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
+  const box = h("div", { class: "map pr-tilemap", id, role: "region", "aria-roledescription": "map", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
   box.append(h("span", { class: "wl-credit" }, "© OpenFreeMap © OpenStreetMap"));
   const go = (tries) => (box.isConnected ? closureMap(box, p, { interactive: false, labels }) : tries && requestAnimationFrame(() => go(tries - 1)));
   requestAnimationFrame(() => go(120));
@@ -262,12 +262,12 @@ const parkingList = (p) => h("ul", { class: "pr-parking", role: "list" }, p.park
 
 export function renderParadeRoads(p) {
   const root = document.getElementById("parade-roads-body"), st = paradeStatus(p);
-  const mapBox = h("div", { class: "map pr-live", id: "prr-live-map", role: "img", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
+  const mapBox = h("div", { class: "map pr-live", id: "prr-live-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
   fill(root,
     h("section", { class: "card" },
       h("div", { class: "bb-next-label" }, st ? `Christmas Parade · ${st.label}` : "Christmas Parade"),
       h("h3", {}, roadsLine(p)),
-      h("p", {}, `For the Christmas Parade on ${fmtDate(p.date)} at ${fmtTime(p.time)}, three downtown streets close in turn. ${p.reopen}`),
+      h("p", {}, `For the Christmas Parade on ${fmtDate(p.date)} at ${fmtTime(p.time)}, three Downtown streets close in turn. ${p.reopen}`),
       h("button", { type: "button", class: "btn-primary prr-all", onclick: () => openWindow("parade") }, "🎄 All Parade Info ›"),
       mapBox, roadsLegend(),
       h("p", { class: "tile-meta" }, "The City names whole streets, without end points: the map draws each along the parade, Laureate Way and West Avenue on the route and Main Street where the bands and floats line up.")),

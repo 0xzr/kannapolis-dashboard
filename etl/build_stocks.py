@@ -1,4 +1,4 @@
-"""KANDEX, the Kannapolis-Area Index (Jobs tab): Brad Spry's tracker of ten companies with a big
+"""KANDEX, the Kannapolis-Area Index (Jobs tab): the owner's tracker of ten companies with a big
 presence around Kannapolis, from bradspry/kannapolis-stocks (kandex.py).
 
 The company list and the 1,000-point baseline are read from kandex.py (repo_constants), so the widget
@@ -7,7 +7,7 @@ the yfinance package, fetched here with the standard library.
 
 The composite works the way kandex.py's does: equal-weighted, each trading day compounding the average of
 the ten stocks' daily percent changes onto the day before, seeded at the baseline. kandex.py seeds it on
-the day it first ran (its SQLite history stays on Brad's computer); here it's seeded on the first trading
+the day it first ran (its SQLite history stays on the owner's computer); here it's seeded on the first trading
 day of the start date in data/manual/stocks.json, so anyone can rebuild the same numbers. Read daily."""
 from __future__ import annotations
 

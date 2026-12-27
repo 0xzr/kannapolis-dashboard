@@ -35,7 +35,7 @@ export function hoursOn(s, d) {
 }
 
 /** Open now? If not, when it opens next (special hours included). */
-// Posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed";
+// Posted hours, not a live open/closed call (Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed";
 // "every shop's status line show posted hours"): today's posted hours (a holiday's own, from `special`), or the posted
 // day off and the next posted opening. `open` stays false (no green light); `today` says whether hours are posted today.
 export function shopOpen(s, now = cardNow()) {
@@ -87,7 +87,7 @@ export function eventLine(s, { compact = false } = {}) {
 /** One product: picture, name, price (and the struck-through price on sale). */
 export function item(a, { compact = false, jewel = false } = {}, n = 0) {
   // `jewel` (Falls Jewelers' tile): the name without its carat weight and metal ("Signature Diamond Necklace"), in full,
-  // and no category beside the price (Brad); the window keeps both
+  // and no category beside the price; the window keeps both
   if (jewel) a = { ...a, name: a.name.replace(/, [\d.]+ ct\b.*$|, \d+K [\w-]+ gold$/, ""), note: null };
   return h("li", { class: `el-item${compact ? " compact" : ""}${jewel ? " jw-item" : ""}` },
     h("a", { href: a.url, target: "_blank", rel: "noopener", class: "el-item-link" },
@@ -156,7 +156,7 @@ function shopTileBody(s, size, head) {
   // products on a medium tile and beside the details on a large one (with the shop's line and services)
   const jewel = s.tile_art === "jewel";
   if (jewel && size === "s") return h("div", { class: "tile-body jw" }, top, info, eventLine(s, { compact: true }), h("span", { class: "jw-s" }, "💎", sparkles([[0, 0, 11, 0.4], [70, 60, 9, 1.3], [-10, 70, 7, 2]])));
-  // medium: two pieces from the cases, not the featured one (Brad, Dec. 6, 2026: "a few products, not the pendant")
+  // medium: two pieces from the cases, not the featured one (Dec. 6, 2026: "a few products, not the pendant")
   if (jewel && size === "m" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "tile-split top el-m" },
     h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })),
     h("div", {}, items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredJewel(s).url) }, 2, { compact: true, jewel: true }))));
@@ -164,7 +164,7 @@ function shopTileBody(s, size, head) {
     h("div", { class: "jw-l-side" }, info, s.tile_line ? h("p", { class: "jw-line" }, s.tile_line) : null,
       s.tile_services?.length ? h("p", { class: "jw-services" }, s.tile_services.map((x) => h("span", {}, x))) : null,
       shopButton(s, { compact: true })), showcase(s)),
-    items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredJewel(s).url) }, 4, { compact: true, jewel: true })); // not the one in the case; no heading, so the labels fit (Brad)
+    items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredJewel(s).url) }, 4, { compact: true, jewel: true })); // not the one in the case; no heading, so the labels fit
   if (size === "s") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }), art ? h("div", { class: "cd-s" }, art) : null);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top el-m${art ? " cd-m" : ""}` },
     h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, art || items(s, 2, { compact: true }))));

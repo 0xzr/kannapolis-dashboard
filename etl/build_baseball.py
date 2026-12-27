@@ -4,7 +4,7 @@ team's news.
 Checks: 132 games, 66 home / 66 away, one game per day, all inside the 2027 season,
 and every home game has a start time.
 
-News (Brad, Dec. 9, 2026): the team's official news feed on MiLB.com (RSS), read with the dashboard's own User-Agent
+News (Dec. 9, 2026): the team's official news feed on MiLB.com (RSS), read with the dashboard's own User-Agent
 (MiLB's robots.txt doesn't bar it). Kept: items the team posted or that name it, the 6 newest game recaps and up to 8 announcements and features, newest first (the feed
 also carries others' statements, like a Coastal Plain League notice about Mooresville's Moor Park). Each keeps its headline,
 one-line summary, date, byline, link and photo (a small thumbnail); game recaps are marked, so the window can tell

@@ -1,5 +1,5 @@
 """Homeless Students (City tab): students identified as homeless under the McKinney-Vento Act in Kannapolis City,
-Cabarrus County and Rowan-Salisbury Schools, from Brad Spry's bradspry/kannapolis-mckinney-vento.
+Cabarrus County and Rowan-Salisbury Schools, from the owner's bradspry/kannapolis-mckinney-vento.
 
 That repo pulls the federal record (U.S. Department of Education ED Data Express, EDFacts FS 118: homeless
 students enrolled at any point in the school year, by district; NCES Common Core of Data enrollment and Census

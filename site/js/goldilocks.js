@@ -1,4 +1,4 @@
-// Goldilocks (Brad, Dec. 26, 2026: "we're going to call it 'Goldilocks' because it's just the right amount of
+// Goldilocks (Dec. 26, 2026: "we're going to call it 'Goldilocks' because it's just the right amount of
 // information and legibility and understanding and usability"): a window as parts, each a lead-in with one big fact
 // and a row of glance tiles packed without gaps. First built for Greenways & Trails, then Parks & Recreation.
 import { h } from "./ui.js";

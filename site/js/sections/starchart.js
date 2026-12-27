@@ -64,7 +64,7 @@ function nightOf(ymd, tz = "-05:00") {
   }
   return null;
 }
-/** A meteor shower's peak night as the sky map sees it (Brad, Dec. 11, 2026): the dark hours, and the time its radiant (the
+/** A meteor shower's peak night as the sky map sees it (Dec. 11, 2026): the dark hours, and the time its radiant (the
  *  point its meteors seem to fly out of, from the AMS calendar) is highest, with where to face then. */
 export function showerView(s, sky) {
   if (!s?.radiant) return null;
@@ -241,7 +241,7 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
     if (reduce) { slider.value = 3 + p.minutes / 2; draw(); return; }
     run(Number(slider.max), 0.06);
   };
-  /** Watch a meteor shower (Brad, Dec. 11, 2026): its peak night when the radiant is highest, facing it, with meteors
+  /** Watch a meteor shower (Dec. 11, 2026): its peak night when the radiant is highest, facing it, with meteors
    *  flying out of it for a few seconds of the night; reduced motion gets the moment, the radiant marked, still. */
   const playShower = (s) => {
     const v = showerView(s, sky);
@@ -267,7 +267,7 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
   canvas.addEventListener("pointerup", () => { dragX = null; });
   if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(canvas);
   requestAnimationFrame(draw);
-  // `autoplay` (the window; Brad, Dec. 7, 2026): the night plays once, dusk to dawn, when the chart first comes into view,
+  // `autoplay` (the window; Dec. 7, 2026): the night plays once, dusk to dawn, when the chart first comes into view,
   // then settles back where it started. Not with reduced motion; a touch on the slider or a button takes over.
   if (autoplay && !reduce && typeof IntersectionObserver === "function") {
     const io = new IntersectionObserver((es) => {

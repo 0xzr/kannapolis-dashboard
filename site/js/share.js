@@ -5,10 +5,10 @@ import { h } from "./ui.js";
 import { trackShare } from "./analytics.js";
 
 export const SITE_URL = "https://kannapolistalk.com/";
-/** Widgets whose share page moved so a tab could have the address (Brad, Dec. 8, 2026): /food/ is the Food & Drink
+/** Widgets whose share page moved so a tab could have the address (Dec. 8, 2026): /food/ is the Food & Drink
  *  tab, /news/ the News tab. Matches etl/build_site.py SHARE_SLUG. */
 export const SHARE_SLUG = { food: "food-resources", news: "city-news" };
-/** Widgets with a full-size picture to download (Brad, Dec. 11, 2026: Facebook's preview crushes the resolution):
+/** Widgets with a full-size picture to download (Dec. 11, 2026: Facebook's preview crushes the resolution):
  *  the 16:9 card the deploy draws at 3840×2160 (etl/share_shots.mjs PORTRAIT, councilmeeting-wide.jpg), and the name it saves under. */
 const DOWNLOADS = { councilmeeting: { src: "share/w/councilmeeting-wide.jpg", name: "kannapolis-city-council-meeting.jpg" } };
 

@@ -107,7 +107,7 @@ export function signsNear(e, inc) {
     .filter((x) => x.mi <= 5).sort((a, b) => a.mi - b.mi).map((x) => x.m);
 }
 /** DriveNC's camera list searched for one camera's name, so a tap opens that camera's row with its live video
- *  (Brad, Dec. 22, 2026: the plain list is "daunting", hundreds of cameras); the plain list for an old copy without names. */
+ *  (Dec. 22, 2026: the plain list is "daunting", hundreds of cameras); the plain list for an old copy without names. */
 const camPage = (c, page) => c?.name
   ? `https://www.drivenc.gov/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=${encodeURIComponent(c.name)}` : page;
 const near = (mi) => (mi < 0.15 ? "at the spot" : `${mi < 1 ? mi.toFixed(1) : Math.round(mi * 10) / 10} mi away`);
@@ -141,7 +141,7 @@ export function row(e, { compact = false, now = new Date(), inc = null } = {}) {
 }
 export const list = (events, n, o) => h("ul", { class: "ic-list", role: "list" }, events.slice(0, n).map((e) => row(e, o)));
 
-/** The base maps draw main roads faintly (Brad, Dec. 17, 2026: "major roads aren't marked clearly", then "I just
+/** The base maps draw main roads faintly (Dec. 17, 2026: "major roads aren't marked clearly", then "I just
  *  want the ones in the possible affected area"): inside the box (I-85 exits 52 to 65 and the city), the interstate,
  *  US and NC routes and main streets are redrawn brighter and labeled ("I-85", "US 29", "Lane St"); roads outside it
  *  stay as the base map draws them. The base map's own road lines, cut to the box, once its tiles have loaded. */
@@ -239,7 +239,7 @@ export function incidentMap(box, inc, events, { interactive = true } = {}) {
 
 /** Tile map: no zooming, so a tap opens the window. */
 export function tileMap(inc, events, id) {
-  const box = h("div", { class: "map ic-tilemap", id, role: "img", "aria-label": `Map of ${events.length} traffic events around Kannapolis` });
+  const box = h("div", { class: "map ic-tilemap", id, role: "region", "aria-roledescription": "map", "aria-label": `Map of ${events.length} traffic events around Kannapolis` });
   box.append(h("span", { class: "wl-credit" }, "© OpenFreeMap © OpenStreetMap"));
   const go = (tries) => (box.isConnected ? incidentMap(box, inc, events, { interactive: false }) : tries && requestAnimationFrame(() => go(tries - 1)));
   requestAnimationFrame(() => go(120));
@@ -285,7 +285,7 @@ export function cameraCard(inc) {
     img.addEventListener("load", () => fig.classList.remove("off"));
     return { img, fig, c };
   });
-  const mapBox = h("div", { class: "map ic-cam-map", role: "img", "aria-label": `Map of ${cams.length} NCDOT cameras along I-85 around Kannapolis, numbered as below` });
+  const mapBox = h("div", { class: "map ic-cam-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of ${cams.length} NCDOT cameras along I-85 around Kannapolis, numbered as below` });
   const card = h("section", { class: "card" }, h("h3", {}, "Cameras"),
     h("div", { class: "ic-cam-wrap" }, mapBox, h("div", { class: "ic-cams" }, figs.map((f) => f.fig))),
     h("p", { class: "tile-meta" }, "Current pictures from NCDOT's I-85 cameras, updated about once a minute; the numbers match the map. Tap one for live video on ",
@@ -334,9 +334,9 @@ export function ledSign(m, { big = false, n = 0 } = {}) {
   const face = h("div", { class: "led-face" });
   const show = (ph) => face.replaceChildren(...[0, 1, 2].map((i) => h("div", { class: "led-line" }, ph[i] || "\u00a0")));
   show(phases[0]);
-  // letters sized to fit the longest line of every phase (Brad, Dec. 23, 2026: "text cut off on overhead ncdot signs"),
+  // letters sized to fit the longest line of every phase (Dec. 23, 2026: "text cut off on overhead ncdot signs"),
   // so a long line like "ALL LANES CLOSED" fits and the size holds steady as the sign flips
-  // (n: a shared longest line, so every sign in a row has the same letters; Brad, Dec. 23: "the different sized signs look odd")
+  // (n: a shared longest line, so every sign in a row has the same letters; Dec. 23: "the different sized signs look odd")
   const longest = n || signLongest(m);
   const board = h("div", { class: `led${m.phases?.length ? " lit" : ""}${big ? " big" : ""}`, style: `--n:${longest}`, role: "img",
     "aria-label": m.phases?.length ? `Sign says: ${m.phases.map((ph) => ph.join(" ")).join(" / ")}` : "Sign is blank" }, face);
@@ -435,10 +435,10 @@ export function conditionsMini(inc, now = new Date()) {
 export function renderIncidents(inc) {
   const root = document.getElementById("incidents-body");
   const now = new Date(), { now: on, soon } = sortEvents(inc, now);
-  // the map shows what's happening and what starts within the week; later work waits in Coming up (Brad, Dec. 26,
+  // the map shows what's happening and what starts within the week; later work waits in Coming up (Dec. 26,
   // 2026: "it shouldn't show that until the week of")
   const mapped = [...on, ...soon.filter((e) => new Date(e.start) - now <= 7 * 864e5)];
-  const mapBox = h("div", { class: "map ic-live", id: "ic-live-map", role: "img", "aria-label": `Map of ${mapped.length} traffic events around Kannapolis` });
+  const mapBox = h("div", { class: "map ic-live", id: "ic-live-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of ${mapped.length} traffic events around Kannapolis` });
   fill(root,
     h("section", { class: "card ic-hero" }, logo(inc, "ic-logo lg"),
       h("div", { class: "ic-hero-text" }, statusLine(inc, now), h("p", { class: "tile-meta" }, updated(inc, now))),

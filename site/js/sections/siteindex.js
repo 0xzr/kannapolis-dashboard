@@ -1,5 +1,5 @@
 // The Index: every widget on the site in alphabetical order under big letter headings, like the index at the back of a
-// book (Brad, Dec. 20, 2026: "maybe the site should have a classic, book-style table of contents"; "the point is for
+// book (Dec. 20, 2026: "maybe the site should have a classic, book-style table of contents"; "the point is for
 // mobile users to use quickly"; "I would like it to be in alphabetical order with big letter headings, A, B, C, etc.";
 // "yes, an Index"). Built from the windows the site registers, so a new widget appears on its own. A strip of letters
 // at the top jumps to each one; a tap on a name opens that widget.
@@ -21,7 +21,7 @@ export function indexTile(size, head) {
 }
 
 /** Everyday words a visitor might look for, each pointing to the widgets that cover it, filed under its letter like the
- *  subject entries in a book's index (Brad, Dec. 20, 2026: "maybe a sprinkling of terms needed like Water, which links
+ *  subject entries in a book's index (Dec. 20, 2026: "maybe a sprinkling of terms needed like Water, which links
  *  to water widget"). Each pointer checked against what the widget actually shows. */
 const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several widgets share the word), its own icon and color]
   "Emergency alerts": [["weather"], "weather", "#b3122a"], "Tornado warning": [["weather"], "weather", "#b3122a"],
@@ -34,7 +34,9 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Christmas": [["parade"], "tree", "#2e8b57"], "Coffee": [["tab:food"], "mug", "#7a5236"], "Congress": [["tab:city"], "landmark", "#3d5a99"],
   "Construction": [["development"], "cone", "#e07b24"], "Flooding": [["stormwater"], "waves", "#2a7fb8"], "Garbage": [["waste"], "trash", "#4c8a5c"],
   "Golf, mini": [["putthaus"], "flag", "#3f9b5a"], "Health inspections": [["inspections"], "clipboard", "#4d8a6d"], "Jewelry": [["falls"], "gem", "#7b5cc4"],
-  "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], // Dec. 21, 2026 (Brad): the words a title buries behind a place name
+  "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], // Dec. 21, 2026: the words a title buries behind a place name
+  "Driving school": [["roadready"], "steering", "#2f9e44"], "Driver's ed": [["roadready"], "steering", "#2f9e44"], "Learner permit": [["roadready"], "steering", "#2f9e44"],
+  "Driver's license": [["dmv", "roadready"], "idcard", "#1f4e8c"], "Road test": [["roadready"], "steering", "#2f9e44"], "Driving lessons": [["roadready"], "steering", "#2f9e44"], "DMV": [["dmv"], "idcard", "#1f4e8c"], "Tag office": [["dmv"], "idcard", "#1f4e8c"], "License plate": [["dmv"], "idcard", "#1f4e8c"], "Car registration": [["dmv"], "idcard", "#1f4e8c"], "Vehicle title": [["dmv"], "idcard", "#1f4e8c"],
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
   "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
@@ -47,11 +49,12 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
   // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
   "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],
+  "Transportation": [["tab:transportation"], "bus", "#d9a400"], "Shopping": [["tab:shopping"], "bag", "#c05f9a"], // the pages' full names too (Dec. 27, 2026: "Transportation is not in the site A-Z index")
   "Today": [["page:today"], "weather", "#e0a020"],
   // Greenways & Trails (Dec. 26, 2026)
   "Greenways": [["trails"], "trail", "#3a8f4e"], "Carolina Thread Trail": [["trails"], "trail", "#3a8f4e"], "Thread Trail": [["trails"], "trail", "#3a8f4e"],
   "Hiking": [["trails"], "trail", "#3a8f4e"], "Walking trails": [["trails"], "trail", "#3a8f4e"], "Nature preserves": [["trails"], "leaf", "#3a8f4e"], "Biking": [["trails"], "trail", "#3a8f4e"],
-  // every page by its own name (Brad, Dec. 24, 2026: "News does not appear in the Index!"): a page isn't a widget, so the
+  // every page by its own name (Dec. 24, 2026: "News does not appear in the Index!"): a page isn't a widget, so the
   // Index only had the ones a word already pointed to (Transit, Shop, Today); the colors are the pages' own
   "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],
   "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
@@ -91,7 +94,7 @@ export function renderIndex() {
   const groups = new Map();
   for (const w of list) { const L = letterOf(w.title); if (!groups.has(L)) groups.set(L, []); groups.get(L).push(w); }
   /** Scroll the window's own body so the letter lands just under the sticky strip. */
-  // Old iPhones (Brad's SE, Dec. 26, 2026: "the A–Z letters don't always jump to their letter"): a tap while the list is
+  // Old iPhones (the owner's SE, Dec. 26, 2026: "the A–Z letters don't always jump to their letter"): a tap while the list is
   // still gliding only stops the glide and never becomes a click, so the jump also goes on a still touch's end; scrollTop
   // rather than scrollBy({…}), which older Safari doesn't take; the page itself when no box inside scrolls.
   const jump = (L) => {

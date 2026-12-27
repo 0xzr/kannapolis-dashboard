@@ -42,7 +42,7 @@ CONTACT = " ".join(os.environ.get("KDASH_CONTACT", "").split())  # one line: no 
 USER_AGENT = f"kdash-open-data-etl/1.0 ({CONTACT})" if CONTACT else "kdash-open-data-etl/1.0"
 
 
-# What counts as a scraper problem (Brad, Dec. 8, 2026: "I need to know if any scrapers fail on the live site"):
+# What counts as a scraper problem (Dec. 8, 2026: "I need to know if any scrapers fail on the live site"):
 # a source that couldn't be read, a step that crashed. Not change notices ("posted hours changed; update ...").
 PROBLEM_RE = re.compile(r"\bFAILED\b|couldn't (read|check|look up)|\bunreadable\b|\bunreachable\b|\bfailed\b\s*[(:]|; keeping the last|not set; keeping|"
                         r"didn't name one|no name or date of death|isn't usable here|needs updating|needs a look", re.I)  # needs updating: hand-kept data a source has moved past
@@ -82,7 +82,7 @@ def write_json(name: str, data) -> None:
 
 
 def repo_file(repo: str, path: str, branch: str = "main") -> str:
-    """A text file from one of Brad's public kannapolis-* repos: a local checkout (.<repo>/) if there is one,
+    """A text file from one of the owner's public kannapolis-* repos: a local checkout (.<repo>/) if there is one,
     else raw.githubusercontent.com."""
     import urllib.request
 
@@ -95,7 +95,7 @@ def repo_file(repo: str, path: str, branch: str = "main") -> str:
 
 
 def repo_constants(repo: str, path: str, names: set[str], branch: str = "main") -> dict:
-    """Read top-level constants (lists, dicts, strings, numbers) from a script in one of Brad's
+    """Read top-level constants (lists, dicts, strings, numbers) from a script in one of the owner's
     kannapolis-* repos without running it: a local checkout (.<repo>/) if there is one, else the file
     on GitHub. ast.literal_eval only, so nothing in the file executes. Keeps a widget in step with the
     script it comes from (its companies, lakes, districts, road types)."""

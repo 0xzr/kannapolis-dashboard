@@ -1,5 +1,5 @@
 """Gas Prices (Transportation tab): the cheapest regular and diesel near Kannapolis, plus aviation fuel at
-the two nearest airports, from Brad Spry's bradspry/kannapolis-gas (gas_prices.py, "Friday Fill-up").
+the two nearest airports, from the owner's bradspry/kannapolis-gas (gas_prices.py, "Friday Fill-up").
 
 The rules come from gas_prices.py itself (repo_constants): the ZIP codes, how many stations, the 24-hour
 freshness cutoff, the stations scraped from their own sites (PINNED_STATIONS)
@@ -10,7 +10,7 @@ and the AirNav airport pages with their row pattern. Like the script:
 - ranked by the posted price, as `gas_prices.py --no-rewards` does (no rewards-program discounts);
 - aviation fuel (100LL, Jet A) from AirNav;
 - the week-over-week trend from listed prices: each run's average is kept in the history here (the script
-  keeps its own in SQLite on Brad's computer).
+  keeps its own in SQLite on the owner's computer).
 If GasBuddy refuses a run (Cloudflare), the last good list is kept and marked with its date. Read daily."""
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def fmt_address(a: str) -> str:
     return re.sub(r"\b(Ne|Nw|Se|Sw|Nc)\b", lambda m: m.group().upper(), a.title())
 
 
-# While prices move fast, a low price is often just an old report: count only recent ones until this day (Brad, Dec. 2,
+# While prices move fast, a low price is often just an old report: count only recent ones until this day (Dec. 2,
 # 2026: NC's 41-cent tax came back Dec 1 and the cheapest listings were the least recently reported).
 FAST = {"until": "2026-12-15", "hours": 8, "at_least": 3}
 

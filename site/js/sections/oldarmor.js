@@ -1,4 +1,4 @@
-// Old Armor Events: what's on at Old Armor Beer Company, the veteran-owned brewery at 211 West Avenue (Brad, Dec. 13,
+// Old Armor Events: what's on at Old Armor Beer Company, the veteran-owned brewery at 211 West Avenue (Dec. 13,
 // 2026: the fourth widget in Entertainment's Shows & Events). Trivia, karaoke, open mic, game watches and live music,
 // from the calendar on the brewery's own Weekly Schedule page (oldarmorbeer.net/events-1, a BeatGig/Dusk venue
 // calendar), read daily by etl/build_made.py for the Made in Kannapolis widget; the brewery's address, hours and
@@ -12,7 +12,7 @@ const clock = (s) => at(s).toLocaleTimeString("en-US", { hour: "numeric", minute
 /** The calendar writes some names in lower case ("open mic"): "Open Mic". */
 export const eventName = (e) => (e.name === e.name.toLowerCase() ? e.name.replace(/\b\w/g, (c) => c.toUpperCase()) : e.name);
 
-// Each kind of night its own emoji (Brad, Dec. 13, 2026), from the event's name, then the band's genre on the calendar
+// Each kind of night its own emoji (Dec. 13, 2026), from the event's name, then the band's genre on the calendar
 const EMOJI = [[/line danc/i, "🤠"], [/karaoke/i, "🎤"], [/open mic/i, "🎙️"], [/bingo/i, "🎵"], [/trivia/i, "🧠"], [/ugly sweater/i, "🧶"],
   [/piano/i, "🎹"], [/\bdj\b/i, "🎧"], [/bowl|football|playoff|\bbills\b|panthers/i, "🏈"], [/party/i, "🎉"], [/christmas|jingle/i, "🎄"],
   [/80s|2000s|y2k/i, "📼"]];

@@ -30,11 +30,11 @@ SEARCHES = [  # (section, query, the word a title must have, how many to show)
 ]
 # New things (shirts, caps) count only when the title says they're old: unused vintage is listed "NOS" or "deadstock".
 OLD = re.compile(r"\b(vintage|vtg|antique|nos|deadstock|new old stock|19\d\d|\d0'?s)\b", re.I)
-# Near-identical things crowd out the finds: only the newest one or few of each kind are shown (Brad, Dec. 2, 2026: "too many
+# Near-identical things crowd out the finds: only the newest one or few of each kind are shown (Dec. 2, 2026: "too many
 # intimidators hats"). (what, how many, the words its title must have)
 LIMITS = [("Intimidators hats", 1, (re.compile(r"\bintimidators?\b", re.I),
                                    re.compile(r"\b(hats?|caps?|snap ?backs?|strap ?backs?|fitted|59 ?fifty|beanies?|visors?)\b", re.I)))]
-# Near-twins (Brad, Dec. 6, 2026: the same City Lake postcard four times): listings of the same subject show once, the
+# Near-twins (Dec. 6, 2026: the same City Lake postcard four times): listings of the same subject show once, the
 # newest. A title's subject is its words less the ones every listing shares (the place, "postcard", "vintage") and
 # catalog codes ("C387"). Same kind (postcard, photo...) and at least two subject words in common that are half the
 # shorter subject: twins. Other things: twins when they share 60% of their subject words.

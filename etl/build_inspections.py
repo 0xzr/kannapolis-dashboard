@@ -1,4 +1,4 @@
-"""Restaurant inspection grades in Kannapolis (Food & Drink tab; Brad, Dec. 6, 2026).
+"""Restaurant inspection grades in Kannapolis (Food & Drink tab; Dec. 6, 2026).
 
 Source: North Carolina's public inspection lookup (CDP, public.cdpehs.com), the "Sanitation Inspection Ratings Lookup"
 the Cabarrus Health Alliance links from its Environmental Health page; Cabarrus County is ESTTST_CTY=13. The page's own

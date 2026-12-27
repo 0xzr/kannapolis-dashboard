@@ -1,4 +1,4 @@
-// "Add to Home Screen" on iPhone and iPad (Brad, Dec. 16, 2026). Only 12% of visitors came back in the site's first
+// "Add to Home Screen" on iPhone and iPad (Dec. 16, 2026). Only 12% of visitors came back in the site's first
 // three weeks, and 61% were on iPhones; a Home Screen icon opens the site full screen like an app (manifest.webmanifest).
 // Safari has no install prompt a page can call, so this is a small banner that says how: Share, then Add to Home Screen.
 //

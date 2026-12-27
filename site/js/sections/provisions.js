@@ -80,7 +80,7 @@ export function provisionsTile(p, size, head) {
   hd.append(ownersBadge(p));
   const top = h("div", { class: "lib-tile-head" }, hd, h("span", { class: `el-logo ${size} pom-logo` }, h("img", { src: p.logo, alt: `${p.short} logo` })));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, `${p.kind} · ${p.area}`), status(p, { compact: true }),
-    h("p", { class: "tile-meta el-where" }, "📍 ", p.address_short, " · a mile from downtown"));
+    h("p", { class: "tile-meta el-where" }, "📍 ", p.address_short, " · a mile from Downtown"));
   const next = upcoming(p)[0];
   const nextLine = next ? h("p", { class: "pom-next" }, h("b", {}, `${eventIcon(next)} ${eventDay(next)}: `), next.title, next.time ? ` · ${clock(next.time)}` : "") : null;
   if (size === "s") return h("div", { class: "tile-body pom-tile", style: { "--pom": p.color, "--pom-accent": p.accent } }, top, info, nextLine);

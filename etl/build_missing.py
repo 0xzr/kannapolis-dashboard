@@ -1,6 +1,6 @@
 """Kannapolis Missing: children missing from Kannapolis and the towns next door, and the local news about missing people.
 
-Brad, Dec. 21, 2026: NCMEC is the source ("NCMEC seems like the best source"), for "Kannapolis plus the neighboring
+Dec. 21, 2026: NCMEC is the source ("NCMEC seems like the best source"), for "Kannapolis plus the neighboring
 towns"; adults come through Local Headlines. Widget title "Kannapolis Missing".
   - Children: the National Center for Missing & Exploited Children's North Carolina RSS feed, which NCMEC offers for
     anyone to subscribe to (missingkids.org/gethelpnow/search/rss; www.missingkids.org allows automated readers,
@@ -12,7 +12,7 @@ towns"; adults come through Local Headlines. Widget title "Kannapolis Missing".
   - Adults (and children when the news covers them): Local Headlines' stories (alerts.json, built just before this)
     about a missing person: a headline that says missing or Silver/Amber/Endangered/Ashanti Alert, and not one that says
     the person was found or the alert was canceled, or that's about a suspect ("last seen" alone caught a manhunt).
-  - Alerts (Brad, Dec. 21, 2026: "yes" to state alerts): the N.C. Center for Missing Persons' active Silver, AMBER,
+  - Alerts (Dec. 21, 2026: "yes" to state alerts): the N.C. Center for Missing Persons' active Silver, AMBER,
     Missing Endangered, Ashanti and Missing Weather Alerts (nccmp.ncshp.gov; no robots.txt rules), each page's linked
     announcements read for the name, description, last-seen place, vehicle, the officer to call and the photo (built
     into the page; a small copy saved under thumbs/). Kept when the last-seen place names one of the four towns or
@@ -210,7 +210,7 @@ def alerts() -> list[dict]:
     return sorted(out, key=lambda a: (a["issued"] or "", a["id"]), reverse=True)
 
 
-# ---- The person in a news story (Brad, Dec. 21, 2026: "extract a name and other info from a news story so the tile shows
+# ---- The person in a news story (Dec. 21, 2026: "extract a name and other info from a news story so the tile shows
 # the name and info like the others"). The story is read once, only where the outlet's robots.txt allows it, and only
 # what the reporting says in so many words is kept: the name after "the disappearance of", "searching for" and the like
 # (and only if the surname comes up again in the story), an age given in years, the "last seen" sentence, and the

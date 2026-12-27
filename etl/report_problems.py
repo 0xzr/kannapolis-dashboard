@@ -1,4 +1,4 @@
-"""Tell Brad when a scraper fails on the live site (Brad, Dec. 8, 2026): one standing GitHub issue, "Harvester problems".
+"""Tell the owner when a scraper fails on the live site (Dec. 8, 2026): one standing GitHub issue, "Harvester problems".
 
 Each workflow's last step runs this. It reads the problems the run's steps logged (etl/common.py collects any log line
 saying a source couldn't be read or a step failed, into the file KDASH_PROBLEMS names) and:

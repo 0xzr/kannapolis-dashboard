@@ -1,4 +1,4 @@
-"""Greenways & Trails: the Carolina Thread Trail in and around Kannapolis (Brad, Dec. 26, 2026).
+"""Greenways & Trails: the Carolina Thread Trail in and around Kannapolis (Dec. 26, 2026).
 
 Read weekly from the Catawba Lands Conservancy's public map (https://catawbalands.org/where-we-conserve/map/, an ArcGIS
 web map; its layers answer without a key):

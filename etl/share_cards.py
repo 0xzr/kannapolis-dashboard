@@ -156,7 +156,7 @@ SKIP_WIDGETS = {"gas"}  # has its own card (gas_share)
 
 
 def describe(w: dict) -> str | None:
-    """A widget's own sentence for its share page (Brad, Dec. 10, 2026: every widget page said the same generic line)."""
+    """A widget's own sentence for its share page (Dec. 10, 2026: every widget page said the same generic line)."""
     import json
     f = Path(__file__).resolve().parent.parent / "data" / "manual" / "share_descriptions.json"
     own = json.loads(f.read_text()).get(w["id"]) if f.exists() else None
@@ -279,7 +279,7 @@ def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> N
 
 
 # ---- Each tab's own picture, redrawn daily ------------------------------------------------------------------
-# The front page and the tab pages (/news/, /city/ …) show the dashboard opened on that tab (Brad, Dec. 13, 2026:
+# The front page and the tab pages (/news/, /city/ …) show the dashboard opened on that tab (Dec. 13, 2026:
 # "redraw daily"; they had been pictures saved by hand on Dec. 10). Named for the day (share/t/news-2026-12-13.jpg):
 # the first deploy after 6 AM Eastern draws them, and the deploys after it that day bring them back from the site
 # (keep_published) instead of drawing again, so a preview changes once a day and Facebook is asked to re-read it once.

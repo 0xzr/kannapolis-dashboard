@@ -1,4 +1,4 @@
-// The Kannapolis Slide Puzzle (Brad, Dec. 15, 2026: "make me sliding tile puzzle", David Roman's picture): a series of
+// The Kannapolis Slide Puzzle (Dec. 15, 2026: "make me sliding tile puzzle", David Roman's picture): a series of
 // sliding-tile puzzles made from photographs of Kannapolis, newest first. The first: the Dale Earnhardt statue downtown
 // in the snow, by David Roman of RomanDA Photography, credited with a link to buy the print and to his widget.
 // Play in the window: 3×3, 4×4 or 5×5; tap a tile in the blank's row or column to slide it (and any between), or use
@@ -67,7 +67,7 @@ export function slideBox(S, play) {
 
 export function slideTile(S, size, head) {
   const P = featured(S), [n, order] = CARD ? [3, shuffled(3, 1225)] : boardNow(P);
-  // the share picture numbers its tiles, so it reads as a puzzle at a glance (Brad, Dec. 15, 2026)
+  // the share picture numbers its tiles, so it reads as a puzzle at a glance (Dec. 15, 2026)
   const board = h("div", { class: "sl-tile-board" }, stillBoard(P, n, order, CARD ? "nums" : "", CARD));
   const lead = h("div", {}, h("div", { class: "bb-next-label" }, P === newest(S) ? "Newest puzzle" : S.name), h("div", { class: "km-title" }, P.title),
     h("p", { class: "tile-meta" }, CARD ? P.tagline : statusOf(P)));
@@ -76,7 +76,7 @@ export function slideTile(S, size, head) {
   if (size === "xl") { // the puzzle's name large, the scrambled photo, the credit (and the share picture)
     return h("div", { class: "tile-body" }, head("puzzle", S.color, h("span", { class: "cw-xl-name" }, h("b", {}, P.title), h("span", {}, S.name))),
       h("div", { class: "tile-split top sl-tile-xl" },
-        h("div", { class: "sl-tile-left" }, h("p", { class: "sl-tile-about" }, P.tagline), // short: the share description says the rest (Brad, Dec. 15, 2026: "the paragraph is too much")
+        h("div", { class: "sl-tile-left" }, h("p", { class: "sl-tile-about" }, P.tagline), // short: the share description says the rest (Dec. 15, 2026: "the paragraph is too much")
           h("p", { class: "sl-tile-credit" }, "Photo: ", h("b", {}, P.photographer), `, ${P.studio}`),
           h("div", { class: "sl-goal" }, h("img", { src: P.photo, alt: "" }), h("p", { class: "tile-meta" }, "Put it back together: slide the tiles until it looks like this. 3×3, 4×4 or 5×5, with a move counter and a timer.")),
           CARD ? null : h("p", { class: "tile-meta" }, statusOf(P))), board));
@@ -93,7 +93,7 @@ export function renderSlide(S, slug = null) {
   const store = () => save(P, { n, order, moves, ms: elapsed(), best });
   const elapsed = () => ms + (started ? Date.now() - started : 0);
 
-  const board = h("div", { class: "sl-board live", style: `--n:${n}`, role: "grid", "aria-label": `${P.title}, a sliding puzzle` });
+  const board = h("div", { class: "sl-board live", style: `--n:${n}`, role: "group", "aria-label": `${P.title}, a sliding puzzle` });
   const whole = h("img", { class: "sl-whole", src: P.photo, alt: P.alt || "", hidden: "" });
   const banner = h("div", { class: "cw-banner", hidden: "" });
   const count = h("span", { class: "sl-count" }), timer = h("span", { class: "sl-time" }), bestEl = h("span", { class: "sl-best" });

@@ -65,7 +65,7 @@ export function douglasTile(d, size, head) {
     h("div", { class: "mini-head" }, w.head), bottles(w.list, "compact"), h("p", { class: "tile-meta dv-tastings" }, "🍷 ", d.tastings), buttons(d, true));
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-xl" },
     h("div", { class: "el-xl-side" }, info, h("p", { class: "tile-meta el-xl-hours" }, "🕒 ", hoursSummary(d)), h("p", { class: "tile-meta" }, d.tastings), buttons(d, true)),
-    h("div", {}, h("div", { class: "mini-head" }, w.head), bottles(w.list, "compact")))); // no photos on the tile (Brad, Dec. 8, 2026)
+    h("div", {}, h("div", { class: "mini-head" }, w.head), bottles(w.list, "compact")))); // no photos on the tile (Dec. 8, 2026)
 }
 
 export function renderDouglas(d) {

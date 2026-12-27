@@ -1,4 +1,4 @@
-"""The Kannapolis Slide Puzzle (Brad, Dec. 15, 2026): sliding-tile puzzles made from photographs of Kannapolis, the
+"""The Kannapolis Slide Puzzle (Dec. 15, 2026): sliding-tile puzzles made from photographs of Kannapolis, the
 first David Roman's photo of the Dale Earnhardt statue in the snow. Hand-kept in data/manual/slide.json, one entry per
 puzzle with its photographer's credit and where to buy the print; this checks each photo is there and writes the
 puzzles newest first."""

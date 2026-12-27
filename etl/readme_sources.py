@@ -1,6 +1,6 @@
 """Write SOURCES.md, the full table of sources the dashboard cites, from the registry (data/manual/sources.csv).
 
-The README links to it instead of carrying the table (Brad, Dec. 17, 2026: the table was most of the README).
+The README links to it instead of carrying the table (Dec. 17, 2026: the table was most of the README).
 Runs with the site build; it only touches SOURCES.md when the table actually changed."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Lakes & Rivers (City tab): water levels around Kannapolis and where the city's water comes from, from Brad
+"""Lakes & Rivers (City tab): water levels around Kannapolis and where the city's water comes from, from the owner
 Spry's bradspry/kannapolis-water-levels (water_map.py).
 
 Everything about what to read and where it is comes from water_map.py (repo_constants): the lakes and gauges

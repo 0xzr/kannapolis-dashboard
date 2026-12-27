@@ -1,4 +1,4 @@
-// The Joe Davis Band, a guitar rock power trio from Kannapolis (Brad, Dec. 24, 2026: "this rocker is from Kannapolis";
+// The Joe Davis Band, a guitar rock power trio from Kannapolis (Dec. 24, 2026: "this rocker is from Kannapolis";
 // Entertainment's Hometown Music, beside Kameron Marlowe and George Clinton). Songs to hear with Apple's 30-second
 // previews, the albums (Apple Music's and the three only on Bandcamp), the band's own words and its newest videos.
 // Previews, releases and videos: etl/build_joedavis.py, daily; the rest hand-kept in data/manual/joedavis.json.
@@ -11,7 +11,7 @@ export const jdAlbums = (J) => [...(J.releases || []).filter((r) => !r.single).m
   ...(J.bandcamp_albums || []).map((r) => ({ ...r, where: "Bandcamp" }))].sort((a, b) => b.date.localeCompare(a.date));
 const vtitle = (t) => t.replace(/^the joe davis band\s*[-–:]\s*/i, "").replace(/^./, (c) => c.toUpperCase());
 
-/** Stage lights sweeping behind the tile and the window's top card: two beams swinging from the rig (Brad likes a
+/** Stage lights sweeping behind the tile and the window's top card: two beams swinging from the rig (the owner likes a
  *  playful touch on each music widget: Marlowe's guitar, Clinton's lava lamp). Only transforms animate, so it stays on
  *  the compositor; still for reduced motion and in the share picture. */
 export const stage = () => h("div", { class: "gc-fx jd-fx", "aria-hidden": "true" }, h("i", { class: "l1" }), h("i", { class: "l2" }), h("i", { class: "l3" }));

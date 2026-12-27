@@ -86,11 +86,14 @@ export function hideTip() { tip().hidden = true; }
 
 /** Text color for a label sitting inside a colored fill (white, or near-black on yellow). */
 export function inkOn(color) {
-  const t = tokens();
-  const c = color.replace("#", "");
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.55 ? "#0b0b0b" : (t.dark && lum > 0.6 ? "#0b0b0b" : "#ffffff");
+  // black or white, whichever has more contrast by the WCAG formula (it guessed from rough brightness before, and put
+  // white on mid-blue, orange and green at 3.6:1 to 3.9:1; the accessibility audit, Dec. 27, 2026)
+  const c = String(color).replace("#", "");
+  if (!/^[0-9a-f]{6}$/i.test(c)) return "#ffffff";
+  const lin = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [0, 2, 4].map((i) => lin(parseInt(c.slice(i, i + 2), 16) / 255));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? "#0b0b0b" : "#ffffff";
 }
 
 /**
@@ -106,7 +109,7 @@ export function segmentedBars(rows, { format = (v) => `${Math.round(v)}%` } = {}
     for (const p of row.parts) {
       if (!p.value) continue;
       const share = (100 * p.value) / total;
-      const seg = h("div", { class: "seg", tabindex: "0",
+      const seg = h("div", { class: "seg", tabindex: "0", role: "img", // a named bar segment (accessibility audit)
         style: { flex: `${p.value} 1 0`, background: p.color, color: inkOn(p.color) },
         "aria-label": `${p.label}: ${format(p.value)}` });
       const label = h("span", {}, format(p.value));

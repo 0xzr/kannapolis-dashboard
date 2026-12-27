@@ -1,5 +1,5 @@
-"""Obituaries: the newest posted by Kannapolis' four funeral homes, with their services (News tab; Brad, Dec. 6, 2026),
-and Kannapolis roots (Brad, Dec. 9, 2026): people with ties here whose obituaries come from other funeral homes, kept
+"""Obituaries: the newest posted by Kannapolis' four funeral homes, with their services (News tab; Dec. 6, 2026),
+and Kannapolis roots (Dec. 9, 2026): people with ties here whose obituaries come from other funeral homes, kept
 only when a sentence in the obituary shows the tie (connection(), quoted on the card): Wilkinson's (Concord) and
 Gordon's (Mt. Pleasant) newest, screened daily; the Google Alert's obituary hits (obit_hits.json from build_alerts.py),
 whose funeral home pages are screened the same way, Legacy.com's posted as leads ("needs a look") since Legacy refuses
@@ -43,7 +43,7 @@ HOMES = [
     # read ("ta" would read them: set kind back to "ta" if they ever let automated readers in)
     {"id": "clark", "name": "Clark Funeral Home", "site": "https://www.clarkfuneralhomeinc.com", "kind": "link", "list": "/listings", "obits": "/listings"},
     {"id": "brown", "name": "Brown's Kannapolis Mortuary", "site": "https://www.brownkannapolismortuary.net", "kind": "link", "list": "/listings", "obits": "/listings"},
-    # Nearby homes, read only for Kannapolis roots (Brad, Dec. 9, 2026): an obituary is kept only if a sentence in it ties
+    # Nearby homes, read only for Kannapolis roots (Dec. 9, 2026): an obituary is kept only if a sentence in it ties
     # the person to Kannapolis (connection() below). Same Tukios sitemaps; robots.txt as Whitley's and Lady's.
     {"id": "wilkinson", "name": "Wilkinson Funeral Home", "site": "https://www.wilkinsonfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries", "roots_only": True, "town": "Concord"},
     {"id": "gordon", "name": "Gordon Funeral Home & Crematory", "site": "https://www.gordonfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries", "roots_only": True, "town": "Mt. Pleasant"},
@@ -192,7 +192,7 @@ def read_obit(home: dict, url: str, listed: dict | None = None, page: str | None
             "home": home["id"], "url": url, "photo": photo, "services": services(L, died)}
 
 
-# A Kannapolis connection (Brad, Dec. 9, 2026), for obituaries from funeral homes outside Kannapolis: the first sentence
+# A Kannapolis connection (Dec. 9, 2026), for obituaries from funeral homes outside Kannapolis: the first sentence
 # that says the person lived, was born, grew up or worked here (Cannon Mills, A.L. Brown High...). Not a connection:
 # the county's hospice and its address are in Kannapolis (5003 Hospice Lane, 28081), so donation lines and "died at
 # Tucker Hospice House in Kannapolis" are left out; in a sample of 30 Concord and Mt. Pleasant obituaries every bare
@@ -219,7 +219,7 @@ def connection(page_text: str) -> str | None:
     return None
 
 
-# Kannapolis family (Brad, Dec. 11, 2026: "having a relative in Kannapolis is good enough"): for an obituary from a
+# Kannapolis family (Dec. 11, 2026: "having a relative in Kannapolis is good enough"): for an obituary from a
 # funeral home outside Kannapolis with no tie of its own, the survivors' line naming someone here ("his brother, John
 # Propst of Kannapolis"). Quoted whole when short; a long survivors list is cut to its Kannapolis part(s).
 FAMILY = re.compile(r"\bsurviv\w*|\bcherish|\bleaves?\b|\bleft (?:to|behind)\b", re.I)
@@ -246,7 +246,7 @@ def family_tie(page_text: str) -> str | None:
     return None
 
 
-# Kannapolis life (Brad, Dec. 9, 2026): for the Kannapolis homes' own obituaries, the first sentence with a life tie here
+# Kannapolis life (Dec. 9, 2026): for the Kannapolis homes' own obituaries, the first sentence with a life tie here
 # (born, raised or grew up here, a school, the mills, a church, work), quoted on the card. Plain residence ("of
 # Kannapolis", "at her home in Kannapolis") is left out: every local obituary says that.
 LIFE = re.compile(r"\b(born|raised|grew up|native|graduat\w*|educated|school\w*|Cannon Mills?|Fieldcrest|Pillowtex|church|"
@@ -371,7 +371,7 @@ def main() -> None:
     # Kannapolis life for local obituaries read before it existed: each page read once more, 2 seconds apart
     local_ids = {h["id"] for h in HOMES if not h.get("roots_only")}
     # and whether each is a Kannapolis person (town Kannapolis, or any sentence tying them here, such as "at her home in
-    # Kannapolis"), so the widget can list them first (Brad, Dec. 9, 2026: Kannapolis first, everyone kept)
+    # Kannapolis"), so the widget can list them first (Dec. 9, 2026: Kannapolis first, everyone kept)
     for o in [o for o in known.values() if o.get("home") in local_ids and "kannapolis" not in o and o["died"] >= (today - dt.timedelta(days=KEEP_DAYS)).isoformat()]:
         if o.get("town") == "Kannapolis" or o.get("life"):
             o["kannapolis"] = True
@@ -392,7 +392,7 @@ def main() -> None:
             continue
         try:
             # a funeral home that refuses this reader (Noble & Kelsey): the entry carries the page's own details, copied
-            # from Brad's saved copy of it
+            # from the owner's saved copy of it
             o = {**{k: entry.get(k) for k in ("name", "born", "died", "age", "town", "home_name", "home_site", "roots", "photo", "services")},
                  "home": "roots", "tie": entry.get("tie", "roots"), "url": u} if entry.get("died") else read_roots(u, entry)
         except Exception as e:  # noqa: BLE001
@@ -406,7 +406,7 @@ def main() -> None:
             log(f"obits: no name or date of death found on {u}")
     # The Google Alert's obituary hits (build_alerts.py saves them to obit_hits.json): a funeral home's own page is read
     # and kept if it shows a Kannapolis connection; one this reader can't open (Legacy.com refuses it) becomes a lead,
-    # posted once to the Harvester problems issue for Brad to send the funeral home's link (data/manual/obits_roots.json).
+    # posted once to the Harvester problems issue for the owner to send the funeral home's link (data/manual/obits_roots.json).
     hits_file = OUT / "obit_hits.json"
     our_hosts = {urllib.parse.urlparse(h["site"]).netloc.lower().removeprefix("www.") for h in HOMES}
     def who(name: str) -> str:  # first and last name: Legacy adds or drops middle names ("Judith Pierce Charles")

@@ -38,7 +38,7 @@ const modeKey = (t) => `kdash-mode-${t}`; // per tab with a story: "mine" = the 
 let dialog, winBody, winTitle, winSub, winIcon;
 
 const phone = () => window.matchMedia?.("(max-width: 720px)").matches;
-/** Brad's local preview (./serve.sh on localhost or the LAN, or the built file opened directly), the same rule
+/** The owner's local preview (./serve.sh on localhost or the LAN, or the built file opened directly), the same rule
  *  the Google Analytics snippet uses. Only there: the Edit button and the Smart | Mine switch. The published
  *  site (GitHub Pages) is always Smart. */
 export const LOCAL = !location.protocol.startsWith("http") || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/.test(location.hostname);
@@ -133,7 +133,7 @@ export function definePulse(fn, quiet = null, countdown = null) { pulseFn = fn; 
 export function timelyNow() { try { return pulseFn?.() || {}; } catch { return {}; } }
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
 const storied = () => !!pulseFn && !!STORIES[tab]; // this tab has a Smart story (pulse.js STORIES)
-// "Mine" (your own saved arrangement) is off for now (Brad, Dec. 9, 2026: "no more 'mine' arrangement for now"): every
+// "Mine" (your own saved arrangement) is off for now (Dec. 9, 2026: "no more 'mine' arrangement for now"): every
 // tab is Smart, published and local. Edit still shows the saved layout, for "Save as default". To bring it back,
 // restore: LOCAL && readJSON(modeKey(tab), null) === "mine", and the Arranged switch below.
 const mineMode = () => false;
@@ -257,7 +257,7 @@ function makeTile(t, size, note = null, lit = false, isNew = false) {
     t.spacer ? null : h("button", { class: "tile-open", type: "button", "aria-haspopup": "dialog", title: note || null,
       "aria-label": `Open ${w?.title || t.opens}${t.label ? `: ${t.label}` : ""}${note ? `. Right now: ${note}` : ""}`,
       onclick: (e) => openWindow(t.opens, e.currentTarget.closest(".tile-w")) }),
-    // the colored tab; in a widget's first week (pulse.js NEW_WIDGETS) it grows to read "New" (Brad, Dec. 9, 2026)
+    // the colored tab; in a widget's first week (pulse.js NEW_WIDGETS) it grows to read "New" (Dec. 9, 2026)
     t.spacer ? null : h("span", { class: `tile-ear ear-${categoryOf(t.id)}${isNew ? " ear-new" : ""}`, "aria-hidden": "true" }, isNew ? "New" : null),
     content,
     h("button", { class: "tile-top", type: "button", title: "Move to top", "aria-label": `Move the ${t.label || w?.title} widget to the top`,
@@ -308,7 +308,7 @@ function rank(defs) {
   // home: false never joins Home on its own; home: "timely" (job widgets) joins only while it's timely (new openings this week).
   const everyJob = tab === "home" && storyToday("home").some((c) => c.allJobs); // Work Wednesday: every employer may compete for its slots
   // The day's theme (Town Hall Tuesday, Getting Around Thursday, Friday Night Out...) brings its own widgets to Home,
-  // even ones Home doesn't usually carry (Brad, Dec. 7, 2026).
+  // even ones Home doesn't usually carry (Dec. 7, 2026).
   const themed = tab === "home" ? new Set(storyToday("home").filter((c) => c.leads === true).flatMap((c) => c.ids)) : new Set();
   // A chapter's `guest`: one widget from its list that Home doesn't usually carry, a different one each day (Getting
   // Around: Rider, the airport, City roads...). It joins like a theme's widgets do.
@@ -323,7 +323,7 @@ function rank(defs) {
     }
   }
   // New widgets (pulse.js NEW_WIDGETS) join Home for their first week, like a theme's, in their own chapter
-  // (the "New" tab shows on every tab; only Home brings a new widget in on its own: Brad, Dec. 9, 2026)
+  // (the "New" tab shows on every tab; only Home brings a new widget in on its own: Dec. 9, 2026)
   const fresh = freshWidgets();
   if (tab === "home") for (const id of fresh) themed.add(id); // even over the site's "not on Home" list, as a theme does; a visitor's own hiding still wins
   const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
@@ -419,12 +419,12 @@ function trim(c, items, day) {
   if (spoken.length) { items = items.filter((r) => !spoken.includes(r.t.id)); out = out.filter((r) => !spoken.includes(r.t.id)); }
   if (c.cap && out.length > c.cap) {
     // A fresh shuffle each day: FNV-1a over the widget and the date, then mixed, so the order really changes day to day
-    // (summing the date first barely moved it: the same few won most days; Brad, Dec. 8, 2026).
+    // (summing the date first barely moved it: the same few won most days; Dec. 8, 2026).
     const hash = (id) => { let x = 0x811c9dc5; for (const ch of `${id}|${day}`) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
       x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0; };
     const timely = out.filter((r) => r.timely >= 30 || r.fresh || r.t.id === pinned || c.always?.includes(r.t.id)).sort((a, b) => b.score - a.score); // `always`: never rotated out (Home's Surcee Scents)
     const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
-    const first = [...timely.filter((r) => r.fresh), ...timely.filter((r) => !r.fresh)]; // a new widget is never the one cut (Brad, Dec. 9, 2026)
+    const first = [...timely.filter((r) => r.fresh), ...timely.filter((r) => !r.fresh)]; // a new widget is never the one cut (Dec. 9, 2026)
     const kept = new Set([...first, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
     out = out.filter((r) => kept.has(r));
   }
@@ -463,7 +463,7 @@ function story(list, blanks = []) {
   let chs = [...groups.entries()].map(([c, items]) => ({ c, items: trim(c, items, day) })).filter((ch) => ch.items.length).sort((a, b) => pos(a.c) - pos(b.c));
   // Timely-only chapters down to one widget each (City Hall's meetings, Safety's police) share one "Also Today"
   // chapter, side by side, where the first of them was, rather than each running alone across the page.
-  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night || r.own || ch.c.xl?.includes(r.t.id))); // the night sky, a council meeting day and an extra-large widget (Schools' Winter Break, alone in its chapter: Brad, Dec. 16, 2026) stand alone
+  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night || r.own || ch.c.xl?.includes(r.t.id))); // the night sky, a council meeting day and an extra-large widget (Schools' Winter Break, alone in its chapter: Dec. 16, 2026) stand alone
   if (lone.length > 1) {
     const items = lone.flatMap((ch) => ch.items);
     const today = { c: { id: "today", name: "Also Today", blurb: "", ids: [], noSmall: true }, items: Object.assign(items, { left: 0 }) };
@@ -495,7 +495,7 @@ function story(list, blanks = []) {
   if (own && lead) chs = [lead, own, ...chs.filter((ch) => ch !== lead && ch !== own)];
   // `second`: a chapter that follows the day's theme (Friday Fill-Up under Friday Night Out)
   const second = chs.find((ch) => ch.c.second);
-  // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Brad, Dec. 7, 2026)
+  // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Dec. 7, 2026)
   if (second) {
     const rest = chs.filter((ch) => ch !== second), anchor = rest.indexOf(featured || lead);
     const at = second.c.morning && new Date().getHours() < 12 && featured && !dated && anchor >= 0 ? anchor : anchor + 1;
@@ -514,11 +514,11 @@ function story(list, blanks = []) {
   const out = [];
   let right = false;
   chs.forEach((ch, ci) => {
-    // a new widget (pulse.js NEW_WIDGETS) goes first in its chapter, in the biggest slot, on every tab (Brad, Dec. 9, 2026)
+    // a new widget (pulse.js NEW_WIDGETS) goes first in its chapter, in the biggest slot, on every tab (Dec. 9, 2026)
     const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (r.fresh && !ch.c.fixed ? 2 : big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
     const order = (r) => { const i = ch.c.ids.indexOf(r.t.id); return i < 0 ? 999 : i; };
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right),
-    // a new widget too (Hometown Music: Kameron, George, then Joe; Brad, Dec. 24, 2026: "make joe last tile after kam and george")
+    // a new widget too (Hometown Music: Kameron, George, then Joe; Dec. 24, 2026: "make joe last tile after kam and george")
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
     // A widget whose news is happening now (pulse.js `xl`: a crash on I-85) opens its chapter full width (large on a phone)
@@ -556,7 +556,7 @@ function story(list, blanks = []) {
       return nm;
     };
     let names = plan();
-    // A lone medium closing the chapter leaves half a row empty (Brad, Dec. 11, 2026: Schools' three calendars, a hole
+    // A lone medium closing the chapter leaves half a row empty (Dec. 11, 2026: Schools' three calendars, a hole
     // at the bottom right): one of the chapter's widgets left out today joins it, in the empty half.
     if (names.length > 1 && names.at(-1) === "M1" && ch.items.spare?.length) {
       items.push(ch.items.spare[0]);
@@ -604,7 +604,7 @@ function renderBrief(ranked) {
   box.hidden = !show;
   if (!show) { box.replaceChildren(); return; }
   let items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.urgent - a.urgent || b.timely - a.timely); // urgent first (a storm warning), then most timely, whatever its chapter
-  // Hiring news shares one line outside the Jobs tab (Brad, Dec. 2, 2026: Work Wednesday mustn't fill Right now):
+  // Hiring news shares one line outside the Jobs tab (Dec. 2, 2026: Work Wednesday mustn't fill Right now):
   // "Work Wednesday: 33 new openings at 5 employers this week", opening the Jobs tab, where the jobs is.
   const jobs = items.filter((r) => r.t.id.startsWith("job-"));
   if (tab !== "jobs" && jobs.length > 1) {
@@ -612,7 +612,7 @@ function renderBrief(ranked) {
     const one = { ...jobs[0], goTab: "jobs", reason: `${wed ? "Work Wednesday: " : ""}${n ? `${n} new openings` : "New openings"} at ${jobs.length} employers this week` };
     items = items.filter((r) => !jobs.includes(r) || r === jobs[0]).map((r) => (r === jobs[0] ? one : r));
   }
-  // Food help keeps a place (Brad, Dec. 8, 2026): the day's roundup or a pantry open now isn't crowded out by the day's events.
+  // Food help keeps a place (Dec. 8, 2026): the day's roundup or a pantry open now isn't crowded out by the day's events.
   // Up to two on a computer (a pantry open now and the day's roundup), one on a phone.
   const cap = phone() ? 3 : 5, helps = items.filter((r) => r.help).slice(0, phone() ? 1 : 2);
   const rest = items.filter((r) => !helps.includes(r)).slice(0, cap - helps.length);
@@ -641,7 +641,7 @@ function renderBrief(ranked) {
     ...(tab === "home" ? [countdownStrip()].filter(Boolean) : [])); // replaceChildren would print a null as "null"
 }
 
-/** Home's countdown strip under Right now: "🎄 Christmas Parade 5 days", soonest first (Brad, Dec. 7, 2026). */
+/** Home's countdown strip under Right now: "🎄 Christmas Parade 5 days", soonest first (Dec. 7, 2026). */
 function countdownStrip() {
   let list = [];
   try { list = countdownFn?.() || []; } catch (e) { console.warn("countdowns", e); }
@@ -659,7 +659,7 @@ function countdownStrip() {
     h("ul", { class: "cd-items", role: "list" }, list.slice(0, 7).map(chip)));
 }
 
-/** The Jobs tab's feed (dist/jobs.rss, etl/build_site.py), with the old-fashioned orange RSS icon (Brad, Dec. 6, 2026). */
+/** The Jobs tab's feed (dist/jobs.rss, etl/build_site.py), with the old-fashioned orange RSS icon (Dec. 6, 2026). */
 function rssLink() {
   const a = h("a", { class: "rss-link", href: "jobs.rss", title: "Every job on this tab, as an RSS feed", "aria-label": "Jobs RSS feed" });
   a.innerHTML = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect width="16" height="16" rx="3" fill="#f78422"/>'
@@ -677,7 +677,7 @@ function togglePin(id, name) {
 }
 
 // ---------- folder tabs ----------
-/** A tab's own address (Brad, Dec. 8, 2026): /city/, /food/ …; the front page for the default tab, Home (an old
+/** A tab's own address (Dec. 8, 2026): /city/, /food/ …; the front page for the default tab, Home (an old
  *  /?tab=home link still opens Home). */
 export function tabPath(id) {
   if (id === defaultTab()) return "/";
@@ -706,7 +706,7 @@ function renderTabs() {
   folder.setAttribute("aria-labelledby", `tab-${tab}`);
 }
 
-/** The tab a plain visit opens: Home, every day (Brad, Dec. 13, 2026: not News on Sundays any more; News still calls
+/** The tab a plain visit opens: Home, every day (Dec. 13, 2026: not News on Sundays any more; News still calls
  *  itself the Sunday Edition that day). */
 export const defaultTab = () => "home";
 
@@ -817,7 +817,7 @@ function zoom(fromEl, reverse) {
 }
 
 // A full-screen window's header and sources fade away after 3 seconds without activity, like a video player's
-// controls. Once hidden, changing channels doesn't bring them back (Brad, Dec 21): a mouse has to keep moving for 5
+// controls. Once hidden, changing channels doesn't bring them back (Dec 21): a mouse has to keep moving for 5
 // seconds, or a click or tap in the black around the set, or the page scrolls (to the sources). Esc still leaves.
 let idleT = 0, runStart = 0, lastMove = 0;
 const idle = () => dialog.classList.contains("win-idle");
@@ -837,7 +837,7 @@ function fullMove(e) {
 }
 function fullDown(e) {
   if (!idle()) return fullWake();
-  if (!e.target.closest(".kv-set, button, a, iframe")) fullWake(); // a click or tap in the black around the TV and its box (Brad, Dec 21)
+  if (!e.target.closest(".kv-set, button, a, iframe")) fullWake(); // a click or tap in the black around the TV and its box (Dec 21)
 }
 
 export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link", at = null } = {}) {
@@ -877,7 +877,7 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   }
 }
 
-/** Under a window, for a visit that began at a shared link or bookmark (Brad, Dec. 16, 2026): what else is timely,
+/** Under a window, for a visit that began at a shared link or bookmark (Dec. 16, 2026): what else is timely,
  *  from Right now, and a way to the whole site. In the site's first three weeks 63% of widget opens came from shared
  *  links and only 12% of visitors came back: someone who opened the Parade from Facebook saw the Parade and left.
  *  Opens from here are sent with via "more", so the reports can tell whether it works. */
@@ -890,28 +890,28 @@ function moreFooter(id) {
     if (r.goTab) { leave(); setTab(r.goTab); return; }
     openWindow(r.t.opens, null, { via: "more" });
   };
-  // in the window's own cluster (Brad, Dec. 27, 2026: "it needs to be more context and cluster related"): what's timely
+  // in the window's own cluster (Dec. 27, 2026: "it needs to be more context and cluster related"): what's timely
   // there first, in Right now's words, then the cluster's other widgets, and a way to its page
   let rel = null; try { rel = relatedFn?.(id) || null; } catch { /* none */ }
   if (rel) {
     const mine = new Set(rel.ids), timely = nowItems.filter((r) => r.t.opens !== id && !r.goTab && mine.has(r.t.opens) && windows.has(r.t.opens));
     const shown = new Set(timely.map((r) => r.t.opens));
-    const SITE = new Set(["about", "freshness", "index", "privacy"]); // about the site, not the city (Brad, Dec. 27, 2026: "Why is works cited in list?")
+    const SITE = new Set(["about", "freshness", "index", "privacy"]); // about the site, not the city (Dec. 27, 2026: "Why is works cited in list?")
     // a job listing's window has its employer's name (KCS's jobs are "Kannapolis City Schools", like KCS's calendar): say
-    // so, and no name twice or the window's own (Brad, Dec. 27, 2026: "the kcs window shows KCS again in suggestions")
+    // so, and no name twice or the window's own (Dec. 27, 2026: "the kcs window shows KCS again in suggestions")
     const named = (w) => { const t = windows.get(w).title; return w.startsWith("job-") && rel.name !== "Jobs" && !/^jobs?\b/i.test(t) && !/drivers?$/i.test(t) ? `Jobs at ${t}` : t; };
     const seenName = new Set([windows.get(id)?.title]);
     let others = rel.ids.filter((w) => w !== id && !shown.has(w) && !SITE.has(w) && windows.has(w)).map((w) => ({ id: w, title: named(w) }))
       .filter((o) => !seenName.has(o.title) && seenName.add(o.title));
     const turn = others.length ? Math.floor(Date.now() / 864e5) % others.length : 0; // each widget its turn, day by day
     others = [...others.slice(turn), ...others.slice(0, turn)];
-    const list = [...timely.map((r) => ({ id: r.t.opens, text: r.reason, hot: true })), ...others.map((o) => ({ id: o.id, text: o.title }))].slice(0, matchMedia("(max-width: 440px)").matches ? 6 : 9); // a few more when there are (Brad, Dec. 27, 2026)
+    const list = [...timely.map((r) => ({ id: r.t.opens, text: r.reason, hot: true })), ...others.map((o) => ({ id: o.id, text: o.title }))].slice(0, matchMedia("(max-width: 440px)").matches ? 6 : 9); // a few more when there are (Dec. 27, 2026)
     return h("aside", { class: "win-more win-more-rel", "aria-label": `More in ${rel.name}`, style: `--rc:${rel.color}` },
       h("h2", { class: "win-more-title" }, `More in ${rel.name}`),
       list.length ? h("ul", { class: "now-items", role: "list" }, list.map((x) => h("li", {},
         h("button", { type: "button", class: `now-item${x.hot ? " hot" : ""}`, onclick: () => openWindow(x.id, null, { via: "more" }) },
           h("span", { class: `now-dot ear-${categoryOf(x.id)}`, "aria-hidden": "true" }), x.text)))) : null,
-      h("div", { class: "win-more-btns" }, // side by side (Brad, Dec. 27, 2026)
+      h("div", { class: "win-more-btns" }, // side by side (Dec. 27, 2026)
         h("button", { type: "button", class: "win-more-all", onclick: () => { leave(); rel.go(); } }, `See all of ${rel.name} →`),
         h("button", { type: "button", class: "win-more-home", onclick: () => { leave(); if (tab !== "home") setTab("home"); } }, "Everything on Kannapolis Talk →")));
   }
@@ -1181,7 +1181,7 @@ export function cardMode() {
   // "Share image" download (etl/share_shots.mjs shoots it at twice the pixels).
   // &wide: the same full agenda at 1350×1080, landscape
   document.body.append(h("div", { class: `card-frame${q.has("portrait") || q.has("wide") ? " card-portrait" : ""}${q.has("wide") ? " card-wide" : ""}` },
-    h("div", { class: "card-top" }, brand), grid)); // just the name and logo: no date or address pill (Brad, Dec. 10, 2026; the post's link shows the address)
+    h("div", { class: "card-top" }, brand), grid)); // just the name and logo: no date or address pill (Dec. 10, 2026; the post's link shows the address)
   // The picture is kept and reshared for days: "today", "in 13 days" become dates (ui.js fixedDates), here and in
   // whatever the tile draws later (pictures, maps, late data).
   fixDatesIn(grid);

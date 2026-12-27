@@ -6,7 +6,7 @@ policy manual. Each district's superintendent from its superintendent page (name
 calendar widget.
 
 Kannapolis City Schools: its site's Cloudflare check refuses automated readers (GitHub's servers and
-Brad's, Dec. 3, 2026), so nothing is requested there. Its board and superintendent are in data/manual/boards.json, as
+the owner's, Dec. 3, 2026), so nothing is requested there. Its board and superintendent are in data/manual/boards.json, as
 read Nov. 30 and Dec. 1, 2026, and updated by hand after a look in a browser.
 
 Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos and emails; minutes through

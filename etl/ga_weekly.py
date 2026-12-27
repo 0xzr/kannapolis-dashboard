@@ -1,6 +1,6 @@
-"""The weekly Google Analytics report (Brad, Dec. 16, 2026): what visitors opened last week, Monday through Sunday, and
-how that compares with the week before, written as Markdown for Brad to read. With --daily, the same for yesterday,
-compared with the same day a week before (weekdays and weekends differ; Brad asked for a daily one the same day).
+"""The weekly Google Analytics report (Dec. 16, 2026): what visitors opened last week, Monday through Sunday, and
+how that compares with the week before, written as Markdown for the owner to read. With --daily, the same for yesterday,
+compared with the same day a week before (weekdays and weekends differ; the owner asked for a daily one the same day).
 
 Read with the Google Analytics Data API as the read-only service account ga-reader@kannapolis-talk.iam.gserviceaccount.com
 (a Viewer on property 565722171). The key is the JSON in GA_KEY (a secret) or the file GA_KEY_FILE
@@ -16,14 +16,14 @@ fairer measure of what people want, and small counts are noise: the report marks
   python3 etl/ga_weekly.py --daily    # yesterday's
   python3 etl/ga_weekly.py --out f.md
 
-Clusters (the layout since Dec. 23, 2026; Brad, Dec. 24: "make sure our daily and weekly GA email scripts take into
+Clusters (the layout since Dec. 23, 2026; Dec. 24: "make sure our daily and weekly GA email scripts take into
 account our new GA custom attributes for clusters"): a Clusters section from the event-scoped custom dimensions Layout
 (layout: clusters or tabs, on every event from Dec. 24 evening; blank before, when the site set it in a way GA4 ignored),
 Cluster (cluster_open's cluster), Opened Via (its via), Glance action (glance_action's action) and Index letter
 (index_letter's letter). A lead-in's showings are widget_view events for cluster-<id>; their taps are cluster_open with
 via lead-in, so lead-ins get their own rates and stay out of the widget tables (a lead-in tap opens a page, never a widget).
 
-Google searches come from Search Console (property https://kannapolistalk.com/), read view-only as Brad: Search Console
+Google searches come from Search Console (property https://kannapolistalk.com/), read view-only as Search Console
 wouldn't add the service account, so it's his own sign-in (Google Cloud project kannapolis-talk, the "Kannapolis Talk
 reports" OAuth app, scope webmasters.readonly), saved as GSC_TOKEN_FILE (default .secrets/gsc-token.json). Without that
 file the section is left out. Search Console runs two or three days behind, so the daily report shows the latest week.
@@ -227,10 +227,10 @@ def coming_up(today: dt.date, days: int = 14) -> list[str]:
 
 
 def promote(today: dt.date, now: dict, how: dict) -> list[str]:
-    """What to promote today (Brad, Dec. 27, 2026: "on morning e-mails I want recommendations of what to promote today"):
+    """What to promote today (Dec. 27, 2026: "on morning e-mails I want recommendations of what to promote today"):
     the day's own reasons from the site's data (an event today or tomorrow, a Council meeting, a school day off or back,
     a new crossword, the week's rhythm: Work Wednesday, the weekend on Friday), then what spread from shared links
-    yesterday. Each with its link, for Kannapolis and nearby towns' groups. Rules, not judgment: Brad picks."""
+    yesterday. Each with its link, for Kannapolis and nearby towns' groups. Rules, not judgment: the owner picks."""
     site = "https://kannapolistalk.com/"
     picks: list[tuple[int, str]] = []  # (rank, line): lower goes first
     day = lambda d: f"{d:%a} {d:%b} {d.day}"  # noqa: E731
@@ -286,7 +286,7 @@ def promote(today: dt.date, now: dict, how: dict) -> list[str]:
     except Exception:  # noqa: BLE001
         pass
     wd = today.weekday()
-    if wd == 2:  # Work Wednesday (Brad shares /jobs/ on Facebook)
+    if wd == 2:  # Work Wednesday (the owner shares /jobs/ on Facebook)
         try:
             J = site_data("jobs")
             emps = [x for x in J.get("employers", []) if x.get("jobs")]
@@ -314,8 +314,8 @@ def promote(today: dt.date, now: dict, how: dict) -> list[str]:
 
 
 def suggest(c, s, e, ps, pe, today, now, before, shown, how, tapped, g, K=None) -> list[str]:
-    """Suggestions for next week (Brad, Dec. 17, 2026), each from last week's numbers, and left out when those are too
-    small to mean anything. Rules, not judgment: they point at something to look at, Brad decides."""
+    """Suggestions for next week (Dec. 17, 2026), each from last week's numbers, and left out when those are too
+    small to mean anything. Rules, not judgment: they point at something to look at, the owner decides."""
     tips = []
     # 1. What worked from a post: the widgets most opened from shared links.
     linked = sorted(((w, d.get("url", 0)) for w, d in how.items()), key=lambda x: -x[1])

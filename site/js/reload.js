@@ -1,4 +1,4 @@
-// A tab left open reloads itself when you come back to it and a newer build has been published (Brad, Dec. 6, 2026).
+// A tab left open reloads itself when you come back to it and a newer build has been published (Dec. 6, 2026).
 // The page carries its build's fingerprint (<meta name="kdash-build">, etl/build_site.py); /build.txt holds the
 // latest. Checked when the tab is shown again or the window regains focus, at most once a minute. The address
 // keeps the tab and any open widget, so the reload lands where you were. Not while you're arranging widgets.

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The weekly Google Analytics report, emailed to Brad from his server on Monday mornings (kdash-ga.timer; Brad, Dec. 16,
+"""The weekly Google Analytics report, emailed to the owner from his server on Monday mornings (kdash-ga.timer; Dec. 16,
 2026: by email from the server, since the site's repository is public), and with --daily yesterday's, every morning at
 7:00 (kdash-ga-daily.timer, also Dec. 16). It runs the site's own etl/ga_weekly.py, fetched
 fresh from the repository each time, and sends what it writes through Gmail.
 
 Needs, in ~/kdash/.secrets/ (chmod 600, never in the repository):
   ga-key.json  the read-only service account's key (ga-reader, a Viewer on the Analytics property)
-  gsc-token.json  Brad's view-only Search Console sign-in (etl/ga_weekly.py; without it, no Google searches section)
-  mail.env     MAIL_FROM=<Brad's Gmail address>, MAIL_TO=<where the report goes>, and
+  gsc-token.json  the owner's view-only Search Console sign-in (etl/ga_weekly.py; without it, no Google searches section)
+  mail.env     MAIL_FROM=<the owner's Gmail address>, MAIL_TO=<where the report goes>, and
                GMAIL_APP_PASSWORD=<a Gmail app password: myaccount.google.com/apppasswords>
 
 Setup, beside refresh_timer.py in ~/kdash:

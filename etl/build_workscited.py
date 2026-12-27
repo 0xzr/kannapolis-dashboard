@@ -1,6 +1,6 @@
 """Works Cited: every source in data/manual/sources.csv as a bibliography, for people and for programs.
 
-Brad, Dec. 26, 2026: "is it practical to turn the entire About the Data page into an useful Works Cited page, which
+Dec. 26, 2026: "is it practical to turn the entire About the Data page into an useful Works Cited page, which
 people could download the entire biblography"; "I want students and researchers to be able to download it, and
 possibly robots". Written into dist/ at each build (build_site calls main), so a source added to sources.csv shows
 everywhere the same day:
@@ -33,7 +33,7 @@ from common import DIST, MANUAL, OUT, SITE, log
 
 BASE = "https://kannapolistalk.com/"
 KINDS = [  # (id, label), the order of the Show menu; pictures sit in their own section at the sheet's end. Data feeds split
-    # into APIs, maps, RSS feeds and data files, and books and papers out of web pages (Brad, Dec. 26, 2026: "it seems
+    # into APIs, maps, RSS feeds and data files, and books and papers out of web pages (Dec. 26, 2026: "it seems
     # like there are more source types ... what about APIs?"); keep in step with WC_KINDS and kindOf in site/js/clusters.js
     ("web", "Web pages"), ("api", "APIs"), ("maps", "Maps & GIS"), ("feeds", "RSS feeds"), ("files", "Data files"),
     ("docs", "Documents"), ("books", "Books & papers"), ("news", "News & posts"), ("media", "Video & audio"), ("code", "Code"),
@@ -42,7 +42,7 @@ KIND_LABEL = dict(KINDS)
 STYLES = [("mla", "MLA"), ("apa", "APA"), ("chicago", "Chicago")]
 HEAD = {"mla": "Works Cited", "apa": "References", "chicago": "Bibliography"}  # each style's own name for the list
 
-# ---- dates (Brad, Dec. 26, 2026: "do all this": the second pass) ----
+# ---- dates (Dec. 26, 2026: "do all this": the second pass) ----
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MLA_MON = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."]
 DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b")
@@ -168,7 +168,7 @@ def kind_of(fmt: str) -> str:
 
 
 def footnotes() -> list[dict]:
-    """The sheet's Footnotes (Brad, Dec. 26, 2026: "I think these things need to become footnotes in the bibliography";
+    """The sheet's Footnotes (Dec. 26, 2026: "I think these things need to become footnotes in the bibliography";
     "change section title from Notes to Footnotes"):
     what was About the Data's "Things to know", each tied to the sources it's about; the budget's own notes come from
     budget.json (its first, "adopted, not actual", is the fourth here)."""
@@ -380,7 +380,7 @@ def sheet_body(rs: list[dict], style: str) -> str:
     num = (lambda n: f'<sup class="wc-fnum">{n}</sup>') if style == "apa" else (lambda n: f'<span class="wc-fnum">{n}.</span>')
     notes = (f'<section class="wc-notes wc-notes-{style}" aria-label="Footnotes"><h3 class="wc-sub">Footnotes</h3><ol>'
              + "".join(f'<li id="wc-note-{f["n"]}">{num(f["n"])} {e(f["text"])}</li>' for f in footnotes()) + "</ol></section>")
-    return lists + notes  # at the end in every style (Brad, Dec. 26, 2026: "I understand MLA and Chicago likes Footnotes at top, but I don't")
+    return lists + notes  # at the end in every style (Dec. 26, 2026: "I understand MLA and Chicago likes Footnotes at top, but I don't")
 
 
 def sheet(rs: list[dict]) -> str:
@@ -450,7 +450,7 @@ def page(rs: list[dict], body: str) -> str:
   a {{ color: var(--link); }}
   .home {{ display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; }}
   .home img {{ width: 36px; height: 36px; border-radius: 9px; }}
-  /* the way back (Brad, Dec. 26, 2026: "there is no button back"): the tab pages' sticky Home pill, in About's neon pair;
+  /* the way back (Dec. 26, 2026: "there is no button back"): the tab pages' sticky Home pill, in About's neon pair;
      from the site it goes back to where you were (the Works Cited window), from anywhere else to Home */
   .pg-back {{ position: sticky; top: 10px; z-index: 30; display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px 9px 14px;
     border-radius: 999px; font: 800 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; text-decoration: none;

@@ -1,4 +1,4 @@
-"""Kannapolis Quarry (Brad, Dec. 19, 2026): the Dec. 17 Kannapolis Quarry blast, caught on public seismometers (EarthScope)
+"""Kannapolis Quarry (Dec. 19, 2026): the Dec. 17 Kannapolis Quarry blast, caught on public seismometers (EarthScope)
 and confirmed by Martin Marietta. A one-time story, hand-kept in data/manual/quarry.json with the Gilead station's
 recordings reduced for the chart; this checks it and writes it for the site."""
 from __future__ import annotations

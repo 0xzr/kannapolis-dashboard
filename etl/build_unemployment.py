@@ -1,4 +1,4 @@
-"""Kannapolis unemployment (Jobs tab; Brad, Dec. 7, 2026).
+"""Kannapolis unemployment (Jobs tab; Dec. 7, 2026).
 
 Source: the U.S. Bureau of Labor Statistics' Local Area Unemployment Statistics (LAUS), from the BLS Public Data API
 (api.bls.gov, version 1: no key, up to 25 requests a day; this is one). LAUS publishes cities of 25,000 or more, so

@@ -1,4 +1,4 @@
-// Dixie Cleaners, 307 Jackson Park Rd: dry cleaning and laundry, family owned since 1969 (Brad, Dec. 20, 2026: "one
+// Dixie Cleaners, 307 Jackson Park Rd: dry cleaning and laundry, family owned since 1969 (Dec. 20, 2026: "one
 // more widget for tonight: https://www.dixie-cleaners.com"; "pay attention to their Request a Pickup button"). Open now
 // (on Kannapolis' clock), the Request a Pickup button (the shop's own customer portal), the free weekly pickup and
 // delivery route, services, and the shop's story. From data/generated/dixie.json (etl/build_dixie.py; hand-kept from the
@@ -15,7 +15,7 @@ const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const ktDay = (d) => WEEKDAY[d.toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" })];
 const hoursOn = (D, day) => D.hours.find((x) => x.days.includes(day));
 
-/** Posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "every shop's status line show posted hours"): today's
+/** Posted hours, not a live open/closed call (Dec. 24, 2026: "every shop's status line show posted hours"): today's
  *  hours, or the day off and the next posted opening. */
 export function openState(D, now = cardNow()) {
   const day = ktDay(now), today = hoursOn(D, day);
@@ -32,7 +32,7 @@ const logo = (D, cls = "") => h("span", { class: `dx-logo ${cls}` }, h("img", { 
 /** The shop's own button: its customer portal's pickup request. */
 const pickupBtn = (D, compact) => ext(D.pickup, "🧺 Request a Pickup ↗", `btn-primary dx-pickup${compact ? " compact" : ""}`);
 const pic = (p, cls = "") => h("img", { class: cls, src: p.src, alt: p.alt, loading: "lazy" });
-/** The shop's motorized garment conveyor across the foot of the tile (Brad, Dec. 20, 2026: "dry cleaners have these
+/** The shop's motorized garment conveyor across the foot of the tile (Dec. 20, 2026: "dry cleaners have these
  *  motorized conveyors the clothes are hanging on. generate more clothing articles and the conveyor across the
  *  bottom"): an overhead rail on posts, its chain running, carrying shirts, slacks, dresses, blazers, a coat, bagged
  *  orders, uniforms (police, fire, Army, scrubs) and two pairs of tighty-whities along. Two copies of the same row slide left as one, so the loop never jumps (style.css, .dx-conv;
@@ -46,7 +46,7 @@ const GARMENTS = {
   dress: (c) => HOOK + BAR + `<path d="M15 13l-2 6 2.5 5L7 50h26l-8.5-26 2.5-5-2-6c-1 1.6-2.6 2.6-5 2.6s-4-1-5-2.6Z" fill="${c}"/><path d="M15.5 24h9" ${SEAM}/>`,
   blazer: (c) => HOOK + BAR + `<path d="M12 13 3 17.5 4 44l5-1V48h22v-5l5 1 1-26.5L28 13l-8 10Z" fill="${c}"/><path d="M12 13l5 13M28 13l-5 13M20 23v25" ${SEAM}/><circle cx="20" cy="33" r=".9" fill="rgb(0 0 0 / .35)"/><circle cx="20" cy="39" r=".9" fill="rgb(0 0 0 / .35)"/>`,
   coat: (c) => HOOK + BAR + `<path d="M12 13 4 17l-1 33h6v4h22v-4h6l-1-33-8-4-8 7Z" fill="${c}"/><path d="M20 20v34M12 13l3 9M28 13l-3 9M9 36h6M25 36h6" ${SEAM}/>`,
-  // the funny ones (Brad, Dec. 20, 2026: "add a few funny things like white mens underwear and some uniforms"), and the
+  // the funny ones (Dec. 20, 2026: "add a few funny things like white mens underwear and some uniforms"), and the
   // uniforms the shop cleans at a discount: military, first responders, ROTC
   briefs: (c) => HOOK + BAR + `<path d="M20 16.5v4" stroke="#c9c9c9" stroke-width="1.2"/><path d="M9 20.5h22l-1 7c-3.5 1-6 3.2-7.5 7h-5c-1.5-3.8-4-6-7.5-7Z" fill="${c}"/><path d="M9.2 22.5h21.6" stroke="#9fb3c8" stroke-width="1.6"/><path d="M17 27.5c1 1.6 1.5 3.4 1.6 5" ${SEAM}/>`,
   police: (c) => GARMENTS.shirt(c) + `<path d="M24.5 23.5l2.2-.8 2.2.8v2.3c0 1.3-1 2.2-2.2 2.7-1.2-.5-2.2-1.4-2.2-2.7Z" fill="#e2c35a"/><rect x="11" y="23" width="6" height="1.2" fill="#c9c9c9"/><path d="M5 18.2l3.6-1.6M35 18.2l-3.6-1.6" stroke="#e2c35a" stroke-width="1.2"/>`,
@@ -89,7 +89,7 @@ export function renderDixie(D) {
         h("p", { class: "el-links" }, h("a", { href: D.map, target: "_blank", rel: "noopener" }, D.address), " · Store ",
           h("a", { href: tel(D.phone) }, D.phone), " · Route ", h("a", { href: tel(D.route_phone) }, D.route_phone), " · ",
           h("a", { href: `mailto:${D.email}` }, D.email))),
-      rail()), // the tile's conveyor runs along the foot of the window's hero too (Brad, Dec. 20, 2026)
+      rail()), // the tile's conveyor runs along the foot of the window's hero too (Dec. 20, 2026)
     pic(D.photos.store, "dx-wide"),
     h("div", { class: "el-two" },
       h("section", { class: "card" }, h("h3", {}, "Free pickup and delivery"),

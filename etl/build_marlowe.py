@@ -1,4 +1,4 @@
-"""Kameron Marlowe, country singer from Kannapolis (the Hometown Music widget; Brad, Dec. 14, 2026).
+"""Kameron Marlowe, country singer from Kannapolis (the Hometown Music widget; Dec. 14, 2026).
 
 Read daily:
   - Apple's public catalog (the iTunes Search API's lookup, https://itunes.apple.com/lookup): his albums and EPs, newest
@@ -8,7 +8,7 @@ Read daily:
     Shorts (their links go to /shorts/) and the channel's auto-made "Station" playlist.
   - His shows: the tour list on his official site (kameronmarlowe.com/#tour) is Seated's widget, which reads Seated's
     public feed (https://cdn.seated.com/api/tour/<artist>?include=tour-events); read the same way, with the dashboard's
-    honest User-Agent (Brad, Dec. 14, 2026), with each show's ticket link (link.seated.com/<id>, the widget's button).
+    honest User-Agent (Dec. 14, 2026), with each show's ticket link (link.seated.com/<id>, the widget's button).
 Which shows are the album release shows, and the hometown facts, are hand-kept in data/manual/marlowe.json, each with its source.
 """
 from __future__ import annotations

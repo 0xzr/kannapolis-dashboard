@@ -1,4 +1,4 @@
-// Kannapolis Time: a clock drawn as the sundial in Veterans Park downtown, seen from overhead (Brad, Dec. 19,
+// Kannapolis Time: a clock drawn as the sundial in Veterans Park downtown, seen from overhead (Dec. 19,
 // 2026: "a clock widget that looks like the sundial and shows the current time as a shadow … like an overhead view").
 // The shadow points to the clock time on the dial's hour lines (laid out as the real one's are); it grows long and pale as the sun gets low,
 // and after dark it's only a ghost. Where the sun actually is comes from the date and the park's coordinates (the
@@ -30,7 +30,7 @@ export function sunAt(date, lat, lon) {
   return { alt, eot };
 }
 
-/** Kannapolis Time is Kannapolis' clock (Eastern), whatever time zone the visitor's browser is in (Brad, Dec. 19,
+/** Kannapolis Time is Kannapolis' clock (Eastern), whatever time zone the visitor's browser is in (Dec. 19,
  *  2026: "ensure the time is actually kannapolis time and not the users browser time"). */
 const TZ = "America/New_York";
 const ktParts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -98,7 +98,7 @@ function dial(S, now, size) {
       return svg("text", { class: "sd-num", transform: `rotate(${a.toFixed(2)}) translate(0 -81)`, "text-anchor": "middle", "dominant-baseline": "middle",
         textLength: Math.min(natural, room).toFixed(1), lengthAdjust: "spacingAndGlyphs" }, [n]); }),
     // the name cut into the blank front of the dial, in Roman capitals like a monument's, with a pale lower edge so it
-    // reads as carved (Brad, Dec. 19, 2026: "write Kannapolis Time in old fashioned, but legible font")
+    // reads as carved (Dec. 19, 2026: "write Kannapolis Time in old fashioned, but legible font")
     ...[["KANNAPOLIS", 62, 84, 11], ["TIME", 78, 36, 10]].flatMap(([t, y, w, size]) => [
       svg("text", { class: "sd-name sd-name-lit", x: 0, y: y + 0.6, "font-size": size, textLength: w, lengthAdjust: "spacing", "text-anchor": "middle" }, [t]),
       svg("text", { class: "sd-name", x: 0, y, "font-size": size, textLength: w, lengthAdjust: "spacing", "text-anchor": "middle" }, [t])]),
@@ -136,7 +136,7 @@ const timeBig = (now) => h("div", { class: "sd-time", "data-sd-time": "" }, cloc
 /** The share picture shows the dial on a sunny afternoon (3 PM that day), not the hour the picture happens to be taken. */
 const tileNow = () => { const d = cardNow(); return CARD ? ktAt(d, 15) : d; };
 
-/** The tile is the sundial alone, filling it (Brad, Dec. 19, 2026: "remove descriptive text. make sundial take up
+/** The tile is the sundial alone, filling it (Dec. 19, 2026: "remove descriptive text. make sundial take up
  *  whole widget"); the time is in its label for screen readers, and everything else is in the window. */
 export function sundialTile(S, size) {
   return h("div", { class: "tile-body sd-full" }, dial(S, tileNow(), "full"));
@@ -153,7 +153,7 @@ export function renderSundial(S) {
           h("a", { href: S.time_line.book.url, target: "_blank", rel: "noopener" }, `${S.time_line.book.label} ↗`), "."),
         h("p", { class: "tile-meta" }, S.where))),
     h("div", { class: "el-two" },
-      h("section", { class: "card" }, h("h3", {}, "The sun over downtown today"),
+      h("section", { class: "card" }, h("h3", {}, "The sun over Downtown today"),
         h("ul", { class: "gem-prices", role: "list" },
           h("li", {}, h("span", {}, "Sunrise"), h("b", {}, clock(day.rise))),
           h("li", {}, h("span", {}, "Highest, at solar noon"), h("b", {}, `${clock(day.noon)} · ${Math.round(day.top)}°`)),

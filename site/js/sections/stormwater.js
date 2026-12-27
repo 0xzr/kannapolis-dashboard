@@ -85,7 +85,7 @@ export const legend = ({ compact = false } = {}) => h("ul", { class: `sw-legend$
 
 export function renderStormwater(sw, water, boundaries, director) {
   const root = document.getElementById("stormwater-body");
-  const mapBox = h("div", { class: "map sw-live", id: "sw-live-map", role: "img", "aria-label": "Map of FEMA flood zones in and around Kannapolis" });
+  const mapBox = h("div", { class: "map sw-live", id: "sw-live-map", role: "region", "aria-roledescription": "map", "aria-label": "Map of FEMA flood zones in and around Kannapolis" });
   fill(root,
     h("section", { class: "card sw-hero" },
       h("div", {}, rainStatus(), h("p", {}, "To report a stormwater problem, an illegal discharge or mud running off a construction site, call Customer Service. ",

@@ -185,7 +185,7 @@ def recent_read(old: dict, today: str) -> bool:
     return 0 <= age.days <= STALE_DAYS
 
 
-# An employer's own careers page can say its job board is down (Brad, Dec. 22, 2026, from Lowes Foods' page: "Our
+# An employer's own careers page can say its job board is down (Dec. 22, 2026, from Lowes Foods' page: "Our
 # careers site is temporarily unavailable. Please click here to complete a candidate interest form"). When a read fails,
 # that page (the employer's `notice_page`) is read for such a notice; the sentence is kept word for word, with its link.
 NOTICE = re.compile(r"(?is)([^<>.]*careers? (?:site|page|portal) is (?:temporarily |currently )?(?:unavailable|down|offline)[^<>]*?\.)(.{0,600})")
@@ -260,7 +260,7 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
         except Exception as e:  # noqa: BLE001 — one employer's site changing mustn't stop the rest
             failed.append(slug)
             old = prev.get(slug, {})
-            # A week of failed reads: its old openings are dropped rather than shown as current (Brad, Dec. 8, 2026); the
+            # A week of failed reads: its old openings are dropped rather than shown as current (Dec. 8, 2026); the
             # widget then links the careers site, and the next good read brings it back.
             fresh = recent_read(old, today)
             keep = old.get("jobs", []) if fresh else []

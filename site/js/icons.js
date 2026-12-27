@@ -39,7 +39,7 @@ const PATHS = {
   video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9z"/>',
   trash: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
   fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M4 10h10"/><path d="M14 8h1.5a2 2 0 0 1 2 2v6.5a1.5 1.5 0 0 0 3 0V9.5L18 7"/>',
-  // Shops: each matched to what it sells (Brad, Dec. 5, 2026: not one shopping bag for all of them)
+  // Shops: each matched to what it sells (Dec. 5, 2026: not one shopping bag for all of them)
   dress: '<path d="M9 2v3.5L7 9l2.2 1.2L5 21h14l-4.2-10.8L17 9l-2-3.5V2"/><path d="M9 5.5h6"/>', // a boutique
   hanger: '<path d="M10 5a2 2 0 1 1 2 2v2"/><path d="M12 9 3.6 15.4A1.4 1.4 0 0 0 4.4 18h15.2a1.4 1.4 0 0 0 .8-2.6z"/>', // a boutique
   baby: '<path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>', // Lucide "baby" (ISC): mama & baby
@@ -76,6 +76,8 @@ const PATHS = {
   cone: '<path d="M10.2 4h3.6l4.7 15H5.5z"/><path d="M8.3 10h7.4M7 14.5h10"/><path d="M3 19h18"/>',
   trail: '<path d="M12 21c-4-3 4-5 0-8s3-4 1-7"/><path d="M5 9l2.5-4L10 9z"/><path d="M7.5 9v3"/><path d="M15 14l2.5-4 2.5 4z"/><path d="M17.5 14v3"/>', // a footpath winding between two trees (Greenways & Trails)
   road: '<path d="M9 3 5 21M15 3l4 18"/><path d="M12 4v2.5M12 10.5v3M12 17.5V20"/>',
+  steering: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.2 11h6.8M14 11h6.8M12 14v6.8"/>',
+  idcard: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13.5h3"/>', // a driver license (NCDMV)
   wine: '<path d="M8 3h8l-.4 5.2a3.6 3.6 0 0 1-7.2 0z"/><path d="M12 12v8"/><path d="M8.5 20h7"/><path d="M8.2 7h7.6"/>',
   cap: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2"/><path d="M22 9.5V15"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',

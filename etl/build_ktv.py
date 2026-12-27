@@ -1,4 +1,4 @@
-"""KTV, Kannapolis Talk Television (Brad, Dec. 20, 2026): the videos already on the site as cable channels, each a
+"""KTV, Kannapolis Talk Television (Dec. 20, 2026): the videos already on the site as cable channels, each a
 playlist running on a clock so everyone tuning in sees the same thing, in a '90s cable TV look (a scrolling guide
 channel, a wood-grain cable box with channel keys; site/js/sections/ktv.js). This builds the lineup from the data the
 other widgets already read, so it runs after them:
@@ -113,7 +113,7 @@ def nice(d: str | None) -> str:
 
 
 # ---- 11 Swap 'N Shop. Cable systems once ran a text channel of classified ads: white capitals on blue, magenta and teal
-# bars, a page every few seconds, a phone number under each ad (Brad's reference: "Swap 'N Shop Text Channel -
+# bars, a page every few seconds, a phone number under each ad (the owner's reference: "Swap 'N Shop Text Channel -
 # Cablevision of Downers Grove, IL 1984", Mark Davis on YouTube; it aired after the ads at first, dropped Dec. 21 so the channel is all ours). KTV's ads are real things for
 # sale from the Shopping tab's widgets, as those widgets read them from each shop's own website: up to two from one shop a
 # page, its address or phone under them, shops taking turns in name order. eBay's vintage Kannapolis listings (the
@@ -138,7 +138,7 @@ def radar_map() -> dict:
 
 WEATHER = {"host": "cg", "id": "wx", "title": "Kannapolis weather from the National Weather Service", "dur": 3600, "meta": "National Weather Service"}
 
-# ---- Test Pattern (off the air for now; Brad, Dec 21, 2026: weather took 13): the RCA Indian-head test card, introduced in 1939, shown by stations across North America when no
+# ---- Test Pattern (off the air for now; Dec 21, 2026: weather took 13): the RCA Indian-head test card, introduced in 1939, shown by stations across North America when no
 # program was on until color TV made it obsolete in the 1960s (Wikipedia, "Indian-head test pattern"). The picture is
 # Wikimedia Commons' "RCA Indian Head Test Pattern.svg" (public domain: published without a copyright notice,
 # PD-US-no notice), drawn at 1024x768 into site/photos/ktv/. A still, an hour at a time, so the guide and banner work.
@@ -183,7 +183,7 @@ def swap_pages() -> list[dict]:
         things = [{k: v for k, v in t.items() if v} for t in things[:PER_SHOP]]
         if things:
             name = d.get("name") or d.get("short") or sid
-            # up to three to a page, spread evenly so no page is left with one when two could share (Brad, Dec. 22, 2026:
+            # up to three to a page, spread evenly so no page is left with one when two could share (Dec. 22, 2026:
             # "there is more room for another item or so")
             n = -(-len(things) // 3)
             cut = [round(i * len(things) / n) for i in range(n + 1)]
@@ -297,7 +297,7 @@ def main() -> None:
             if it:
                 trailers.append((day or "9", it))
     gem = [it for _, it in sorted(trailers, key=lambda t: t[0])]
-    # after the trailers, the TV feature about the Gem that its widget cites (moved here from channel 8: Brad, Dec. 21, 2026)
+    # after the trailers, the TV feature about the Gem that its widget cites (moved here from channel 8: Dec. 21, 2026)
     for f, place in (("gem", "The Gem"),):
         t = (OUT / f"{f}.json").read_text() if (OUT / f"{f}.json").exists() else ""
         for m in re.finditer(r'\{[^{}]*"channel":\s*"[^"]+"[^{}]*\}', t):
@@ -308,7 +308,7 @@ def main() -> None:
     gem = keep(gem)
 
     # ---- 8 Kannapolis on TV: Kannapolis news videos from the area's newsrooms (build_newsvideos.py watches their YouTube
-    # feeds; Brad, Dec. 21, 2026), newest first, then the TV features about Kannapolis places that their widgets cite (the Gem's is on 10)
+    # feeds; Dec. 21, 2026), newest first, then the TV features about Kannapolis places that their widgets cite (the Gem's is on 10)
     ontv = [item(v["url"], v["title"], None, f"{v['outlet']} · {nice(v['date'])}", f"{v['outlet']}: {v['title']}")
             for v in read("newsvideos").get("videos", [])] if (OUT / "newsvideos.json").exists() else []
     for f, place in (("made", "Old Armor Beer Company"), ("jems", "3 Jems Boutique")):  # the Gem's is on channel 10
@@ -318,10 +318,10 @@ def main() -> None:
             if "youtu" in o.get("url", ""):
                 ontv.append(item(o["url"], o["title"], o.get("date"), f"{o['channel']} · {place}"))
                 break
-    # WSOC-TV's "Main Street Carolina" on Christmas in downtown Kannapolis (Brad, Dec 21, 2026)
+    # WSOC-TV's "Main Street Carolina" on Christmas in downtown Kannapolis (Dec 21, 2026)
     ontv.append(item("https://www.youtube.com/watch?v=vT2655Ymfno", "Main Street Carolina: Christmas in Kannapolis stands the test of time", None,
                      "WSOC-TV · Downtown Kannapolis", "WSOC-TV: Christmas in Kannapolis"))
-    # and Cabarrus County's broadcast of the Kannapolis Christmas Parade (Brad, Dec 21, 2026), from where his link starts it
+    # and Cabarrus County's broadcast of the Kannapolis Christmas Parade (Dec 21, 2026), from where his link starts it
     ontv.append(item("https://www.youtube.com/watch?v=8wBWNYDi8ns", "The 88th Annual Kannapolis Christmas Parade (2026)", None,
                      "Cabarrus County (CabCoTV) · Downtown Kannapolis", "Kannapolis Christmas Parade 2026", skip=491))
     ontv = keep(ontv)
@@ -331,7 +331,7 @@ def main() -> None:
     church = keep(item(x["url"], f"{x['church']} · {x['title']}", x["date"], f"{x['church']} · {nice(x['date'])}" + (f" · {x['at']}" if x.get("at") else ""))
                   for x in sorted(CHU["services"], key=lambda x: x["church"].lower()))
     # ---- 9 Hometown Music: Marlowe's songs in threes, a George Clinton set between them, and between those a video from
-    # the North Carolina Music Hall of Fame, here in Kannapolis (Brad, Dec 21, 2026: its YouTube channel's newest; a
+    # the North Carolina Music Hall of Fame, here in Kannapolis (Dec 21, 2026: its YouTube channel's newest; a
     # series in parts, like "Eddie Ray: Against All Odds", stays together, in part order)
     MA, CL, HF = read("marlowe"), read("clinton"), read("ncmhof")
     yt = lambda i: f"https://www.youtube.com/watch?v={i}"

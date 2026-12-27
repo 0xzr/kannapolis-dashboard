@@ -1,4 +1,4 @@
-"""Charging an electric car at home (a card in the Gas Prices window; Brad, Dec. 19, 2026: "how much cost to fill
+"""Charging an electric car at home (a card in the Gas Prices window; Dec. 19, 2026: "how much cost to fill
 electric car … full charge, half charge costs").
 
 The price of electricity: the U.S. Energy Information Administration's Electric Power Monthly, Table 5.6.A, the

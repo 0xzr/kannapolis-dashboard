@@ -38,11 +38,11 @@ const planetLine = (list, when) => (list?.length ? `${when}: ${list.map((p) => `
 const passLine = (p) => `${dayLabel(p.start)} · ${p.minutes} min, ${p.from} to ${p.to}, ${p.max}° high`;
 const meteorLine = (m) => `${m.name} peak ${m.peak_label}${m.moon ? ` · moon ${m.moon} lit` : ""}`;
 
-/** "▶ See The Sky In Motion": opens the window, where the night plays (Brad, Dec. 7, 2026). */
+/** "▶ See The Sky In Motion": opens the window, where the night plays (Dec. 7, 2026). */
 const motion = () => (CARD ? null : h("button", { type: "button", class: "pill-btn primary sk-motion", onclick: (e) => openWindow("sky", e.currentTarget.closest(".tile-w")) }, "▶ See The Sky In Motion"));
 
 /** Extra large and the share picture (?card=sky): the window's star chart without its controls (the picture: an hour
- *  after dark; the tile: right now), and tonight's highlights beside it (Brad, Dec. 7, 2026). */
+ *  after dark; the tile: right now), and tonight's highlights beside it (Dec. 7, 2026). */
 function skyPicture(d, map, head) {
   const pass = d.passes?.[0], m = d.meteors?.[0], planets = [...(d.evening_planets || []).map((p) => `${p.name} (evening)`), ...(d.morning_planets || []).map((p) => `${p.name} (before dawn)`)];
   const row = (icon, big, small) => h("li", {}, h("span", { class: "sk-pic-i", "aria-hidden": "true" }, icon), h("div", {}, h("b", {}, big), small ? h("small", {}, small) : null));

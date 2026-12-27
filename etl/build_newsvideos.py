@@ -1,6 +1,6 @@
 """Kannapolis news videos from the area's newsrooms, for KTV's news channel (8), by the rules Local Headlines uses.
 
-Brad, Dec. 21, 2026: "keep an eye on feeds for news videos from our news sources and add to ktv news channel".
+Dec. 21, 2026: "keep an eye on feeds for news videos from our news sources and add to ktv news channel".
 The newsrooms are Local Headlines' approved outlets (build_alerts.OUTLETS) that post their stories to YouTube; each
 channel's public feed (youtube.com/feeds/videos.xml) holds only its 15 newest uploads, which at the busiest
 stations is less than a day, so this runs with the news every 30 minutes and remembers what it found. Checked

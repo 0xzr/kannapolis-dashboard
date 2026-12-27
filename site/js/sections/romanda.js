@@ -24,7 +24,7 @@ export const freshGallery = (r, now = new Date()) => {
 
 export function romandaTile(r, size, head) {
   const g = r.galleries[0], picks = g.picks?.length ? g.picks : g.covers;
-  // David's name beside his face, like a department chief's on the City tiles (Brad, Dec. 13, 2026)
+  // David's name beside his face, like a department chief's on the City tiles (Dec. 13, 2026)
   const top = head("camera", r.color, r.name);
   top.classList.add("tile-head-chief");
   top.append(h("div", { class: "tile-chief rd-chief" }, h("div", { class: "tile-chief-text" }, h("b", {}, r.full_name), h("span", {}, "Photographer")),

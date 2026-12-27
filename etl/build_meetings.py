@@ -151,7 +151,7 @@ def plain(s: str) -> str:
 
 def first_file(event_id: int, item: dict) -> str | None:
     """An agenda item's first file on the portal, as the portal lists it: its Staff Report, else its first attachment
-    (Brad, Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
+    (Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
     reports = documents(item.get("reportsList"), "id", "id")
     if reports:
         return f"{PORTAL}/event/{event_id}/files/report/{reports[0]['id']}"
@@ -206,7 +206,7 @@ def main() -> dict:
     prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
     # Use the same identity as event_pages: CivicClerk IDs may be numbers or strings.
     prev = {str(m["id"]): m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
-    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Brad, Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
+    for m in meetings:  # every agenda's page on the CivicClerk portal, where the agenda links go (Dec. 19, 2026: "for agenda packet links, I'd like to link to them on civicclerk")
         fid = re.search(r"fileId=(\d+)", (m["agenda"] or {}).get("url", ""))
         if fid:
             m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}"

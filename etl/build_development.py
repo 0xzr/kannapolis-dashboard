@@ -1,10 +1,10 @@
-"""What's being built in Kannapolis, and the City's 2027 street resurfacing (Brad, Dec. 9, 2026).
+"""What's being built in Kannapolis, and the City's 2027 street resurfacing (Dec. 9, 2026).
 
 Development projects: the City Planning Department's development layer, the data behind its "2026 Development in
 Kannapolis" story map (storymaps.arcgis.com/stories/0f9c148eae464255a9953cafcfb0c773, linked from the Planning page):
 each project's name, address, status, kind, what it adds (the story map's own label, such as "805 Residential Units",
 and the unit and square-foot counts) and its rezoning case, with a point at the middle of its outline for the map.
-The City's map server (maps.kannapolisnc.gov) asks automated readers to stay out of /arcgis/ in its robots.txt; Brad
+The City's map server (maps.kannapolisnc.gov) asks automated readers to stay out of /arcgis/ in its robots.txt; the owner
 made an exception for this one layer (Dec. 9, 2026), as for the weekly job boards: it's read once a week (the Monday
 run), with the dashboard's own User-Agent, in one request. Internal notes (the Comments field and the like) are left out.
 
@@ -57,7 +57,7 @@ def clean(s) -> str | None:
 
 
 def tidy(adds: str | None) -> str | None:
-    """The story map's label for what a project adds, in one consistent style (Brad, Dec. 9, 2026): "348 Residential
+    """The story map's label for what a project adds, in one consistent style (Dec. 9, 2026): "348 Residential
     Units" -> "348 Homes", "605,000 Commercial Sqft" -> "605,000 Sq Ft of Commercial Space", "18,000SF" -> "18,000 Sq Ft".
     Formatting only: no number or fact changes; project names are left as the City lists them."""
     if not adds:

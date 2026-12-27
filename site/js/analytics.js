@@ -3,7 +3,7 @@
 // loads a new page and GA would count everything as "/". Each widget opened is sent as its own page view at
 // /<widget id>/ (the same address as its share page), plus a widget_open event saying how it was opened.
 // Every event carries the layout the visitor saw, "clusters" or "tabs" (?clusters=0), so the reports can compare them
-// (Brad, Dec. 23, 2026), read by GA's event-scoped Layout dimension. On each event itself: a gtag("set") of a custom
+// (Dec. 23, 2026), read by GA's event-scoped Layout dimension. On each event itself: a gtag("set") of a custom
 // parameter never reached GA4's events (Layout came through blank from Dec. 23; found Dec. 24, 2026). index.html's
 // config sends it with the first page view too.
 // (read only where there is a page: the Node tests import this module with no document)
@@ -28,7 +28,7 @@ export function trackTab(id, name) {
 }
 
 /** A tile seen: at least half of it on screen for a full second, sent once per tile per tab per page load, so opens
- *  can be measured against showings (Brad, Dec. 16, 2026: "opens per showing", not raw opens, which mostly follow
+ *  can be measured against showings (Dec. 16, 2026: "opens per showing", not raw opens, which mostly follow
  *  where Home puts a tile). widget_view carries the window it opens, the tab, the tile's size and whether it was lit
  *  as timely. Watching costs one IntersectionObserver for every tile; nothing runs while scrolling. */
 const seen = new Set(), pending = new Map(), info = new WeakMap();

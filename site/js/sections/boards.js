@@ -19,7 +19,7 @@ const dayWord = (s, now) => { const n = daysUntil(s, now); return n === 0 ? "Tod
 const avatar = (m) => (m.photo ? h("img", { src: m.photo, alt: "", loading: "lazy" }) : h("span", { class: "avatar-fallback" }, m.name.replace(/^Dr\. /, "")[0]));
 const office = (m) => m.title.replace(/^Board /, "");
 
-/** Recordings only (Brad, Dec. 8, 2026): CCS posts each meeting's live-stream page to its playlist weeks ahead, dated
+/** Recordings only (Dec. 8, 2026): CCS posts each meeting's live-stream page to its playlist weeks ahead, dated
  *  for the meeting, so a "video" dated today (before the meeting's over) or later is a stream to come, not a recording. */
 export function recordings(B, now = new Date()) {
   const d = ymd(now), late = now.getHours() >= 21;

@@ -42,7 +42,7 @@ export function renderUtility(u) {
   const bill = h("input", { type: "date", class: "ub-input", "aria-label": "Your bill date (printed on the bill)" });
   const today = new Date();
   bill.value = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10);
-  const datesOut = h("ol", { class: "ub-timeline", role: "status", "aria-live": "polite" });
+  const datesOut = h("ol", { class: "ub-timeline", "aria-live": "polite" }); // a list (role "status" hid that its items are a list; accessibility audit)
   const drawDates = () => {
     if (!bill.value) { datesOut.replaceChildren(); return; }
     const [y, m, d] = bill.value.split("-").map(Number);

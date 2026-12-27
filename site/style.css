@@ -11,6 +11,7 @@
   --baseline: #c3c2b7;
   --border: rgba(11, 11, 11, 0.10);
   --accent: #2a78d6;
+  --accent-fill: #1f6bc8; /* the accent as a fill under white type: 5.3:1 (WCAG 4.5:1; the accent itself is 3.6:1 in dark mode) */
   --accent-ink: #1c5cab;
   --good-text: #006300;
   --bad-text: #b42323;
@@ -95,6 +96,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 100; background: var(--surface-1); padding: 8px 12px; border-radius: 8px; }
+/* the skip link lands on the page itself (#home is hidden in the clusters layout; the accessibility audit, Dec. 27, 2026) */
+#main:focus { outline: none; }
 
 /* ---------- sections ---------- */
 main { padding-top: 20px; padding-bottom: 32px; }
@@ -167,7 +170,7 @@ section { margin-bottom: 48px; }
   font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
 }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 .chip:focus-visible, .seg:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .calc { display: grid; gap: 12px; }
@@ -224,7 +227,7 @@ g[aria-label="tip"] text { fill: var(--text-primary); }
 .council-group .sub { margin-bottom: 0; }
 .council-group-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .btn-primary {
-  display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff;
+  display: inline-flex; align-items: center; gap: 8px; background: var(--accent-fill); color: #fff;
   text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 999px;
 }
 .btn-primary:hover { filter: brightness(1.08); }
@@ -243,7 +246,7 @@ g[aria-label="tip"] text { fill: var(--text-primary); }
   width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center;
   background: var(--page); color: var(--text-secondary); font-weight: 650; font-size: 15px; border: 1px solid var(--border);
 }
-.avatar.lead { background: var(--accent); color: #fff; border-color: var(--accent); }
+.avatar.lead { background: var(--accent-fill); color: #fff; border-color: var(--accent-fill); }
 .member-name { font-weight: 600; }
 .member-role { font-size: 13px; color: var(--text-muted); }
 .member-links { display: grid; gap: 4px; font-size: 14px; min-width: 0; }
@@ -268,9 +271,9 @@ g[aria-label="tip"] text { fill: var(--text-primary); }
 }
 .org-lg { width: min(100%, 300px); }
 .org-sm { padding: 8px 10px; gap: 10px; width: 100%; }
-.org-council { background: var(--accent); border-color: var(--accent); color: #fff; padding: 14px 22px; }
+.org-council { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; padding: 14px 22px; }
 .org-council .org-name { font-size: 17px; }
-.org-council .org-title { color: rgba(255,255,255,.85); font-style: normal; }
+.org-council .org-title { color: #fff; font-style: normal; } /* full white on the deeper blue (accessibility audit) */
 .org-manager { border: 2px solid var(--accent); }
 .org-face { border-radius: 50%; object-fit: cover; flex: none; background: var(--page); }
 .org-face-lg { width: 56px; height: 56px; }
@@ -320,7 +323,7 @@ g[aria-label="tip"] text { fill: var(--text-primary); }
 .cal-cell.past { color: var(--text-muted); }
 .cal-cell.has { cursor: pointer; background: var(--page); color: var(--text-primary); font-weight: 600; }
 .cal-cell.has:hover { border-color: var(--baseline); }
-.cal-cell.today .cal-num { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 6px; }
+.cal-cell.today .cal-num { background: var(--accent-fill); color: #fff; border-radius: 999px; padding: 0 6px; }
 .cal-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cal-dots { display: flex; gap: 2px; }
 .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
@@ -338,7 +341,7 @@ g[aria-label="tip"] text { fill: var(--text-primary); }
 .mtg-links { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 .mtg-link { font-size: 13px; text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-primary); }
 .mtg-link:hover { background: var(--page); }
-.mtg-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.mtg-link.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 600; }
 .mtg-link.primary:hover { filter: brightness(1.08); background: var(--accent); }
 .mtg-pending { font-size: 13px; color: var(--text-muted); font-style: italic; }
 .mtg-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
@@ -456,7 +459,7 @@ html.win-open { overflow: hidden; }
 .brand h1 { font-size: clamp(18px, 3.4vw, 24px); font-weight: 650; letter-spacing: -.01em; line-height: 1.1; }
 .brand-sub { margin: 2px 0 0; font-size: clamp(10px, 1.6vw, 12px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
 /* title icon: a rotary phone dial (for "Talk"). The plate (its own layer: compositor-only) turns clockwise to the
-   finger stop and spins back, dialing 9-3-2, then rests (Brad, Dec. 10, 2026). */
+   finger stop and spins back, dialing 9-3-2, then rests (Dec. 10, 2026). */
 .brand-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); flex: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 12px -4px var(--accent); }
 .brand-mark svg { display: block; grid-area: 1 / 1; }
@@ -476,7 +479,7 @@ html.win-open { overflow: hidden; }
   border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px;
 }
 .pill-btn:hover { color: var(--text-primary); }
-.pill-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-btn[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 .lede { font-size: 15px; margin-bottom: 18px; }
 
 /* home grid */
@@ -489,7 +492,7 @@ html.win-open { overflow: hidden; }
 @media (max-width: 720px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 200px; gap: 12px; }
   .size-xl { grid-column: span 2; }
-  /* narrower phones wrap more lines into the same tile, so their rows grow (Brad, Dec. 20, 2026: "I use an old SE iphone ...
+  /* narrower phones wrap more lines into the same tile, so their rows grow (Dec. 20, 2026: "I use an old SE iphone ...
      look good on all phones, old and new"; visitors' phones run 320 to 440 px wide) */
   @media (max-width: 380px) { .home-grid { grid-auto-rows: 220px; } }
   @media (max-width: 345px) { .home-grid { grid-auto-rows: 244px; } }
@@ -520,7 +523,7 @@ html.win-open { overflow: hidden; }
 /* Home's countdown strip under Right now (os.js countdownStrip) */
 .cd-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 14px; margin-top: 8px; margin-bottom: 26px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-1); }
 .cd-title { margin: 0; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; position: relative; }
-/* a yellow dot that pulses slower than Right now's: soon, not now (Brad, Dec. 8, 2026) */
+/* a yellow dot that pulses slower than Right now's: soon, not now (Dec. 8, 2026) */
 :root { --soon: #c98f00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --soon: #f5c542; } }
 :root[data-theme="dark"] { --soon: #f5c542; }
@@ -540,7 +543,7 @@ button.cd-item { cursor: pointer; } button.cd-item:hover { border-color: var(--a
 .now-mode { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding: 2px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1); }
 .now-mode-label { font-size: 12px; color: var(--text-muted); padding: 0 6px 0 8px; }
 .now-seg { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
-.now-seg[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.now-seg[aria-pressed="true"] { background: var(--accent-fill); color: #fff; }
 .tile-w.timely { border-color: color-mix(in oklab, var(--accent) 55%, var(--border)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
   0 12px 32px -16px rgba(0, 0, 0, .45), 0 0 28px -8px color-mix(in oklab, var(--accent) 45%, transparent); }
 @media (prefers-reduced-motion: reduce) { .now-title::after, .cd-title::after { animation: none; opacity: 0; } }
@@ -570,7 +573,7 @@ button.chapter-lede.linked:focus-visible { outline: 2px solid var(--accent); out
   transition: transform .18s ease, box-shadow .18s ease;
 }
 /* only a tile that opens something lifts, presses in and shows the open arrow; one that opens nothing stays still
-   (Brad, Dec. 26, 2026: tiles that "bounce up and down, but do nothing. I don't like that") */
+   (Dec. 26, 2026: tiles that "bounce up and down, but do nothing. I don't like that") */
 .tile-w:has(> .tile-open):hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent), 0 18px 40px -16px rgba(0, 0, 0, .55); }
 .tile-w:has(> .tile-open):active { transform: scale(.985); }
 .tile-w::after {
@@ -685,7 +688,7 @@ button.chapter-lede.linked:focus-visible { outline: 2px solid var(--accent); out
 .avatar-fallback { display: grid; place-items: center; font-weight: 600; }
 .tile-action {
   margin-top: auto; align-self: flex-start; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
-  background: var(--accent); color: #fff; text-decoration: none;
+  background: var(--accent-fill); color: #fff; text-decoration: none;
 }
 .tile-action:hover { filter: brightness(1.1); }
 .person { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; }
@@ -789,7 +792,7 @@ body.is-dragging .tile-w:not(.dragging) { animation: none; }
 .edit-bar[hidden] { display: none; }
 .edit-hint { margin: 0; font-size: 14px; color: var(--text-secondary); }
 .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 .pill-btn:disabled { opacity: .45; cursor: default; }
 .edit-status { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--text-muted); }
 .edit-status:empty { display: none; }
@@ -807,7 +810,7 @@ body.editing .size-picker { display: flex; }
   font: inherit; font-size: 11px; font-weight: 650; letter-spacing: .04em; background: transparent; color: var(--text-secondary);
 }
 .size-opt:hover { color: var(--text-primary); background: var(--page); }
-.size-opt[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.size-opt[aria-pressed="true"] { background: var(--accent-fill); color: #fff; }
 .size-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* size-aware tile content */
@@ -1052,7 +1055,7 @@ body.editing .size-picker { display: flex; }
   font-size: 16px; line-height: 1; color: var(--accent-ink); background: var(--page); border: 1px solid var(--border);
   transition: background .15s, color .15s, border-color .15s;
 }
-.contact-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.contact-btn:hover { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 .contact-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .org-sm .contact-btn { width: 30px; height: 30px; font-size: 14px; }
 .org-council .contact-btns { display: none; }
@@ -1345,8 +1348,8 @@ button.bb-cell:hover, .bb-cell.sel { outline: 2px solid var(--accent); outline-o
 .ub-btn:hover { border-color: var(--accent); }
 .ub-btn b { display: block; font-size: 19px; line-height: 1.15; }
 .ub-btn small { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
-.ub-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ub-btn.primary small { color: rgba(255, 255, 255, .85); }
+.ub-btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.ub-btn.primary small { color: #fff; } /* full white on the deeper blue: 5.3:1 (85% was 4.3:1; accessibility audit) */
 .ub-pay.compact { gap: 8px; }
 .ub-pay.compact .ub-btn { padding: 9px 11px; gap: 9px; border-radius: 13px; font-size: 18px; }
 .ub-pay.compact .ub-btn b { font-size: 15px; }
@@ -1622,14 +1625,14 @@ body.editing .tile-w:first-child .tile-top { opacity: .4; }
 @keyframes tapple-glint { 0%, 100% { opacity: .2; transform: translateY(2px) scale(.94); } 45% { opacity: .75; transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .tapple-leaf, .tapple-shine { animation: none; } }
 @media (max-width: 480px) { .tapple { width: 64px; height: 70px; } .tapple-leaf { left: 36px; top: 3px; width: 25px; height: 16px; transform-origin: 1px 15px; } .tapple-shine { left: 12px; top: 22px; width: 16px; height: 22px; } }
-.kcs-give-areas + .kcs-give-note { margin-top: 18px; } /* the notes stand apart from the areas (Brad, Dec. 9, 2026) */
+.kcs-give-areas + .kcs-give-note { margin-top: 18px; } /* the notes stand apart from the areas (Dec. 9, 2026) */
 .kcs-give-note + .kcs-give-note { margin-top: 10px; }
 .kcs-give-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; }
 .kcs-give-ways h5 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
 .kcs-give-ways p { margin: 0 0 4px; }
 .kcs-give-ways address { font-style: normal; font-weight: 600; }
 button.ccm-donate { cursor: pointer; font: inherit; font-weight: 600; }
-/* the schools' giving buttons are green (Brad, Dec. 8, 2026); white text on #1e7d34 is 5.3:1 */
+/* the schools' giving buttons are green (Dec. 8, 2026); white text on #1e7d34 is 5.3:1 */
 .ccm-donate.give-btn { background: #1e7d34; } .ccm-donate.give-btn:hover { background: #17672a; }
 @media (max-width: 640px) { .kcs-give-ways { grid-template-columns: 1fr; } }
 .ccm-link { position: relative; z-index: 2; text-align: left; }
@@ -2061,7 +2064,7 @@ body::before {
 .ub-m .ub-fee-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
 #feedback-btn:hover { color: #fff; filter: brightness(1.08); }
 @media (max-width: 520px) { .topbar-row { flex-wrap: wrap; row-gap: 8px; } .topbar-actions { width: 100%; } .topbar-actions #feedback-btn { margin-right: auto; } }
-/* Small and older phones (iPhone SE 375 and 320 px; Brad, Dec. 20, 2026: "I use an old SE iphone ... look good on all phones,
+/* Small and older phones (iPhone SE 375 and 320 px; Dec. 20, 2026: "I use an old SE iphone ... look good on all phones,
    old and new"): the header's buttons were 412 px wide, so phones zoomed the whole page out. Tighter buttons, the theme switch
    as its ◐ alone (its aria-label still names it), and a wrap as the last resort (only the local preview's Edit needs it). */
 @media (max-width: 430px) {
@@ -2096,7 +2099,7 @@ body::before {
 .lib-search { display: flex; gap: 8px; margin: 10px 0 4px; position: relative; z-index: 2; }
 .lib-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--page); color: var(--text-primary); }
 .lib-search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.lib-search-btn { font: inherit; font-weight: 600; font-size: 14px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; cursor: pointer; white-space: nowrap; }
+.lib-search-btn { font: inherit; font-weight: 600; font-size: 14px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent-fill); color: #fff; cursor: pointer; white-space: nowrap; }
 .lib-search.compact { margin: 10px 0 2px; }
 .lib-search.compact input { font-size: 14px; padding: 7px 11px; border-radius: 10px; }
 .lib-search.compact .lib-search-btn { padding: 0 12px; border-radius: 10px; font-size: 13px; }
@@ -3523,19 +3526,19 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 body.card-mode:has(.card-portrait) { overflow: auto; } /* taller than most browser windows: scroll to see it all */
 .card-frame.card-portrait { width: 1080px; height: 1350px; padding: 36px 40px 44px; gap: 28px; }
 .card-portrait .card-grid { grid-template-columns: minmax(0, 1fr); transform: scale(1.5); width: 667px; grid-auto-rows: 386px; }
-/* the agenda in two columns (Brad, Dec. 11, 2026: bigger type), read down the first, then the second */
+/* the agenda in two columns (Dec. 11, 2026: bigger type), read down the first, then the second */
 .card-portrait .card-grid .cm-ordered-block { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* fill the first column to the bottom, then the second (column-fill: auto needs the list's height: the rest of the tile) */
 .card-portrait .card-grid .cm-ordered-block .cm-items { display: block; flex: 1 1 0; height: 0; min-height: 0; column-count: 2; column-gap: 22px; column-fill: auto; font-size: 14px; }
 .card-portrait .card-grid .cm-ordered-block .cm-items li { break-inside: avoid; margin-bottom: 4px; display: block; overflow: visible; line-height: 1.3; }
 .card-portrait .card-grid .size-xl { grid-column: span 1; }
-/* wide (Brad, Dec. 11, 2026: "a wide, highly readable version", then "can I just specify a wide screen ratio?"): 16:9,
+/* wide (Dec. 11, 2026: "a wide, highly readable version", then "can I just specify a wide screen ratio?"): 16:9,
    1920×1080, the tile drawn with zoom (which, unlike a transform, lays out at the zoomed size) as large as fits */
 .card-frame.card-portrait.card-wide { width: 1920px; height: 1080px; }
 .card-portrait.card-wide .card-grid { transform: none; zoom: 2; width: 920px; grid-auto-rows: auto; } /* zoom, width and columns set by os.js fitWide */
 .card-portrait.card-wide .card-grid .size-xl { grid-row: auto; }
 .card-portrait.card-wide .card-grid .cm-ordered-block .cm-items { flex: none; height: auto; column-fill: balance; }
-/* landscape: the meeting in a row across the top (Brad, Dec. 11, 2026), the agenda in three columns below at full width */
+/* landscape: the meeting in a row across the top (Dec. 11, 2026), the agenda in three columns below at full width */
 .card-portrait.card-wide .card-grid .tile-split.top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; gap: 14px; }
 .card-portrait.card-wide .card-grid .tile-split.top > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when btns" "where btns" "speak btns"; align-items: center; gap: 2px 34px; }
 .card-wide .card-grid .tile-split.top > div:first-child > .cm-when { grid-area: when; }
@@ -3545,9 +3548,9 @@ body.card-mode:has(.card-portrait) { overflow: auto; } /* taller than most brows
 .card-portrait.card-wide .card-grid .tile-split.top > div:first-child > * { margin: 0; }
 .card-portrait.card-wide .card-grid .tile-split.top > .cm-ordered-block { order: 0; margin-top: 0; }
 .card-portrait.card-wide .card-grid .cm-ordered-block .cm-items.cm-items { column-count: 2; column-gap: 34px; }
-/* room between items: each one easy to pick out (Brad, Dec. 11, 2026: "very readable") */
+/* room between items: each one easy to pick out (Dec. 11, 2026: "very readable") */
 .card-portrait.card-wide .card-grid .cm-ordered-block .cm-items li { margin-bottom: 4px; line-height: 1.4; padding: 6px 10px; border-radius: 8px; }
-/* every other item on a darker band (Brad: darker, not lighter), so the eye keeps its place along a long line (Brad, Dec. 11, 2026) */
+/* every other item on a darker band (darker, not lighter), so the eye keeps its place along a long line (Dec. 11, 2026) */
 .card-portrait.card-wide .card-grid .cm-ordered-block .cm-items li:nth-child(odd) { background: rgba(0, 0, 0, 0.28); }
 .card-portrait.card-wide .card-grid .cm-ordered-block .mini-head { margin-bottom: 8px; }
 .card-portrait .card-grid .tile-split.top { display: flex; flex-direction: column; gap: 14px; }
@@ -3574,7 +3577,7 @@ body.card-mode:has(.card-portrait) { overflow: auto; } /* taller than most brows
 .cm-hero h3 { margin-top: 0; }
 .cm-items { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--text-secondary); }
 .cm-items li.cm-step { color: var(--text-primary); }
-.cm-step-icon { display: inline-block; min-width: 1.1em; margin-right: 0.45em; font-size: 0.9em; line-height: 1; vertical-align: top; padding-top: 0.12em; text-align: center; } /* an emoji, not taller than the line, with a gap before the text whatever its width (Linux draws them wider: Brad, Dec. 11, 2026) */
+.cm-step-icon { display: inline-block; min-width: 1.1em; margin-right: 0.45em; font-size: 0.9em; line-height: 1; vertical-align: top; padding-top: 0.12em; text-align: center; } /* an emoji, not taller than the line, with a gap before the text whatever its width (Linux draws them wider: Dec. 11, 2026) */
 .cm-items li.fit-more { display: block; color: var(--text-muted); font-style: italic; letter-spacing: 0.01em; }
 .cm-items li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary); }
 .cm-kind { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 17px;
@@ -3970,7 +3973,7 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .pr-gm p + p { margin-top: 8px; }
 .job-context p + p { margin-top: 8px; }
 .lm-switch { margin: 4px 0 10px; }
-.lm-switch .pill-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lm-switch .pill-btn.on { background: var(--accent-fill); color: #fff; border-color: var(--accent-fill); }
 .lm-key { margin-top: 10px; }
 .lm-label { pointer-events: none; display: flex; flex-direction: column; align-items: center; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--surface-1) 88%, transparent); color: var(--text-primary); box-shadow: 0 1px 4px rgb(0 0 0 / .25); line-height: 1.15; white-space: nowrap; }
 .lm-label b { font-size: 13px; }
@@ -4394,7 +4397,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sk-showers li { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08); }
 .sk-showers li > div:first-child { display: flex; flex-direction: column; } .sk-showers small { color: var(--muted, #9aa); font-size: 12px; }
 .sk-moonlight { display: flex; flex-direction: column; gap: 4px; }
-.sk-showers .sk-look { color: var(--text-secondary, #c8cdd8); margin-top: 3px; } /* where to face on peak night (Brad, Dec. 11, 2026) */
+.sk-showers .sk-look { color: var(--text-secondary, #c8cdd8); margin-top: 3px; } /* where to face on peak night (Dec. 11, 2026) */
 .sk-showers .sk-watch { align-self: flex-start; margin-top: auto; }
 .sk-bar { display: block; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
 .sk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f4ecd2, #fff8e0); border-radius: 3px; }
@@ -4541,7 +4544,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .rd-cover img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
 
 /* The council meeting's Facebook picture (councilmeeting.js, ?card=): just when, where and how to watch, drawn large
-   to fill the card (Brad, Dec. 13, 2026: "too much information") */
+   to fill the card (Dec. 13, 2026: "too much information") */
 .cm-card { display: flex; flex-direction: column; height: 100%; }
 .cm-card-main { flex: 1; display: flex; flex-direction: column; justify-content: center; zoom: 1.6; padding-bottom: 6px; }
 .cm-card-split { display: grid; grid-template-columns: auto 1fr; gap: 0 44px; align-items: center; zoom: 1.3; }
@@ -4551,7 +4554,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-feature-one .cm-items li { font-size: 1.35em; line-height: 1.45; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; white-space: normal; max-height: none; }
 .cm-feature .cm-kind { font-size: .7em; vertical-align: .15em; }
 
-/* The council meeting live in its tile (councilmeeting.js livePlayer, Brad, Dec. 13, 2026) */
+/* The council meeting live in its tile (councilmeeting.js livePlayer, Dec. 13, 2026) */
 .cm-live-head { margin: 2px 0 8px; font-size: 13px; letter-spacing: .02em; }
 .cm-live-player { position: relative; z-index: 2; /* above .tile-open, so a tap reaches the player (sound), not the window */ aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
 .cm-live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -4561,7 +4564,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 @media (max-width: 720px) { .cm-live-stage { padding: 10px 14px 0; } }
 .cm-live-slot { aspect-ratio: 16 / 9; border-radius: 12px; background: #000; margin: 8px 0 12px; position: relative; overflow: hidden; }
 .cm-live-slot .cm-live-player { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
-.cm-sound { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); border: 0; margin: 0; padding: 0; background: none; cursor: pointer; z-index: 1; } /* just the pill: the rest of the video is YouTube's, its controls on hover (Brad, Dec. 14, 2026) */
+.cm-sound { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); border: 0; margin: 0; padding: 0; background: none; cursor: pointer; z-index: 1; } /* just the pill: the rest of the video is YouTube's, its controls on hover (Dec. 14, 2026) */
 .cm-sound span { background: rgba(0,0,0,.72); color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .cm-sound:hover span, .cm-sound:focus-visible span { background: var(--bad-text, #d22); }
 .cm-live-yt { font-size: 13px; position: relative; z-index: 2; }
@@ -4589,6 +4592,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .wb-dl dt { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
 .wb-dl dd { margin: 0; font-size: 15px; font-weight: 650; }
 .wb-dl small { font-size: 12px; color: var(--text-muted); }
+.wb-dl dd.wb-extra { font-size: inherit; font-weight: inherit; } /* the notes under a date in their own dd: a dl holds only dt and dd (accessibility audit) */
 .wb-dl .wb-back { padding: 5px 8px; border-radius: 9px; background: color-mix(in oklab, var(--wb) 13%, transparent); }
 .wb-dl .wb-back dd { font-size: 17px; }
 .wb-l .wb-dl dd { font-size: 13.5px; }
@@ -4625,7 +4629,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   .wb-table.no-early thead th:first-child { width: 40%; }
   .wb-table tbody th { padding-left: 5px; }
 }
-/* Each part lines up across the three districts (Brad, Dec. 14, 2026): the columns share one set of rows (subgrid), so
+/* Each part lines up across the three districts (Dec. 14, 2026): the columns share one set of rows (subgrid), so
    Back to school sits in line under the tallest column's dates, right after them rather than at the tile's bottom */
 .wb-cols { grid-template-rows: repeat(5, auto); row-gap: 7px; align-content: start; }
 .wb-col { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
@@ -4795,7 +4799,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .gc-visit p { margin: 0 0 6px; }
 .km-art[src*="clinton-carver"] { object-position: center 20%; }
 
-/* George Clinton's lava lamp (sections/clinton.js funk(); Brad picked it over lasers, Dec. 14, 2026): behind the tile and the window's top card */
+/* George Clinton's lava lamp (sections/clinton.js funk(); the owner picked it over lasers, Dec. 14, 2026): behind the tile and the window's top card */
 .gc-hero { position: relative; overflow: hidden; }
 .gc-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .gc-body > :not(.gc-fx) { position: relative; } /* above the lava, below the tile's open button (z-index 1) */
@@ -4818,7 +4822,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 }
 
 
-/* Kameron Marlowe's guitar (sections/marlowe.js guitar(); Brad, Dec. 16, 2026): big, upright, behind the tile and the
+/* Kameron Marlowe's guitar (sections/marlowe.js guitar(); Dec. 16, 2026): big, upright, behind the tile and the
    window's top card, its six strings twanging in a strum every few seconds (low E first) */
 .km-gfx { container-type: size; }
 .km-guitar { position: absolute; left: 50%; top: 50%; translate: -50% -50.4%; width: max(80cqw, calc(142cqh * 140 / 152)); aspect-ratio: 140 / 232; opacity: .3; } /* the sound hole (x 100, y 415: 50% across, 50.4% down the drawing) at the widget's center; the drawing runs on past the bridge, so it fills top to bottom */ /* the top of the body, shoulders to sound hole, the height of the widget (wider ones: at least 62% of its width) */
@@ -4948,7 +4952,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .nh-pl .km-play::before { left: 6.5px; top: 4.5px; border-left-width: 6.5px; border-top-width: 4.5px; border-bottom-width: 4.5px; }
 .nh-noplay { width: 18px; }
 .tile-w .nh-near li.nh-pl { gap: 7px; }
-/* The window's lists show whole names and places (no "…"): the line wraps instead (Brad, Dec. 14, 2026) */
+/* The window's lists show whole names and places (no "…"): the line wraps instead (Dec. 14, 2026) */
 .nh-near.big li { flex-wrap: wrap; align-items: baseline; row-gap: 0; }
 .nh-near.big li.nh-pl { align-items: center; }
 .nh-near.big li b, .nh-near.big li .nh-name, .nh-near.big small { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -4957,7 +4961,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .nh-near.big li.nh-pl > small { grid-column: 2; }
 .nh-near.big { row-gap: 12px; }
 .nh-near.big + .tile-meta { margin-top: 14px; }
-/* Tile lists: whole names, wrapping under themselves (past the ▶) instead of "…" (Brad, Dec. 14, 2026) */
+/* Tile lists: whole names, wrapping under themselves (past the ▶) instead of "…" (Dec. 14, 2026) */
 .nh-txt { min-width: 0; line-height: 1.3; }
 .nh-txt b, .nh-txt small { overflow: visible !important; text-overflow: clip !important; }
 .nh-txt b { white-space: normal !important; }
@@ -5067,7 +5071,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sl-left { display: flex; flex-direction: column; gap: 10px; }
 .sl-side { display: flex; flex-direction: column; gap: 14px; }
 .sl-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
-.sl-sizes .chip[aria-pressed="true"] { background: #b8860b; color: #fff; border-color: #b8860b; }
+.sl-sizes .chip[aria-pressed="true"] { background: #8f6908; color: #fff; border-color: #8f6908; } /* 5:1 */
 .sl-stats { font-size: 15px; font-variant-numeric: tabular-nums; }
 .sl-best { color: var(--text-muted); font-size: 13px; }
 .sl-credit { display: flex; gap: 12px; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -5132,7 +5136,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .win-more-title { font-size: 1rem; margin: 0 0 10px; }
 .win-more .now-items { flex-direction: column; align-items: flex-start; }
 .win-more .now-item { white-space: normal; text-align: left; }
-.win-more-all { margin-top: 12px; width: 100%; font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+.win-more-all { margin-top: 12px; width: 100%; font: inherit; font-weight: 600; color: #fff; background: var(--accent-fill);
   border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
 .win-more-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -5325,8 +5329,8 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cp-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
 .cp-hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px 22px; align-items: center; }
 .cp-hero .el-hero-actions { grid-column: 1 / -1; }
-.cp-hero > .cp-court { grid-column: 1 / -1; width: 100%; height: 56px; overflow-x: clip; --half: min(50cqw - 8px, max(170px, 32cqw)); } /* the window's hero card: the court runs its full width, the players across about two-thirds of it (Brad, Dec. 20, 2026: first too far apart at the very ends, then too close at a fixed 340px on a wide screen) */
-/* the paddles stay a tile's width apart, centered (Brad, Dec. 20, 2026: "the paddles are just too far apart"); doubles: the
+.cp-hero > .cp-court { grid-column: 1 / -1; width: 100%; height: 56px; overflow-x: clip; --half: min(50cqw - 8px, max(170px, 32cqw)); } /* the window's hero card: the court runs its full width, the players across about two-thirds of it (Dec. 20, 2026: first too far apart at the very ends, then too close at a fixed 340px on a wide screen) */
+/* the paddles stay a tile's width apart, centered (Dec. 20, 2026: "the paddles are just too far apart"); doubles: the
    back pair at the ends, the front pair near the net, each paddle hitting once a 4.8-second rally (back L, back R, front L, front R) */
 .cp-court.dbl { --fx: calc(var(--half) * .45); }
 .cp-court.dbl .cp-end.l { left: calc(50cqw - var(--half) + 2px); right: auto; } .cp-court.dbl .cp-end.r { left: calc(50cqw + var(--half) - 14px); right: auto; }
@@ -5343,7 +5347,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   50% { transform: translateX(calc(50cqw - var(--fx) + 22px)); }
   75% { transform: translateX(calc(50cqw + var(--fx) - 31px)); } }
 /* each shot its own arc: highest over the net, landing past it (a far-court shot to the near partner crosses the net late;
-   the tile's one arc, peaking early, put that ball into the net: Brad, Dec. 20, 2026) */
+   the tile's one arc, peaking early, put that ball into the net: Dec. 20, 2026) */
 .cp-court.dbl .cp-ball { animation: cp-y4 4.8s infinite; }
 .cp-court.dbl .cp-shadow { animation: cp-sh4 4.8s infinite; }
 @keyframes cp-y4 { 0% { transform: translateY(-15px); animation-timing-function: ease-out; } 12.5% { transform: translateY(-36px); animation-timing-function: ease-in; } 20% { transform: translateY(0); animation-timing-function: ease-out; } 25% { transform: translateY(-15px); animation-timing-function: ease-out; } 43% { transform: translateY(-36px); animation-timing-function: ease-in; } 47.5% { transform: translateY(0); animation-timing-function: ease-out; } 50% { transform: translateY(-15px); animation-timing-function: ease-out; } 63.75% { transform: translateY(-36px); animation-timing-function: ease-in; } 70.5% { transform: translateY(0); animation-timing-function: ease-out; } 75% { transform: translateY(-15px); animation-timing-function: ease-out; } 81.5% { transform: translateY(-36px); animation-timing-function: ease-in; } 92.5% { transform: translateY(0); animation-timing-function: ease-out; } 100% { transform: translateY(-15px); } }
@@ -5526,7 +5530,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .ix-term-name { font-style: italic; }
 .ix-to { max-width: 48%; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Narrow phones (320-345 px: iPhone SE first generation, Display Zoom; Brad, Dec. 20, 2026: "look good on all phones,
+/* ---------- Narrow phones (320-345 px: iPhone SE first generation, Display Zoom; Dec. 20, 2026: "look good on all phones,
    old and new"). Tiles that ran out of room there. ---------- */
 @media (max-width: 345px) {
   /* The Gem, medium: the film and Tickets; Coming soon is in the window */
@@ -5544,7 +5548,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .tr-hero-top > :first-child { min-width: 0; flex-shrink: 1; }
 @media (max-width: 345px) { .tr-logo.lg { width: 48px; height: 54px; } .tr-logo.lg img { width: 36px; } }
 
-/* KTV, Kannapolis Talk Television (site/js/sections/ktv.js; Brad, Dec. 20, 2026): a '90s cable TV. The screen is a
+/* KTV, Kannapolis Talk Television (site/js/sections/ktv.js; Dec. 20, 2026): a '90s cable TV. The screen is a
    container (cqw units), so the guide, banners and static scale with it; the cable box is one too. */
 .kv-wrap { background: #000; border-radius: var(--radius); padding: 14px 12px 18px; }
 .kv-set { width: min(100%, (100vh - 230px) / 1.02, 1000px); margin: 0 auto; }
@@ -5638,7 +5642,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cg .cg-c4 { --ad: #b0602a; --call: #3a68a6; }
 .kv-cg .cg-c5 { --ad: #8a2a3e; --call: #6f8a2c; }
 .kv-cg .cg-hd { padding: 0 4cqw 1.6cqw; font-size: 4.9cqw; font-weight: 700; }
-.kv-cg .cg-shop { font-weight: 700; } /* the title and each shop's name bold (Brad, Dec. 22, 2026) */
+.kv-cg .cg-shop { font-weight: 700; } /* the title and each shop's name bold (Dec. 22, 2026) */
 .kv-cg .cg-rule { background: #bdbcc4; color: #e9e8ef; min-height: 2.6cqw; font-size: 2.6cqw; line-height: 1; text-align: left; padding: .1cqw 9cqw; letter-spacing: .3em; }
 .kv-cg .cg-ads { background: var(--ad); padding: 1.2cqw 5cqw; display: grid; gap: 2cqw; }
 .kv-cg .cg-ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; color: inherit; text-decoration: none; }
@@ -5783,11 +5787,11 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .os-window.win-full.win-idle .win-body .sources-foot, .os-window.win-full.win-idle .win-more { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s .35s; }
 @media (prefers-reduced-motion: reduce) { .os-window.win-full .win-bar { transition: opacity .2s; } .os-window.win-full.win-idle .win-bar { transform: none; } }
 
-/* KTV's MUTE button: a little square lamp, lit red while the sound is off (Brad, Dec 21, 2026) */
+/* KTV's MUTE button: a little square lamp, lit red while the sound is off (Dec 21, 2026) */
 .kb #kbsnd { display: inline-flex; align-items: center; gap: 1cqw; }
 .kb #kbsnd::before { content: ""; width: 1.3cqw; height: 1.3cqw; background: #3a1512; box-shadow: inset 0 .15cqw .2cqw rgb(0 0 0 / .6); }
 .kb #kbsnd[aria-pressed="true"]::before { background: #ff2a1f; box-shadow: 0 0 .9cqw .2cqw rgb(255 42 31 / .7), inset 0 -.15cqw .2cqw rgb(120 0 0 / .5); }
-/* KTV's videos with rounded corners, like a picture tube's: the preview box, and the picture once tuned (Brad, Dec 21, 2026) */
+/* KTV's videos with rounded corners, like a picture tube's: the preview box, and the picture once tuned (Dec 21, 2026) */
 .kv-vid { border-radius: 1.6cqw; }
 .kv.tuned .kv-vid iframe, .kv-vm iframe { border-radius: 2.2cqw; }
 
@@ -5857,7 +5861,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .wx-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .wx-ktvtv { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; border: 0; border-radius: var(--radius); background: #000; color: #fff; cursor: pointer; text-align: left; font: inherit;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
-/* the three line up as one rectangle (Brad, Dec. 21, 2026): the current conditions over KTV's set, full width at 4:3,
+/* the three line up as one rectangle (Dec. 21, 2026): the current conditions over KTV's set, full width at 4:3,
    set the height; Next 24 hours matches it, its chart taking the spare room (weather.js draws it to that height) */
 .wx-top { align-items: stretch; }
 .wx-ktvtv { flex: 1; justify-content: center; }
@@ -5872,7 +5876,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 
 
 /* ==========================================================================
-   Clusters (Brad, Dec. 22–23, 2026): Home as clusters, each tab a cluster page (site/js/clusters.js). Off until switched
+   Clusters (Dec. 22–23, 2026): Home as clusters, each tab a cluster page (site/js/clusters.js). Off until switched
    on (?clusters=1); the page-wide rules below apply only under html.clusters.
    ========================================================================== */
 /* the clusters' own tile shapes (sections/clustertiles.js) */
@@ -6101,7 +6105,7 @@ html.clusters body #now { display: none !important; }
 .sx-bd { margin-top: auto; }
 .mini-head + .sx-rows { margin-top: 2px; }
 
-/* plain dark gray page (Brad, Dec. 23, 2026: "make the page background just dark gray"): no towel, no glows */
+/* plain dark gray page (Dec. 23, 2026: "make the page background just dark gray"): no towel, no glows */
 html.clusters body { background: #1c1c1e !important; }
 html.clusters body::before { display: none; }
 html.clusters body #folder { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
@@ -6187,7 +6191,7 @@ html.clusters body #folder { background: transparent !important; border-color: t
 .cl-mp-tall .mp-tlede { margin: 2px 0 4px; }
 .sx-emoji { flex: none; width: 22px; text-align: center; font-size: 16px; }
 
-/* narrower gaps between clusters (Brad, Dec. 23, 2026: "narrow the horizontal gaps between clusters"): one even 14px
+/* narrower gaps between clusters (Dec. 23, 2026: "narrow the horizontal gaps between clusters"): one even 14px
    everywhere, above, below and between side-by-side clusters */
 #stories { gap: 14px !important; }
 #stories > .cl-compact + .cl-compact, #stories > .cl-pair + .cl-compact, #stories > .cl-compact + .cl-pair, #stories > .cl-pair + .cl-pair,
@@ -6225,9 +6229,9 @@ a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in
   .cl-site-grid .st-icon { margin: 0 auto 4px; }
   .st-theme { align-self: center; }
 }
-.st-theme { display: none !important; } /* hidden for now (Brad, Dec. 23, 2026: "hide the light/dark control for now") */
+.st-theme { display: none !important; } /* hidden for now (Dec. 23, 2026: "hide the light/dark control for now") */
 
-/* the logo tile medium (Brad, Dec. 23, 2026: "make logo tile medium tile"): 2 wide, 196px tall; Index and Facebook Group
+/* the logo tile medium (Dec. 23, 2026: "make logo tile medium tile"): 2 wide, 196px tall; Index and Facebook Group
    beside it, Feedback wide under them */
 @media (min-width: 721px) {
   .cl-site-grid { grid-template-areas: "b b i f" "b b e e"; grid-template-rows: 93px 93px; }
@@ -6247,7 +6251,7 @@ a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in
   .st-feedback small { margin-left: 4px; }
 }
 
-/* the logo tile the Feedback tile's size, 2 wide and half a row tall (Brad, Dec. 23, 2026: "make logo tile that size"),
+/* the logo tile the Feedback tile's size, 2 wide and half a row tall (Dec. 23, 2026: "make logo tile that size"),
    and the other three alike: a 2-by-2 of wide, short tiles */
 @media (min-width: 721px) {
   .cl-site-grid { grid-template-areas: "b b i i" "f f e e"; grid-template-rows: 93px 93px; }
@@ -6260,7 +6264,7 @@ a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in
   .cl-site-grid .st-tile small { margin-left: 4px; }
 }
 
-/* one row at the logo tile's height (Brad, Dec. 23, 2026: "the other three need to fall to its right"): the logo half the
+/* one row at the logo tile's height (Dec. 23, 2026: "the other three need to fall to its right"): the logo half the
    width, Index, Facebook Group and Feedback sharing the other half */
 @media (min-width: 721px) {
   .cl-site-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-template-areas: "b b b i f e"; grid-template-rows: 93px; }
@@ -6304,7 +6308,7 @@ a.st-tile:hover, button.st-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in
 html.clusters .ix-letter { scroll-margin-top: 84px; } /* opened at a letter: below the sticky strip */
 @media (max-width: 720px) { .cl-site-grid > .st-index { align-items: stretch !important; } .st-abc { width: 100%; } .st-abc button { font-size: 20px; line-height: 38px; } .st-ix-head { justify-content: center; } }
 
-/* the Index tile's letters as the Index window's own buttons (Brad, Dec. 23, 2026: "the same black and white buttons as
+/* the Index tile's letters as the Index window's own buttons (Dec. 23, 2026: "the same black and white buttons as
    found on the window"): bold sans, white on a soft dark square */
 .st-abc { gap: 3px; }
 .st-abc button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; min-height: 26px; border-radius: 6px;
@@ -6320,19 +6324,19 @@ html.clusters .ix-letter { scroll-margin-top: 84px; } /* opened at a letter: bel
 @media (min-width: 721px) { .st-brand .brand-mark, .st-brand .brand-mark svg { width: 50px; height: 50px; } .st-brand-row { gap: 14px; } }
 @media (min-width: 721px) and (max-width: 1150px) { .st-fb-btn span { display: none; } .st-fb-btn { padding: 8px 11px; } }
 .st-fd-btn span:first-child { font-size: 17px; line-height: 1; }
-/* all 26 letters on one line (Brad, Dec. 23, 2026), on desktop; phones keep two rows of 13, wide enough for a finger */
+/* all 26 letters on one line (Dec. 23, 2026), on desktop; phones keep two rows of 13, wide enough for a finger */
 @media (min-width: 721px) { .st-abc { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 2px; } .st-abc button { min-height: 34px; font-size: 13px; border-radius: 5px; } .cl-site-grid > .st-index { gap: 8px !important; } }
 .st-abc span { display: grid; place-items: center; min-height: 34px; font-weight: 700; font-size: 13px; color: color-mix(in oklab, var(--text-primary) 25%, transparent); } @media (max-width: 720px) { .st-abc span { min-height: 36px; font-size: 1rem; } }
 @media (min-width: 721px) and (max-width: 1150px) { .st-fb-btn span { display: inline; } .st-fb-btn { padding: 8px 14px; } } /* "Group" fits at every width */
-.st-ix-head:hover .st-label { text-decoration: underline; text-underline-offset: 3px; } /* no gold (Brad, Dec. 23, 2026) */
+.st-ix-head:hover .st-label { text-decoration: underline; text-underline-offset: 3px; } /* no gold (Dec. 23, 2026) */
 .st-ix-head.tile-head { margin: 0; gap: 8px; align-items: center; } .st-ix-head:hover .tile-title { color: var(--text-primary); }
-.st-ix-head .tile-title { font-size: 12px; font-weight: 700; } /* smaller and bold (Brad, Dec. 23, 2026) */
+.st-ix-head .tile-title { font-size: 12px; font-weight: 700; } /* smaller and bold (Dec. 23, 2026) */
 .st-ix-head .tile-title { font-size: 13px; }
-@media (min-width: 721px) { .cl-site-grid > .st-index { justify-content: center !important; } .st-abc button, .st-abc span { min-height: 52px; font-size: 15px; border-radius: 7px; } } /* just the letters (Brad, Dec. 23, 2026) */
-/* one button height (Brad, Dec. 23, 2026): the letters, Group and Feedback all 37px */
+@media (min-width: 721px) { .cl-site-grid > .st-index { justify-content: center !important; } .st-abc button, .st-abc span { min-height: 52px; font-size: 15px; border-radius: 7px; } } /* just the letters (Dec. 23, 2026) */
+/* one button height (Dec. 23, 2026): the letters, Group and Feedback all 37px */
 .st-fb-btn, .st-fd-btn { box-sizing: border-box; height: 37px; padding-top: 0 !important; padding-bottom: 0 !important; }
 @media (min-width: 721px) { .st-abc button, .st-abc span { min-height: 37px; height: 37px; } }
-/* A and Z like every other letter (Brad, Dec. 24, 2026: "remove special colors from a and z"; they were dark green and
+/* A and Z like every other letter (Dec. 24, 2026: "remove special colors from a and z"; they were dark green and
    dark red since Dec. 23) */
 .cl-story-tile.size-m .cl-big b { font-size: 40px; } .cl-story-tile.size-m .cl-kicker::before { margin-bottom: 7px; } .cl-story-tile.size-m .cl-lede { margin-top: 2px; }
 /* a lead-in's list (News: the newspaper's sections) */
@@ -6359,7 +6363,7 @@ html.clusters .ix-letter { scroll-margin-top: 84px; } /* opened at a letter: bel
 /* Gas Prices in Transit on phones: the cheapest price only (the next cheapest are in its window) */
 @media (max-width: 720px) { #cl-transportation .gs-m > div:last-child { display: none; } }
 
-/* ---- Mobile pass (Brad, Dec. 23, 2026: "we're going to need a full mobile phone pass before go live") ---- */
+/* ---- Mobile pass (Dec. 23, 2026: "we're going to need a full mobile phone pass before go live") ---- */
 /* the logo tile on small phones (320–400): dial, name and both buttons in one row, nothing past the edge */
 @media (max-width: 400px) {
   .cl-site-grid > .st-brand { padding: 10px 12px; }
@@ -6431,7 +6435,7 @@ html.clusters body.cl-on-tab #stories { display: none !important; }
   /* Local Headlines' newsroom buttons: 32px tall */
   .al-outlet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; }
 }
-/* Glance pictures (Brad, Dec. 23, 2026: "beautiful and possibly gauges and graphs"): each in the tile's color (--gc) */
+/* Glance pictures (Dec. 23, 2026: "beautiful and possibly gauges and graphs"): each in the tile's color (--gc) */
 .gl-viz { display: block; margin-top: 8px; color: var(--gc, var(--cl)); }
 .gl-spark { position: relative; height: 30px; }
 .gl-spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -6487,7 +6491,7 @@ html[data-theme="dark"] .gl, html:not([data-theme]) .gl { --gc-lift: 1; }
   .gl-ringrow { flex-direction: column; align-items: flex-start; gap: 6px; }
   .gl-has-bars .gl-label { display: none; }
 }
-/* More glance pictures (Brad, Dec. 23, 2026: "be sure add fun graphs and other visualizations when possible") */
+/* More glance pictures (Dec. 23, 2026: "be sure add fun graphs and other visualizations when possible") */
 .gl-month { display: flex; align-items: flex-start; gap: 8px; }
 .gl-month-name { font-size: 10px; font-weight: 750; letter-spacing: .06em; color: var(--gc); padding-top: 1px; }
 .gl-month-grid { display: grid; grid-template-columns: repeat(7, 7px); gap: 3px; }
@@ -6504,7 +6508,7 @@ html[data-theme="dark"] .gl, html:not([data-theme]) .gl { --gc-lift: 1; }
 .gl-dots-dot i { width: 9px; height: 9px; border-radius: 50%; background: var(--gc); opacity: .85; }
 .gl-dots-court i { width: 16px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--gc) 70%, transparent);
   background-image: linear-gradient(90deg, transparent calc(50% - .5px), rgba(255,255,255,.8) calc(50% - .5px), rgba(255,255,255,.8) calc(50% + .5px), transparent calc(50% + .5px)); }
-.gl-ticket { display: inline-flex; align-items: center; gap: 10px; width: max-content; padding: 4px 12px; border-radius: 5px; background: var(--gc); color: #fff;
+.gl-ticket { display: inline-flex; align-items: center; gap: 10px; width: max-content; padding: 4px 12px; border-radius: 5px; background: color-mix(in srgb, var(--gc) 72%, #000); color: #fff; /* the tile color deepened, so white reads (4.5:1; accessibility audit) */
   -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
           mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
 .gl-ticket span { font-size: 9.5px; font-weight: 750; letter-spacing: .1em; border-right: 1.5px dashed rgba(255,255,255,.6); padding-right: 10px; }
@@ -6535,7 +6539,7 @@ html[data-theme="dark"] .gl, html:not([data-theme]) .gl { --gc-lift: 1; }
   .gl.gl-has-month > .gl-month { grid-column: 2; grid-row: 2 / 4; margin-top: 14px; }
   .gl.gl-has-month > .gl-label { grid-column: 1; grid-row: 3; align-self: start; }
 }
-/* ---- Glance, round three (Brad, Dec. 23, 2026: "do all three and let me see") ---- */
+/* ---- Glance, round three (Dec. 23, 2026: "do all three and let me see") ---- */
 /* Hero tiles: the picture first. A sparkline across the tile's whole width at its foot, the number big above it */
 .gl-hero { position: static; }
 .gl-hero.gl-has-spark .gl-big { font-size: 34px; letter-spacing: -.02em; }
@@ -6607,7 +6611,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .gl-in-ring { white-space: nowrap; }
 @media (max-width: 720px) { .gl-has-bars:has(.gl-bar:nth-child(3)) .gl-label { display: none; } }
 .gl-has-bars .gl-big { margin-top: 4px !important; } .gl-has-bars .gl-viz { margin-top: 6px; } .gl-has-bars .gl-bars { gap: 3px; } .gl-has-bars .gl-label { margin-top: 4px; }
-/* ---- Heroes and stronger pictures, round four (Brad, Dec. 23, 2026: "show me your hero tiles and stronger pictures") ---- */
+/* ---- Heroes and stronger pictures, round four (Dec. 23, 2026: "show me your hero tiles and stronger pictures") ---- */
 /* the speedometer */
 .gl-gauge { width: 132px; margin-top: 6px; }
 .gl-gauge svg { width: 100%; display: block; overflow: visible; }
@@ -6671,7 +6675,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 @keyframes gl-frame { from { opacity: 0; } to { opacity: 1; } }
 .gl-go.gl-moon { animation: none; }
 .gl-go .gl-moon-f { animation: gl-frame .01s linear calc(var(--i) * .13s + .15s) both; }
-/* pictures beside their number sit just under the title, like every other glance tile (Brad, Dec. 23, 2026: "too much space between title and elements") */
+/* pictures beside their number sit just under the title, like every other glance tile (Dec. 23, 2026: "too much space between title and elements") */
 .gl-ringrow { margin-top: 12px !important; } .gl-ringhero { margin-top: 8px !important; } .gl-has-page .gl-page { margin-top: 10px !important; } .gl-hero .gl-dots-court { margin-top: 12px !important; }
 @media (min-width: 401px) {
   .gl-hero.gl-has-gauge { grid-template-rows: auto auto 1fr; }
@@ -6682,7 +6686,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .gl-hero .gl-dots-court i { height: 18px; }
 @media (max-width: 720px) { .gl-ringhero .gl-ring { width: 76px !important; height: 76px !important; } .gl-ringhero .gl-in-ring { font-size: 22px; } }
 
-/* Overhead signs: letters fit the board (Brad, Dec. 23, 2026: "text cut off on overhead ncdot signs"). --n is the sign's
+/* Overhead signs: letters fit the board (Dec. 23, 2026: "text cut off on overhead ncdot signs"). --n is the sign's
    longest line; a monospace letter plus its spacing is about .68 of the font size. */
 .led { container-type: inline-size; }
 .led-line { font-size: min(25px, calc(100cqi / (var(--n, 16) * .68))); }
@@ -6691,7 +6695,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 /* every board the same height whatever its letters: each line keeps the full-size line height */
 .led-line { line-height: 30px; } .led.big .led-line { line-height: 38px; } .ic-tile-sign .led-line { line-height: 20px; }
 
-/* Roads as a hero: NCDOT's sign itself (Brad, Dec. 23, 2026) */
+/* Roads as a hero: NCDOT's sign itself (Dec. 23, 2026) */
 .gl-sign { display: block; margin-top: 10px; }
 .gl-sign .led { padding: 7px 8px; border-width: 2px; }
 .gl-sign .led-line { line-height: 1.22; font-size: min(19px, calc(100cqi / (var(--n, 16) * .68))); }
@@ -6700,7 +6704,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .gl-sign .led-line { letter-spacing: 0; font-size: min(19px, calc(100cqi / (var(--n, 16) * .62))); } .gl-sign .led { padding: 6px 5px; }
 
 /* a crash's sign on phones: the cluster's full width, so its letters can be read; the last small tile steps aside to
-   keep the rows even (Brad, Dec. 23, 2026) */
+   keep the rows even (Dec. 23, 2026) */
 @media (max-width: 720px) {
   .cl-glance .cl-grid > .tile-w:has(.gl-has-sign) { grid-column: 1 / -1; min-height: 0; }
   .cl-glance .cl-grid:has(.gl-has-sign) > .tile-w:not(.cl-story-tile):last-child { display: none; }
@@ -6708,7 +6712,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 }
 @media (max-width: 720px) { .cl-glance .cl-grid:has(.gl-has-sign) { grid-auto-rows: auto; } .cl-glance .cl-grid:has(.gl-has-sign) > .tile-w:not(:has(.gl-has-sign)) { min-height: 244px; } }
 
-/* A crash's Heads up! tile: two columns by two rows on a desktop, the full width on phones (Brad, Dec. 23, 2026) */
+/* A crash's Heads up! tile: two columns by two rows on a desktop, the full width on phones (Dec. 23, 2026) */
 .gl-alert { gap: 6px; }
 .gl-alert .tile-head { flex-wrap: nowrap; }
 .gl-alert-when { margin-left: auto; font-size: 12.5px; font-weight: 650; color: #ff8a65; white-space: nowrap; }
@@ -6756,12 +6760,12 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
   .gl-alert-media.two > .gl-alert-fig { height: 100%; }
 }
 
-/* Rising, growing, taking focus (Brad, Dec. 23, 2026): a cluster with something timely gets a warm ring; its widget's
+/* Rising, growing, taking focus (Dec. 23, 2026): a cluster with something timely gets a warm ring; its widget's
    own tile grows (two by two) or takes the cluster; "Right now" marks it */
 .cl-hot { box-shadow: 0 0 0 2px color-mix(in srgb, var(--cl) 55%, transparent), 0 0 24px color-mix(in srgb, var(--cl) 25%, transparent); }
 .cl-hot-tile { position: relative; }
 .cl-hot-tag { position: absolute; top: 12px; right: 14px; z-index: 2; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase;
-  padding: 3px 8px; border-radius: 999px; background: #e5534b; color: #fff; pointer-events: none; }
+  padding: 3px 8px; border-radius: 999px; background: #c9372f; color: #fff; pointer-events: none; } /* 5.2:1 (was #e5534b, 3.7:1; the accessibility audit, Dec. 27, 2026) */
 .cl-glance .cl-grid > .cl-hot-tile { min-height: 0; }
 @media (max-width: 1000px) {
   .cl-glance .cl-grid > .cl-hot-tile { grid-column: 1 / -1; }
@@ -6773,7 +6777,7 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
   .cl-hot-tile { animation: cl-hot-in .5s cubic-bezier(.2,.8,.2,1) both; }
 }
 
-/* Pages in the new language: the Transit pilot (Brad, Dec. 23, 2026). Its chapters as clusters: a lead-in and four
+/* Pages in the new language: the Transit pilot (Dec. 23, 2026). Its chapters as clusters: a lead-in and four
    glance tiles, three columns on a desktop; the tab itself stays hidden */
 html.clusters body.cl-on-pilot #home, html.clusters body.cl-on-pilot #now { display: none !important; }
 .cl-pilot .cl-chapter { margin-top: 14px; }
@@ -6789,7 +6793,7 @@ html.clusters body.cl-on-pilot #home, html.clusters body.cl-on-pilot #now { disp
 /* chapter tiles: names (Charlotte, Allegiant) need a wider label column than Home's Here/NC */
 @media (min-width: 721px) { .cl-chapter .gl-bars:not(.gl-bars-stack) .gl-bar { grid-template-columns: 70px 1fr auto; } .cl-chapter .gl-bar-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 
-/* the pilot's chapters in Home's four columns, with tall list tiles (Brad, Dec. 23, 2026: "mix in some new tall tiles") */
+/* the pilot's chapters in Home's four columns, with tall list tiles (Dec. 23, 2026: "mix in some new tall tiles") */
 .cl-chapter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .gl-tall { gap: 4px; }
 .gl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
@@ -6830,15 +6834,15 @@ html.clusters body.cl-on-pilot #home, html.clusters body.cl-on-pilot #now { disp
 @media (min-width: 1001px) { .cl-glance-grid.cl-fixed > .tile-w { grid-area: var(--a) !important; } }
 .st-tall .st-art.big svg { max-height: 150px; } .st-tall .el-info + * { margin-top: 2px; }
 .st-tall .st-srcs { gap: 5px; } .st-tall .st-srcs .pill-btn { padding: 3px 9px; font-size: 12px; }
-/* photo to the top beside its words (Brad, Dec. 24, 2026: "align photo to top") */
+/* photo to the top beside its words (Dec. 24, 2026: "align photo to top") */
 .cl-grid .km-lead { align-items: flex-start; }
 .cl-grid .tile-w.size-s .km-lead { gap: 10px; } .cl-grid .tile-w.size-s .km-lead .km-art { width: 64px; height: 64px; } .cl-grid .tile-w.size-s .km-lead .gc-photo small { display: none; }
 .cl-grid .tile-w.size-s .km-title { font-size: 17px; line-height: 1.15; } .cl-grid .tile-w.size-s .km-when { font-size: 13px; line-height: 1.3; } .cl-grid .tile-w.size-s .km-lead .bb-next-label { font-size: 10.5px; }
-/* "Feedback" beside the mailbox (Brad, Dec. 24, 2026: "it should say Feedback beside the mailbox") */
+/* "Feedback" beside the mailbox (Dec. 24, 2026: "it should say Feedback beside the mailbox") */
 @media (min-width: 1100px) { .st-fd-btn span:last-child { display: inline; } .st-brand-row > .st-fd-btn, .st-fd-btn { padding-left: 14px !important; padding-right: 16px !important; } }
 @media (min-width: 1001px) and (max-width: 1100px) { .cl-chapter-lead .cl-big b { font-size: 36px; } .cl-chapter-lead .cl-lede { font-size: 13px; } }
 
-/* The towel and the sheet come back, quietly (Brad, Dec. 24, 2026: "I miss my site towel and sheet design backgrounds, but
+/* The towel and the sheet come back, quietly (Dec. 24, 2026: "I miss my site towel and sheet design backgrounds, but
    I don't want them to look busy"): behind the clusters at a fraction of their old strength, under a deeper vignette, so
    they show mostly in the gutters. The Fieldcrest Christmas towel through the holidays, the Cannon Mills sheet the rest of
    the year (clusters.js sets data-bg; ?bg=towel or ?bg=sheet to compare). */
@@ -6853,7 +6857,7 @@ html.clusters[data-theme="light"][data-bg="towel"] body::before { opacity: .12; 
 html.clusters[data-theme="light"][data-bg="sheet"] body::before { opacity: .3; }
 
 
-/* A forest of the towel's triangle trees (Brad, Dec. 24, 2026: "come up with a new background design, based upon the
+/* A forest of the towel's triangle trees (Dec. 24, 2026: "come up with a new background design, based upon the
    triangle-based trees. I love them triangle christmas trees"): each tree a stack of small triangles, 1, 2, 3 and 4, a gold
    star on top and a little trunk, as woven in the Fieldcrest towel's band (sources.csv cannon_towel); two trees a tile in a
    half-drop repeat, teal and pine green, a red dot here and there; tone-on-tone and faint, so it reads as cloth, not busy. */
@@ -6864,7 +6868,7 @@ html.clusters[data-bg="trees"] body::before {
   background-size: auto, 1040px 460px; opacity: 1;
 }
 
-/* Penrose trees (Brad, Dec. 24, 2026: "make the trees bigger and tile them in special ways"; "Penrose tiles"): a Penrose
+/* Penrose trees (Dec. 24, 2026: "make the trees bigger and tile them in special ways"; "Penrose tiles"): a Penrose
    tiling (thick and thin rhombs, never repeating), drawn by Robinson-triangle subdivision; an upright triangle tree in
    each thick rhomb, a gold star in each thin one, the tiling's own lines faintly stitched in gold. One picture, fixed
    behind the page and scaled to cover it, since a Penrose tiling has no repeat (generator: .scratch/penrose.py). */
@@ -6875,7 +6879,7 @@ html.clusters[data-bg="penrose"] body::before {
   background-size: auto, cover; background-position: center; background-repeat: no-repeat; opacity: 1;
 }
 
-/* Escher trees (Brad, Dec. 24, 2026: "how about tree as escher tessellations"): upright triangles are the towel's woven
+/* Escher trees (Dec. 24, 2026: "how about tree as escher tessellations"): upright triangles are the towel's woven
    trees (small triangles 1, 2, 3, 4, a gold star at the tip), the upside-down triangles between them its dotted red
    triangles; each trunk reaches into the red triangle below, so tree and ground interlock and fill the plane with no gaps
    (sources.csv cannon_towel; generator .scratch/escher.py). */
@@ -6886,7 +6890,7 @@ html.clusters[data-bg="escher"] body::before {
   background-size: auto, 176px 304.84px; opacity: 1;
 }
 
-/* the light/dark switch, an icon alone, after Feedback in the logo tile (Brad, Dec. 24, 2026): a round button the height
+/* the light/dark switch, an icon alone, after Feedback in the logo tile (Dec. 24, 2026): a round button the height
    of its neighbors; a sun in the dark theme, a moon in the light */
 .st-theme-btn { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-grid; place-items: center; width: 37px; height: 37px; margin-left: 8px;
   border-radius: 999px; background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: var(--text-primary); }
@@ -6908,7 +6912,7 @@ html[data-theme="light"] .st-theme-btn:hover { background: rgb(0 0 0 / .1); }
 .st-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
 .st-actions > .st-fb-btn, .st-actions > .st-fd-btn, .st-actions > .st-theme-btn { margin-left: 0 !important; }
 
-/* Group, Feedback and the theme switch as three matching round buttons, icons alone (Brad, Dec. 24, 2026: "group,
+/* Group, Feedback and the theme switch as three matching round buttons, icons alone (Dec. 24, 2026: "group,
    feedback, and theme could be simple circle buttons with icon"); each keeps its name for screen readers and as a tooltip */
 .st-actions { flex-wrap: nowrap; }
 .st-actions > .st-fb-btn, .st-actions > .st-fd-btn, .st-actions > .st-theme-btn {
@@ -6937,7 +6941,7 @@ html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:
   color-scheme: dark; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #a3a29b; --border: rgba(255,255,255,.1); }
 html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:has(.gc-lava), html[data-theme="light"] .tile-w:has(.jd-fx) { color: var(--text-primary); }
 
-/* the Index picker reworked (Brad, Dec. 24, 2026: "the index picker at top of home needs some work to make it better"):
+/* the Index picker reworked (Dec. 24, 2026: "the index picker at top of home needs some work to make it better"):
    the letters had become slivers (9–18px wide, overlapping at 721–900px). Now the logo tile takes what it needs and the
    Index the rest; the Index lays itself out from its own width: all 26 on one line when each key gets about 24px, two rows
    of 13 otherwise, three rows of 9 on the narrowest phones; on narrow desktops the logo and the Index each take a row */
@@ -6954,17 +6958,17 @@ html[data-theme="light"] .tile-w:has(.km-gfx), html[data-theme="light"] .tile-w:
 .st-abc button, .st-abc span { min-height: 0 !important; height: 34px !important; font-size: 15px !important; border-radius: 8px !important; }
 @container (max-width: 300px) { .st-abc { grid-template-columns: repeat(9, minmax(0, 1fr)) !important; } .st-abc button, .st-abc span { height: 32px !important; } }
 @media (max-width: 720px) { .st-abc button, .st-abc span { height: 36px !important; font-size: 16px !important; } }
-/* the logo tile with room to breathe (Brad, Dec. 24, 2026: "this looks a little too cramped now"): a clear gap between
+/* the logo tile with room to breathe (Dec. 24, 2026: "this looks a little too cramped now"): a clear gap between
    the name and its buttons, and more padding, since the tile now takes only the width it needs */
 @media (min-width: 721px) {
   .cl-site-grid > .st-brand { padding-left: 22px !important; padding-right: 22px !important; }
   .cl-site-grid > .st-brand .st-actions { padding-left: 40px; }
 }
-/* two rows of 13 on desktop (Brad, Dec. 24, 2026, after seeing both: "I actually think I like the two row version, go
+/* two rows of 13 on desktop (Dec. 24, 2026, after seeing both: "I actually think I like the two row version, go
    with that"): wide keys, A–M over N–Z; phones keep three rows of 9 */
-/* the News cluster's burgundy a little stronger around the newspaper (Brad, Dec. 24, 2026) */
+/* the News cluster's burgundy a little stronger around the newspaper (Dec. 24, 2026) */
 #stories > .cl[aria-label="News"], #stories .cl[aria-label="News"] { background: color-mix(in srgb, var(--cl) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cl) 32%, transparent); }
-/* the News page: the newspaper page itself dark burgundy, its cream ink as before (Brad, Dec. 24, 2026: "on the news page,
+/* the News page: the newspaper page itself dark burgundy, its cream ink as before (Dec. 24, 2026: "on the news page,
    the rectangle background of the newspaper page was dark burgandy") */
 :root:not([data-theme="light"]) html.clusters body.cl-on-tab #folder.folder-news .fp, html.clusters:not([data-theme="light"]) body.cl-on-tab #folder.folder-news .fp { --paper: #221014; --hair: rgb(236 230 214 / .2); }
 
@@ -7013,12 +7017,12 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 @container (max-width: 84px) { .gl-mosaic b { font-size: 10.5px; left: 5px; } .gl-mosaic b small { font-size: 13px; } }
 /* the radar on a narrow tile: smaller, beside a number that fits */
 @media (max-width: 440px) { .gl-ringrow .gl-radar { width: 50px; } .gl-has-radar .gl-ringrow .gl-big { font-size: 17px; } }
-/* a tall, narrow mosaic block names itself sideways (Brad, Dec. 24, 2026: "attempt to label more") */
+/* a tall, narrow mosaic block names itself sideways (Dec. 24, 2026: "attempt to label more") */
 @container (max-width: 46px) and (min-height: 60px) { .gl-mosaic b { white-space: nowrap; font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); left: auto; right: 4px; top: auto; bottom: 6px; max-height: calc(100% - 12px); } .gl-mosaic b small { display: inline; font-size: 13px; margin-top: 4px; } }
 /* the narrowest phones: the About pictures' big lines on one line, the radar above its number */
 @media (max-width: 340px) { .gl-has-harvest .gl-big, .gl-has-heartbeat .gl-big { font-size: 16px; white-space: nowrap; } .gl-has-radar .gl-ringrow { flex-direction: column; align-items: flex-start; gap: 4px; } .gl-has-radar .gl-ringrow .gl-big { font-size: 16px; } }
 
-/* The footer as a closing card (Brad, Dec. 24, 2026: "I want better formatting for" the one-line footer): what the site is,
+/* The footer as a closing card (Dec. 24, 2026: "I want better formatting for" the one-line footer): what the site is,
    its three links as pills, and on the right when the data was refreshed and the credit; it stacks on phones */
 .site-footer .ft-card { display: flex; gap: 24px 40px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
   padding: 22px 26px; border-radius: 24px; background: color-mix(in srgb, var(--surface-1, #1c1c1b) 88%, transparent);
@@ -7057,12 +7061,12 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 .kv-cg .kw-alert .kw-what.kw-paged { font-size: 4.8cqw; line-height: 1.12; }
 /* a long alert name ("Special Weather Statement") on one line, so its box no longer covers the WEATHER BULLETIN heading */
 .kv-cg .kw-alert .kw-ev.long { font-size: 5.6cqw; }
-/* hourly page: the chance-of-rain column pushed the TONIGHT box past the panel's right edge (Brad's screenshot, Dec. 24);
+/* hourly page: the chance-of-rain column pushed the TONIGHT box past the panel's right edge (the owner's screenshot, Dec. 24);
    the hours a touch smaller, their columns and the gaps tighter */
 .kv-cg .kw-hrs { grid-template-columns: 11cqw 7cqw fit-content(32cqw) auto; column-gap: 1.3cqw; font-size: 5cqw; }
 .kv-cg .kw-hrly { gap: 2cqw; } .kv-cg .kw-sum { min-width: 20cqw; }
 
-/* loading: our logo dialing in the middle of the page (index.html #boot; Brad, Dec. 26, 2026). It waits a quarter second
+/* loading: our logo dialing in the middle of the page (index.html #boot; Dec. 26, 2026). It waits a quarter second
    before showing, so a quick load never flashes it; main.js fades it after the first draw; on its own it goes after 20 s
    (the code never ran). The plate dials on its own layer, transform only; still for reduced motion. */
 .boot { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--page);
@@ -7113,7 +7117,7 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 .tt-map svg { overflow: hidden; }
 .tt-body .tt-key { margin-top: auto; }
 
-/* Greenways & Trails, the fun (Brad, Dec. 26, 2026: "format the widget more fun"): a hiker on the map, a wooden signpost */
+/* Greenways & Trails, the fun (Dec. 26, 2026: "format the widget more fun"): a hiker on the map, a wooden signpost */
 .tt-map { position: relative; }
 .tt-walker { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .tt-hiker { position: absolute; left: 0; top: 0; display: block; font-size: 18px; line-height: 1; margin: -17px 0 0 -9px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .7)); will-change: transform; }
@@ -7161,7 +7165,7 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 .tt-inside button { color: inherit; font: inherit; padding: 0; text-align: left; } .tt-inside button:hover { text-decoration: underline; }
 .tt-lead .cl-list { position: relative; z-index: 2; }
 .tt-inside button { background: none; border: 0; border-radius: 0; min-height: 0; box-shadow: none; cursor: pointer; }
-/* Greenways & Trails window, every part in Home's style (Brad, Dec. 26, 2026: "apply philosophy to below the cluster too.
+/* Greenways & Trails window, every part in Home's style (Dec. 26, 2026: "apply philosophy to below the cluster too.
    I consider it the cure for 'too much information'"): lead-in beside its tiles, each row filled (trails.js part/spans) */
 .tt-part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 12px; align-items: stretch; scroll-margin-top: 12px; }
 .tt-part .tt-lead { min-height: 100%; }
@@ -7277,12 +7281,12 @@ html.gl-anim .pk-bricks.gl-go i:nth-child(n+8) { transition-delay: .1s; } html.g
 /* the Greenways & Trails tile's map over its aerial: bright lines that read on a photo */
 .tt-map.sat .tt-open { stroke: #7CFC8A; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
 .tt-map.sat .tt-plan { stroke: rgba(255,255,255,.85); }
-/* Home's lead-ins: bright, cheerful two-tone gradients, white type (Brad, Dec. 26, 2026: "let's brighten up our
+/* Home's lead-ins: bright, cheerful two-tone gradients, white type (Dec. 26, 2026: "let's brighten up our
    lead-in colors on home"; "the lead-in color palette is so depressing..."). Each cluster its own pair, from its color. */
 :is(#stories, .cl-page) .cl-story-tile { --l1: color-mix(in srgb, var(--cl) 85%, #fff); --l2: var(--cl);
   background: linear-gradient(150deg, var(--l1), var(--l2)); border-color: transparent; color: #111;
   box-shadow: 0 14px 34px -18px var(--l2); }
-#cl-today .cl-story-tile { --l1: #ffc46b; --l2: #ff7a95; } /* sunset: gold, coral-pink, violet (Brad, Dec. 26, 2026: "the orange
+#cl-today .cl-story-tile { --l1: #ffc46b; --l2: #ff7a95; } /* sunset: gold, coral-pink, violet (Dec. 26, 2026: "the orange
    for Today is a little harsh"; "what about "sunset" instead?"); black type 8:1 or better at every stop */
 #cl-shopping .cl-story-tile { --l1: #f562a4; --l2: #d63584; }
 #cl-news .cl-story-tile { --l1: #f0566e; --l2: #c54f6c; }
@@ -7293,14 +7297,14 @@ html.gl-anim .pk-bricks.gl-go i:nth-child(n+8) { transition-delay: .1s; } html.g
 #cl-schools .cl-story-tile { --l1: #ffd54a; --l2: #f0a500; }
 #cl-jobs .cl-story-tile { --l1: #c08bff; --l2: #8f59e7; }
 #cl-about .cl-story-tile { --l1: #2ec4a6; --l2: #0d8c7c; }
-/* black type: on every pair it beats white by the WCAG contrast rule, 4.5:1 or better at both ends (Brad, Dec. 26,
+/* black type: on every pair it beats white by the WCAG contrast rule, 4.5:1 or better at both ends (Dec. 26,
    2026: "it just needs black text on light backgrounds") */
 :is(#stories, .cl-page) .cl-story-tile, :is(#stories, .cl-page) .cl-story-tile * { color: #111 !important; text-shadow: none !important; }
 :is(#stories, .cl-page) .cl-story-tile .cl-big-label, :is(#stories, .cl-page) .cl-story-tile .mini-head, :is(#stories, .cl-page) .cl-story-tile small, :is(#stories, .cl-page) .cl-story-tile .tile-meta { color: rgba(0, 0, 0, .78) !important; }
 :is(#stories, .cl-page) .cl-story-tile .cl-list li, :is(#stories, .cl-page) .cl-story-tile li { border-color: rgba(0, 0, 0, .16); }
 :is(#stories, .cl-page) .cl-story-tile .cl-kicker::before { background: #111 !important; opacity: .85; filter: none; }
 html.clusters[data-theme="light"] :is(#stories, .cl-page) .cl-story-tile { background: linear-gradient(150deg, var(--l1), var(--l2)); }
-/* Home's lead-ins in dark mode: the small type bolder on the bright colors, sizes kept so nothing spills (Brad, Dec. 26,
+/* Home's lead-ins in dark mode: the small type bolder on the bright colors, sizes kept so nothing spills (Dec. 26,
    2026: "the smaller text in each lead-in in dark mode needs to be larger or bolder") */
 html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-lede { font-weight: 650; }
 html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .now-item { font-weight: 600; }
@@ -7310,7 +7314,7 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list l
 html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-more { font-weight: 800; }
 html:not([data-theme="light"]) #stories .st-brand .st-sub { font-weight: 800; color: #111 !important; }
 html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list { gap: 2px 10px; line-height: 1.22; }
-/* the way back Home: a big pill, the page's neon pair, black type, at the top of the page (no longer following the scroll, Dec. 27) (Brad,
+/* the way back Home: a big pill, the page's neon pair, black type, at the top of the page (no longer following the scroll, Dec. 27) (
    Dec. 26, 2026: "maybe the Home link at the top of pages needs to be more prominent somehow") */
 .cl-page .pg-back { position: relative; z-index: 30; display: inline-flex; align-items: center; gap: 7px;
   padding: 9px 18px 9px 14px; margin: 2px 0 6px; border-radius: 999px; font-size: 16px; font-weight: 800; color: #111;
@@ -7323,9 +7327,9 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 @media (prefers-reduced-motion: reduce) { .cl-page .pg-back { transition: none; } .cl-page .pg-back:hover, .cl-page .pg-back:active { transform: none; } }
 /* News: the button alone in its header, so the header itself stays at the top */
 #cl-tabhead:has(> .pg-back:only-child) { position: relative; z-index: 30; width: auto; max-width: 1134px; margin-inline: auto; pointer-events: none; }
-#cl-tabhead:has(> .pg-back:only-child) > .pg-back { pointer-events: auto; } /* stays at the top of the page, no longer following the scroll (Brad, Dec. 27, 2026: "I don't want that") */ /* at the newspaper's left edge, not the middle (Brad, Dec. 27, 2026) */
+#cl-tabhead:has(> .pg-back:only-child) > .pg-back { pointer-events: auto; } /* stays at the top of the page, no longer following the scroll (Dec. 27, 2026: "I don't want that") */ /* at the newspaper's left edge, not the middle (Dec. 27, 2026) */
 #cl-tabhead > .pg-back:only-child { position: static; }
-/* Works Cited: a little bibliography page, cream paper, serif type, hanging indents (Brad, Dec. 26, 2026: "Bibliography page") */
+/* Works Cited: a little bibliography page, cream paper, serif type, hanging indents (Dec. 26, 2026: "Bibliography page") */
 .gl-biblio { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 6px; padding: 10px 12px 8px;
   background: #f7f2e6; color: #262321; border-radius: 6px; box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 6px 16px -8px rgba(0, 0, 0, .7);
   font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
@@ -7341,7 +7345,7 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 @media (prefers-reduced-motion: reduce) { .gl-biblio .bib-list { transition: none; } }
 /* on a phone the page gets two rows, room for its citations */
 @media (max-width: 720px) { #stories .cl-grid > .tile-w:has(.gl-biblio) { grid-row: span 2 !important; } }
-/* the footer's "Data refreshed" opens How Fresh Is the Data (Brad, Dec. 26, 2026) */
+/* the footer's "Data refreshed" opens How Fresh Is the Data (Dec. 26, 2026) */
 #updated { color: inherit; text-decoration: none; }
 #updated:hover, #updated:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 /* How Fresh Is the Data on a phone: the three numbers in one row, and each data set a short card (name and status, then
@@ -7375,17 +7379,17 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 @media (max-width: 340px) { .gl-beside .gl-ringrow .gl-radar { width: 38px; } .gl-beside .gl-ringrow .gl-label { font-size: 11.5px; -webkit-line-clamp: 7; line-clamp: 7; } }
 
 /* Today as a neon sign: a dark tile in one thin neon tube, pink at the top left fading to cyan at the bottom right, light
-   type (Brad, Dec. 27, 2026: "suddenly I love neon tubes..."; the thick double tube "looks pretty thick compared to other
+   type (Dec. 27, 2026: "suddenly I love neon tubes..."; the thick double tube "looks pretty thick compared to other
    non-neon outlined widgets", "The word today does not have to glow"; picked "Thin pink to cyan tube"), the same in both
    themes; its Right now lines larger and bolder to read at a glance ("the size of the item's text ... needs to be bigger") */
 #stories #cl-today .cl-story-tile, html.clusters[data-theme="light"] #stories #cl-today .cl-story-tile {
   background: #15131c; border: 1.5px solid rgba(255, 255, 255, .06); box-shadow: none; overflow: visible; }
 .cl-tube { display: none; }
 /* the tube is its own layer, so it can flicker on like a real neon sign as Home opens: opacity only, on the compositor
-   (Brad, Dec. 27, 2026: "show me your flicker idea"); lit and still for visitors who ask for less motion */
+   (Dec. 27, 2026: "show me your flicker idea"); lit and still for visitors who ask for less motion */
 #stories #cl-today .cl-tube { display: block; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none; z-index: 1;
   box-shadow: 0 0 12px rgba(255, 92, 225, .35), 0 0 18px rgba(47, 243, 255, .25);
-  animation: neon-on .6s .15s linear both; } /* quick, two blinks (Brad, Dec. 27, 2026: "light it faster; I worry that too much flickr will bother people") */
+  animation: neon-on .6s .15s linear both; } /* quick, two blinks (Dec. 27, 2026: "light it faster; I worry that too much flickr will bother people") */
 #stories #cl-today .cl-tube::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
   background: linear-gradient(135deg, #ff5ce1, #2ff3ff);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -7400,7 +7404,7 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 #stories #cl-today .cl-today-now .now-item:hover { color: #9ff9ff !important; }
 @media (max-width: 440px) { #stories #cl-today .cl-today-now .now-item { font-size: 16.5px; } }
 
-/* Emergency banner (emergency.js; Brad, Dec. 27, 2026: "an emergency-grade widget"): above everything on every page while
+/* Emergency banner (emergency.js; Dec. 27, 2026: "an emergency-grade widget"): above everything on every page while
    the weather service has a warning or emergency message (red) or a watch (amber) for Kannapolis, gone otherwise. Still,
    no animation: nothing in it flashes. White on red 6.6:1, black on amber 11:1. */
 .em { margin: 10px 10px 4px; padding: 16px 18px 14px; border-radius: 18px; display: flex; flex-direction: column; gap: 8px; }
@@ -7420,13 +7424,13 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
 .em-when { opacity: .9; }
 @media (max-width: 440px) { .em { margin: 8px 8px 2px; padding: 14px 14px 12px; } .em-event { font-size: 22px; } .em-do { font-size: 16px; } }
 
-/* the logo tile's three round buttons on white, so they stand out from its blue (Brad, Dec. 27, 2026: "these circles
+/* the logo tile's three round buttons on white, so they stand out from its blue (Dec. 27, 2026: "these circles
    need white backgrounds"): Facebook's mark in its own blue, the theme sun black */
 :is(#stories, .cl-page) :is(.st-fb-btn, .st-fd-btn, .st-theme-btn) { background: #fff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 :is(#stories, .cl-page) :is(.st-fb-btn, .st-fd-btn, .st-theme-btn):hover { background: #eef3ff !important; }
 :is(#stories, .cl-page) .st-fb-btn, :is(#stories, .cl-page) .st-fb-btn * { color: #1877f2 !important; }
 
-/* News' Home button in burgundy, like the newspaper's own color, white type 9:1 (Brad, Dec. 27, 2026: "not so pink but
+/* News' Home button in burgundy, like the newspaper's own color, white type 9:1 (Dec. 27, 2026: "not so pink but
    closer to bergandy") */
 #cl-tabhead > .pg-back:only-child { background: linear-gradient(150deg, #9b2342, #6e1530); color: #fff; } /* News alone has the button by itself */
 #cl-tabhead > .pg-back:only-child svg { color: #fff; }
@@ -7444,3 +7448,413 @@ html:not([data-theme="light"]) :is(#stories, .cl-page) .cl-story-tile .cl-list {
   padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--text-primary); border: 1.5px solid color-mix(in srgb, var(--rc) 60%, transparent); }
 .win-more-home:hover { background: color-mix(in srgb, var(--rc) 16%, transparent); } .win-more-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 440px) { .win-more-btns { flex-direction: column; } }
+
+/* scroll boxes a keyboard can reach now (tabindex): a visible outline when they have focus (accessibility audit, Dec. 27, 2026) */
+.vd-agenda:focus-visible, .wx-strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tap targets of at least 24px (WCAG 2.2, 2.5.8; the accessibility audit, Dec. 27, 2026): mostly invisible room around
+   links that sat alone on a line, so a thumb doesn't miss or hit the neighbor */
+.mail-link { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; box-sizing: border-box; }
+.org-email, .org-phone, .tile-meta > a, .nt-mini li span:last-child a, .contact-links > a { display: inline-flex; align-items: center; min-height: 24px; }
+.job-title { display: inline-block; min-height: 24px; line-height: 24px; }
+.fp-section-link { min-height: 28px; }
+.chip { min-height: 24px; box-sizing: border-box; }
+ul.tight > li > a, ol.tight > li > a, .kfd-free > li > a, a.ws-finder { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* Road Ready Driving School (Dec. 27, 2026) */
+.rr-logo { position: absolute; top: -2px; right: 12px; width: 92px; height: 37px; pointer-events: none; }
+.rr-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.lib-tile-head:has(.rr-logo) .tile-head { padding-right: 104px; }
+.rr-logo.lg { position: static; flex: none; width: 230px; height: 92px; background: #fff; border-radius: 12px; padding: 6px 10px; box-sizing: border-box; }
+.rr-logo.in-tile { background: #fff; border-radius: 8px; padding: 2px 5px; box-sizing: border-box; }
+.rr-body { display: flex; flex-direction: column; gap: 10px; }
+.rr-l, .rr-xl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 18px; }
+.rr-xl { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.rr-pic { width: 100%; height: 100%; max-height: 210px; object-fit: cover; border-radius: 12px; }
+.rr-next { display: grid; gap: 2px; }
+.rr-next > b { font-size: 22px; letter-spacing: -.01em; }
+.rr-next.big > b { font-size: 28px; }
+.rr-when { font-size: 13px; font-weight: 600; color: #2f9e44; }
+html.dark .rr-when { color: #5fd07a; }
+.rr-prices { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
+.rr-prices li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 9px; font-size: 13.5px; background: color-mix(in oklab, #2f9e44 11%, var(--surface-1)); }
+.rr-prices b { font-variant-numeric: tabular-nums; }
+.rr-sessions { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rr-sessions li { display: grid; gap: 2px 10px; padding: 7px 10px; border-radius: 10px; background: color-mix(in oklab, #2f9e44 11%, var(--surface-1)); }
+.rr-sessions.wide li { grid-template-columns: minmax(150px, .9fr) minmax(0, 1.6fr) auto; align-items: center; }
+.rr-sess-when, .rr-sessions.wide li > div { display: grid; gap: 2px; }
+.rr-days { font-size: 12.5px; }
+.rr-modes { display: flex; gap: 4px; flex-wrap: wrap; }
+.rr-mode { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 99px; background: #2f9e44; color: #fff; }
+.rr-mode.remote { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px #2f9e44; }
+.rr-svcs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rr-svcs li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2, color-mix(in oklab, var(--text-primary) 5%, transparent)); }
+.rr-svcs p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+.rr-price { font-weight: 750; font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rr-price small { font-weight: 500; font-size: 12px; color: var(--text-secondary); }
+.rr-steps { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: rr; }
+.rr-steps li { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: 12px; border-top: 4px solid #2f9e44; background: color-mix(in oklab, #2f9e44 8%, var(--surface-1)); }
+.rr-steps li:nth-child(2) { border-top-color: #5cb85c; } .rr-steps li:nth-child(3) { border-top-color: #e0a800; } .rr-steps li:nth-child(4) { border-top-color: #1f6bc8; }
+.rr-step { font-weight: 800; font-size: 15px; }
+.rr-steps p { margin: 0; font-size: 13.5px; }
+.rr-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.rr-team figure { margin: 0; display: grid; gap: 6px; text-align: center; }
+.rr-team img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 12px; }
+.rr-team figcaption { display: grid; font-size: 13px; } .rr-team figcaption span { color: var(--text-secondary); }
+.rr-car-pic { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; display: block; }
+@media (max-width: 720px) {
+  .rr-l, .rr-xl { grid-template-columns: minmax(0, 1fr); } .rr-pic { max-height: 160px; }
+  .rr-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rr-sessions.wide li { grid-template-columns: minmax(0, 1fr); }
+  .rr-logo.lg { width: 190px; height: 76px; }
+}
+@media (max-width: 400px) { .rr-team { gap: 8px; } .rr-steps { grid-template-columns: minmax(0, 1fr); } }
+
+/* the tile's road, from the side: the sedan drives in, brakes to a full stop at the stop sign (brake lights on, nose
+   dipping, wheels slowing), waits, and drives on, every 9 seconds. Transforms and opacity only; parked at the sign for
+   reduced motion. */
+.rr-road { position: relative; height: 62px; margin-top: auto; flex: none; container-type: inline-size; overflow: hidden; border-radius: 0 0 8px 8px; --stop: calc(100cqw - 150px); }
+.rr-hero > .rr-road { grid-column: 1 / -1; width: 100%; }
+.rr-asphalt { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: #3b3f45; border-radius: 4px; }
+.rr-line { position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: repeating-linear-gradient(90deg, #f4d03f 0 14px, transparent 14px 26px); }
+.rr-stop { position: absolute; right: 30px; bottom: 6px; width: 26px; height: 54px; background: linear-gradient(#9aa0a6, #9aa0a6) center bottom / 2.5px 30px no-repeat; }
+.rr-oct { position: absolute; top: 0; left: 0; width: 26px; height: 26px; display: grid; place-items: center; font: 800 6.8px/1 system-ui, sans-serif; letter-spacing: .02em; color: #fff;
+  background: #c8102e; clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); box-shadow: inset 0 0 0 1.2px #fff; }
+.rr-car { position: absolute; left: 0; bottom: 6px; width: 88px; height: 45px; animation: rr-drive 11s infinite; will-change: transform; }
+.rr-tilt { position: absolute; inset: 0; display: block; transform-origin: 80% 100%; animation: rr-dip 11s infinite; }
+.rr-tilt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rr-paint { fill: #fff; stroke: #c9ced6; stroke-width: .6; }
+.rr-brake { position: absolute; left: 1px; top: 28px; width: 6px; height: 4px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px 3px rgba(255, 40, 40, .75); opacity: 0; animation: rr-brake 11s infinite; }
+.rr-wheel { position: absolute; bottom: 0; width: 15px; height: 15px; border-radius: 50%; background: #16181b; box-shadow: inset 0 0 0 4px #16181b, inset 0 0 0 7.5px #b9bec5;
+  background: repeating-conic-gradient(#d6dadf 0 18deg, #8d949c 18deg 36deg); animation: rr-roll 11s infinite; } /* silver alloy spokes in a dark tire */
+.rr-wheel.a { left: 12.5px; } .rr-wheel.b { right: 9.5px; }
+/* the trip, a nervous new driver (Dec. 27, 2026: "hard stops as it approaches the stop sign as if a novice driver
+   is driving"): it cruises in three-quarters of the way, stomps the brake short of the sign, creeps up and stomps again, creeps once more and
+   stops hard at the line; then it waits and pulls away. Every hard stop lights the brake lights and pitches the nose down. */
+@keyframes rr-drive {
+  0% { transform: translateX(-100px); animation-timing-function: linear; }
+  22% { transform: translateX(calc(var(--stop) * 0.74)); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  25% { transform: translateX(calc(var(--stop) * 0.8)); }
+  32% { transform: translateX(calc(var(--stop) * 0.8)); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  38% { transform: translateX(calc(var(--stop) * 0.88)); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  41% { transform: translateX(calc(var(--stop) * 0.91)); }
+  48% { transform: translateX(calc(var(--stop) * 0.91)); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  54% { transform: translateX(calc(var(--stop) * 0.97)); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  57% { transform: translateX(var(--stop)); }
+  76% { transform: translateX(var(--stop)); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  100% { transform: translateX(calc(100cqw + 20px)); }
+}
+@keyframes rr-roll {
+  0% { transform: rotate(0deg); animation-timing-function: linear; }
+  22% { transform: rotate(1450deg); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  25% { transform: rotate(1560deg); }
+  32% { transform: rotate(1560deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  38% { transform: rotate(1730deg); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  41% { transform: rotate(1790deg); }
+  48% { transform: rotate(1790deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  54% { transform: rotate(1900deg); animation-timing-function: cubic-bezier(.15, .85, .25, 1); }
+  57% { transform: rotate(2000deg); }
+  76% { transform: rotate(2000deg); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  100% { transform: rotate(2800deg); }
+}
+@keyframes rr-brake { 0%, 21% { opacity: 0; } 22%, 31% { opacity: 1; } 32%, 37% { opacity: 0; } 38%, 47% { opacity: 1; } 48%, 53% { opacity: 0; } 54%, 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+@keyframes rr-dip { 0%, 24% { transform: none; } 25.5% { transform: rotate(2.4deg); } 27% { transform: rotate(-.8deg); } 29%, 40% { transform: none; } 41.5% { transform: rotate(2.6deg); }
+  44% { transform: rotate(-.9deg); } 46%, 56% { transform: none; } 57.5% { transform: rotate(2.8deg); } 60% { transform: rotate(-1deg); } 62%, 76% { transform: none; } 80% { transform: rotate(-1.2deg); } 88%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rr-car { animation: none; transform: translateX(var(--stop)); } .rr-tilt, .rr-wheel { animation: none; } .rr-brake { animation: none; opacity: 1; }
+}
+
+
+/* Getting licensed (Road Ready, Dec. 27, 2026; "the Getting License steps should animate"): driver ed, the permit,
+   Level 2, Level 3, lighting one after another, holding, then starting over (transforms and opacity only) */
+.gl-steps.gl-seq i, .gl-steps.gl-seq i.on { position: relative; overflow: hidden; background: color-mix(in srgb, var(--gc) 16%, transparent); }
+.gl-steps.gl-seq i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--gc); transform-origin: left center; transform: scaleX(0); animation: gl-seq1 12s ease-out infinite; }
+.gl-steps.gl-seq i:nth-child(2)::after { animation-name: gl-seq2; } .gl-steps.gl-seq i:nth-child(3)::after { animation-name: gl-seq3; } .gl-steps.gl-seq i:nth-child(4)::after { animation-name: gl-seq4; }
+.gl-go.gl-steps.gl-seq i.on { animation: none; }
+@keyframes gl-seq1 { 0% { transform: scaleX(0); opacity: 1; } 10%, 86% { transform: scaleX(1); opacity: 1; } 94% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(0); opacity: 0; } }
+@keyframes gl-seq2 { 0%, 14% { transform: scaleX(0); opacity: 1; } 24%, 86% { transform: scaleX(1); opacity: 1; } 94% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(0); opacity: 0; } }
+@keyframes gl-seq3 { 0%, 28% { transform: scaleX(0); opacity: 1; } 38%, 86% { transform: scaleX(1); opacity: 1; } 94% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(0); opacity: 0; } }
+@keyframes gl-seq4 { 0%, 42% { transform: scaleX(0); opacity: 1; } 52%, 86% { transform: scaleX(1); opacity: 1; } 94% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gl-steps.gl-seq i::after { animation: none; transform: none; } }
+/* the steps' names, one at a time in the big text, in time with the bars (gl-seq: each lights at 0, 14, 28 and 42% of 12s; "slower") */
+.gl-cycle { display: grid; } .gl-cycle > [aria-hidden] { grid-area: 1 / 1; white-space: nowrap; }
+.gl-cy { opacity: 0; animation: 12s linear infinite; }
+.gl-cy1 { animation-name: gl-cy1; } .gl-cy2 { animation-name: gl-cy2; } .gl-cy3 { animation-name: gl-cy3; } .gl-cy4 { animation-name: gl-cy4; }
+.gl-cy-still { display: none; }
+@keyframes gl-cy1 { 0%, 13% { opacity: 1; transform: none; } 14%, 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes gl-cy2 { 0%, 13% { opacity: 0; transform: translateY(6px); } 14%, 27% { opacity: 1; transform: none; } 28%, 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes gl-cy3 { 0%, 27% { opacity: 0; transform: translateY(6px); } 28%, 41% { opacity: 1; transform: none; } 42%, 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes gl-cy4 { 0%, 41% { opacity: 0; transform: translateY(6px); } 42%, 92% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .gl-cy { display: none; } .gl-cy-still { display: inline; } }
+.rr-crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rr-crew li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rr-crew img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; box-shadow: 0 0 0 2px #2f9e44; }
+.rr-crew span { display: grid; min-width: 0; } .rr-crew b { font-size: 15px; } .rr-crew small { font-size: 12.5px; color: var(--text-secondary); }
+@media (max-width: 440px) { .rr-crew { gap: 6px; } .rr-crew li { flex-direction: column; text-align: center; gap: 4px; } .rr-crew img { width: 46px; height: 46px; } }
+/* the instructor's arm: straight out of the near front window toward the front, the hand up, palm out, "Stop!" (
+   Dec. 27, 2026: "the arm is going straight out as if saying stop with palm up"), at each hard stop (25%, 41%, 57% of
+   the 11s trip): it shoots out, jabs, holds, and goes back in (transforms and opacity only; hidden for reduced motion) */
+.rr-arm { position: absolute; left: 50px; bottom: 19.5px; width: 14px; height: 3.4px; border-radius: 2px; background: #2f9e44; z-index: 1; transform-origin: 0 50%; opacity: 0; transform: scaleX(0); animation: rr-halt 11s infinite; }
+.rr-hand { position: absolute; right: -3.2px; top: -5.4px; width: 4.4px; height: 7.6px; border-radius: 2.2px 2.2px 1.6px 1.6px; background: #d9a37a; }
+.rr-hand::before { content: ""; position: absolute; left: -1.6px; bottom: 1.4px; width: 2.4px; height: 1.6px; border-radius: 1px; background: #d9a37a; } /* the thumb */
+@keyframes rr-halt {
+  0%, 24% { opacity: 0; transform: scaleX(0); }
+  25.2% { opacity: 1; transform: scaleX(1.08); } 26.2% { opacity: 1; transform: scaleX(.96); } 27.2% { opacity: 1; transform: scaleX(1.06); } 28.2%, 30.2% { opacity: 1; transform: scaleX(1); }
+  31.2%, 40.4% { opacity: 0; transform: scaleX(0); }
+  41.4% { opacity: 1; transform: scaleX(1.08); } 42.4% { opacity: 1; transform: scaleX(.96); } 43.4% { opacity: 1; transform: scaleX(1.06); } 44.4%, 46.6% { opacity: 1; transform: scaleX(1); }
+  47.6%, 56.4% { opacity: 0; transform: scaleX(0); }
+  57.4% { opacity: 1; transform: scaleX(1.1); } 58.4% { opacity: 1; transform: scaleX(.95); } 59.4% { opacity: 1; transform: scaleX(1.08); } 60.4% { opacity: 1; transform: scaleX(.97); } 61.4%, 65% { opacity: 1; transform: scaleX(1); }
+  66.2%, 100% { opacity: 0; transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .rr-arm { animation: none; opacity: 0; } }
+/* the steps as a stoplight, red to green, each glowing as it lights (Dec. 27, 2026: "light up similar to stop light") */
+.gl-steps.gl-seq { gap: 5px; }
+.gl-steps.gl-seq i { --lamp: #e5302a; overflow: visible; background: color-mix(in srgb, var(--lamp) 16%, transparent); }
+.gl-steps.gl-seq i:nth-child(2) { --lamp: #f28c00; } .gl-steps.gl-seq i:nth-child(3) { --lamp: #f5c400; } .gl-steps.gl-seq i:nth-child(4) { --lamp: #2fbf4a; }
+.gl-steps.gl-seq i::after { background: var(--lamp); box-shadow: 0 0 8px 1px color-mix(in srgb, var(--lamp) 70%, transparent); }
+
+/* clocks (VIZ.clocks): a face with twelve ticks; the hour hand sweeps once around, then the face fills; one clock after
+   another over 12s, held, then cleared (transforms and opacity only; still and filled for reduced motion) */
+.gl-clocks { display: flex; gap: 8px; flex-wrap: wrap; }
+.gl-clocks i { position: relative; width: 36px; height: 36px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gc) 60%, transparent); }
+.gl-clocks i::before { content: ""; position: absolute; inset: 0; border-radius: 50%; /* twelve hour ticks around the rim */
+  background: repeating-conic-gradient(from -2.5deg, color-mix(in srgb, var(--gc) 80%, transparent) 0 5deg, transparent 5deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 12.5px, #000 13px); mask: radial-gradient(circle, transparent 0 12.5px, #000 13px); }
+.gl-ck-fill { position: absolute; inset: 3px; border-radius: 50%; background: var(--gc); opacity: 0; }
+.gl-ck-hand { position: absolute; left: 50%; top: 50%; width: 2.4px; height: 10px; margin: -10px 0 0 -1.2px; border-radius: 2px; background: var(--text-primary, #fff); transform-origin: 50% 100%; }
+.gl-ck-hub { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--text-primary, #fff); }
+
+.gl-clocks i:nth-child(1) .gl-ck-hand { animation: gl-ckh0 12s linear infinite; } .gl-clocks i:nth-child(1) .gl-ck-fill { animation: gl-ckf0 12s linear infinite; }
+@keyframes gl-ckh0 { 0%, 0% { transform: rotate(0); } 12%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf0 { 0%, 11% { opacity: 0; } 13%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+.gl-clocks i:nth-child(2) .gl-ck-hand { animation: gl-ckh1 12s linear infinite; } .gl-clocks i:nth-child(2) .gl-ck-fill { animation: gl-ckf1 12s linear infinite; }
+@keyframes gl-ckh1 { 0%, 15% { transform: rotate(0); } 27%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf1 { 0%, 26% { opacity: 0; } 28%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+.gl-clocks i:nth-child(3) .gl-ck-hand { animation: gl-ckh2 12s linear infinite; } .gl-clocks i:nth-child(3) .gl-ck-fill { animation: gl-ckf2 12s linear infinite; }
+@keyframes gl-ckh2 { 0%, 30% { transform: rotate(0); } 42%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf2 { 0%, 41% { opacity: 0; } 43%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+.gl-clocks i:nth-child(4) .gl-ck-hand { animation: gl-ckh3 12s linear infinite; } .gl-clocks i:nth-child(4) .gl-ck-fill { animation: gl-ckf3 12s linear infinite; }
+@keyframes gl-ckh3 { 0%, 45% { transform: rotate(0); } 57%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf3 { 0%, 56% { opacity: 0; } 58%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+.gl-clocks i:nth-child(5) .gl-ck-hand { animation: gl-ckh4 12s linear infinite; } .gl-clocks i:nth-child(5) .gl-ck-fill { animation: gl-ckf4 12s linear infinite; }
+@keyframes gl-ckh4 { 0%, 60% { transform: rotate(0); } 72%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf4 { 0%, 71% { opacity: 0; } 73%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+.gl-clocks i:nth-child(6) .gl-ck-hand { animation: gl-ckh5 12s linear infinite; } .gl-clocks i:nth-child(6) .gl-ck-fill { animation: gl-ckf5 12s linear infinite; }
+@keyframes gl-ckh5 { 0%, 75% { transform: rotate(0); } 87%, 100% { transform: rotate(360deg); } }
+@keyframes gl-ckf5 { 0%, 86% { opacity: 0; } 88%, 90% { opacity: .45; } 96%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gl-ck-hand, .gl-ck-fill { animation: none !important; } .gl-ck-fill { opacity: .45; } }
+@media (max-width: 440px) { .gl-clocks { gap: 4px; } .gl-clocks i { width: 28px; height: 28px; } .gl-clocks i::before { -webkit-mask: radial-gradient(circle, transparent 0 9.5px, #000 10px); mask: radial-gradient(circle, transparent 0 9.5px, #000 10px); } .gl-ck-hand { height: 8px; margin-top: -8px; } }
+
+/* NCDMV near Kannapolis (Dec. 27, 2026): the tag office and the license office side by side, and the license office's
+   average wait by hour as bars that grow in (transforms only), the shortest green and the longest red */
+.dm-body { display: flex; flex-direction: column; gap: 10px; }
+.dm-holiday { margin: 0; padding: 6px 10px; border-radius: 9px; font-weight: 650; font-size: 13.5px; background: color-mix(in oklab, #b3122a 16%, var(--surface-1)); }
+html.dark .dm-holiday { background: color-mix(in oklab, #ff5a6e 18%, var(--surface-1)); }
+.dm-holiday.big { font-size: 16px; padding: 10px 14px; }
+.dm-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dm-spot { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 12px; border-top: 4px solid #1f4e8c; background: color-mix(in oklab, #1f4e8c 10%, var(--surface-1)); min-width: 0; }
+.dm-spot.k-plate { border-top-color: #c98a00; background: color-mix(in oklab, #c98a00 10%, var(--surface-1)); }
+.dm-town { font-size: 20px; letter-spacing: -.01em; } .dm-what { font-size: 13px; font-weight: 600; }
+.dm-kind { justify-self: start; white-space: nowrap; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: #1f4e8c; color: #fff; }
+.dm-kind.k-plate { background: #8a5e00; }
+.dm-xl { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+.dm-chart { margin-top: auto; }
+.dm-best { margin: 0 0 6px; display: grid; gap: 1px; } .dm-best > b { font-size: 17px; }
+.dm-waits { display: flex; align-items: flex-end; gap: 3px; height: 92px; padding-top: 4px; }
+.dm-waits.compact { height: 64px; }
+.dm-bar { flex: 1; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; height: 100%; min-width: 0; }
+.dm-bar i { align-self: end; width: 100%; height: 100%; border-radius: 4px 4px 1px 1px; background: color-mix(in srgb, #1f4e8c 55%, transparent); transform-origin: bottom center; transform: scaleY(var(--h)); animation: dm-grow .8s cubic-bezier(.2,.7,.2,1) both; }
+html.dark .dm-bar i { background: color-mix(in srgb, #6ea0e6 60%, transparent); }
+.dm-bar.low i { background: #2f9e44; } .dm-bar.high i { background: #c8102e; }
+.dm-bar b { font-size: 11px; font-variant-numeric: tabular-nums; } .dm-bar small { font-size: 10.5px; color: var(--text-secondary); }
+.dm-bar:nth-child(2) i { animation-delay: .04s; } .dm-bar:nth-child(3) i { animation-delay: .08s; } .dm-bar:nth-child(4) i { animation-delay: .12s; } .dm-bar:nth-child(5) i { animation-delay: .16s; }
+.dm-bar:nth-child(6) i { animation-delay: .2s; } .dm-bar:nth-child(7) i { animation-delay: .24s; } .dm-bar:nth-child(8) i { animation-delay: .28s; } .dm-bar:nth-child(9) i { animation-delay: .32s; }
+@keyframes dm-grow { from { transform: scaleY(0); } }
+.dm-intro { font-size: 15px; }
+.dm-two { align-items: stretch; }
+.dm-office h3 small.dm-official { display: block; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+.dm-office-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dm-feats { display: flex; flex-wrap: wrap; gap: 5px; } .dm-feats span { font-size: 12px; padding: 2px 8px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--border, rgba(127,127,127,.35)); }
+.dm-office h4 { margin: 12px 0 4px; font-size: 14px; }
+.dm-group { margin: 18px 0 8px; }
+.dm-also { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dm-also li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-2, color-mix(in oklab, var(--text-primary) 5%, transparent)); }
+.dm-also li > div { display: grid; }
+.dm-hols { margin: 0; padding-left: 18px; }
+@media (max-width: 720px) { .dm-l, .dm-xl { grid-template-columns: minmax(0, 1fr); } .dm-also li { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { .dm-pair { gap: 6px; } .dm-spot { padding: 8px; } .dm-town { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .dm-bar i { animation: none; } }
+
+/* the custom tag (Dec. 27, 2026): a North Carolina plate, swinging on its top bolts as it comes into view */
+.gl-plate { display: block; width: min(100%, 240px); aspect-ratio: 2; margin-top: 8px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); transform-origin: 17% 11%; }
+.gl-plate svg { display: block; width: 100%; height: 100%; }
+.gl-go.gl-plate { animation: dm-swing 1.4s cubic-bezier(.3,.6,.3,1) both; }
+@keyframes dm-swing { 0% { transform: translateY(-14px) rotate(-14deg); opacity: 0; } 20% { opacity: 1; } 45% { transform: rotate(7deg); } 65% { transform: rotate(-3.5deg); } 82% { transform: rotate(1.5deg); } 100% { transform: none; } }
+.tt-tiles .gl-has-plate .gl-plate { width: min(100%, 260px); }
+.dm-tagbox { display: grid; gap: 6px; justify-items: start; margin-top: auto; }
+.dm-errands { columns: 2 260px; margin: 0; padding-left: 18px; } .dm-errands li { break-inside: avoid; margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-plate { animation: none; } }
+.dm-leadtag { display: grid; gap: 8px; justify-items: start; margin-top: 14px; }
+.dm-leadtag .gl-plate { width: min(100%, 230px); margin: 0; }
+.dm-order { font-size: 13.5px; font-weight: 650; color: inherit; }
+
+/* Open hours as a clock face (Dec. 27, 2026): the hours shaded like a slice of pie, starting at opening; the hand
+   sweeps to closing as the slice grows in (transform and opacity only; still for reduced motion) */
+.gl-hours { position: relative; display: block; flex: none; width: min(100%, 190px); aspect-ratio: 1; margin: 10px 0 4px; container-type: inline-size; border-radius: 50%;
+  background: color-mix(in srgb, var(--gc) 10%, transparent); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gc) 65%, transparent); }
+.gl-hr-pie { position: absolute; inset: 3.5%; border-radius: 50%; background: conic-gradient(from var(--a0), color-mix(in srgb, var(--gc) 78%, transparent) 0 var(--sw), transparent 0); }
+.gl-hr-ticks { position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from -1.5deg, color-mix(in srgb, var(--text-primary, #fff) 60%, transparent) 0 3deg, transparent 3deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 82%, #000 83%); mask: radial-gradient(closest-side, transparent 0 82%, #000 83%); }
+.gl-hr-n { position: absolute; font-size: 12cqw; font-weight: 750; line-height: 1; color: var(--text-primary, #fff); opacity: .85; }
+.gl-hr-n.n12 { top: 15%; left: 50%; transform: translateX(-50%); } .gl-hr-n.n6 { bottom: 15%; left: 50%; transform: translateX(-50%); }
+.gl-hr-n.n3 { right: 16%; top: 50%; transform: translateY(-50%); } .gl-hr-n.n9 { left: 16%; top: 50%; transform: translateY(-50%); }
+.gl-hr-hand { position: absolute; left: 48.25%; top: 21%; width: 3.5%; height: 29%; border-radius: 99px; background: var(--text-primary, #fff); transform-origin: 50% 100%; transform: rotate(var(--a1)); box-shadow: 0 0 6px rgba(0,0,0,.35); }
+.gl-hr-hub { position: absolute; left: 45%; top: 45%; width: 10%; height: 10%; border-radius: 50%; background: var(--text-primary, #fff); box-shadow: 0 0 0 2.5px var(--gc); }
+.gl-go.gl-hours .gl-hr-pie { animation: gl-hr-pie 1.3s ease-out both; }
+.gl-go.gl-hours .gl-hr-hand { animation: gl-hr-hand 1.3s cubic-bezier(.4,.1,.3,1) both; }
+@keyframes gl-hr-pie { 0% { opacity: 0; transform: scale(.55); } 70% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes gl-hr-hand { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a1)); } }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-hours .gl-hr-pie, .gl-go.gl-hours .gl-hr-hand { animation: none; } }
+@media (max-width: 400px) { .gl-has-hours .gl-big { white-space: nowrap; font-size: 17px; letter-spacing: -.01em; } }
+
+/* Skip the line (Dec. 27, 2026): people waiting toward the counter; you walk into a portal at the back of the line and
+   step out of one at the front (transform and opacity only; for reduced motion you simply stand at the counter) */
+.gl-queue { position: relative; display: block; width: 100%; height: 50px; margin-top: 10px; container-type: inline-size; }
+.gl-q-line { position: absolute; left: 24%; right: 30%; bottom: 0; display: flex; justify-content: space-between; }
+.gl-q-p { display: block; width: min(13px, 6.2cqw); aspect-ratio: 1 / 2; color: color-mix(in srgb, var(--text-primary, #fff) 38%, transparent); }
+.gl-q-p svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+.gl-q-p.you { color: var(--gc); width: min(14px, 6.8cqw); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gc) 70%, transparent)); }
+.gl-q-desk { position: absolute; right: 0; bottom: 0; width: 11%; height: 16px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--gc) 55%, transparent); }
+.gl-q-desk::before { content: ""; position: absolute; left: 20%; right: 20%; top: -9px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--gc) 85%, #fff); }
+/* the portals: glowing ovals with a swirl turning inside, opening and closing around the trip */
+.gl-q-portal { position: absolute; bottom: 0; width: min(18px, 8.5cqw); height: 36px; border-radius: 50%; overflow: hidden; transform: scale(0); opacity: 0;
+  box-shadow: 0 0 0 2px #4da3ff, 0 0 10px 2px color-mix(in srgb, #4da3ff 70%, transparent); background: #0b1a33; } /* blues ("instead of purple in the portals, keep it blues") */
+.gl-q-portal.a { left: 11%; } .gl-q-portal.b { left: 77%; }
+.gl-q-portal i { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, #7cc4ff 0 25deg, #2f6fd6 25deg 50deg, #0b1a33 50deg 90deg); opacity: .85; }
+.gl-q-you { position: absolute; left: 0; bottom: 0; transform: translateX(calc(89cqw - 100%)); }
+.gl-q-hop { display: block; transform-origin: 50% 100%; }
+.gl-go.gl-queue .gl-q-portal { animation: gl-q-portal 2.6s ease-out both; }
+.gl-go.gl-queue .gl-q-portal i { animation: gl-q-swirl .7s linear infinite; }
+.gl-go.gl-queue .gl-q-you { animation: gl-q-x 2.6s linear both; }
+.gl-go.gl-queue .gl-q-hop { animation: gl-q-warp 2.6s ease-in-out both; }
+@keyframes gl-q-portal { 0% { transform: scale(0); opacity: 0; } 12%, 72% { transform: none; opacity: 1; } 86%, 100% { transform: scale(0); opacity: 0; } }
+@keyframes gl-q-swirl { to { transform: rotate(360deg); } }
+@keyframes gl-q-x { 0%, 12% { transform: translateX(0); } 34% { transform: translateX(calc(11cqw + 2px)); } 46% { transform: translateX(calc(11cqw + 2px)); }
+  50% { transform: translateX(calc(77cqw + 2px)); } 62% { transform: translateX(calc(77cqw + 2px)); } 82%, 100% { transform: translateX(calc(89cqw - 100%)); } }
+@keyframes gl-q-warp { 0%, 32% { transform: none; opacity: 1; } 42% { transform: scale(.2, 1.1); opacity: 0; } 52% { transform: scale(.2, 1.1); opacity: 0; }
+  62% { transform: none; opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-queue .gl-q-you, .gl-go.gl-queue .gl-q-hop, .gl-go.gl-queue .gl-q-portal, .gl-go.gl-queue .gl-q-portal i { animation: none; } }
+/* their arms: hanging at their sides, thrown up in exasperation as you reach the counter, then dropped */
+.gl-q-line .gl-q-p { position: relative; }
+.gl-q-arm { position: absolute; top: 54%; width: 16%; height: 34%; border-radius: 99px; background: currentColor; transform-origin: 50% 8%; }
+.gl-q-arm.l { left: -4%; } .gl-q-arm.r { right: -4%; }
+.gl-go.gl-queue .gl-q-arm.l { animation: gl-q-arml 3.6s ease-out both; }
+.gl-go.gl-queue .gl-q-arm.r { animation: gl-q-armr 3.6s ease-out both; }
+.gl-go.gl-queue .gl-q-line .gl-q-p { animation: gl-q-huff 3.6s ease-out both; }
+.gl-go.gl-queue .gl-q-line .gl-q-p:nth-child(2n) .gl-q-arm, .gl-go.gl-queue .gl-q-line .gl-q-p:nth-child(2n) { animation-delay: .08s; }
+.gl-go.gl-queue .gl-q-line .gl-q-p:nth-child(3n) .gl-q-arm, .gl-go.gl-queue .gl-q-line .gl-q-p:nth-child(3n) { animation-delay: .15s; }
+@keyframes gl-q-arml { 0%, 59% { transform: rotate(8deg); } 63% { transform: rotate(155deg); } 62% { transform: rotate(135deg); } 69% { transform: rotate(155deg); } 76% { transform: rotate(140deg); } 88% { transform: rotate(150deg); } 100% { transform: rotate(8deg); } }
+@keyframes gl-q-armr { 0%, 59% { transform: rotate(-8deg); } 63% { transform: rotate(-155deg); } 62% { transform: rotate(-135deg); } 69% { transform: rotate(-155deg); } 76% { transform: rotate(-140deg); } 88% { transform: rotate(-150deg); } 100% { transform: rotate(-8deg); } }
+@keyframes gl-q-huff { 0%, 59% { transform: none; } 63% { transform: translateY(-3px); } 67% { transform: none; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-queue .gl-q-arm, .gl-go.gl-queue .gl-q-line .gl-q-p { animation: none; } }
+/* and you wave back at them from the counter */
+.gl-q-p.you { position: relative; }
+.gl-q-arm.wave { animation: none; }
+.gl-go.gl-queue .gl-q-arm.wave { animation: gl-q-wave 3.6s ease-in-out both; }
+@keyframes gl-q-wave { 0%, 63% { transform: rotate(8deg); } 67% { transform: rotate(150deg); } 71% { transform: rotate(115deg); } 75% { transform: rotate(150deg); } 79% { transform: rotate(115deg); }
+  83% { transform: rotate(150deg); } 87% { transform: rotate(115deg); } 91% { transform: rotate(150deg); } 100% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-queue .gl-q-arm.wave { animation: none; } }
+/* the DMV window's tile buttons, full width and filled (Dec. 27, 2026: "that renew button sure is small or
+   something"): the tile's color darkened enough for white words (WCAG 4.5:1), ↗ when it leaves the site */
+#dmv-body .gl-act { align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin-top: auto; padding: 8px 14px;
+  border-radius: 12px; font-size: 15px; font-weight: 700; color: #fff; background: color-mix(in srgb, var(--gc, #1f6bc8) 62%, #000); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+#dmv-body .gl-act:hover { background: color-mix(in srgb, var(--gc, #1f6bc8) 75%, #000); }
+#dmv-body .gl-act[target="_blank"]::after { content: "↗"; font-weight: 600; opacity: .85; }
+
+/* A closing as a door sign (Dec. 27, 2026): a red sign on a string from a nail, swinging in (transform only) */
+.gl-closed { position: relative; display: block; width: 150px; height: 112px; margin-top: 8px; }
+.gl-cs-nail { position: absolute; left: 50%; top: 0; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #c9ced6; box-shadow: inset -1.5px -1.5px 0 #7d848e; z-index: 2; }
+.gl-cs-swing { position: absolute; inset: 0; transform-origin: 50% 4px; }
+.gl-cs-string { position: absolute; left: 50%; top: 4px; width: 86px; height: 30px; margin-left: -43px;
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), #d9c7a1 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+              linear-gradient(to bottom left, transparent calc(50% - 1px), #d9c7a1 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
+.gl-cs-board { position: absolute; left: 0; right: 0; top: 32px; height: 78px; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 10px;
+  background: #c8102e; color: #fff; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #c8102e, 0 6px 14px rgba(0,0,0,.45); text-align: center; }
+.gl-cs-board b { font-size: 27px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+.gl-cs-board small { font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.gl-cs-board small:first-child { font-style: italic; }
+.gl-go.gl-closed .gl-cs-swing { animation: gl-cs-swing 2.2s cubic-bezier(.3,.6,.4,1) both; }
+@keyframes gl-cs-swing { 0% { transform: translateY(-16px) rotate(-22deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: rotate(14deg); } 48% { transform: rotate(-8deg); }
+  64% { transform: rotate(4.5deg); } 80% { transform: rotate(-2deg); } 100% { transform: none; } }
+@media (max-width: 400px) { .gl-closed { width: 124px; height: 100px; } .gl-cs-string { width: 70px; margin-left: -35px; } .gl-cs-board { height: 66px; } .gl-cs-board b { font-size: 22px; } .gl-cs-board small { font-size: 9.5px; } }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-closed .gl-cs-swing { animation: none; } }
+/* Also Nearby: each office on a little map from downtown */
+.dm-omap { display: block; width: 100%; aspect-ratio: 1 / .62; margin-top: 8px; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--gc, #1f4e8c) 9%, var(--surface-1)); }
+.dm-omap .mm-svg { overflow: hidden; }
+.dm-omap .mm-labels text { font-size: 34px; }
+.gl-go.dm-omap .dm-pin { animation: dm-pin .7s cubic-bezier(.3,1.6,.5,1) both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes dm-pin { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .gl-go.dm-omap .dm-pin { animation: none; } }
+
+/* The DMV window's closings and errands (Dec. 27, 2026: "these things badly need formatting and styling help") */
+.dm-sec { margin: 18px 0 8px; padding: 16px; border-radius: 20px; background: color-mix(in oklab, #1f4e8c 10%, var(--surface-1)); }
+.dm-sec-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; font-size: 20px; }
+.dm-sec-h span { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.dm-year { position: relative; margin: 4px 4px 16px; }
+.dm-year-bar { position: relative; height: 10px; border-radius: 99px; background: color-mix(in oklab, var(--text-primary) 12%, transparent); }
+.dm-year-bar i { position: absolute; top: 50%; width: 6px; height: 18px; margin: -9px 0 0 -3px; border-radius: 3px; background: #e0485c; }
+.dm-year-bar i.next { width: 10px; margin-left: -5px; height: 24px; margin-top: -12px; background: #ff5a6e; box-shadow: 0 0 0 3px color-mix(in srgb, #ff5a6e 30%, transparent); }
+.dm-year-months { position: relative; height: 16px; margin-top: 6px; }
+.dm-year-months span { position: absolute; font-size: 11px; font-weight: 700; color: var(--text-secondary); transform: translateX(2px); }
+.dm-hols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; gap: 0 24px; } /* in date order down each column */
+@media (max-width: 900px) { .dm-hols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; } }
+.dm-hols li { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 8px 2px; border-bottom: 1px solid rgba(127,127,127,.2); }
+.dm-hol-when { font-variant-numeric: tabular-nums; font-size: 14px; }
+.dm-hol-name { font-size: 14px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.dm-hols li.next .dm-hol-when, .dm-hols li.next .dm-hol-name { color: var(--text-primary); font-weight: 700; }
+.dm-hol-name em { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #c8102e; padding: 1px 7px; border-radius: 99px; }
+.dm-egroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.dm-egroup { padding: 12px; border-radius: 14px; background: var(--card, var(--surface-2)); box-shadow: inset 0 0 0 1px rgba(127,127,127,.18); }
+.dm-egroup h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.dm-eicon { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; background: #1f6bc8; }
+.dm-egroup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dm-egroup a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 7px 10px; border-radius: 10px; text-decoration: none; color: var(--text-primary);
+  background: color-mix(in oklab, #1f6bc8 10%, transparent); font-size: 14px; font-weight: 550; line-height: 1.3; }
+.dm-egroup a:hover { background: color-mix(in oklab, #1f6bc8 22%, transparent); }
+.dm-egroup a i { font-style: normal; color: var(--text-secondary); flex: none; }
+@media (max-width: 520px) { .dm-sec { padding: 12px; border-radius: 16px; } .dm-hols { grid-template-columns: 1fr; } .dm-hols li { grid-template-columns: 7.6em minmax(0, 1fr); } }
+@media (max-width: 520px) { .dm-year-months span { font-size: 9px; letter-spacing: -.02em; transform: none; } }
+/* the K-Town sample license (Dec. 27, 2026): slides in, then a holographic shine sweeps across (transform only) */
+.gl-lic { position: relative; display: block; width: min(100%, 240px); aspect-ratio: 340 / 214; border-radius: 11px; overflow: hidden; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.gl-lic svg { display: block; width: 100%; height: 100%; }
+.gl-lic-shine { position: absolute; inset: -20% auto -20% 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.0) 20%, rgba(180,220,255,.55) 45%, rgba(255,200,240,.45) 55%, transparent 80%); transform: translateX(-120%) skewX(-12deg); pointer-events: none; }
+.gl-go.gl-lic { animation: dm-lic-in .7s cubic-bezier(.2,.8,.3,1) both; }
+.gl-go.gl-lic .gl-lic-shine { animation: dm-lic-shine 1.6s .6s ease-in-out both; }
+@keyframes dm-lic-in { from { transform: translateY(10px) rotate(-4deg) scale(.94); opacity: 0; } }
+@keyframes dm-lic-shine { from { transform: translateX(-120%) skewX(-12deg); } to { transform: translateX(320%) skewX(-12deg); } }
+.dm-leadtag .gl-lic { width: min(100%, 230px); margin: 0; }
+@media (prefers-reduced-motion: reduce) { .gl-go.gl-lic, .gl-go.gl-lic .gl-lic-shine { animation: none; } }
+/* the DMV tile with the window's pictures (Dec. 27, 2026) */
+.dm-spot.has-pic { gap: 3px; }
+.dm-spot.has-pic .gl-plate, .dm-spot.has-pic .gl-lic { width: 100%; max-width: 250px; margin: 0 0 8px; }
+.dm-waitline { font-size: 12.5px; font-weight: 650; color: #2f9e44; }
+html.dark .dm-waitline { color: #6fd18a; }
+/* the Closed sign in a small glance tile: smaller, so the words under it fit */
+.cl:not(.tt-part) .gl-closed { width: 112px; height: 76px; margin-top: 6px; }
+.cl:not(.tt-part) .gl-closed .gl-cs-string { width: 64px; margin-left: -32px; height: 20px; }
+.cl:not(.tt-part) .gl-closed .gl-cs-board { top: 22px; height: 52px; border-radius: 8px; }
+.cl:not(.tt-part) .gl-closed .gl-cs-board b { font-size: 19px; } .cl:not(.tt-part) .gl-closed .gl-cs-board small { font-size: 8.5px; }
+.dm-minis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; margin-top: auto; }
+.dm-mini { display: grid; gap: 1px; justify-items: start; min-width: 0; }
+.dm-mini .gl-plate, .dm-mini .gl-lic { width: min(100%, 150px); margin: 0 0 6px; }
+.dm-mini b { font-size: 15px; }
+/* the tag and the license at one height wherever they appear (Dec. 27, 2026: "the license plate and drivers
+   license should be same height"): sized by height, each keeping its own shape; never wider than its column */
+.dm-mini, .dm-spot.has-pic, .dm-leadtag { container-type: inline-size; }
+.dm-mini .gl-plate, .dm-mini .gl-lic { width: auto; height: min(64px, 50cqw); }
+.dm-spot.has-pic .gl-plate, .dm-spot.has-pic .gl-lic { width: auto; max-width: none; height: min(118px, 50cqw); }
+.dm-leadtag .gl-plate, .dm-leadtag .gl-lic { width: auto; height: min(116px, 50cqw); }
+/* the Closed sign and the holiday under it, centered in their tile (Dec. 27, 2026) */
+.gl-has-closed .gl-closed { margin-left: auto; margin-right: auto; align-self: center; }
+.gl-has-closed .gl-label { align-self: center; text-align: center; }

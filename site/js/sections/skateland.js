@@ -26,7 +26,7 @@ export function nextSession(s, now = cardNow()) {
 }
 
 const when = (n) => (n.days === 0 ? (n.open >= "17:00" ? "Tonight" : "Today") : n.days === 1 ? (n.open >= "17:00" ? "Tomorrow night" : "Tomorrow") : DAYS[new Date(`${n.date}T12:00`).getDay()]);
-// the posted session, never "skating now" (Brad, Dec. 24, 2026: posted hours, consistent with every shop)
+// the posted session, never "skating now" (Dec. 24, 2026: posted hours, consistent with every shop)
 const status = (n) => h("span", { class: "pk-status sk-status" }, `○ ${when(n)}, ${n.holiday ? "usually " : ""}${span(n)}`);
 const holiday = (n) => (n.holiday ? h("p", { class: "fx-lanes some" }, `${n.holiday}: call to be sure it's open`) : null);
 
@@ -52,7 +52,7 @@ export function skatelandTile(s, size, head) {
   const n = nextSession(s), top = h("div", { class: "lib-tile-head" }, head("skate", s.color, "Skateland"), logo(s, size));
   const label = h("div", { class: "bb-next-label" }, n.days === 0 ? "Today's session" : "Next session");
   if (size === "s") return h("div", { class: "tile-body" }, top, label, status(n), h("p", { class: "tile-meta" }, `$${n.price} + $${s.rental} skates`));
-  // the skater rolls along the foot of the medium tile too (Brad, Dec. 23, 2026: "not losing our fun widget ... animations")
+  // the skater rolls along the foot of the medium tile too (Dec. 23, 2026: "not losing our fun widget ... animations")
   if (size === "m") return h("div", { class: "tile-body sk-mshow" }, top, h("div", { class: "tile-split top sk-m" },
     h("div", { class: "fx-now" }, status(n), holiday(n), cost(s, n)), h("div", {}, week(s, n), buttons(s, true))), floor());
   const now = h("div", { class: "fx-now" }, label, status(n), holiday(n), cost(s, n), buttons(s, true));

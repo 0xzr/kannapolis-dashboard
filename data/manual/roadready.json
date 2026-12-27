@@ -1,0 +1,47 @@
+{
+  "_about": "Road Ready Driving School, 1900 Derita Rd, Concord (roadreadync.com), a Transportation and Schools widget (Brad, Dec. 27, 2026: 'adding a new widget for a driving school'). Read with the honest User-Agent, as robots.txt allows it (it names AI crawlers only; Brad, Dec. 27: 'use my honest tag').",
+  "_source": "roadreadync.com, read Dec. 27, 2026: home (veteran owned, one-on-one instruction, flexible booking), About (Rob, Tim and Robbie; Rob's 25+ years in the Marine Corps, Charlotte Motor Speedway, Cabarrus County Schools, Winkler Middle and Jay M. Robinson wrestling, NC USA Wrestling board), Services & Booking (the four services), Resources, Contact (1900 Derita Rd, near Concord-Padgett Regional Airport and close to I-85). Prices, the age rule and class sessions: its public Acuity booking page (app.acuityscheduling.com/schedule.php?owner=29090653), read daily by etl/build_roadready.py. Photos and logo: the school's own site. The license steps: NCDMV's Teen Drivers, Level 1, Level 2 and Level 3 pages and its Nov. 20, 2025 work zone press release, read Dec. 27, 2026.",
+  "name": "Road Ready Driving School",
+  "short": "Road Ready",
+  "color": "#2f9e44",
+  "kind": "Driver education, veteran owned",
+  "tagline": "Proudly veteran owned and operated: driver education, extra lessons and road tests, one-on-one behind the wheel.",
+  "logo": "photos/local/roadready-logo.png",
+  "logo_alt": "Road Ready Driving School logo: a green swoosh and a checkered flag",
+  "car": { "src": "photos/local/roadready-car.jpg", "alt": "A white Road Ready Driving School car parked outside the school's brick office" },
+  "team": [
+    { "name": "Rob", "role": "Owner & Instructor", "photo": "photos/local/roadready-rob.jpg" },
+    { "name": "Tim", "role": "Driving Instructor", "photo": "photos/local/roadready-tim.jpg" },
+    { "name": "Robbie", "role": "Driving Instructor", "photo": "photos/local/roadready-robbie.jpg" }
+  ],
+  "owner_story": "Rob, the owner, is a retired Master Sergeant who served more than 25 years in the United States Marine Corps. Since then he has worked with Charlotte Motor Speedway and Cabarrus County Schools, coached wrestling at Winkler Middle School and Jay M. Robinson High School, and served on the board of NC USA Wrestling.",
+  "photo_credit": "Photos: Road Ready Driving School",
+  "address": "1900 Derita Rd, Concord, NC 28027",
+  "address_short": "1900 Derita Rd, Concord",
+  "where_note": "Near Concord-Padgett Regional Airport, close to I-85.",
+  "map": "https://www.google.com/maps/search/?api=1&query=Road+Ready+Driving+School%2C+1900+Derita+Rd%2C+Concord%2C+NC+28027",
+  "phone": "980-866-2925",
+  "email": "drive@roadreadync.com",
+  "site": "https://www.roadreadync.com/",
+  "book": "https://roadready.as.me/",
+  "services_url": "https://www.roadreadync.com/services",
+  "about_url": "https://www.roadreadync.com/about",
+  "facebook": "https://www.facebook.com/profile.php?id=100092999944261",
+  "steps": [
+    { "level": "Driver ed", "age": "14½+", "what": "30 hours of classroom and at least 6 hours behind the wheel, at a high school or a DMV-licensed driving school. Bring a birth certificate or passport to enroll." },
+    { "level": "Level 1", "age": "15–17", "what": "Limited Learner Permit, with a Driver's Education Certificate and written, sign and vision tests. Drive 5 a.m. to 9 p.m. with a supervising driver; no phones." },
+    { "level": "Level 2", "age": "16–17", "what": "Limited Provisional License, after 9 months with the permit, 60 logged hours of driving and no moving violations, seat belt or phone tickets in the last 6 months. Take the road test at a certified driving school or a DMV office." },
+    { "level": "Level 3", "age": "16–17", "what": "Full Provisional License, after 6 months at Level 2 with no moving violations, seat belt or phone tickets in the last 6 months: drive unsupervised any time. Upgrade online with a parent." }
+  ],
+  "steps_notes": [
+    "Since Oct. 1, 2026, teens no longer need a Driving Eligibility Certificate for a learner permit (Session Law 2026-46).",
+    "Students who began driver ed on or after Dec. 1, 2025 also take a highway work zone course."
+  ],
+  "dmv": [
+    { "label": "Teen licenses, step by step", "url": "https://www.ncdot.gov/dmv/license-id/driver-licenses/new-drivers/Pages/teen-drivers.aspx" },
+    { "label": "Driver handbook", "url": "https://www.ncdot.gov/dmv/license-id/driver-licenses/new-drivers/Pages/handbooks.aspx" },
+    { "label": "DMV appointments", "url": "https://skiptheline.ncdot.gov/" },
+    { "label": "Find a DMV office", "url": "https://www.ncdot.gov/dmv/offices-services/locate-dmv-office/Pages/dmv-offices.aspx?office=driverlicense" }
+  ],
+  "dmv_source": "https://www.ncdot.gov/dmv/license-id/driver-licenses/new-drivers/Pages/teen-drivers.aspx"
+}

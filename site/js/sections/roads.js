@@ -62,7 +62,7 @@ export function topList(list, n) {
 const TYPE_LABEL = { residential: "Residential streets", tertiary: "Collector roads (tertiary)", unclassified: "Minor roads (unclassified)", living_street: "Living streets",
   primary: "Primary routes", secondary: "Secondary routes", motorway: "Interstate", trunk: "Trunk routes", road: "Unclassified roads" };
 
-/** "Is my street getting repaved?": the City's 2027 resurfacing list (Brad, Dec. 9, 2026), by street. */
+/** "Is my street getting repaved?": the City's 2027 resurfacing list (Dec. 9, 2026), by street. */
 export function resurfaceList(res, { compact = false } = {}) {
   return h("ul", { class: `rd-resurface-list${compact ? " compact" : ""}`, role: "list" }, res.streets.map((st) => h("li", {}, h("i", { style: { background: RESURFACE }, "aria-hidden": "true" }), st.name)));
 }

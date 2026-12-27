@@ -138,7 +138,7 @@ export function openStatus(lib, code) {
   if (!lib.branches[code].hours) return null;
   const instant = new Date(), now = localNow(instant), day = +day0(now);
   const notices = closures(lib, 8, instant), today = hoursOn(lib, code, new Date(day), notices);
-  // posted hours, not a live open/closed call (Brad, Dec. 24, 2026: consistent with every shop); the fork keeps its
+  // posted hours, not a live open/closed call (Dec. 24, 2026: consistent with every shop); the fork keeps its
   // Kannapolis clock and the library's posted closures
   if (today) return { open: false, text: `Today ${fmtTime(today[0])} – ${fmtTime(today[1])}` };
   for (let i = 1; i < 8; i++) {

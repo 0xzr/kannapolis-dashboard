@@ -86,12 +86,12 @@ function eventCard(e) {
 export function renderEditions(ed) {
   const root = document.getElementById("editions-body");
   const evs = upcoming(ed);
-  // One long page, like CCM's (Brad, Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
+  // One long page, like CCM's (Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
   const tabs = [["books", `New books (${ed.books.length})`], ["events", `Events (${evs.length})`], ["coffee", "Coffee & drinks"], ["yarn", "Yarn"], ["visit", "Hours & visit"]];
 
   const panes = {
     books: () => [
-      h("p", { class: "gem-p" }, "Just in at Editions. Tap a book to see it on the store's site; you can buy online or pick it up downtown."),
+      h("p", { class: "gem-p" }, "Just in at Editions. Tap a book to see it on the store's site; you can buy online or pick it up Downtown."),
       h("ul", { class: "ed-books", role: "list" }, ed.books.map(bookCard)),
       h("div", { class: "pk-links" }, ext(ed.links.new, "All new arrivals ↗"), ext(ed.links.preorder, "Pre-orders (20% off) ↗"), ext(ed.links.special, "Special orders ↗"),
         ext(ed.links.librofm, "Audiobooks on Libro.fm ↗"), ext(ed.links.bookshop, "Bookshop.org ↗")),

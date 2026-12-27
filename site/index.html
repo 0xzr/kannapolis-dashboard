@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light" />
   <!-- Apply the theme before first paint (dark unless the visitor chose light). -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("kdash-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
-  <!-- Clusters (site/js/clusters.js), before first paint: the default layout since Dec. 23, 2026 (Brad: "make clusters
+  <!-- Clusters (site/js/clusters.js), before first paint: the default layout since Dec. 23, 2026 ("make clusters
        default"). ?clusters=0 brings back the tabs in this browser (remembered), ?clusters=1 clusters again. Share-card
        pictures (?card, ?cards) keep the classic look. Reverting the commit that made this the default brings tabs back. -->
   <script>try { var q = new URLSearchParams(location.search), cq = q.get("clusters"); if (cq === "1") localStorage.removeItem("kdash-clusters"); if (cq === "0") localStorage.setItem("kdash-clusters", "0"); if (localStorage.getItem("kdash-clusters") !== "0" && !q.has("card") && !q.has("cards")) document.documentElement.classList.add("clusters"); } catch (e) { document.documentElement.classList.add("clusters"); }</script>
@@ -45,18 +45,18 @@
    "about": {"@type": "City", "name": "Kannapolis", "sameAs": "https://en.wikipedia.org/wiki/Kannapolis,_North_Carolina",
      "containedInPlace": {"@type": "State", "name": "North Carolina"}}}
   </script>
-  <!-- Site icon (Brad, Dec. 10, 2026): a rotary phone dial, for "Talk". Files that browsers, phones and Google can fetch. -->
+  <!-- Site icon (Dec. 10, 2026): a rotary phone dial, for "Talk". Files that browsers, phones and Google can fetch. -->
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <!-- Pictures on these pages are mostly other people's (news outlets, businesses): keep them out of image search (Brad, Dec. 16, 2026) -->
+  <!-- Pictures on these pages are mostly other people's (news outlets, businesses): keep them out of image search (Dec. 16, 2026) -->
   <meta name="robots" content="noimageindex" />
   <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
 </head>
 <body>
-  <!-- while the page loads, our logo dialing (Brad, Dec. 26, 2026: "I want it to be our phone logo dialing"); main.js
+  <!-- while the page loads, our logo dialing (Dec. 26, 2026: "I want it to be our phone logo dialing"); main.js
        fades it out after the first draw, and the CSS lets it go on its own after 20 seconds if the code never runs -->
   <div id="boot" class="boot" role="status" aria-label="Loading Kannapolis Talk">
     <span class="brand-mark boot-mark" aria-hidden="true">
@@ -69,7 +69,7 @@
     </span>
   </div>
   <noscript><style>.boot { display: none; }</style></noscript>
-  <a class="skip" href="#home">Skip to widgets</a>
+  <a class="skip" href="#main">Skip to the page</a>
   <header class="topbar">
     <div class="wrap topbar-row">
       <div class="brand">
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="main" class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     <div id="edit-bar" class="edit-bar" hidden>
       <p class="edit-hint">Arranging this tab: drag widgets to rearrange (on a phone, drag the <span aria-hidden="true">⠿</span> handle). Use “–” to take one off this tab; add any widget from the list below. Each tab has its own layout.</p>
       <div class="edit-actions">
@@ -616,6 +616,22 @@
       <div class="kpd" id="pickleball-body"></div>
     </section>
 
+    <section id="dmv" aria-labelledby="dmv-h">
+      <header class="section-head">
+        <h2 id="dmv-h">NCDMV Near Kannapolis</h2>
+        <p class="section-sub">The Kannapolis tag office and the Concord license office: hours, holiday closings and the shortest waits</p>
+      </header>
+      <div class="kpd" id="dmv-body"></div>
+    </section>
+
+    <section id="roadready" aria-labelledby="roadready-h">
+      <header class="section-head">
+        <h2 id="roadready-h">Road Ready Driving School</h2>
+        <p class="section-sub">Veteran-owned driver education in Concord: the next classes, lessons and road tests, and the steps to a North Carolina license</p>
+      </header>
+      <div class="kpd" id="roadready-body"></div>
+    </section>
+
     <section id="skateland" aria-labelledby="skateland-h">
       <header class="section-head">
         <h2 id="skateland-h">Skateland</h2>
@@ -1035,7 +1051,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <!-- the closing card (Brad, Dec. 24, 2026: "I want better formatting for" the footer line) -->
+      <!-- the closing card (Dec. 24, 2026: "I want better formatting for" the footer line) -->
       <div class="ft-card">
         <div class="ft-about">
           <p class="ft-lead"><b>Kannapolis Talk</b> is an independent, community-built dashboard using public data.</p>

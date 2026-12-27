@@ -1,4 +1,4 @@
-"""The Joe Davis Band, a power trio from Kannapolis (the Hometown Music widget; Brad, Dec. 24, 2026).
+"""The Joe Davis Band, a power trio from Kannapolis (the Hometown Music widget; Dec. 24, 2026).
 
 Read daily:
   - Apple's public catalog (the iTunes Search API's lookup): the band's releases, newest first, and the hand-picked

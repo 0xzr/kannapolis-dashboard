@@ -1,4 +1,4 @@
-// Kannapolis Missing (Brad, Dec. 21, 2026): children the National Center for Missing & Exploited Children lists as missing
+// Kannapolis Missing (Dec. 21, 2026): children the National Center for Missing & Exploited Children lists as missing
 // from Kannapolis, China Grove, Landis or Concord, and the local news about missing people (Local Headlines' stories).
 // Data: data/generated/missing.json (etl/build_missing.py), read with the news every 30 minutes. A case leaves when
 // NCMEC takes its poster down: nothing here ever says a child was found. The photos come from NCMEC's own address.
@@ -133,7 +133,7 @@ export function missingTile(M, size, head) {
   const mini = (c) => h("div", { class: "mp-mini" }, photo(c, "mp-mphoto"),
     h("div", {}, h("b", {}, c.name), h("span", { class: "tile-meta" }, `${c.age}, from ${c.town}`), h("span", { class: "tile-meta" }, `Missing since ${shortDay(c.missing)}`),
       size === "s" ? null : call(c.phone, `📞 ${c.phone}`, "mp-call mp-call-s")));
-  // the news (adults like Brian Roach, Brad, Dec. 21, 2026) after the children, in the room that's left
+  // the news (adults like Brian Roach, Dec. 21, 2026) after the children, in the room that's left
   const minis = [...al.map(alertMini), ...kids.map(mini), ...M.news.map(newsMini)], shown = minis.slice(0, n);
   const more = minis.length > n ? h("p", { class: "tile-meta" }, `+ ${minis.length - n} more`) : null;
   return h("div", { class: "tile-body" }, hd,
@@ -142,7 +142,7 @@ export function missingTile(M, size, head) {
 }
 
 /** The News tab's front page: the photos at the top of the right column whenever NCMEC lists a child from our towns
- *  (Brad, Dec. 21, 2026: "I really want the photos in the widget"). Opens the widget for who to call. */
+ *  (Dec. 21, 2026: "I really want the photos in the widget"). Opens the widget for who to call. */
 export function missingBox(M, open) {
   if (!M?.alerts?.length && !M?.children?.length && !M?.news?.length) return null;
   return h("section", { class: "fp-box mp-fp" }, h("h3", { class: "fp-section" }, "Have You Seen Them?"),

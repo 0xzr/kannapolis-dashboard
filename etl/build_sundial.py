@@ -1,4 +1,4 @@
-"""Kannapolis Time (a clock drawn as the sundial in Veterans Park; Brad, Dec. 19, 2026): its few facts and the
+"""Kannapolis Time (a clock drawn as the sundial in Veterans Park; Dec. 19, 2026): its few facts and the
 park's coordinates, from data/manual/sundial.json. The sun's position is worked out in the browser
 (site/js/sections/sundial.js), so there's nothing to fetch."""
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """RomanDA Photography: David Roman's Kannapolis-area photography (romandaphotography.com, on Zenfolio). Featured with
-his blessing (his message to Brad, Dec. 13, 2026, with the parade gallery's link: "I have it set to allow ordering
+his blessing (his message to Dec. 13, 2026, with the parade gallery's link: "I have it set to allow ordering
 photos or downloading - no logo - images for a small fee").
 
 Read daily from Zenfolio's public API (api.zenfolio.com, version 1.8, no key): LoadGroupHierarchy lists his galleries;

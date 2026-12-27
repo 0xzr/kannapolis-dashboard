@@ -1,4 +1,4 @@
-// Clusters (Brad, Dec. 22–23, 2026): Home told as a few short stories, picked for the time and day, and every tab a
+// Clusters (Dec. 22–23, 2026): Home told as a few short stories, picked for the time and day, and every tab a
 // cluster of the same name, its page the tab's own chapters (the bridge: "by using a bridge from the current to the
 // future"). The default since Dec. 23, 2026 (?clusters=0 brings back the tabs in that browser): index.html sets html.clusters, and main.js
 // starts this when it's set. The tab bar and top bar are hidden then; the tab's own address (/city/ …) shows its cluster
@@ -16,6 +16,9 @@ import { shopOpen } from "./sections/shop.js";
 import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
 import { nextTrains, countdown } from "./sections/train.js";
 import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz, capFirst, titleCase } from "./sections/clustertiles.js";
+import { closedSign as dmvClosedSign, holidayName as dmvHolidayName } from "./sections/dmv.js";
+const dmvMin = (hm) => { const [a, b] = hm.split(":").map(Number); return a * 60 + b; };
+const dmvClock = (hm) => { const [a, b] = hm.split(":").map(Number); return `${a % 12 || 12}${b ? `:${String(b).padStart(2, "0")}` : ""} ${a < 12 ? "AM" : "PM"}`; };
 import { sunDay, sunAt } from "./sections/sundial.js";
 import { trendText, usd } from "./sections/gas.js";
 import { status as roadStatus, leadEvent, signsNear, roadLabel, place, subtypeLabel, nearestCamera } from "./sections/incidents.js";
@@ -45,17 +48,17 @@ const cdLine = (re) => [...document.querySelectorAll(".cd-item")].map((b) => [b.
 const openNow = (ids) => ids.map(D).filter((s) => s?.hours).filter((s) => { try { return shopOpen(s, NOW()).today; } catch { return false; } });
 
 // ---- the clusters ----
-// Names: one short word, the live site's tab names where a tab exists (Brad, Dec. 23, 2026: the long names "will be a
+// Names: one short word, the live site's tab names where a tab exists (Dec. 23, 2026: the long names "will be a
 //   challenge for returning users"); the ledes keep the friendly phrasing.
 // row: the two tiles of its compact form (a medium and a small), when it isn't one of the five full clusters
-// duo: or a tall tile and a small one: two such clusters sit side by side, each a 2×2 block (Brad, Dec. 23, 2026: "it's
+// duo: or a tall tile and a small one: two such clusters sit side by side, each a 2×2 block (Dec. 23, 2026: "it's
 //   okay to use tall tiles. I like them")
 // home: the three tiles beside the lead-in, [tile id, size, builder for a new shape, the window it opens];
 //   they fill a 4×2 rectangle with the lead-in (tall): a large tile and two small, or a large and a tall, or a tall and two medium
 // page: every tile on its page (default sizes), or a tab whose widget list it takes (minus what other clusters claim)
 // when: how much the cluster matters at a time and day (0–10); it orders the clusters and picks which are full
 /** About This Site, Home's last cluster (draw()): no page of its own; the lead-in and every tile open About the Data. */
-// colors (Brad, Dec. 24, 2026: "make it prettier colors"): the lead-in a warm peach, each tile in the color of one of the
+// colors (Dec. 24, 2026: "make it prettier colors"): the lead-in a warm peach, each tile in the color of one of the
 // site's own clusters (City's indigo, Transit's green, Today's blue, Shop's rose, Entertainment's teal), since this one is about them all
 // sources.csv's formats folded into the Works Cited page's seven kinds: keep in step with kind_of in etl/build_workscited.py
 const WC_KINDS = [["web", "Web pages"], ["api", "APIs"], ["maps", "Maps & GIS"], ["feeds", "RSS feeds"], ["files", "Data files"],
@@ -74,7 +77,7 @@ function kindOf(fmt) {
   if (any("csv", "xml", "gtfs", "icalendar", "data")) return "files";
   return "web";
 }
-// News radar (Brad, Dec. 26, 2026: "News Radar. And link tile to News page"), in place of Data radar, which told the
+// News radar (Dec. 26, 2026: "News Radar. And link tile to News page"), in place of Data radar, which told the
 // same story as Today's harvest: the front page's stories of the last week, from each newsroom the site watches
 function newsRadar() {
   // the front page's last two weeks (stories stay 14 days), a blip for each newsroom's telling of each story
@@ -112,17 +115,17 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
   lede: () => ["Every number on this site links to where it came from. Tap for the whole list."],
   glance: () => {
     const s = ABOUT.stats(); if (!s) return [];
-    // the update tiles open How Fresh Is the Data, the others Works Cited (Brad, Dec. 26, 2026)
+    // the update tiles open How Fresh Is the Data, the others Works Cited (Dec. 26, 2026)
     const tile = (id, o, size = "s") => [id, size, () => SHAPED.glance({ opens: "about", icon: "about", ...o }), o.opens || "about"];
     const PAL = ["#5c6bc0", "#d0459a", "#11a0c4", "#2e9e5b", "#d9a400", "#d64b3a", "#9c5cd4", "#3a7bd5", "#ef8a62", "#7cb342", "#a1887f"];
     const watched = s.fresh.filter((f) => f.status !== "manual"), today = watched.filter((f) => f.age <= 0).length;
     const stale = watched.filter((f) => f.status === "stale").length, per = (c) => s.fresh.filter((f) => f.cadence === c).length;
-    // the bibliography page's citations (Brad, Dec. 26, 2026, in place of the mosaic): taking turns across publishers so
+    // the bibliography page's citations (Dec. 26, 2026, in place of the mosaic): taking turns across publishers so
     // it isn't all City Hall, in a fresh order each day; a title that starts with its publisher's name loses it
     const citations = (pubs) => {
-      // no logos (Brad, Dec. 26, 2026: "don't cite logos on tile"): a shop's logo or a site's icon isn't a work worth
+      // no logos (Dec. 26, 2026: "don't cite logos on tile"): a shop's logo or a site's icon isn't a work worth
       // showing; nor a private message or feed, nor an obituary on a playful tile; a title's aside in parentheses ("link
-      // from Brad", the pages read) is dropped, and so is a leading publisher's name
+      // from the owner", the pages read) is dropped, and so is a leading publisher's name
       const skip = (x) => { const t = x.title.replace(/\([^)]*\)/g, "");
         return /\blogos?\b|\bicons?\b|favicon|wordmark/i.test(t) || x.format === "Message" || /private|obituary/i.test(x.title); };
       const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -134,13 +137,13 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
       return out;
     };
     return [
-      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`, // tall (Brad, Dec. 24, 2026)
+      tile("gl-about-pubs", { hero: true, color: "#5c6bc0", icon: "landmark", title: "Works Cited", big: `${s.pubs.length} publishers`, // tall (Dec. 24, 2026)
         label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
       watched.length && tile("gl-about-harvest", { opens: "freshness", color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
       tile("gl-about-pulse", { opens: "freshness", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: "It's Alive!", viz: VIZ.heartbeat(),
         label: "The site rearranges itself every 10 minutes, so what's timely comes first" }),
-      // the Works Cited page's seven kinds, all of them in turn (Brad, Dec. 26, 2026: "I would like it to cycle through more
+      // the Works Cited page's seven kinds, all of them in turn (Dec. 26, 2026: "I would like it to cycle through more
       // source types"), folded from the formats as etl/build_workscited.py kind_of does; tapping opens Works Cited showing
       // the kind on screen
       kindsTile(s, PAL),
@@ -149,7 +152,7 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
   } };
 
 const CLUSTERS = [
-  { id: "today", name: "Today", color: "#f0782a", always: 1, // warm orange for the cluster; its lead-in is the sunset gradient in style.css (Brad, Dec. 26, 2026: "I want Today lead-in to be a different color"; "what about "sunset" instead?")
+  { id: "today", name: "Today", color: "#f0782a", always: 1, // warm orange for the cluster; its lead-in is the sunset gradient in style.css (Dec. 26, 2026: "I want Today lead-in to be a different color"; "what about "sunset" instead?")
     big: () => { const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0); const n = D("events") ? upcomingEvents(D("events")).filter((e) => +e._next === +t0).length : 0;
       return n ? { n, label: n === 1 ? "thing happening today" : "things happening today" } : null; },
     home: [["weather", "l"], ["eventsTall", "tall", SHAPED.eventsTall, "events"]],
@@ -161,7 +164,7 @@ const CLUSTERS = [
       return [today[0] ? `${at(today[0])}.` : up[0] ? `Next up: ${at(up[0])}.` : "", today[1] ? `Also today: ${at(today[1])}.` : ""];
     } },
   { id: "transportation", chapters: "transportation",
-    // glance tiles with pictures, the trial (Brad, Dec. 23, 2026: "beautiful and possibly gauges and graphs and useful";
+    // glance tiles with pictures, the trial (Dec. 23, 2026: "beautiful and possibly gauges and graphs and useful";
     // "yes" to Transit first): each fact and picture from what its window shows. While it has glance(), Home draws
     // these in place of the band below. ({ all }: the six even during a crash, for the page's chapters)
     glance: ({ all = false } = {}) => {
@@ -171,14 +174,14 @@ const CLUSTERS = [
       const train = tr ? nextTrains(tr, { n: 1, now })[0] : null, mins = train ? (train.at - now) / 60e3 : 0;
       const road = inc ? roadStatus(inc, now) : null, [roadBig, roadSub] = road ? road.text.split(" · ") : [];
       // a crash or closure on I-85 with a lit sign near it: the Roads tile becomes a hero, the sign itself, saying what
-      // NCDOT's sign says (Brad, Dec. 23, 2026: "let's explore: The Roads tile becomes a hero")
+      // NCDOT's sign says (Dec. 23, 2026: "let's explore: The Roads tile becomes a hero")
       const lead = roadAlert(now), sign = lead ? signsNear(lead, inc)[0] : null, cam = lead ? nearestCamera(lead, inc) : null;
       const bus = t?.rider?.hours ? serviceStatus(t.rider.hours, now) : null, hrs = t?.rider?.hours?.[[0, 6].includes(now.getDay()) ? "weekend" : "weekday"];
       const toMin = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
       const dayShort = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
       const out = cm?.totals, share = out ? out.commute_out / out.residents_working : 0;
       // a crash or full closure: one big Heads up! tile with all of it (what, where, since when, NCDOT's words, the sign,
-      // the nearest camera), then gas and the next train; the cluster goes back to its six when it clears (Brad, Dec.
+      // the nearest camera), then gas and the next train; the cluster goes back to its six when it clears (Dec.
       // 23, 2026: "the head's up tile could be bigger, to include all relevant information, including closest camera,
       // then cluster returns to normal after clear")
       const six = [
@@ -197,16 +200,16 @@ const CLUSTERS = [
       ].filter(Boolean);
       // a crash or full closure: one big Heads up! tile with all of it (what, where, since when, NCDOT's words, the sign,
       // the nearest camera), alone beside the lead-in so people can focus; the cluster goes back to its six when it
-      // clears (Brad, Dec. 23, 2026: "the head's up tile could be bigger, to include all relevant information, including
+      // clears (Dec. 23, 2026: "the head's up tile could be bigger, to include all relevant information, including
       // closest camera, then cluster returns to normal after clear"; "in this crash case, people need to focus. Hide fill
       // 'er up and All aboard")
       if (lead && !all && heat(byId.get("transportation"))?.level === "focus") return [["gl-alert", "s", () => SHAPED.roadAlert({ e: lead, inc, sign, cam, now, more: signsNear(lead, inc).length - 1 }), "incidents"]];
       return six;
     },
-    // full width on Home (Brad, Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
+    // full width on Home (Dec. 23, 2026): the lead-in, the next trains in a tall tile, gas and road incidents
     band: { lead: "tall", tiles: [["gas", "m"], ["trainTall", "tall", SHAPED.trainTall, "train"], ["incidents", "m"]], areas: '"st a b b" "st a c c"' }, // the bridge: the transportation tab's own chapters on its page
     row: [["gas", "m"], ["train", "s"]], name: "Transit", slug: "transportation", color: "var(--icon-3)",
-    // during a crash or closure the lead-in leads with it: the road, then DriveNC's own kind of event and where (Brad,
+    // during a crash or closure the lead-in leads with it: the road, then DriveNC's own kind of event and where (the owner,
     // Dec. 23, 2026: Transit's lead-in "could lead with the crash instead"); the rest of the time, gas
     big: () => {
       const e = roadAlert();
@@ -214,7 +217,7 @@ const CLUSTERS = [
       const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null;
     },
     home: [["trainTall", "tall", SHAPED.trainTall, "train"], ["gas", "m"], ["incidents", "m"]], page: "transportation",
-    // a crash or closure happening now puts Transit right under Today, its Roads tile the sign (Brad, Dec. 23, 2026: "I
+    // a crash or closure happening now puts Transit right under Today, its Roads tile the sign (Dec. 23, 2026: "I
     // expected to see a crash at the top of the page")
     when: ({ hour, weekend }) => (weekend ? 4 : hour >= 6 && hour < 9 ? 9 : hour >= 15 && hour < 18 ? 8 : 5),
     lede: () => {
@@ -222,7 +225,7 @@ const CLUSTERS = [
       return [t ? `Next train: ${clock(t.time)} to ${t.to}.` : "Trains, buses, roads and gas."];
     } },
   { id: "schools", chapters: "schools",
-    // glance tiles with pictures (Brad, Dec. 23, 2026: "Continue on with glance tile work"): each district's next change
+    // glance tiles with pictures (Dec. 23, 2026: "Continue on with glance tile work"): each district's next change
     // (back in class, or the next day off), the year's progress, the school day's hours, the KCS Board's next meeting.
     // A day without students: a weekend, or inside a holiday, break or workday on the district's own calendar.
     glance: () => {
@@ -241,7 +244,7 @@ const CLUSTERS = [
           let a = t0; while (off(K, add(a, -1)) && key(add(a, -1)) >= K.first_day) a = add(a, -1);
           let b = t0; while (off(K, b)) b = add(b, 1);
           const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
-          // all three districts alike (Brad, Dec. 23, 2026: "KCS looks slightly different than other two. Fix.")
+          // all three districts alike (Dec. 23, 2026: "KCS looks slightly different than other two. Fix.")
           return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`,
             viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
         }
@@ -264,9 +267,9 @@ const CLUSTERS = [
         meet && tile("gl-kcsboard", "kcsboard", { icon: "gavel", color: "#5c6bc0", title: "KCS Board", viz: VIZ.month(new Date(`${meet.date}T12:00`), now), big: short(new Date(`${meet.date}T12:00`)), label: `${meet.kind}, ${hm(meet.time)} PM` }),
       ].filter(Boolean);
     },
-    // full width on Home (Brad, Dec. 23, 2026): the lead-in, the KCS calendar in a tall tile, Winter Break large
+    // full width on Home (Dec. 23, 2026): the lead-in, the KCS calendar in a tall tile, Winter Break large
     band: { lead: "tall", tiles: [["winterbreak", "l"], ["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"]], areas: '"st a b b" "st a b b"' }, // the bridge: the schools tab's own chapters on its page
-    duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#d9a400", // school-bus yellow (Brad, Dec. 24, 2026: "city, transit, schools lead-ins on home are all green")
+    duo: [["calendarTall", "tall", () => SHAPED.calendarTall("kcs"), "kcs"], ["winterbreak", "s"]], row: [["winterbreak", "m"], ["kcs", "s"]], name: "Schools", slug: "schools", color: "#d9a400", // school-bus yellow (Dec. 24, 2026: "city, transit, schools lead-ins on home are all green")
     big: () => { const t = NOW().toISOString().slice(0, 10), e = D("kcs")?.events?.find((x) => x.date > t);
       return e ? { n: day(new Date(`${e.date}T12:00`), { month: "short", day: "numeric" }), label: `next on the KCS calendar: ${e.title}` } : null; },
     home: [["winterbreak", "l"], ["kcs", "s"], ["ccs", "s"]], page: "schools",
@@ -275,11 +278,11 @@ const CLUSTERS = [
       const k = D("kcs"), t = NOW().toISOString().slice(0, 10), e = k?.events?.find((x) => x.date > t);
       return ["Calendars, boards and buses for three school districts."];
     } },
-  // Each cluster answers one question a person asks, with its best tiles (Brad, Dec. 23, 2026: "make sure clusters contain
+  // Each cluster answers one question a person asks, with its best tiles (Dec. 23, 2026: "make sure clusters contain
   // the best, most logical tiles"): Jobs near Kannapolis first; Utilities the trash, the bill, the water; Food what's open
   // and the health grades; City the Council, its meetings, its notices.
   { id: "city",
-    // the trial of glance tiles (Brad, Dec. 23, 2026: "try it on one cluster first"): six small tiles, one fact each
+    // the trial of glance tiles (Dec. 23, 2026: "try it on one cluster first"): six small tiles, one fact each
     glance: () => {
       const w = D("waste"), u = D("utility"), dr = D("drought"), cm = nextCouncil();
       const t = new Date(NOW()), ymdNow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -303,12 +306,12 @@ const CLUSTERS = [
       if (next) return { n: day(next[0]).toLocaleDateString("en-US", { month: "short", day: "numeric" }), label: next[1] };
       return { n: w.phone, label: "to report a missed pickup" };
     },
-    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#5c6bc0", // indigo (Brad, Dec. 24, 2026: every cluster its own color, set B)
-    home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: "city", chapters: "city", // the City tab, whole (Brad, Dec. 23, 2026: Utilities renamed City, then the two City clusters merged)
+    duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#5c6bc0", // indigo (Dec. 24, 2026: every cluster its own color, set B)
+    home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: "city", chapters: "city", // the City tab, whole (Dec. 23, 2026: Utilities renamed City, then the two City clusters merged)
     when: ({ hour, weekend }) => { const m = nextCouncil(); return Math.max(m && new Date(m.start) - NOW() < 2 * 864e5 ? 9 : 3, nowLine(/pickup|trash|recycl/i) ? 8 : weekend ? 2 : hour < 10 ? 5 : 3); },
     lede: () => ["Trash, water and your bill, the Council, and who to call."] },
   { id: "food", chapters: "food", // the bridge: the food tab's own chapters on its page
-    // glance tiles with pictures (Brad, Dec. 23, 2026): the lead-in has what's open; these the health grades, and food
+    // glance tiles with pictures (Dec. 23, 2026): the lead-in has what's open; these the health grades, and food
     // help (CCM's pantry by its own status, closings honored; the pantries in Kannapolis; what CCM did last year)
     glance: () => {
       const now = NOW(), ins = D("inspections"), ccm = D("ccm"), food = D("food");
@@ -332,39 +335,39 @@ const CLUSTERS = [
           label: "restaurant average" }),
         newest && tile("gl-inspected", "inspections", { icon: "clipboard", color: "#4d8a6d", title: newest.i.score === 100 ? "Perfect 100!" : "Just inspected", big: `${newest.i.score % 1 ? newest.i.score.toFixed(1) : newest.i.score}`,
           viz: VIZ.ring(newest.i.score / 100), label: `${newest.p.name}'s kitchen, ${new Date(`${newest.i.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` }),
-        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.closing ? "Closed" : todayHours.length ? "Open today" : "Closed today", // posted hours (Brad, Dec. 24, 2026), never "open now"
+        ps && tile("gl-pantry", "ccm", { icon: "basket", color: "#b5651d", title: "CCM food pantry", big: ps.closing ? "Closed" : todayHours.length ? "Open today" : "Closed today", // posted hours (Dec. 24, 2026), never "open now"
           viz: VIZ.day(ps.closing ? [] : todayHours, now.getHours() * 60 + now.getMinutes()), label: ps.closing ? `${ps.closing.reason}; ${reopen()}` : ps.label }),
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
         fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
           viz: pop ? VIZ.bars([{ label: "Fed", value: Number(fed.value.replace(/[^0-9]/g, "")), text: fed.value, mine: true }, { label: "Town", value: pop, text: pop.toLocaleString() }]) : null, label: pop && Number(fed.value.replace(/[^0-9]/g, "")) > pop ? `people CCM fed in a year: more than live in Kannapolis (${pop.toLocaleString()})` : `people fed in ${ccm.impact?.year || "a year"}` }),
       ].filter(Boolean);
     },
-    // Help folded in (Brad, Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
+    // Help folded in (Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
     duo: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["food", "s"]],
-    row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d64b3a", // tomato red, apart from Schools' yellow (Brad, Dec. 24, 2026)
-    // a count, never "open now" (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+    row: [["inspections", "m"], ["food", "s"]], name: "Food & Drink", slug: "food", color: "#d64b3a", // tomato red, apart from Schools' yellow (Dec. 24, 2026)
+    // a count, never "open now" (Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
     big: () => { const n = EAT.filter(D).length; return { n, label: "local places to eat" }; },
     home: [["eatNowTall", "tall", () => SHAPED.openNowTall(EAT, "Open now", "cup", "#d9822b"), "page:food"], ["inspections", "m"], ["food", "m"]], page: "food",
     extra: ["ccm"],
     when: ({ hour, weekend }) => (weekend ? 8 : hour >= 11 && hour < 14 ? 9 : hour >= 17 && hour < 20 ? 7 : 3),
     lede: () => { const o = openNow(EAT); return ["Where to eat, and where to get food help."]; } },
-  { id: "shopping", // full width on Home (Brad, Dec. 23, 2026: "on home, Shop cluster should be full width"): the lead-in
+  { id: "shopping", // full width on Home (Dec. 23, 2026: "on home, Shop cluster should be full width"): the lead-in
     // and three shops, each a tall tile
-    // the shows stay (Brad, Dec. 23, 2026: "I love dixie cleaners animation ... surcee candle is another"): Dixie's conveyor
+    // the shows stay (Dec. 23, 2026: "I love dixie cleaners animation ... surcee candle is another"): Dixie's conveyor
     // and Surcee's candle as their own tiles, and a tall shop beside them, Ellestique and Spice & Tea taking turns by day
     band: { lead: "tall", get tiles() { const day = Math.floor(NOW().getTime() / 864e5), tall = ["ellestique", "spicetea"][day % 2];
         return [["dixie", "m"], ["surcee", "s"], [tall, "tall", () => SHAPED.shopTall(tall), tall], ["falls", "s"]]; }, areas: '"st b b c" "st a d c"' },
-    duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#d0459a", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Brad, Dec. 23, 2026)
-    big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them downtown` }; },
+    duo: [["shopsNowTall", "tall", () => SHAPED.openNowTall([...DOWNTOWN, ...AROUND], "Open now", "bag", "#c2185b"), "page:shopping"], ["surcee", "s"]], row: [["surcee", "m"], ["ellestique", "s"]], name: "Shop", slug: "shopping", color: "#d0459a", page: "shopping", chapters: "shopping", // the Shopping tab's own chapters (Dec. 23, 2026)
+    big: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length; return { n, label: `local shops, ${d} of them Downtown` }; },
     home: [["surcee", "tall", () => SHAPED.shopTall("surcee"), "surcee"], ["ellestique", "tall", () => SHAPED.shopTall("ellestique"), "ellestique"],
       ["spicetea", "tall", () => SHAPED.shopTall("spicetea"), "spicetea"]],
     when: ({ hour, weekend }) => (weekend ? 9 : hour >= 10 && hour < 18 ? 5 : 2),
-    // a fact, not "open now" (Brad, Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts")
+    // a fact, not "open now" (Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts")
     lede: () => { const n = [...DOWNTOWN, ...AROUND].filter(D).length, d = DOWNTOWN.filter(D).length;
-      return [n ? `${n} local shops, ${d} of them downtown, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
+      return [n ? `${n} local shops, ${d} of them Downtown, on West Avenue, Main and around town.` : "On West Avenue, Main and around town."]; } },
   { id: "jobs", chapters: "jobs", // the bridge: the jobs tab's own chapters on its page
-    // glance tiles with pictures (Brad, Dec. 23, 2026: "Transit looks amazing! Continue on with glance tile work"); the
+    // glance tiles with pictures (Dec. 23, 2026: "Transit looks amazing! Continue on with glance tile work"); the
     // lead-in has the total, so these: what's new, in which fields, where most, part-time, the jobless rate, KANDEX
     glance: () => {
       const now = NOW(), j = D("jobs"), u = D("unemployment"), st = D("stocks");
@@ -399,20 +402,20 @@ const CLUSTERS = [
     home: [["job-kcs", "l"], ["jobsTall", "tall", SHAPED.jobsTall, "jobs"]],
     when: ({ hour, weekend, dow }) => (dow === 3 ? 9 : weekend ? 2 : hour < 12 ? 6 : 4), // Wednesdays: Work Wednesday
     lede: () => ["Checked every day, from each employer's own job board."] },
-  { id: "news", // the front page in a tile, and the News page the live site's newspaper (Brad, Dec. 23, 2026: "my live site news
-    // tab is a beautiful newspaper layout. I want to keep that. maybe we need a new news widget"). Missing joined it (Brad,
+  { id: "news", // the front page in a tile, and the News page the live site's newspaper (Dec. 23, 2026: "my live site news
+    // tab is a beautiful newspaper layout. I want to keep that. maybe we need a new news widget"). Missing joined it (the owner,
     // Dec. 23, 2026: "I don't understand the Missing cluster, which also contains news"): the newspaper has its own Have You
     // Seen Them? box, so the faces sit beside the front page, in Missing's old place near the top, all day
-    always: 2, name: "News", slug: "news", color: "#b0304f", // burgundy (Brad, Dec. 24, 2026: "one could see the solid burgundy background a little better"), deeper than Shop's rose
+    always: 2, name: "News", slug: "news", color: "#b0304f", // burgundy (Dec. 24, 2026: "one could see the solid burgundy background a little better"), deeper than Shop's rose
     duo: [["frontTall", "tall", () => SHAPED.frontTile("tall"), "frontpage"], ["obits", "s"]], row: [["frontM", "m", () => SHAPED.frontTile("m"), "frontpage"], ["compass", "s"]],
     home: [["frontL", "l", () => SHAPED.frontTile("l"), "frontpage"], ["missingTall", "tall"]],
     big: () => { const f = frontPicks(); return f.count ? { n: f.count, label: `stories from ${f.outlets} local newsrooms` } : null; }, // the newspaper's own ears
-    // its sections, as today's newspaper has them (drawn out of sight, read from its own headings; Brad, Dec. 23, 2026: "you
+    // its sections, as today's newspaper has them (drawn out of sight, read from its own headings; Dec. 23, 2026: "you
     // could mention the various sections within news"); the Missing tile beside it asks "Have you seen them?" itself
     lede: () => (newsSections().length ? [] : ["Today's front page, arranged automatically from local newsrooms."]),
     list: () => newsSections() },
   { id: "fun",
-    // glance tiles, the fun ones (Brad, Dec. 23, 2026: "think fun"; "more fun now. the target audience is always every day
+    // glance tiles, the fun ones (Dec. 23, 2026: "think fun"; "more fun now. the target audience is always every day
     // citizens"): movie night at the Gem, the hometown album countdown, a Hall of Famer's birthday, the newest K-Town Connection, KTV,
     // pickleball. Each from its widget's own data.
     glance: () => {
@@ -436,7 +439,7 @@ const CLUSTERS = [
         al && !al.out && tile("gl-album", "marlowe", { hero: true, inside: String(al.days), icon: "guitar", color: "#b5651d", title: "Kameron's new album",
           viz: VIZ.ring(1 - Math.min(al.days, 60) / 60), label: `${al.days === 1 ? "sleep" : "sleeps"} till ${wd(new Date(`${M.album.date}T12:00`))}, ${md(new Date(`${M.album.date}T12:00`))}` }),
         bd && bd.days <= 31 && tile("gl-bday", "ncmhof", { icon: "cake", color: "#a0522d", title: bd.days === 0 ? "Happy birthday!" : "Birthday in the Hall", viz: VIZ.life(+bd.born.slice(0, 4), bd.died ? +String(bd.died).slice(0, 4) : null, 1900, now.getFullYear()),
-          // a ▶ beside the name when Apple has a preview of their song (Brad, Dec. 24, 2026: "if an apple music preview is
+          // a ▶ beside the name when Apple has a preview of their song (Dec. 24, 2026: "if an apple music preview is
           // available, place play button beside name")
           big: bd.song?.preview ? h("span", { class: "gl-bd-name" }, bd.name, playBtn({ ...bd.song, title: `${bd.song.title.replace(/ \(Remastered\)$/, "")}, by ${bd.name}` })) : bd.name,
           label: `${bd.days === 0 ? "today" : bd.days === 1 ? "tomorrow" : `${wd(bd.on)}, ${md(bd.on)}`}${bd.died ? `, would be ${bd.years}` : `, turns ${bd.years}`}` }),
@@ -450,7 +453,7 @@ const CLUSTERS = [
           big: `${tr.miles.open_city} miles`, label: `of greenway on the Carolina Thread Trail, ${tr.miles.planned_city} more planned in the city` }),
       ].filter(Boolean);
     },
-     // the Entertainment tab, whole (Brad, Dec. 23, 2026: "for today, my thinking is Entertainment tab to
+     // the Entertainment tab, whole (Dec. 23, 2026: "for today, my thinking is Entertainment tab to
     // Entertainment cluster"): its chapters on its page as the tab has them; Hometown folded back in
     band: { lead: "tall", tiles: [["ktv", "l"], ["funTall", "tall", SHAPED.funTall, "page:fun"]], areas: '"st b b a" "st b b a"' }, // tall, large, tall
     duo: [["funTall", "tall", SHAPED.funTall, "page:fun"], ["baseball", "s"]], row: [["parks", "m"], ["baseball", "s"]], name: "Entertainment", slug: "entertainment", color: "#11a0c4", // teal blue, apart from Today's blue
@@ -484,7 +487,7 @@ function pageTiles(c, defs) {
 /** The newspaper's sections today, in its order: its own section headings, from a copy drawn out of sight. */
 let newsSecs = null;
 /** What's inside a cluster's page: its tab's chapters as they are today (pulse.js STORIES, via os.js), those with a
- *  widget the site has, a leading chapter first (Brad, Dec. 23, 2026: "the news lead-in shows what's inside; I think that
+ *  widget the site has, a leading chapter first (Dec. 23, 2026: "the news lead-in shows what's inside; I think that
  *  is an effective strategy for lead-ins"). */
 function inside(c) {
   try {
@@ -513,7 +516,7 @@ function ordered() {
   const n = NOW(), ctx = { hour: n.getHours(), dow: n.getDay(), weekend: n.getDay() === 0 || n.getDay() === 6 };
   const rank = (c) => { const ht = heat(c); return ht ? 100 + ht.score : c.when?.(ctx) ?? 0; }; // something timely outranks the hour
   const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, rank(c)]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  // something urgent (a crash or closure: when 11) goes first, above Today (Brad, Dec. 23, 2026: "I expected to see a
+  // something urgent (a crash or closure: when 11) goes first, above Today (Dec. 23, 2026: "I expected to see a
   // crash at the top of the page")
   // what takes focus goes above Today, what's growing right under it, then News and the rest by the hour
   const focus = ranked.filter((c) => heat(c)?.level === "focus"), grow = ranked.filter((c) => heat(c)?.level === "grow"), calm = ranked.filter((c) => !heat(c));
@@ -521,7 +524,7 @@ function ordered() {
   return { full: [byId.get("today"), ranked[0], byId.get("news"), ranked[1], ranked[2]].filter(Boolean), rest: ranked.slice(3) };
 }
 
-/** Rising, growing, taking focus (Brad, Dec. 23, 2026: "I want other tiles and clusters to work the same way. Rising,
+/** Rising, growing, taking focus (Dec. 23, 2026: "I want other tiles and clusters to work the same way. Rising,
  *  increasing size, gaining temporary focus"): a cluster's most timely widget right now, by the site's own timely
  *  scores (pulse.js, the ones behind Right now). Urgent (a crash, a weather warning, the Council meeting live) takes the
  *  cluster over and puts it above Today; 70 and up otherwise (Council meeting day, a holiday trash delay, a big event
@@ -561,9 +564,9 @@ function roadAlert(now = NOW()) {
 }
 
 // ---- tiles ----
-// A lead-in carries the cluster's one big fact (a number from the data) or a picture already on the site (Brad, Dec. 23,
+// A lead-in carries the cluster's one big fact (a number from the data) or a picture already on the site (Dec. 23,
 // 2026: lead-ins that earn their space), then a sentence, then the way into its page.
-// Every lead-in alike (Brad, Dec. 23, 2026: "the Shop and Food lead-ins have images and aren't like the other info related
+// Every lead-in alike (Dec. 23, 2026: "the Shop and Food lead-ins have images and aren't like the other info related
 // lead-ins. I want them all to be consistent, ultimately leading people to the larger pages"): its name, one big fact, a
 // sentence, "See all →". No pictures.
 function leadIn(c, size) {
@@ -571,7 +574,7 @@ function leadIn(c, size) {
   const lines = list.length ? [] : c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
   const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(big.n))), big.unit ? h("span", { class: "cl-big-unit" }, titleCase(big.unit)) : null, h("span", { class: "cl-big-label" }, capFirst(big.label))) : null;
   const picEl = pics?.length ? h("div", { class: `cl-pics n${Math.min(pics.length, 4)}` }, pics.slice(0, 4).map((p) => h("img", { src: /^(https?:|\/)/.test(p.src) ? p.src : `/${p.src}`, alt: p.alt || "", loading: "lazy" }))) : null;
-  const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Brad, Dec. 23, 2026)
+  const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Dec. 23, 2026)
   const body = size === "s"
       ? h("div", { class: "tile-body cl-story" }, kicker, picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
       : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
@@ -588,11 +591,11 @@ function leadIn(c, size) {
   return el;
 }
 
-// ---- varied arrangements (Brad, Dec. 23, 2026: the clusters all looked the same) ----
+// ---- varied arrangements (Dec. 23, 2026: the clusters all looked the same) ----
 // On a desktop each cluster takes one of a few arrangements, in turn, so the page has a rhythm: the lead-in on the left,
 // on the right, or across the top; compact rows the same. An arrangement that doesn't fit a cluster's tiles is skipped.
 // Areas: "st" the lead-in, "a" the first tile, "b" and "c" the next ones.
-// The lead-in can sit anywhere in its cluster (Brad, Dec. 23, 2026: "it's okay for the Lead-in tile to be located anywhere in
+// The lead-in can sit anywhere in its cluster (Dec. 23, 2026: "it's okay for the Lead-in tile to be located anywhere in
 // the cluster, adding visual variety"): first column, second, third, last, across the top or along the bottom.
 const FULL = {
   left: { lead: "tall", fits: { "l,s,s": ["st a a b", "st a a c"], "l,tall": ["st a a b", "st a a b"], "tall,m,m": ["st a b b", "st a c c"] } },
@@ -644,16 +647,16 @@ function tileFor([id, size, build, opens], defs) {
   return defs.has(id) ? buildTile(defs.get(id), size) : null;
 }
 
-// Right now and Coming up as two tiles side by side (Brad, Dec. 23, 2026). Their items are the app's own (moved from the
+// Right now and Coming up as two tiles side by side (Dec. 23, 2026). Their items are the app's own (moved from the
 // bars it draws, so each still opens what it opened there); the bars are hidden.
 function nowLists() {
   const pick = (sel) => document.querySelector(`#now ${sel}`) || document.querySelector(`.cl-today ${sel}`); // a redraw reuses the lists already moved
   return { now: pick(".now-items"), cd: pick(".cd-items") };
 }
 
-// Today: Right now is its lead-in, Coming up joins it (Brad, Dec. 23, 2026: "It seems Right Now tile and Today cluster are
+// Today: Right now is its lead-in, Coming up joins it (Dec. 23, 2026: "It seems Right Now tile and Today cluster are
 // related").
-/** Today's sky, three glance tiles (Brad, Dec. 23, 2026: "do all three and let me see"): the sun's day as an arc, the
+/** Today's sky, three glance tiles (Dec. 23, 2026: "do all three and let me see"): the sun's day as an arc, the
  *  moon as it looks tonight, the space station's next pass across the sky. Sun times are worked out here (sundial.js,
  *  for the real sundial's spot downtown); the moon and the passes are the Sky widget's (sky.json, read each day). */
 function skyTiles() {
@@ -686,7 +689,7 @@ function skyTiles() {
 
 function todaySection(c, defs) {
   const { now, cd } = nowLists();
-  // built like every other lead-in (Brad, Dec. 23, 2026: "the today tile, should look like other lead-in tiles"): the cluster's
+  // built like every other lead-in (Dec. 23, 2026: "the today tile, should look like other lead-in tiles"): the cluster's
   // tint, the color bar over its name, the lede (the date), its Right now lines in place of a big fact, "See all →"
   const lead = h("article", { class: "tile-w size-l cl-story-tile cl-today-lead", style: `--a:st; --cl:${c.color}` },
     h("span", { class: "cl-tube", "aria-hidden": "true" }), // its neon tube, which flickers on like a real sign (style.css)
@@ -704,7 +707,7 @@ function todaySection(c, defs) {
   const skyRow = ["d e f", "d d e", "d d d"][3 - sky.length] || "";
   sky.forEach((el, i) => { el.style.setProperty("--a", "def"[i]); el.classList.toggle("cl-wide-phone", sky.length % 2 === 1 && i === sky.length - 1); });
   const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-today-grid${sky.length ? " cl-today-sky" : ""}` }, lead, w, coming, ev, sky.length ? sky : null);
-  // mixed sizes (Brad, Dec. 23, 2026: "change up the today tile sizes"), two rows like every other full cluster (".. the today
+  // mixed sizes (Dec. 23, 2026: "change up the today tile sizes"), two rows like every other full cluster (".. the today
   // cluster seems twice as tall as other clusters"): Today large, the weather and Coming up small, the events tall
   // and if the weather, Coming up or the events are missing today, a neighbor takes their space
   const A = w ? "a" : coming ? "c" : "st", C = coming ? "c" : w ? "a" : "st";
@@ -714,7 +717,7 @@ function todaySection(c, defs) {
   return h("section", { class: "cl cl-today", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
 }
 
-// The top bar's things as a cluster of their own, first on the page (Brad, Dec. 23, 2026: "let's experiment with taking the
+// The top bar's things as a cluster of their own, first on the page (Dec. 23, 2026: "let's experiment with taking the
 // things from the top bar and making them into a cluster"): the name and its dial, the A–Z Index, the Facebook Group and
 // Feedback, each a small tile; the theme switch rides in the name's tile. The bar itself is hidden. Each tile works the
 // bar's own button (the Index keeps its analytics, the theme its label).
@@ -729,14 +732,14 @@ function indexAt(L) {
 }
 
 function siteSection() {
-  // which letters have entries: the Index drawn once, out of sight, as its window draws it (Brad, Dec. 23, 2026: "just like
+  // which letters have entries: the Index drawn once, out of sight, as its window draws it (Dec. 23, 2026: "just like
   // index window, letters in the tile should be disabled/dimmed if no entries exist for the letter")
   if (!document.querySelector(".ix-letter")) { try { renderIndex(); } catch { /* the Index draws when opened */ } }
   const lettered = new Set([...document.querySelectorAll(".ix-letter")].map((e) => e.id.slice(3)));
   const has = (L) => !lettered.size || lettered.has(L);
   const bar = (id) => document.getElementById(id);
   const mark = document.querySelector(".topbar .brand-mark")?.cloneNode(true);
-  // the light/dark switch back, an icon alone (Brad, Dec. 24, 2026: "bring back dark/light theme switching button, but it
+  // the light/dark switch back, an icon alone (Dec. 24, 2026: "bring back dark/light theme switching button, but it
   // should be an icon, no text"): a sun in the dark theme (tap for light), a moon in the light one; CSS shows the right one
   const themeName = () => `Switch to ${document.documentElement.dataset.theme === "light" ? "dark" : "light"} theme`;
   const svgIcon = (cls, inner) => { const w = document.createElement("span"); w.className = cls; w.setAttribute("aria-hidden", "true");
@@ -751,15 +754,15 @@ function siteSection() {
     h("div", { class: "home-grid cl-grid cl-site-grid" },
       h("div", { class: "tile-w size-s st-tile st-brand cl-story-tile" },
         h("div", { class: "st-brand-row" }, mark, h("div", {}, h("h1", { class: "st-name" }, "Kannapolis Talk"), h("p", { class: "st-sub" }, "Civic Dashboard")),
-          // the Facebook Group inside the logo tile, right of the name (Brad, Dec. 23, 2026)
+          // the Facebook Group inside the logo tile, right of the name (Dec. 23, 2026)
           // the three buttons as one group, which drops under the name when the tile is too narrow for one line
           h("span", { class: "st-actions" },
           h("a", { class: "st-fb-btn", href: fb?.href || "https://www.facebook.com/groups/ktalk", target: "_blank", rel: "noopener", "aria-label": "Kannapolis Talk Facebook Group (opens Facebook)", title: "Kannapolis Talk Facebook Group" },
             fbIcon, h("span", {}, "Group")),
-          // Feedback a button too, right of the Facebook Group (Brad, Dec. 23, 2026)
+          // Feedback a button too, right of the Facebook Group (Dec. 23, 2026)
           // (main.js fills in its email on click: the page, and the widget if one is open)
           h("a", { class: "st-fd-btn", href: bar("feedback-btn")?.href || "#", "aria-label": "Feedback (email)", title: "Feedback: email an idea or a fix" }, h("span", { "aria-hidden": "true" }, "📬"), h("span", {}, "Feedback")), themeBtn))),
-// the A–Z Index tile: every letter, each opening the Index at its letter (Brad, Dec. 23, 2026: "A-Z index tile should
+// the A–Z Index tile: every letter, each opening the Index at its letter (Dec. 23, 2026: "A-Z index tile should
       // contain the clickable letters of the index"); a letter with no entries goes to the next one that has some
       h("div", { class: "tile-w size-s st-tile st-index" },
         h("nav", { class: "st-abc", "aria-label": "A–Z Index: jump to a letter" }, [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((L) => has(L)
@@ -777,7 +780,7 @@ function draw() {
   const glanceSection = (c) => {
     const ht = heat(c);
     let list = c.glance();
-    // the fun animations stay (Brad, Dec. 23, 2026: "not losing our fun widget and window animations ... I love dixie
+    // the fun animations stay (Dec. 23, 2026: "not losing our fun widget and window animations ... I love dixie
     // cleaners animation ... surcee candle is another"): a widget with its own animated tile shows that real tile, never
     // a glance tile in its place; up to three a cluster, taking turns day by day when there are more
     const mine = new Set(pageTiles(c, defs)), day = Math.floor(NOW().getTime() / 864e5);
@@ -821,7 +824,7 @@ function draw() {
     if (lay.areas) grid.style.setProperty("--areas", lay.areas.map((r) => `"${r}"`).join(" "));
     return h("section", { class: `cl${compact ? " cl-compact" : ""}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
-  // The compact clusters (Brad, Dec. 23, 2026: the side-by-side clusters were "like mirror images. and these sections follow
+  // The compact clusters (Dec. 23, 2026: the side-by-side clusters were "like mirror images. and these sections follow
   // each other, making it look repetitive"): bands take turns among three forms, never the same twice running:
   //   pair  two clusters side by side, built differently: one a "tall half" (lead-in, small tile, tall tile), the other a
   //         "medium half" (a medium tile across one row, the lead-in and a small tile on the other)
@@ -893,7 +896,7 @@ function draw() {
     compactEls.push(...take.map((c) => section(c, true))); last = "rows";
   }
   const fullEls = full.map((c) => (c.id === "today" ? todaySection(c, defs) : c.glance ? glanceSection(c) : c.band ? bandSection(c) : section(c, false)));
-  // About the Data closes Home, as its "About This Site" chapter did before clusters (Brad, Dec. 24, 2026: "missing
+  // About the Data closes Home, as its "About This Site" chapter did before clusters (Dec. 24, 2026: "missing
   // widgets: About The Data on bottom of home"): the widget's own tile, full width
   // (Dec. 24, 2026: "bring About The Data tile on home up to our modern design standards"): a cluster like the others, a
   // lead-in with its big fact and glance tiles with pictures, each opening the About the Data window
@@ -903,7 +906,7 @@ function draw() {
 }
 
 // ---- cluster pages ----
-// No navigation bar (Brad, Dec. 23, 2026: "No bar at all"): Home scrolls, and a lead-in is the door to its cluster's page,
+// No navigation bar (Dec. 23, 2026: "No bar at all"): Home scrolls, and a lead-in is the door to its cluster's page,
 // at its tab's own address (/city/, /food/ …; Today, with no tab of its own, at /?page=today).
 const pathOf = (c) => (c.slug ? `/${c.slug}/` : `/?page=${c.id}`);
 const pageNow = () => {
@@ -914,7 +917,7 @@ const pageNow = () => {
 };
 const START_HOME = !pageNow(); // opened on Home (its Right now and Coming up are Home's)
 let homeY = 0, entered = false;
-// A cluster with a tab of its own opens as that tab, drawn by the site as it always is (Brad, Dec. 23, 2026: the mobile
+// A cluster with a tab of its own opens as that tab, drawn by the site as it always is (Dec. 23, 2026: the mobile
 // pass found the pages drawn here twice as long on phones as the tabs, which carry their own phone layouts): its
 // chapters, sizes and Right now, at its address, counted as a tab view. Today, with no tab, is drawn here.
 const isTab = (id) => TABS.some((t) => t.id === id && id !== "home");
@@ -930,7 +933,7 @@ const back = () => (entered ? history.back() : go(null)); // came from Home: bac
 const homeButton = (c) => h("button", { class: "pg-back", type: "button", onclick: back, style: neon(c.id === "fun" ? "entertainment" : c.id), "aria-label": "Back to Home" },
   h("span", { class: "pg-back-arrow", "aria-hidden": "true" }, "←"), icon("home", 18), h("span", {}, "Home"));
 function pageHead(c, extra = null) {
-  // a big pill that stays at the top while the page scrolls, in the page's neon colors (Brad, Dec. 26, 2026: "maybe the
+  // a big pill that stays at the top while the page scrolls, in the page's neon colors (Dec. 26, 2026: "maybe the
   // Home link at the top of pages needs to be more prominent somehow")
   return [homeButton(c),
     h("h1", { class: "pg-title", style: `--cl:${c.color}` }, c.name),
@@ -945,7 +948,7 @@ function clusterPage(c) {
     h("div", { class: "home-grid pg-grid" }, ids.map((id) => buildTile(defs.get(id), defs.get(id).size || "m")).filter(Boolean)));
 }
 
-/** No blank spots, ever (Brad, Dec. 23, 2026: "you should have enough types of tiles now to never have blank spots. you
+/** No blank spots, ever (Dec. 23, 2026: "you should have enough types of tiles now to never have blank spots. you
  *  can modify tiles at will to ensure no blank spots"): a cluster's areas worked out from the tiles it actually has, three
  *  columns by two rows beside the lead-in. A block (a tall tile, one column; a grown or Heads up! tile, two) runs both
  *  rows; the small tiles share what's left, row by row, and stretch when there are fewer of them than spaces (a lone one
@@ -989,21 +992,21 @@ function pack(els, { leadRight = false, at = 0 } = {}) {
 }
 
 // ---- pages in the new language: the Transit pilot ----
-// Brad, Dec. 23, 2026: "how in the world we can apply our new home page design language and philosophy to other pages"
+// Dec. 23, 2026: "how in the world we can apply our new home page design language and philosophy to other pages"
 // → "Pilot one page: Transit". The same pattern one zoom level down: the page is its chapters (pulse.js STORIES, the
 // tab's own), each a cluster with a lead-in and glance tiles; something timely moves its chapter to the top and grows
 // (a crash: Heads up! takes the chapter). Windows are a tap away, as on Home.
 // widgets whose own tile is a little show (bowling pins, paddles, the cleaners' conveyor, the skater, snowballs, the
 // lava lamp, guitar strings, tea, the candle, flags): kept as themselves in clusters (glanceSection)
-// The full list, from a census of every tab (Dec. 23, 2026; Brad: "find them all so we don't lose them"); window shows
+// The full list, from a census of every tab (Dec. 23, 2026; "find them all so we don't lose them"); window shows
 // (the teacher's apple in KCS's Give card, KTV's own set) live in their windows, which clusters never change.
-const LIVE_TILES = ["dixie", "surcee", "foxfire", "pickleball", "skateland", "clinton", "marlowe", "winterbreak", "southerntea", "cookcattle", "falls", "parks", "job-statejobs", "job-federal", "job-va"];
+const LIVE_TILES = ["dmv", "roadready", "dixie", "surcee", "foxfire", "pickleball", "skateland", "clinton", "marlowe", "winterbreak", "southerntea", "cookcattle", "falls", "parks", "job-statejobs", "job-federal", "job-va"];
 // the size where each one's show plays (the rest play small)
-const LIVE_SIZE = { dixie: "m", pickleball: "m", skateland: "m", foxfire: "m", winterbreak: "l", surcee: "m", cookcattle: "m", falls: "m", parks: "m", southerntea: "tall" };
+const LIVE_SIZE = { dmv: "m", roadready: "m", dixie: "m", pickleball: "m", skateland: "m", foxfire: "m", winterbreak: "l", surcee: "m", cookcattle: "m", falls: "m", parks: "m", southerntea: "tall" };
 const PILOT = new Set(["transportation"]);
-// each chapter its own green from Transit's family (Brad, Dec. 23, 2026: "the green color is Transportation. on the
+// each chapter its own green from Transit's family (Dec. 23, 2026: "the green color is Transportation. on the
 // Transportation page, make other complementary green colors for the other lead ins"): Driving keeps Transit's own
-const CH_COLOR = { driving: "var(--icon-3)", bus: "#13a0a0", far: "#4f9e3c", commuting: "#8c9a2c" };
+const CH_COLOR = { driving: "var(--icon-3)", bus: "#13a0a0", far: "#4f9e3c", commuting: "#8c9a2c", learn: "#2f9e44", dmv: "#1f4e8c" };
 function transitChapters() {
   const now = NOW(), t = D("transit"), fl = D("flights"), cm = D("commute"), rd = D("roads"), g = D("gas"), tr = D("train");
   const tile = (id, opens, o) => [id, "s", () => SHAPED.glance({ opens, ...o }), opens];
@@ -1048,7 +1051,7 @@ function transitChapters() {
   const stay = tot ? tile("gl-stay", "commuting", { icon: "pin", color: "#6a5acd", title: "Live here, work here", big: tot.live_and_work.toLocaleString(),
     viz: VIZ.split(tot.live_and_work, tot.residents_working), label: `of ${tot.residents_working.toLocaleString()} working residents, about 1 in ${Math.round(tot.residents_working / tot.live_and_work)}` }) : null;
   const next = tr ? nextTrains(tr, { n: 1, now })[0] : null;
-  // tall tiles: lists with room (Brad, Dec. 23, 2026: "mix in some new tall tiles")
+  // tall tiles: lists with room (Dec. 23, 2026: "mix in some new tall tiles")
   const tall = (id, opens, o) => [id, "tall", () => SHAPED.listTall({ opens, ...o }), opens];
   const stations = g?.grades?.regular?.stations || [];
   const gasTall = stations.length ? tall("gl-stations", "gas", { icon: "fuel", color: "#c0563a", title: "Cheapest gas now",
@@ -1072,7 +1075,39 @@ function transitChapters() {
     label: `${offs[0].n}${Math.round((offs[0].d - t0) / 864e5) === 0 ? ": no buses today" : `, in ${Math.round((offs[0].d - t0) / 864e5)} day${Math.round((offs[0].d - t0) / 864e5) === 1 ? "" : "s"}: no buses`}` }) : null;
   const jobsHere = tot ? tile("gl-jobshere", "commuting", { icon: "briefcase", color: "#6a5acd", title: "Jobs in town", big: tot.jobs_here.toLocaleString(),
     viz: VIZ.split(tot.commute_in, tot.jobs_here), label: `${Math.round((tot.commute_in / tot.jobs_here) * 100)}% go to people who live elsewhere` }) : null;
+  // Learning to Drive (Road Ready, Dec. 27, 2026): the school's own tile with its little car, beside its next class and
+  // North Carolina's four steps to a license
+  const rr = D("roadready");
+  // the big text names each step as it lights (Dec. 27, 2026: "the step tile big text should change with each step
+  // saying what each step is"): NCDMV's names, in time with the bars (style.css, .gl-cycle); read aloud as one line
+  const licenseCycle = () => h("span", { class: "gl-cycle" }, h("span", { class: "visually-hidden" }, "4 steps: driver ed, a learner permit, a limited provisional license, a full provisional license"),
+    ["Driver Ed", "Learner Permit", "Provisional", "Full Provisional", "4 Steps"].map((t, i) => h("span", { class: i === 4 ? "gl-cy-still" : `gl-cy gl-cy${i + 1}`, "aria-hidden": "true" }, t)));
+  // no class date or price here: the school's own tile beside it has both (Dec. 27, 2026: "a bit of redundant
+  // side-by-side data"); the 14½ is the lead-in's fact
+  const rr60 = rr?.steps ? tile("gl-rr60", "roadready", { icon: "steering", color: rr.color, title: "Practice", big: "60 hours", viz: VIZ.clocks(60),
+    label: "Of logged driving before Level 2: five times around the clock" }) : null;
+  const rrSteps = rr?.steps ? tile("gl-rrsteps", "roadready", { icon: "steering", color: "#3a7d44", title: "Getting licensed", big: licenseCycle(),
+    viz: (() => { const v = VIZ.steps(rr.steps.length, rr.steps.length - 1); v.classList.add("gl-seq"); return v; })(), // each step lights in turn ("should animate")
+    label: "Driver ed, a permit, then two licenses" }) : null;
+  // The DMV (NCDMV, Dec. 27, 2026): its own tile beside yesterday's wait at the Concord license office (a weekday's
+  // reading only) and NCDMV's Online Services; the lead-in's fact is how far the license office is
+  const dm = D("dmv"), dmLic = dm?.offices?.find((o) => o.kind === "license" && o.city === "Concord"), dmW = dmLic?.waits;
+  const dmY = dmW && ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].includes(dmW.day) && Number.isFinite(dmW.yesterday)
+    ? tile("gl-dmvwait", "dmv", { icon: "idcard", color: "#1f4e8c", title: "Yesterday's wait", big: `${dmW.yesterday} min`, viz: VIZ.ring(Math.min(1, dmW.yesterday / 30)),
+      label: "On average at the Concord license office" }) : null;
+  const dmOnline = dm?.online?.length ? tile("gl-dmvonline", "dmv", { icon: "people", color: "#2a6fb0", title: "Skip the line", big: String(dm.online.length), viz: VIZ.queue(),
+    label: "Online Services from NCDMV" }) : null;
+  // the next State Holiday closing within three weeks, on the window's swinging sign; else the license office's hours
+  const dmNext = dm && (dm.holidays || []).find((d) => d >= new Date().toLocaleDateString("en-CA"));
+  const dmSoon = dmNext && (new Date(`${dmNext}T12:00`) - new Date()) / 864e5 < 21;
+  const dmClose = dmSoon ? tile("gl-dmvclose", "dmv", { icon: "events", color: "#c8102e", title: "Next closing", hero: true,
+    big: new Date(`${dmNext}T12:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), viz: dmvClosedSign(),
+    label: dmvHolidayName(dmNext) || "A State Holiday" }) : null;
+  const dmHours = dmLic?.hours?.[0] ? tile("gl-dmvhours", "dmv", { icon: "gauge", color: "#1f4e8c", title: "License office", big: `${dmvClock(dmLic.hours[0].open)}–${dmvClock(dmLic.hours[0].close)}`,
+    viz: VIZ.hours([dmvMin(dmLic.hours[0].open), dmvMin(dmLic.hours[0].close)]), label: "Weekdays in Concord; closed State Holidays" }) : null;
   return {
+    dmv: dm && dmLic ? { big: { n: `${dmLic.miles} miles`, label: "to the nearest license office, in Concord" }, tiles: [["dmv", "l"], dmOnline, dmY || dmClose || dmHours] } : null,
+    learn: rr ? { big: { n: "14½", label: "the age a North Carolina teen can start driver ed" }, tiles: [["roadready", "l"], rrSteps, rr60] } : null,
     // Driving's fact: a crash's road during one, else the cheapest gas (Transit's own lead-in fact)
     // each: a tall tile first, then four small; the tall one's place varies chapter to chapter (areas, in pilotPage)
     driving: { big: byId.get("transportation").big?.() || null, tiles: [gasTall, six.get("gl-gas"), six.get("gl-gasvs"), six.get("gl-roads"), streets] },
@@ -1092,7 +1127,7 @@ function pilotPage(c) {
     // its most timely widget (70 and up), as on Home
     const hotId = (ch.ids || []).filter((id) => T[id]?.score >= GROW && defs.has(id)).sort((a, b) => T[b].score - T[a].score)[0];
     const focus = ch.id === "driving" && crash;
-    let tiles = part.tiles.filter(Boolean).map((t) => tileFor(t, defs)).filter(Boolean);
+    let tiles = part.tiles.filter(Boolean).map((t) => { const el = tileFor(t, defs); if (el && LIVE_TILES.includes(t[0]) && !t[2]) el.dataset.live = "1"; return el; }).filter(Boolean);
     let mode = "calm";
     if (focus) { // a crash: Heads up! takes the chapter
       const inc = D("incidents"), cam = nearestCamera(crash, inc), near = signsNear(crash, inc);
@@ -1107,7 +1142,7 @@ function pilotPage(c) {
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
         part.big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(part.big.n))), h("span", { class: "cl-big-label" }, capFirst(part.big.label))) : null,
         h("p", { class: "cl-lede" }, ch.blurb)));
-    // no "Inside" list on a page's chapters: its tiles sit right beside it (Brad, Dec. 24, 2026: "on subpages, the
+    // no "Inside" list on a page's chapters: its tiles sit right beside it (Dec. 24, 2026: "on subpages, the
     // "inside" portion of lead-ins is redundant"); Home's lead-ins keep theirs, the page's chapters
     return { ch, mode, score: focus ? 1000 : hotId ? T[hotId].score : 0, el: (turn) => {
       // four columns like Home: the lead-in and a tall tile, each two rows, and four small; where the tall one sits
@@ -1125,7 +1160,7 @@ function pilotPage(c) {
   return h("div", { class: "cl-page cl-pilot", style: `--cl:${c.color}` }, pageHead(c), ordered.map((x, i) => x.el(i)));
 }
 
-// ---- every page in the language (Brad, Dec. 24, 2026: "it's time to apply our design language and philosophy to other
+// ---- every page in the language (Dec. 24, 2026: "it's time to apply our design language and philosophy to other
 // pages") ----
 // The hybrid (Dec. 23: "a beautiful hybrid place between the old creativity and the new"): each chapter of a tab becomes
 // a cluster, a lead-in (its name, its blurb, what's inside) beside the tab's own tiles at the tab's own sizes, so every
@@ -1143,14 +1178,14 @@ function shade(hex, i) {
   let hue = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   hue *= 60;
   // yellow sits in a narrow band between orange and green, so Schools' yellow turns only a little and its shades differ in
-  // lightness instead: no drifting into Transit's green or Food's orange (Brad, Dec. 24, 2026)
+  // lightness instead: no drifting into Transit's green or Food's orange (Dec. 24, 2026)
   const yellow = ((hue % 360) + 360) % 360 >= 38 && ((hue % 360) + 360) % 360 <= 75;
   hue += [0, 20, -20, 38, -38, 54, -54, 70][i % 8] * (yellow ? 0.18 : 1);
   const lit = yellow ? l * 100 + [0, -9, 5, -15, 8, -5, 2, -12][i % 8] : l * 100;
   return `hsl(${((hue % 360) + 360) % 360} ${Math.round(s * 100)}% ${Math.round(lit)}%)`;
 }
 
-// ---- neon night (Brad, Dec. 26, 2026: "I dub this look a "neon night theme""; "update lead-in colors on pages to match
+// ---- neon night (Dec. 26, 2026: "I dub this look a "neon night theme""; "update lead-in colors on pages to match
 // their new home lead-in colors"): each cluster's bright pair, as on Home (style.css has the same pairs for Home's
 // lead-ins); a page's chapters turn it a shade each, like their --cl, and lighten it until black type reads 4.5:1 ----
 const NEON = { today: ["#ffc46b", "#ff7a95"], shopping: ["#f562a4", "#d63584"], news: ["#f0566e", "#c54f6c"],
@@ -1220,7 +1255,7 @@ function packChapter(els, { leadRight = false } = {}) {
   return { areas: best.cells.map((row) => `"${row.join(" ")}"`).join(" "), kept: best.kept };
 }
 
-/** Big facts for the lead-ins (Brad, Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts"):
+/** Big facts for the lead-ins (Dec. 24, 2026: "I don't necessarily like the 'open now' thing, but I like big facts"):
  *  the numbers Home's glance tiles already show, by the widget each opens (a number, never an "open now"). */
 function glanceFacts() {
   const out = {};
@@ -1244,7 +1279,7 @@ function chapterFacts() {
   // City (fire.json facts, council.json, budget.json headline, census.json ACS, parks.json, the county boards, NCGA, Congress)
   add("ch:city:Public Safety", () => { const f = D("fire")?.facts; return f?.stations ? { n: f.stations, label: `fire stations, ${f.per_shift} on duty each shift` } : null; });
   add("ch:city:City Hall", () => { const m = D("council")?.members; return m?.length ? { n: m.length, label: "seats on City Council, the Mayor's included" } : null; });
-  // A lead-in's big fact never repeats the number of a tile beside it (Brad, Dec. 24, 2026: "these 105s / 183's are too
+  // A lead-in's big fact never repeats the number of a tile beside it (Dec. 24, 2026: "these 105s / 183's are too
   // close together"): the chapter's own fact instead, from the same data
   add("ch:city:Budget & Taxes", () => { const b = D("budget")?.headline, pop = D("census")?.geographies?.Kannapolis?.population;
     return b?.total_budget_fy2027 && pop ? { n: `$${n(Math.round(b.total_budget_fy2027 / pop))}`, label: `of the City's fiscal 2027 budget for each resident: $${(b.total_budget_fy2027 / 1e6).toFixed(1)}M, all funds, for ${n(pop)} people (Census)` } : null; });
@@ -1262,14 +1297,14 @@ function chapterFacts() {
   add("ch:city:State", () => { const m = D("legislators")?.members; return m ? { n: Object.keys(m).length, label: `state legislators for Kannapolis, ${D("legislators").session} session` } : null; });
   add("ch:city:Federal", () => { const f = D("federal"); return f ? { n: f.representatives.length + f.senators.length, label: `in Congress for Kannapolis: ${f.representatives.length} in the House, ${f.senators.length} in the Senate` } : null; });
   // Schools
-  // Interesting lead-ins, not a count of the tiles beside them (Brad, Dec. 24, 2026: "I don't like some of the simpler page
+  // Interesting lead-ins, not a count of the tiles beside them (Dec. 24, 2026: "I don't like some of the simpler page
   // lead-ins that simply count the number of widgets in the cluster. I want lead-in's to be interesting"): each from the
   // place's or chapter's own data, so it changes when the data does
   add("ch:schools:Which District?", () => { const d = D("school_districts")?.districts, top = d && [...d].sort((a, b) => b.city_pct - a.city_pct)[0], kcs = d?.find((x) => /Kannapolis/.test(x.name));
     if (!top || !kcs) return null;
     return top === kcs ? { n: `${kcs.city_pct}%`, label: `of Kannapolis is in Kannapolis City Schools' district` }
       : { n: `${top.city_pct}%`, label: `of Kannapolis is in ${top.name}' district, more than Kannapolis City Schools' ${kcs.city_pct}%`.replace("Schools'", "Schools'") }; });
-  // the three districts together, so the lead-in isn't the widget's own 105 beside it (Brad, Dec. 24, 2026: "put total number
+  // the three districts together, so the lead-in isn't the widget's own 105 beside it (Dec. 24, 2026: "put total number
   // of area homeless students on lead-in fact instead"); only when all three report the same school year
   add("ch:schools:Students", () => {
     const ds = D("homeless")?.districts || [], ys = ds.map((d) => d.years?.at(-1)).filter(Boolean);
@@ -1290,7 +1325,7 @@ function chapterFacts() {
     if (!rest.length) return { n: `${max} days`, label: "of winter break in all three districts, weekends counted" };
     const join = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
     return { n: `${max} days`, label: `${join(long.map((x) => NAMES[x.id]))}' winter break, the longest, weekends counted; ${rest.map((x) => `${NAMES[x.id]} ${x.days}`).join(", ")}`.replace("Rowan-Salisbury'", "Rowan-Salisbury's").replace("Kannapolis City'", "Kannapolis City's").replace("Cabarrus County'", "Cabarrus County's") }; });
-  // the calendars' own news, in place of the borrowed "13 sleeps" (Brad, Dec. 24, 2026: "I don't like the 13 sleeps here"):
+  // the calendars' own news, in place of the borrowed "13 sleeps" (Dec. 24, 2026: "I don't like the 13 sleeps here"):
   // on a break, the day students return and who returns when; in the school year, the next day off and who has it
   add("ch:schools:School Calendars", () => {
     const NAMES = { kcs: "Kannapolis City", ccs: "Cabarrus County", rss: "Rowan-Salisbury" };
@@ -1306,7 +1341,7 @@ function chapterFacts() {
     const join = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
     const group = (rows) => { const by = new Map(); for (const r of rows) { const k = key(r.d); by.set(k, [...(by.get(k) || []), r]); } return [...by.values()].sort((a, b) => a[0].d - b[0].d); };
     const out = list.filter((x) => off(x.K, t0) && ![0, 6].includes(t0.getDay()) || x.K.events.some((e) => ["holiday", "break"].includes(e.kind) && key(t0) >= e.date && key(t0) <= (e.end || e.date)));
-    if (out.length) { // on a break: back in class; all three out, "School's Out" (Brad, Dec. 24, 2026)
+    if (out.length) { // on a break: back in class; all three out, "School's Out" (Dec. 24, 2026)
       const g = group(out.map((x) => { let b = step(t0, 1); while (off(x.K, b)) b = step(b, 1); return { ...x, d: b }; }));
       const first = g[0][0].d;
       return { n: out.length === Object.keys(NAMES).length ? "School's Out" : md(first), label: `back in class: ${g.map((rows, i) => `${join(rows.map((r) => NAMES[r.id]))} ${i ? `${wd(rows[0].d)}, ${md(rows[0].d)}` : wd(rows[0].d)}`).join("; ")}` };
@@ -1341,7 +1376,7 @@ function chapterFacts() {
   add("ch:shopping:Around the Area", () => { const t = D("cookcattle")?.tagline, m = t?.match(/(\d+)(?:st|nd|rd|th)-generation, ([\d,]+)-acre family farm \(est\. (\d{4})\)/);
     return m ? { n: m[3], label: `Cook Cattle Farm's start, ${m[1]} generations ago, on ${m[2]} acres` } : null; });
   add("ch:shopping:Downtown Kannapolis", () => { const f = D("falls"), g = f?.tile_line?.match(/(\w+) generations/)?.[1];
-    return g ? { n: `${{ two: 2, three: 3, four: 4, five: 5 }[g] || g} generations`, label: "of Falls jewelers, back downtown on West Avenue where the family started" } : null; });
+    return g ? { n: `${{ two: 2, three: 3, four: 4, five: 5 }[g] || g} generations`, label: "of Falls jewelers, back Downtown on West Avenue where the family started" } : null; });
   // Food
   add("ch:food:Eat", () => { const m = D("provisions")?.tagline?.match(/more than (\d+) local vendors/); return m ? { n: `${m[1]}+`, label: "local vendors on the shelves at Provisions on Main, beside a Boar's Head deli" } : null; });
   add("ch:food:Coffee & Tea", () => /hundreds of fizzy flavor combinations/i.test(D("girlgrind")?.about || "") ? { n: "Hundreds", label: "of fizzy soda flavor combinations at Girl Grind; bubble tea, coffee and a cozy cafe besides" } : null);
@@ -1353,7 +1388,7 @@ function chapterFacts() {
   for (const [name, list] of Object.entries(SECT)) add(`ch:jobs:${name}`, () => {
     const e = (D("jobs")?.employers || []).filter((x) => list.includes(x.sector)), k = (x) => (typeof x.jobs === "number" ? x.jobs : x.jobs?.length || 0), t = e.reduce((a, x) => a + k(x), 0);
     const hiring = e.filter((x) => k(x)).length;
-    // the schools: all three districts together, not one district's number beside its own tile (Brad, Dec. 24, 2026: "these
+    // the schools: all three districts together, not one district's number beside its own tile (Dec. 24, 2026: "these
     // 183's are too close to each other")
     if (t && name === "Schools") return { n: n(t), label: `openings at ${e.map((x) => x.name).join(", ").replace(/, ([^,]*)$/, " and $1")}` };
     return t ? { n: n(t), label: hiring === e.length ? `openings at the ${e.length} employers we follow` : `openings at ${hiring} of the ${e.length} employers we follow` } : null; });
@@ -1382,10 +1417,10 @@ function chapterPage(c) {
     if (hot) { const i = els.findIndex((el) => el.classList.contains("cl-hot-tile")); if (i > 0) els.unshift(...els.splice(i, 1)); }
     const color = shade(c.color, gi);
     // the chapter's big fact: its own, or the first of its widgets' (in the tab's order)
-    const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses downtown", "Around the Area": "local businesses around the area" };
+    const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses Downtown", "Around the Area": "local businesses around the area" };
     const PLACE = (r) => !["southerntea", "inspections", "sundial"].includes(r.t.id); // a video series or the sundial isn't a place to go
-    COUNT["Games & Getting Out"] = "places to get out and play around town"; // not the pickleball tile's 10 courts (Brad, Dec. 24, 2026)
-    // a widget's own number only when no tile beside the lead-in shows it: the lead-in never repeats its neighbors (Brad,
+    COUNT["Games & Getting Out"] = "places to get out and play around town"; // not the pickleball tile's 10 courts (Dec. 24, 2026)
+    // a widget's own number only when no tile beside the lead-in shows it: the lead-in never repeats its neighbors (the owner,
     // Dec. 24, 2026: the 105s, the 183s, KANDEX's $1,144, the 10 courts); a count of the chapter's places comes first
     const tileText = els.map((el) => el.textContent).join(" "), num = (f) => String(f.n).match(/[\d][\d,]*/)?.[0];
     const repeats = (f) => { const t = num(f); return t && new RegExp(`(^|[^\\d,])${t.replace(/,/g, ",?")}(?![\\d,])`).test(tileText); };
@@ -1395,7 +1430,7 @@ function chapterPage(c) {
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
         fact ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(fact.n))), h("span", { class: "cl-big-label" }, capFirst(fact.label))) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
-        g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Brad, Dec. 24, 2026)
+        g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
     return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
       const packed = packChapter(els, { leadRight: turn % 2 === 1 });
@@ -1433,7 +1468,7 @@ function route({ fresh = false } = {}) {
     if (fresh) window.scrollTo(0, 0);
     watchViz(pg);
   } else if (c && isTab(c.id)) { // the tab, under its cluster's heading
-    // News: the Home link alone over its front page (Brad, Dec. 24, 2026: "on the news page remove the line and the news text
+    // News: the Home link alone over its front page (Dec. 24, 2026: "on the news page remove the line and the news text
     // at top, leaving only home back link"); the newspaper's own masthead names it
     document.getElementById("now")?.before(h("div", { id: "cl-tabhead", class: "cl-page", style: `--cl:${c.color}` },
       c.id === "news" ? homeButton(c) : pageHead(c)));
@@ -1457,11 +1492,11 @@ function route({ fresh = false } = {}) {
 }
 
 /** Clusters on: Home's stories, the page the address names, and a fresh Home every ten minutes. */
-/** The page's background (Brad, Dec. 24, 2026: "I miss my site towel and sheet design backgrounds"): the Christmas towel
+/** The page's background (Dec. 24, 2026: "I miss my site towel and sheet design backgrounds"): the Christmas towel
  *  from Dec. 1 to Jan. 6, the Cannon Mills sheet otherwise; ?bg=towel / ?bg=sheet / ?bg=none to compare. */
 function setBackground() {
   const q = new URLSearchParams(location.search).get("bg");
-  // "Escher XMAS", the triangle trees as a tessellation, is the default (Brad, Dec. 24, 2026: ""Escher XMAS" is now the
+  // "Escher XMAS", the triangle trees as a tessellation, is the default (Dec. 24, 2026: ""Escher XMAS" is now the
   // default"); the others stay a ?bg= away
   const bg = ["towel", "sheet", "trees", "penrose", "escher", "none"].includes(q) ? q : "escher";
   if (bg === "none") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = bg;
@@ -1484,10 +1519,10 @@ defineRelated((id) => {
   if (!document.documentElement.classList.contains("clusters")) return null;
   const defs = new Map(tileDefList().map((t) => [t.id, t]));
   // a widget on more than one page belongs where it's listed most prominently: the Gem near the top of Entertainment's,
-  // not at the end of City's "also City-run" (Brad, Dec. 27, 2026: "I see City things at the bottom of Gem preview")
+  // not at the end of City's "also City-run" (Dec. 27, 2026: "I see City things at the bottom of Gem preview")
   const where = (x) => { if (!x.page) return null; const ids = pageTiles(x, defs), i = ids.indexOf(id); return i < 0 ? null : { x, ids, at: i / ids.length }; };
   const pick = (list) => list.map(where).filter(Boolean).sort((a, b) => a.at - b.at)[0];
-  // Upcoming Events lives on Today's page, but its neighbors are the shows and things to do (Brad, Dec. 27, 2026: "Events
+  // Upcoming Events lives on Today's page, but its neighbors are the shows and things to do (Dec. 27, 2026: "Events
   // showing Today things is odd. How about entertainment events?")
   const HOME_OF = { events: "fun" };
   if (HOME_OF[id] && byId.get(HOME_OF[id])) { const x = byId.get(HOME_OF[id]); return { name: x.name, color: x.color, ids: [id, ...pageTiles(x, defs)], go: () => go(x.id) }; }

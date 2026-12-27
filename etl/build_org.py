@@ -2,7 +2,7 @@
 
 Validates the reporting tree and attaches photo paths for people with a cropped headshot in site/photos/staff/.
 
-Watches for position changes (Brad, Dec. 9, 2026: "keep an eye on the city's org chart for position updates"), since
+Watches for position changes (Dec. 9, 2026: "keep an eye on the city's org chart for position updates"), since
 the chart here is hand-kept. Each run, two checks, each logged as a line that goes to the "Harvester problems" issue
 (etl/common.py PROBLEM_RE: "needs updating"):
   - a new chart: the chart link on the City's Administration page (its file or its ?ver= stamp) differs from the one
@@ -25,7 +25,7 @@ from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_j
 STAFF_DIR = SITE / "photos" / "staff"
 ADMIN_PAGE = "https://www.kannapolisnc.gov/Government-Departments/Administration"
 CITY = "https://www.kannapolisnc.gov"
-# the chart file, however a fresh one is named (Brad, Dec. 22, 2026: "the city must be updating the org chart; keep an eye
+# the chart file, however a fresh one is named (Dec. 22, 2026: "the city must be updating the org chart; keep an eye
 # out for a freshened one"; the link left the Administration page that week): "Organizational", "Org Chart", "Organization"
 CHART_LINK = re.compile(r'href="([^"]*(?:Organi[sz]ation|Org[ _%20-]*Chart)[^"]*\.(?:png|pdf|jpe?g|webp)[^"]*)"', re.I)
 POSITION_NEWS = re.compile(

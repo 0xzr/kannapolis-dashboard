@@ -1,4 +1,4 @@
-// Cooperative Christian Ministry (Brad, Dec. 8, 2026): the Concord crisis ministry whose Crisis Center food pantry
+// Cooperative Christian Ministry (Dec. 8, 2026): the Concord crisis ministry whose Crisis Center food pantry
 // serves all of Kannapolis, with its Kannapolis-area satellite pantries, Samaritan's Table suppers, rent and utility
 // help, housing (Grace Place at Caremoor is in Kannapolis) and ways to give. Closings, pantry needs and the
 // Christmas programs are read daily from cooperativeministry.com (etl/build_ccm.py); the rest is a snapshot of its
@@ -10,7 +10,7 @@ import { openWindow } from "../os.js";
 import { fmtClock } from "./made.js";
 
 export const CCM_COLOR = "#d02030"; // the red of CCM's logo
-/** The logo's three colors as the charts use them (Brad, Dec. 8, 2026: "especially the yellow"); each theme has its own step (style.css --ccm-*). */
+/** The logo's three colors as the charts use them (Dec. 8, 2026: "especially the yellow"); each theme has its own step (style.css --ccm-*). */
 const logoColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--ccm-${name}`).trim() || { yellow: "#f2942f", blue: "#02528a", red: "#d02030" }[name];
 // CCM's own logo (data/manual/ccm.json), made for a dark background: white lettering, so it sits on a dark badge.
 const logoOf = (d, cls) => (d.logo ? h("span", { class: `ccm-logo ${cls}` }, h("img", { src: d.logo, alt: "Cooperative Christian Ministry logo" })) : null);
@@ -33,7 +33,7 @@ export function pantryStatus(d, now = cardNow()) {
   const iso = ymd(now), c = closingOn(d, iso), t = now.getHours() * 60 + now.getMinutes();
   if (c) return { open: false, label: `Closed today: ${c.reason}`, closing: c };
   const today = windows(d, now.getDay());
-  // posted hours, not a live open/closed call (Brad, Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
+  // posted hours, not a live open/closed call (Dec. 24, 2026: "I don't want to be wrong when [a] shop is open/closed")
   if (today.length) return { open: false, label: `Today ${today.map((r) => `${fmtClock(r.open)} – ${fmtClock(r.close)}`).join(" & ")}` };
   for (let i = 1; i <= 21; i++) {
     const d2 = addDays(now, i), w = windows(d, d2.getDay());
@@ -302,7 +302,7 @@ function aboutPane(d) {
 
 export function renderCcm(d) {
   const root = document.getElementById("ccm-body");
-  // One long page (Brad, Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
+  // One long page (Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
   const parts = [["food", "Food", foodPane], ["money", "Rent & bills", moneyPane], ["housing", "Housing", housingPane],
     ["give", "Give & volunteer", givePane], ["numbers", "By the numbers", numbersPane], ["about", "About CCM", aboutPane]];
   const secs = parts.map(([k, label, fn]) => h("section", { class: "ccm-part", id: `ccm-${k}`, "aria-labelledby": `ccm-${k}-h` },

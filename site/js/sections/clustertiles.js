@@ -1,4 +1,4 @@
-// The clusters' own tiles (Brad, Dec. 22–23, 2026: tall tiles, glance tiles, the front page in a tile): shapes Home's
+// The clusters' own tiles (Dec. 22–23, 2026: tall tiles, glance tiles, the front page in a tile): shapes Home's
 // clusters use beside the widgets' own tiles. Each draws from the same data and helpers as its widget's tile and window.
 import { chip, openWindow } from "../os.js";
 import { h } from "../ui.js";
@@ -13,7 +13,7 @@ import { moonSvg } from "./sky.js";
 import { ledSign, roadLabel, place, subtypeLabel, timeLabel, cameraLabel } from "./incidents.js";
 
 export const D = (name) => window.KDASH_DATA?.[`${name}.json`] ?? null;
-// Tile titles in title case, descriptions with a capital first letter (Brad, Dec. 26, 2026: "I would really like tile
+// Tile titles in title case, descriptions with a capital first letter (Dec. 26, 2026: "I would really like tile
 // titles on home to be title case, descriptions capitalize first letter"): short words stay small inside a title, words
 // that already carry a capital (KCS, NC's, A's) or start with an apostrophe ('er) are left as they are
 const SMALL = new Set(["a", "an", "the", "and", "or", "nor", "but", "of", "in", "on", "at", "to", "for", "by", "with", "from", "per", "vs.", "as", "into", "off", "up"]);
@@ -49,7 +49,7 @@ export function frontPicks() {
 }
 const extA = (s, kids) => h("a", { href: s.links[0].url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, kids);
 
-// Glance pictures (Brad, Dec. 23, 2026: glance tiles "beautiful and possibly gauges and graphs and useful"). Each is a
+// Glance pictures (Dec. 23, 2026: glance tiles "beautiful and possibly gauges and graphs and useful"). Each is a
 // small SVG or a few spans, drawn from numbers the widget's window shows, in the tile's color (--gc), labeled for
 // screen readers by the words beside it (the pictures themselves are aria-hidden).
 const svgEl = (kind, markup, cls = "") => { const s = h("span", { class: `gl-viz gl-${kind} ${cls}`, "aria-hidden": "true", "data-viz": kind }); s.innerHTML = markup; return s; };
@@ -126,7 +126,7 @@ export const VIZ = {
   keys(n) {
     return h("span", { class: "gl-viz gl-keys", "aria-hidden": "true", "data-viz": "keys" }, Array.from({ length: Math.min(n, 16) }, (_, i) => h("i", { class: i === 0 ? "on" : null })));
   },
-  /** The moon as it looks tonight (the Sky widget's own drawing), as a flipbook (Brad, Dec. 23, 2026: "making the moon
+  /** The moon as it looks tonight (the Sky widget's own drawing), as a flipbook (Dec. 23, 2026: "making the moon
    *  phase animate using phases (waxing) up to it's current full state"): from new moon it waxes to tonight's phase (or,
    *  on a waning night, to full and back down), each drawing shown in turn over the last, tonight's on top. Standing
    *  still, all are stacked and tonight's shows. */
@@ -169,6 +169,21 @@ export const VIZ = {
     const na = Math.PI + (level + 0.5) * seg, nx = cx + (r - 12) * Math.cos(na), ny = cy + (r - 12) * Math.sin(na);
     return svgEl("gauge", `<svg viewBox="0 0 100 56">${Array.from({ length: n }, (_, i) => arc(i)).join("")}<g class="gl-g-needle" style="transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/></g><circle cx="${cx}" cy="${cy}" r="4.5" class="gl-g-hub"/></svg>`);
   },
+  /** Hours as clock faces, 12 to a clock (Dec. 27, 2026: "we need a new graphical way to represent time. clocks or
+   *  something"): each hour hand sweeps once around and its clock fills, one clock after another (up to 6 clocks). */
+  clocks(hours) {
+    const n = Math.max(1, Math.min(6, Math.round(hours / 12)));
+    return h("span", { class: "gl-viz gl-clocks", "aria-hidden": "true", "data-viz": "clocks" }, Array.from({ length: n }, () => h("i", {}, h("b", { class: "gl-ck-fill" }), h("b", { class: "gl-ck-hand" }), h("b", { class: "gl-ck-hub" }))));
+  },
+  /** A clock face with the hours something is open shaded like a slice of pie (Dec. 27, 2026: "a clock face
+   *  with the available hours shaded like a pie chart"): [open, close] in minutes after midnight; the hour hand sweeps
+   *  from opening to closing as the slice fills in. Twelve hours at most (a 12-hour face). */
+  hours([open, close]) {
+    const deg = (m) => ((m / 60) % 12) * 30, a0 = deg(open), sw = Math.min(360, ((close - open) / 720) * 360);
+    return h("span", { class: "gl-viz gl-hours", "aria-hidden": "true", "data-viz": "hours", style: `--a0:${a0}deg;--a1:${a0 + sw}deg;--sw:${sw}deg` },
+      h("i", { class: "gl-hr-pie" }), h("i", { class: "gl-hr-ticks" }), ["12", "3", "6", "9"].map((n) => h("b", { class: `gl-hr-n n${n}` }, n)),
+      h("i", { class: "gl-hr-hand" }), h("i", { class: "gl-hr-hub" }));
+  },
   /** Every day of something as a little mark, the ones done lit (the school year's 175 days). */
   ticks(done, total) {
     return h("span", { class: "gl-viz gl-ticks", "aria-hidden": "true", "data-viz": "ticks" }, Array.from({ length: Math.min(total, 400) }, (_, i) => h("i", { class: i < done ? "on" : null })));
@@ -178,6 +193,19 @@ export const VIZ = {
   sign(m) {
     const s = h("span", { class: "gl-viz gl-sign", "data-viz": "sign" }); s.append(ledSign(m)); return s;
   },
+  /** Skip the line (Dec. 27, 2026: "this should be focused on skipping the line (of people)"): a line of people
+   *  waiting, and you, in color, stepping into a portal at the back and out of one at the front, by the counter
+   *  ("maybe a person goes through a portal to the beginning of line"). */
+  queue(n = 6) {
+    const one = `<svg viewBox="0 0 10 20"><circle cx="5" cy="3.6" r="3.2"/><path d="M1 20 V11 a4 4 0 0 1 8 0 V20 Z"/></svg>`;
+    const p = (cls) => { const i = h("i", { class: cls }); i.innerHTML = one; return i; };
+    return h("span", { class: "gl-viz gl-queue", "aria-hidden": "true", "data-viz": "queue" },
+      // the line throws up its hands once you're at the counter ("have the other people standing in line throw
+      // up their hands when after I skip the line")
+      h("span", { class: "gl-q-line" }, Array.from({ length: n }, () => { const x = p("gl-q-p"); x.append(h("b", { class: "gl-q-arm l" }), h("b", { class: "gl-q-arm r" })); return x; })),
+      h("b", { class: "gl-q-desk" }), h("b", { class: "gl-q-portal a" }, h("i", {})), h("b", { class: "gl-q-portal b" }, h("i", {})),
+      h("span", { class: "gl-q-you" }, h("span", { class: "gl-q-hop" }, (() => { const y = p("gl-q-p you"); y.append(h("b", { class: "gl-q-arm l wave" })); return y; })()))); // and you wave back at them
+  },
   /** Ten people, `lit` of them in color: "9 in 10". */
   people(lit, of = 10) {
     const one = `<svg viewBox="0 0 10 20"><circle cx="5" cy="3.6" r="3.2"/><path d="M1 20 V11 a4 4 0 0 1 8 0 V20 Z"/></svg>`;
@@ -186,7 +214,7 @@ export const VIZ = {
     return el;
   },
   /** A whole split in two: part of total lit. */
-  // About This Site's pictures (Brad, Dec. 24, 2026: "need something exciting besides simple bar graphs. need interesting
+  // About This Site's pictures (Dec. 24, 2026: "need something exciting besides simple bar graphs. need interesting
   // visualizations of what is happening"); each moves only by transform and opacity, and holds still for reduced motion
   /** Today's harvest: a dot for each data set, those read today lighting up one after another, overdue ones red:
    *  [{ status: "today" | "fresh" | "stale" }]. */
@@ -204,7 +232,7 @@ export const VIZ = {
     el.prepend(h("i", { class: "r-beam" }));
     return el;
   },
-  /** News radar (Brad, Dec. 26, 2026: "News Radar. And link tile to News page"): each blip a story from the front page's
+  /** News radar (Dec. 26, 2026: "News Radar. And link tile to News page"): each blip a story from the front page's
    *  last two weeks (age in half-days, so 7 is 14 days), each newsroom its own slice of the sweep; Kannapolis stories inside the middle ring, the area's outside
    *  it, the newest nearest the middle; today's Kannapolis ones brightest. stories: [{ outlet, age, kannapolis }] */
   newsradar(stories) {
@@ -234,7 +262,7 @@ export const VIZ = {
     el.dataset.total = total;
     return el;
   },
-  /** A works-cited page (Brad, Dec. 26, 2026: the mosaic "beautiful, but useless"; "Bibliography page"): a few real
+  /** A works-cited page (Dec. 26, 2026: the mosaic "beautiful, but useless"; "Bibliography page"): a few real
    *  citations from our sources, set like a bibliography, each a link to the document; a new few every 7 seconds, faded
    *  in and out (opacity only, held still for reduced motion). items: [{ pub, title, format, url }] */
   biblio(items, per = 3) {
@@ -257,7 +285,7 @@ export const VIZ = {
   },
   /** A heartbeat: a pulse line running across, a beat for each day's reading. */
   heartbeat() {
-    // every third beat a much larger one (Brad, Dec. 26, 2026); six beats a strip, so the loop stays seamless
+    // every third beat a much larger one (Dec. 26, 2026); six beats a strip, so the loop stays seamless
     const beat = (x, i) => i % 3 === 2 ? `L${x} 20 L${x + 4} 20 L${x + 7} 0.5 L${x + 10} 39.5 L${x + 13} 8 L${x + 15} 20`
       : `L${x} 20 L${x + 4} 20 L${x + 7} 12 L${x + 10} 27 L${x + 13} 17 L${x + 15} 20`;
     const d = `M0 20 ${[10, 40, 70, 100, 130, 160].map(beat).join(" ")} L200 20`;
@@ -267,7 +295,7 @@ export const VIZ = {
   waffle(rows, colors) {
     const total = rows.reduce((s, r) => s + r.value, 0), cells = [];
     // exactly 100 squares: each kind its share (largest remainders), and a small one at least its square, taken from the
-    // biggest (Brad, Dec. 26, 2026: "the cycle says Code, but there are no dots": rounding up made 101, and the cap cut Code's)
+    // biggest (Dec. 26, 2026: "the cycle says Code, but there are no dots": rounding up made 101, and the cap cut Code's)
     const raw = rows.map((r) => (r.value / total) * 100), n = raw.map((x, k) => (rows[k].value > 0 ? Math.max(1, Math.floor(x)) : 0));
     const order = raw.map((x, k) => k).sort((a, b) => (raw[b] - n[b]) - (raw[a] - n[a]));  // what each is still short of its share
     for (let i = 0, sum = n.reduce((a, b) => a + b, 0); sum < 100 && total > 0; i++, sum++) n[order[i % order.length]]++;
@@ -276,7 +304,7 @@ export const VIZ = {
     while (cells.length < 100) cells.push(-1);
     const el = h("span", { class: "gl-viz gl-waffle", "aria-hidden": "true", "data-viz": "waffle" },
       cells.map((k, i) => h("i", { "data-k": k, style: `--c:${k < 0 ? "rgba(255,255,255,.12)" : colors[k % colors.length]};--d:${(((i % 20) + Math.floor(i / 20)) * 0.02).toFixed(3)}s` })));
-    // taking turns (Brad, Dec. 24, 2026: "it would be nice if this animated showing the types of sources"): each kind
+    // taking turns (Dec. 24, 2026: "it would be nice if this animated showing the types of sources"): each kind
     // lights in turn, the rest dimmed, and the tile's big line and label say which and how many of every 100; rows with
     // a `big` and `label` of their own. Only while on screen and the page is showing; never for reduced motion.
     if (rows.some((r) => r.big) && typeof IntersectionObserver === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -304,13 +332,13 @@ export const VIZ = {
 };
 
 /** Glance pictures come in as they scroll into view, each time: a ring turns in, bars and columns grow, a sparkline sweeps out,
- *  the traffic light blinks on (Brad, Dec. 23, 2026). Only transform and opacity, so scrolling stays smooth; nothing moves
+ *  the traffic light blinks on (Dec. 23, 2026). Only transform and opacity, so scrolling stays smooth; nothing moves
  *  for someone who has asked for less motion, or where IntersectionObserver isn't there (everything simply shows). */
 let vizIO = null;
 export function watchViz(root) {
   if (typeof IntersectionObserver !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.documentElement.classList.add("gl-anim");
-  // plays each time it comes back into view (Brad, Dec. 23, 2026: "reset animations when tiles go off screen, then
+  // plays each time it comes back into view (Dec. 23, 2026: "reset animations when tiles go off screen, then
   // reanimate when they come into view again"): in at a third showing, reset only once wholly off screen (no flicker
   // at the edge)
   vizIO ||= new IntersectionObserver((es) => es.forEach((e) => {
@@ -485,14 +513,14 @@ export const SHAPED = {
     return h("div", { class: "tile-body" }, head("star", "#2e7dd1", "Things to do"),
       h("ul", { class: "sx-rows sx-now" }, rows.map(([id, e, name, sub]) => h("li", {}, opener(id, h("span", { class: "sx-emoji", "aria-hidden": "true" }, e), h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null))))));
   },
-  // A glance tile (Brad, Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
+  // A glance tile (Dec. 23, 2026: "less information per tile, leaving all the info on the accompanying page/card"):
   // its name, one fact, a few words, at most one action; everything else is in the window it opens
   // (a phone number as the fact gets gl-phone: it never breaks across lines)
   // viz: one small picture of the fact (VIZ below: a sparkline, a ring, bars, steps, the day), under the fact or, a
   // ring, beside it; tone: "ok" | "warn" | "bad" colors the fact (Traffic)
-  // hero: the picture first (Brad, Dec. 23, 2026: "do all three and let me see"): a sparkline the tile's whole width under
+  // hero: the picture first (Dec. 23, 2026: "do all three and let me see"): a sparkline the tile's whole width under
   // the number, a big ring with `inside` (the number) in its middle, a calendar page
-  // beside: the words go to the right of a round picture in place of a big line (Brad, Dec. 26, 2026, the News radar:
+  // beside: the words go to the right of a round picture in place of a big line (Dec. 26, 2026, the News radar:
   // "put descriptive text to right of radar and make radar bigger")
   glance: ({ icon, color, title, big, label, action, opens = "", viz = null, tone = null, hero = false, inside = null, beside = false }) => h("div", { class: `tile-body gl${viz ? ` gl-has-${viz.dataset.viz}` : ""}${hero ? " gl-hero" : ""}${beside ? " gl-beside" : ""}`, style: `--gc:${color}` }, head(icon, color, title),
     beside && viz ? h("div", { class: "gl-ringrow" }, viz, label ? h("span", { class: "gl-label" }, capFirst(label)) : null)
@@ -501,13 +529,13 @@ export const SHAPED = {
       : [big ? h("b", { class: `gl-big${/^\d{3}-\d{3}-\d{4}$/.test(big) ? " gl-phone" : ""}${tone ? ` gl-${tone}` : ""}` }, big) : null, viz],
     label && !(beside && viz) ? h("span", { class: "gl-label" }, capFirst(label)) : null,
     action ? h("a", { class: "gl-act", href: action.href, ...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {}), onclick: (e) => { e.stopPropagation(); trackGlance(opens, action.label); } }, action.label) : null),
-  // A crash or full closure, all of it in one big tile (Brad, Dec. 23, 2026): what and where, since when, NCDOT's own
+  // A crash or full closure, all of it in one big tile (Dec. 23, 2026): what and where, since when, NCDOT's own
   // words, the lit sign nearest it, the nearest camera's latest frame (DriveNC, refreshed each minute like the window's)
   roadAlert: ({ e, inc, sign, cam, now, more = 0 }) => {
     const what = e.full_closure && e.kind !== "roadwork" ? "All lanes closed" : subtypeLabel(e);
     const img = cam ? h("img", { src: `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`, alt: `NCDOT camera, ${cameraLabel(cam.cam)}`, loading: "lazy", decoding: "async", width: 1280, height: 720 }) : null;
     if (img) { const t = setInterval(() => { if (!img.isConnected) return clearInterval(t); img.src = `${cam.cam.img}?t=${Math.floor(Date.now() / 60e3)}`; }, 60e3); }
-    // what else NCDOT says about it, each only when NCDOT fills it in (Brad, Dec. 23, 2026: "use remaining room for more
+    // what else NCDOT says about it, each only when NCDOT fills it in (Dec. 23, 2026: "use remaining room for more
     // relevant information")
     const at = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : ""; };
     const desc = (e.description || "").toLowerCase();
@@ -537,7 +565,7 @@ export const SHAPED = {
     try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
     return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
   },
-  // A tall list (Brad, Dec. 23, 2026: "mix in some new tall tiles to bring the design home"): a title, rows (a colored
+  // A tall list (Dec. 23, 2026: "mix in some new tall tiles to bring the design home"): a title, rows (a colored
   // dot, a name with a line under it, a value, a bar for its share), a line at the foot. Rows slide in as it scrolls
   // into view, like the other pictures.
   listTall: ({ icon, color, title, rows, label = null, opens = "" }) => h("div", { class: "tile-body gl gl-tall", style: `--gc:${color}`, "data-opens": opens },

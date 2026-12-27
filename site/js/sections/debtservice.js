@@ -52,7 +52,7 @@ export function renderDebtService(budget) {
   // ---------- what the City owes ----------
   const prev = budget.debt_history.at(-2);
   const owedParts = [
-    { key: "governmental_debt", label: "General government", sub: "City Hall, police HQ, fire stations, ballpark, downtown, parks; repaid mostly from taxes", color: t.series[0] },
+    { key: "governmental_debt", label: "General government", sub: "City Hall, police HQ, fire stations, ballpark, Downtown, parks; repaid mostly from taxes", color: t.series[0] },
     { key: "business_debt", label: "Water, sewer & stormwater", sub: "repaid from utility bills and fees", color: t.series[1] },
   ];
   const change = owed.total_debt - prev.total_debt;
@@ -123,7 +123,7 @@ export function renderDebtService(budget) {
         h("div", { class: "ds-track", "aria-hidden": "true" },
           h("span", { style: { width: `${Math.max(2, (100 * (i._d - FY_START)) / span)}%` } })),
         h("span", { class: "visually-hidden" }, `${i.name}, ${FUNDS.find((f) => f.key === i.fund).label}: final payment ${monthYear(i._d)}`)))),
-    h("p", { class: "note" }, "Loans being repaid in FY27; planned new borrowing isn't included. Several downtown and water-plant loans share final dates."),
+    h("p", { class: "note" }, "Loans being repaid in FY27; planned new borrowing isn't included. Several Downtown and water-plant loans share final dates."),
   );
 
   // ---------- policy card ----------

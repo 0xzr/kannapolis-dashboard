@@ -1,5 +1,5 @@
 // City Planning: What's Being Built: the City Planning Department's development projects (etl/build_development.py, read weekly):
-// what's proposed, approved, under construction and finished, the new homes in the works, and a map. Brad, Dec. 9, 2026.
+// what's proposed, approved, under construction and finished, the new homes in the works, and a map. Dec. 9, 2026.
 import { h, fill, legend } from "../ui.js";
 import { projection, pathOf, svgEl } from "../minimap.js";
 import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
@@ -20,7 +20,7 @@ const n = (v) => v.toLocaleString("en-US");
 
 /** New homes (houses, townhomes and apartments the City lists) in residential and mixed-use projects at these stages:
  *  under construction or approved, which are coming, apart from those only proposed or in review, which may not be
- *  approved (Brad, Dec. 9, 2026: "do all three"). */
+ *  approved (Dec. 9, 2026: "do all three"). */
 const homes = (d, statuses) => d.projects.filter((p) => statuses.includes(p.status) && ["Residential", "Mixed Use"].includes(p.kind)).reduce((s, p) => s + (p.units || 0), 0);
 export const homesComing = (d) => homes(d, ["Under construction", "Approved"]);
 export const homesProposed = (d) => homes(d, ["Proposed", "In review"]);
@@ -58,7 +58,7 @@ export function devMap(d, roads, { cls = "", all = false } = {}) {
 
 const line = (p) => [p.adds || p.type, p.address].filter(Boolean).join(" · ");
 
-/** A project in the lists; with `onSelect`, a button that takes the map to it (Brad, Dec. 9, 2026). */
+/** A project in the lists; with `onSelect`, a button that takes the map to it (Dec. 9, 2026). */
 function projectItem(p, onSelect) {
   const body = [h("i", { class: "dv-kind", style: { background: KIND_COLOR[p.kind] || "#888" }, "aria-hidden": "true" }),
     h("div", {}, h("b", {}, p.name), h("small", {}, line(p)),
@@ -69,7 +69,7 @@ function projectItem(p, onSelect) {
 }
 
 /** The Planning & Zoning Commission's meetings, from the Public Meetings widget's data (meetings.json, the City's
- *  CivicClerk portal): the next one with its agenda once posted, and the recent ones with their packets (Brad, Dec. 10, 2026). */
+ *  CivicClerk portal): the next one with its agenda once posted, and the recent ones with their packets (Dec. 10, 2026). */
 const PZ = /planning\s*(and|&)\s*zoning/i;
 const localDate = (s) => { const [d, t = "00:00"] = s.split("T"), [y, m, dd] = d.split("-").map(Number), [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
 export function pzMeetings(meetings, now = new Date()) {
@@ -110,8 +110,8 @@ export function shortList(d, k) {
 
 export function renderDevelopment(d, roads, boundaries, meetings) {
   const kinds = [...new Set(d.projects.map((p) => p.kind).filter(Boolean))];
-  // The window's map zooms down to the streets (Brad, Dec. 9, 2026): the site's MapLibre basemap with a dot per project
-  const mapBox = h("div", { class: "map dv-zoommap", id: "dv-map", role: "img", "aria-label": `Map of ${d.projects.length} development projects in Kannapolis, by kind` });
+  // The window's map zooms down to the streets (Dec. 9, 2026): the site's MapLibre basemap with a dot per project
+  const mapBox = h("div", { class: "map dv-zoommap", id: "dv-map", role: "region", "aria-roledescription": "map", "aria-label": `Map of ${d.projects.length} development projects in Kannapolis, by kind` });
   // Tap a project in the lists: scroll up to the map, glide there (a jump under reduced motion), zoom in and open it
   let theMap = null, popup = null;
   const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -128,7 +128,7 @@ export function renderDevelopment(d, roads, boundaries, meetings) {
   fill(document.getElementById("development-body"),
     h("section", { class: "card dv-hero" }, stats(d),
       h("p", { class: "tile-meta" }, "From the City Planning Department's map of current and upcoming development", d.updated ? `, last updated ${asOf(d, true).replace("As of ", "")}; a project's stage may have changed since` : "", ".")),
-    pzCard(meetings), // above the map (Brad, Dec. 10, 2026)
+    pzCard(meetings), // above the map (Dec. 10, 2026)
     h("section", { class: "card" }, h("div", { class: "rd-two dv-two" }, mapBox,
       h("div", {}, h("h3", {}, "On the map"), h("p", { class: "tile-meta" }, "Every project, by kind; finished ones are smaller and faded. Zoom in to see the streets, and tap a dot for the project."),
         legend(kinds.map((k) => ({ label: k, color: KIND_COLOR[k] || "#888" })))))),
@@ -147,7 +147,7 @@ export function renderDevelopment(d, roads, boundaries, meetings) {
     properties: { i, kind: p.kind || "", done: p.status === "Complete" ? 1 : 0 } })) };
   makeMap(mapBox, { bounds: [[Math.min(...lons) - 0.01, Math.min(...lats) - 0.01], [Math.max(...lons) + 0.01, Math.max(...lats) + 0.01]] }).then((map) => {
     theMap = map;
-    // the city limits, dashed, as on the site's other maps (Brad, Dec. 9, 2026)
+    // the city limits, dashed, as on the site's other maps (Dec. 9, 2026)
     const cityF = boundaries?.features?.find((f) => f.properties.year === "current");
     if (cityF) {
       map.addSource("dv-city", { type: "geojson", data: cityF });
