@@ -236,7 +236,7 @@ WIDGET_PAGES = {
     "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
               "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "index.html", "jobs.rss", "works-cited", "works-cited.json", "works-cited.csv", "llms.txt", *TAB_PAGES}  # addresses the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "accessibility", "index.html", "jobs.rss", "works-cited", "works-cited.json", "works-cited.csv", "llms.txt", *TAB_PAGES}  # addresses the site already uses
 
 
 def widget_page(html: str, slug: str, p: dict) -> str:
@@ -449,7 +449,7 @@ def main() -> None:
         shutil.rmtree(DIST / sub, ignore_errors=True)
         if (SITE / sub).is_dir():
             shutil.copytree(SITE / sub, DIST / sub)
-    for rel in ("favicon.ico", "manifest.webmanifest", "404.html", "privacy/index.html"):  # 404.html: GitHub Pages shows it for a missing address
+    for rel in ("favicon.ico", "manifest.webmanifest", "404.html", "privacy/index.html", "accessibility/index.html"):  # 404.html: GitHub Pages shows it for a missing address
         (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
@@ -486,9 +486,9 @@ def main() -> None:
                                    "- [Works Cited as CSL-JSON](https://kannapolistalk.com/works-cited.json): the same, for programs\n"
                                    "- [Works Cited as CSV](https://kannapolistalk.com/works-cited.csv)\n\n"
                                    "## Pages\n\n- [Home](https://kannapolistalk.com/)\n" + "".join(f"- [{p['title']}]({BASE_URL}{slug}/)\n" for slug, p in TAB_PAGES.items())
-                                   + "- [Privacy](https://kannapolistalk.com/privacy/)\n")
+                                   + "- [Privacy](https://kannapolistalk.com/privacy/)\n- [Accessibility](https://kannapolistalk.com/accessibility/)\n")
     today = date.today().isoformat()
-    urls = [BASE_URL, f"{BASE_URL}works-cited/"] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES] + [f"{BASE_URL}{slug}/" for slug in WIDGET_PAGES
+    urls = [BASE_URL, f"{BASE_URL}works-cited/", f"{BASE_URL}accessibility/"] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES] + [f"{BASE_URL}{slug}/" for slug in WIDGET_PAGES
                                                                                    if "kdash-open" in ((DIST / slug / "index.html").read_text() if (DIST / slug / "index.html").is_file() else "")]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
