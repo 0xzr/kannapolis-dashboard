@@ -7277,3 +7277,38 @@ html.gl-anim .pk-bricks.gl-go i:nth-child(n+8) { transition-delay: .1s; } html.g
 /* the Greenways & Trails tile's map over its aerial: bright lines that read on a photo */
 .tt-map.sat .tt-open { stroke: #7CFC8A; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
 .tt-map.sat .tt-plan { stroke: rgba(255,255,255,.85); }
+/* Home's lead-ins: bright, cheerful two-tone gradients, white type (Brad, Dec. 26, 2026: "let's brighten up our
+   lead-in colors on home"; "the lead-in color palette is so depressing..."). Each cluster its own pair, from its color. */
+#stories .cl-story-tile { --l1: color-mix(in srgb, var(--cl) 85%, #fff); --l2: var(--cl);
+  background: linear-gradient(150deg, var(--l1), var(--l2)); border-color: transparent; color: #111;
+  box-shadow: 0 14px 34px -18px var(--l2); }
+#cl-today .cl-story-tile { --l1: #ffc46b; --l2: #ff7a95; } /* sunset: gold, coral-pink, violet (Brad, Dec. 26, 2026: "the orange
+   for Today is a little harsh"; "what about "sunset" instead?"); black type 8:1 or better at every stop */
+#stories #cl-today .cl-story-tile { background: linear-gradient(165deg, #ffc46b 0%, #ff8a80 45%, #ff7a95 70%, #c99af5 100%); }
+#cl-shopping .cl-story-tile { --l1: #f562a4; --l2: #d63584; }
+#cl-news .cl-story-tile { --l1: #f0566e; --l2: #c54f6c; }
+#cl-fun .cl-story-tile { --l1: #22b8e0; --l2: #0b7fb5; }
+#cl-food .cl-story-tile { --l1: #ff8a65; --l2: #e8433a; }
+#cl-transportation .cl-story-tile { --l1: #2fc275; --l2: #0f8a5c; }
+#cl-city .cl-story-tile { --l1: #7aa2ff; --l2: #5c6ee3; }
+#cl-schools .cl-story-tile { --l1: #ffd54a; --l2: #f0a500; }
+#cl-jobs .cl-story-tile { --l1: #c08bff; --l2: #8f59e7; }
+#cl-about .cl-story-tile { --l1: #2ec4a6; --l2: #0d8c7c; }
+/* black type: on every pair it beats white by the WCAG contrast rule, 4.5:1 or better at both ends (Brad, Dec. 26,
+   2026: "it just needs black text on light backgrounds") */
+#stories .cl-story-tile, #stories .cl-story-tile * { color: #111 !important; text-shadow: none !important; }
+#stories .cl-story-tile .cl-big-label, #stories .cl-story-tile .mini-head, #stories .cl-story-tile small, #stories .cl-story-tile .tile-meta { color: rgba(0, 0, 0, .78) !important; }
+#stories .cl-story-tile .cl-list li, #stories .cl-story-tile li { border-color: rgba(0, 0, 0, .16); }
+#stories .cl-story-tile .cl-kicker::before { background: #111 !important; opacity: .85; filter: none; }
+html.clusters[data-theme="light"] #stories .cl-story-tile { background: linear-gradient(150deg, var(--l1), var(--l2)); }
+html.clusters[data-theme="light"] #stories #cl-today .cl-story-tile { background: linear-gradient(165deg, #ffc46b 0%, #ff8a80 45%, #ff7a95 70%, #c99af5 100%); }
+/* Home's lead-ins in dark mode: the small type bolder on the bright colors, sizes kept so nothing spills (Brad, Dec. 26,
+   2026: "the smaller text in each lead-in in dark mode needs to be larger or bolder") */
+html:not([data-theme="light"]) #stories .cl-story-tile .cl-lede { font-weight: 650; }
+html:not([data-theme="light"]) #stories .cl-story-tile .now-item { font-weight: 600; }
+html:not([data-theme="light"]) #stories .cl-story-tile .cl-big-label { font-weight: 600; letter-spacing: -0.005em; color: #111 !important; }
+html:not([data-theme="light"]) #stories .cl-story-tile .mini-head { font-size: 12px; font-weight: 800; color: #111 !important; }
+html:not([data-theme="light"]) #stories .cl-story-tile .cl-list li, html:not([data-theme="light"]) #stories .cl-story-tile li { font-weight: 600; letter-spacing: -0.01em; }
+html:not([data-theme="light"]) #stories .cl-story-tile .cl-more { font-weight: 800; }
+html:not([data-theme="light"]) #stories .st-brand .st-sub { font-weight: 800; color: #111 !important; }
+html:not([data-theme="light"]) #stories .cl-story-tile .cl-list { gap: 2px 10px; line-height: 1.22; }

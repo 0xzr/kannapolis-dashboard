@@ -87,7 +87,7 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
   } };
 
 const CLUSTERS = [
-  { id: "today", name: "Today", color: "var(--icon-1)", always: 1,
+  { id: "today", name: "Today", color: "#f0782a", always: 1, // warm orange for the cluster; its lead-in is the sunset gradient in style.css (Brad, Dec. 26, 2026: "I want Today lead-in to be a different color"; "what about "sunset" instead?")
     big: () => { const t0 = new Date(NOW()); t0.setHours(0, 0, 0, 0); const n = D("events") ? upcomingEvents(D("events")).filter((e) => +e._next === +t0).length : 0;
       return n ? { n, label: n === 1 ? "thing happening today" : "things happening today" } : null; },
     home: [["weather", "l"], ["eventsTall", "tall", SHAPED.eventsTall, "events"]],
