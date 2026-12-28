@@ -4,8 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
-  <!-- Apply the theme before first paint (dark unless the visitor chose light). -->
-  <script>try { document.documentElement.dataset.theme = localStorage.getItem("kdash-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+  <!-- Apply the theme before first paint, by the sun (Dec. 28, 2026: "build it by the sun"): light from sunrise to sunset
+       in Kannapolis, dark at night; a visitor's Light/Dark tap holds until the next sunrise or sunset. The sun's height is
+       site/js/pixwx.js sunUp (U.S. Naval Observatory formulas), in short; site/js/theme.js keeps it up to date after. -->
+  <script>(function () { function up(t) { var d = t / 864e5 + 2440587.5 - 2451545, r = Math.PI / 180, g = (357.529 + .98560028 * d) * r,
+    L = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * d) * r,
+    dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r,
+    ha = (((((18.697375 + 24.065709824279 * d) % 24) * 15 - 80.6217 - ra) % 360) + 540) % 360 - 180, la = 35.4874 * r;
+    return Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha * r)) / r > -.833; }
+    var th = up(Date.now()) ? "light" : "dark";
+    try { var v = localStorage.getItem("kdash-theme"), u = Number(localStorage.getItem("kdash-theme-until")); if ((v === "light" || v === "dark") && u > Date.now()) th = v; } catch (e) {}
+    document.documentElement.dataset.theme = th; })();</script>
   <!-- Clusters (site/js/clusters.js), before first paint: the default layout since Dec. 23, 2026 ("make clusters
        default"). ?clusters=0 brings back the tabs in this browser (remembered), ?clusters=1 clusters again. Share-card
        pictures (?card, ?cards) keep the classic look. Reverting the commit that made this the default brings tabs back. -->
