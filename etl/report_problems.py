@@ -65,6 +65,13 @@ def read_state(body: str) -> dict:
     return {k: v for k, v in rows.items() if isinstance(v, dict) and {"ok", "date", "run", "count"} <= v.keys()}
 
 
+def hidden(value: dict) -> str:
+    """JSON for an HTML comment in the issue body. The first-failure times are keyed by the failures' own words, which can
+    quote a site's error text, so < and > are written as JSON escapes (fork): a "-->" in them can't end the comment and
+    show the rest as Markdown, nor cut the JSON short so every failure would start its day's wait again."""
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e")
+
+
 def read_pending(body: str) -> dict:
     """Each workflow's first-failure times, from the issue body. A time not in the reporter's own shape (a hand edit, a
     damaged body) is dropped, so it can't stop the reporting (fork: like read_state); that failure just waits again."""
@@ -130,7 +137,7 @@ def main() -> None:
             "| Workflow | Latest | Date | |\n|---|---|---|---|\n" + rows +
             "\n\nA failure adds a comment (one per workflow per day). When every workflow is clean, this closes itself."
             f"\n\nA source that couldn't be read is reported once it has failed for about a day; most heal by the next run."
-            f"\n\n<!-- kdash-state {json.dumps(state)} -->\n<!-- kdash-pending {json.dumps(pending)} -->")
+            f"\n\n<!-- kdash-state {json.dumps(state)} -->\n<!-- kdash-pending {hidden(pending)} -->")
     all_ok = all(v["ok"] for v in state.values())
 
     if not issue:

@@ -62,14 +62,16 @@ class FakeGitHub:
         return [a for a in self.calls if a[:2] == ("issue", "comment") or a[:3] == ("api", "-X", "PATCH")]
 
 
-def run(fake, problems=(), env=None):
-    """One report_problems run with these logged problems; returns what it printed."""
+def run(fake, problems=(), env=None, wait=0):
+    """One report_problems run with these logged problems; returns what it printed. wait=0 posts a source failure on its
+    first run (most tests here are about where it's posted); WaitADayTest uses the real wait."""
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "problems.txt")
         Path(path).write_text("".join(f"{p}\n" for p in problems), encoding="utf-8")
         base = {"GITHUB_WORKFLOW": "Refresh news", "GITHUB_RUN_ID": "7", "KDASH_PROBLEMS": path, "JOB_STATUS": "success"}
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {**base, **(env or {})}), mock.patch.object(report_problems, "gh", fake), contextlib.redirect_stdout(out):
+        with mock.patch.dict(os.environ, {**base, **(env or {})}), mock.patch.object(report_problems, "gh", fake), \
+                mock.patch.object(report_problems, "WAIT_HOURS", report_problems.WAIT_HOURS if wait is None else wait), contextlib.redirect_stdout(out):
             report_problems.main()
         return out.getvalue()
 
@@ -151,7 +153,8 @@ class MultiLineMessageTest(unittest.TestCase):
             self.assertTrue(lines[0].startswith("jobs: City of Kannapolis: TimeoutError") and lines[0].endswith("; keeping the last list"))
             fake = FakeGitHub([standing_issue({})])
             with mock.patch.dict(os.environ, {"GITHUB_WORKFLOW": "Refresh jobs", "KDASH_PROBLEMS": path, "JOB_STATUS": "success"}), \
-                    mock.patch.object(report_problems, "gh", fake), contextlib.redirect_stdout(io.StringIO()):
+                    mock.patch.object(report_problems, "gh", fake), mock.patch.object(report_problems, "WAIT_HOURS", 0), \
+                    contextlib.redirect_stdout(io.StringIO()):
                 report_problems.main()
             self.assertIn("**Refresh jobs**, " + today() + ": 2 problems", fake.comments[0]["body"])
 
@@ -190,6 +193,76 @@ class RowPerScopeTest(unittest.TestCase):
         fake = FakeGitHub([standing_issue({"Deploy site": row(False, count=1)})])
         run(fake, env={"GITHUB_WORKFLOW": "Deploy site"})
         self.assertEqual(self.state(fake)["Deploy site"]["ok"], True)
+
+
+def with_pending(issue, pending_text):
+    return {**issue, "body": issue["body"] + f"\n<!-- kdash-pending {pending_text} -->"}
+
+
+def pending_of(fake, number=2):
+    return report_problems.read_pending(fake.issue(number)["body"])
+
+
+class WaitADayTests(unittest.TestCase):
+    """Upstream 8dec5a0: a source that couldn't be read is reported once it has failed for about a day; the fork reads the
+    first-failure times safely and writes them so a site's error text can't break the issue body."""
+    TRIB = "news: Independent Tribune couldn't read (HTTP 503)"
+
+    def test_a_new_source_failure_waits_and_its_first_time_is_kept(self):
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True), "Deploy site": row(True)}, issue_state="CLOSED")])
+        out = run(fake, [self.TRIB], wait=None)
+        self.assertIn("reported if still failing", out)
+        self.assertEqual(fake.posted(), [])
+        self.assertEqual(fake.issue(2)["state"], "CLOSED")
+        self.assertEqual(list(pending_of(fake)["Refresh news"]), [report_problems.key(self.TRIB)])
+
+    def test_a_failure_older_than_a_day_is_posted(self):
+        old = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=25)).isoformat(timespec="minutes")
+        issue = with_pending(standing_issue({"Refresh news": row(True)}), json.dumps({"Refresh news": {report_problems.key(self.TRIB): old}}))
+        fake = FakeGitHub([issue])
+        run(fake, [self.TRIB], wait=None)
+        self.assertEqual(len(fake.posted()), 1)
+        self.assertEqual(pending_of(fake)["Refresh news"][report_problems.key(self.TRIB)], old)
+
+    def test_a_crashed_run_is_posted_at_once(self):
+        fake = FakeGitHub([standing_issue({"Deploy site": row(True)})])
+        run(fake, env={"GITHUB_WORKFLOW": "Deploy site", "JOB_STATUS": "failure"}, wait=None)
+        self.assertEqual(len(fake.posted()), 1)
+
+    def test_a_healed_failure_drops_out(self):
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True)})])
+        run(fake, [self.TRIB], wait=None)
+        run(fake, [], wait=None)
+        self.assertEqual(pending_of(fake)["Refresh news"], {})
+
+    def test_with_no_issue_yet_a_waiting_failure_is_kept_in_a_closed_issue(self):
+        fake = FakeGitHub()
+        run(fake, [self.TRIB], wait=None)
+        self.assertEqual(fake.posted(), [])
+        self.assertEqual(fake.issue(1)["state"], "CLOSED")
+        self.assertIn(report_problems.key(self.TRIB), pending_of(fake, 1)["Refresh news"])
+
+    def test_a_damaged_pending_block_still_reports(self):
+        for text in ("{oops}", "[]", '{"Refresh news": 1}', '{"Refresh news": {"k": "not a time"}}', '{"Refresh news": {"k": "2026-12-01T00:00"}}',
+                     '{"Refresh news": {"k": 5}}'):
+            with self.subTest(text=text):
+                fake = FakeGitHub([with_pending(standing_issue({"Refresh news": row(True)}), text)])
+                out = run(fake, [self.TRIB, "news: a step failed before its scrapers could report"], wait=None)
+                self.assertIn("reported if still failing", out)
+                self.assertEqual(len(fake.posted()), 1)  # the crash line, at once
+                self.assertEqual(list(pending_of(fake)["Refresh news"]), [report_problems.key(self.TRIB), report_problems.key("news: a step failed before its scrapers could report")])
+
+    def test_error_text_cannot_end_the_hidden_comment(self):
+        bait = "news: City News couldn't read: --> **look here** <img src=x> } -->"
+        fake = FakeGitHub([standing_issue({"Refresh news": row(True)})])
+        run(fake, [bait], wait=None)
+        body = fake.issue(2)["body"]
+        pend = body[body.index("<!-- kdash-pending "):]
+        self.assertEqual(pend.count("-->"), 1)
+        self.assertNotIn("<img", pend)
+        self.assertEqual(list(pending_of(fake)["Refresh news"]), [report_problems.key(bait)])
+        run(fake, [bait], wait=None)  # read back unchanged: the first time stands, it isn't restarted
+        self.assertEqual(len(pending_of(fake)["Refresh news"]), 1)
 
 
 if __name__ == "__main__":

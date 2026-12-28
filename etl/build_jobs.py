@@ -192,8 +192,9 @@ NOTICE = re.compile(r"(?is)([^<>.]*careers? (?:site|page|portal) is (?:temporari
 
 
 def site_notice(emp: dict) -> dict | None:
+    """The notice as a dict; {} when the page was read and has none (or there is no page); None when it couldn't be read."""
     if not emp.get("notice_page"):
-        return None
+        return {}
     try:
         req = urllib.request.Request(emp["notice_page"], headers={"User-Agent": USER_AGENT})
         page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
@@ -201,7 +202,7 @@ def site_notice(emp: dict) -> dict | None:
         return None
     m = NOTICE.search(page)
     if not m:
-        return None
+        return {}
     flat = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
     rest = m.group(2)
     link = re.search(r'href="([^"]+)"[^>]*>(.*?)</a>', rest, re.S)
@@ -209,6 +210,14 @@ def site_notice(emp: dict) -> dict | None:
     text = re.sub(r"\s+([.,])", r"\1", f"{flat(m.group(1))} {tail}").strip()
     return {"text": text, "url": html.unescape(link.group(1)) if link else emp["notice_page"], "link_text": flat(link.group(2)) if link else None,
             "page": emp["notice_page"]}
+
+
+def current_notice(emp: dict, old: dict) -> dict | None:
+    """The employer's own "job board is down" notice now. Only when its page can't be read does the last read's notice
+    stand (fork): a page read without the notice means the board is back, so a scraper failure then is reported, not
+    hidden behind an old notice."""
+    note = site_notice(emp)
+    return old.get("notice") if note is None else (note or None)
 
 
 def main(only: list[str] | None = None, daily: bool = False) -> None:
@@ -267,7 +276,7 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             row = {**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]}
             # the employer says its job board is down: say so, in its words, with its own way in; no old openings. If its page
             # can't be read this time (lowesfoods.com often times out), the notice from the last read stands.
-            note = site_notice(emp) or old.get("notice")
+            note = current_notice(emp, old)
             if note:
                 row.update(jobs=[], notice=note)
                 failed.pop()  # a known outage, by the employer's own word: not a harvester problem (Dec. 28, 2026: "quiet that daily alert")
