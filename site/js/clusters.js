@@ -912,7 +912,9 @@ function draw() {
     }
     const built = list.slice(0, 6).map((t) => { const el = t[4] || tileFor(t, defs); if (el && LIVE_TILES.includes(t[0]) && !t[2]) el.dataset.live = "1"; return el; }).filter(Boolean);
     const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
-    const turn = fullTurn++ % 2, packed = pack(built, { leadRight: !!turn }), els = packed.kept;
+    // the lead-in turns left, right, middle from cluster to cluster (Dec. 28, 2026: "it's okay for the lead-in to appear
+    // in the middle of a cluster too, for added visual variety")
+    const turn = fullTurn++ % 3, packed = pack(built, { leadRight: turn === 1, leadMid: turn === 2 }), els = packed.kept;
     const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-glance-grid${els.length === 1 ? " cl-glance-alert" : ""}${built.some((el) => el.classList.contains("cl-hot-tile")) && els.length > 1 ? " cl-glance-grow" : ""}` }, st, els);
     grid.style.setProperty("--areas", packed.areas); noRepeat(grid, c.id);
     return h("section", { class: `cl cl-glance${ht ? ` cl-hot cl-${ht.level}` : ""}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
@@ -1059,7 +1061,7 @@ function clusterPage(c) {
  *  rows; the small tiles share what's left, row by row, and stretch when there are fewer of them than spaces (a lone one
  *  takes both rows); with no small tiles the block takes it all. Phones: an odd small one out takes the full width.
  *  Returns the areas and the tiles that fit. */
-function pack(els, { leadRight = false, at = 0 } = {}) {
+function pack(els, { leadRight = false, leadMid = false, at = 0 } = {}) {
   const cols = 3, isBlock = (el) => el.classList.contains("cl-hot-tile") || (el.dataset.live === "1" && el.classList.contains("size-l")) || !!el.querySelector(".gl-alert") || (el.classList.contains("size-tall") && !el.classList.contains("cl-story-tile"));
   const block = els.find(isBlock) || null, smalls = els.filter((el) => el !== block);
   let w = block ? (block.classList.contains("size-tall") && !block.classList.contains("cl-hot-tile") ? 1 : 2) : 0;
@@ -1089,11 +1091,15 @@ function pack(els, { leadRight = false, at = 0 } = {}) {
     for (let k = 0; left > 0; k++) { const order = r.map((el, i) => i).sort((a, b) => wd[a] - wd[b]); wd[order[k % r.length]]++; left--; }
     return r.flatMap((el, i) => Array(wd[i]).fill(name(el))); };
   const r0 = cellsOf(rows[0]) || cellsOf(rows[1]) || [], r1 = cellsOf(rows[1]) || r0; // a row with nothing: the other's run down
-  const row = (free) => { const cells = [...free]; if (block) cells.splice(pos, 0, ...Array(w).fill("t")); return (leadRight ? [...cells, "st"] : ["st", ...cells]).join(" "); };
+  const place = (free) => { const cells = [...free]; if (block) cells.splice(pos, 0, ...Array(w).fill("t")); return cells; };
+  // in the middle: between two columns where no tile runs across, in both rows (else at its side)
+  const c0 = place(r0), c1 = place(r1);
+  let mid = -1; if (leadMid) for (const k of [1, 2]) if (c0[k - 1] !== c0[k] && c1[k - 1] !== c1[k]) { mid = k; break; }
+  const row = (cells) => (mid > 0 ? [...cells.slice(0, mid), "st", ...cells.slice(mid)] : leadRight ? [...cells, "st"] : ["st", ...cells]).join(" ");
   if (block) block.style.setProperty("--a", "t");
   const ns = kept.filter((el) => !wide(el));
   kept.forEach((el) => { el.style.setProperty("--a", name(el)); el.classList.toggle("cl-wide-phone", wide(el) || (ns.length % 2 === 1 && el === ns[ns.length - 1])); });
-  return { areas: `"${row(r0)}" "${row(r1)}"`, kept: [block, ...kept].filter(Boolean) };
+  return { areas: `"${row(c0)}" "${row(c1)}"`, kept: [block, ...kept].filter(Boolean) };
 }
 
 // ---- pages in the new language: the Transit pilot ----
@@ -1257,8 +1263,8 @@ function pilotPage(c) {
       // four columns like Home: the lead-in and a tall tile, each two rows, and four small; where the tall one sits
       // turns chapter to chapter (beside the lead-in, in the middle, at the far side) so no two read alike; pack() makes
       // sure nothing's left blank whatever tiles a chapter has today
-      const leadRight = turn % 2 === 1, at = [0, 2, 1, 1][turn % 4];
-      const packed = pack(tiles, { leadRight, at });
+      const leadRight = turn % 3 === 1, leadMid = turn % 3 === 2, at = [0, 2, 1, 1][turn % 4];
+      const packed = pack(tiles, { leadRight, leadMid, at });
       const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-chapter-grid cl-ch-${mode}` }, lead, packed.kept);
       grid.style.setProperty("--areas", packed.areas); noRepeat(grid, ch.id);
       return h("section", { class: `cl cl-glance cl-chapter${mode !== "calm" ? ` cl-hot cl-${mode}` : ""}`, id: `ch-${ch.id}`, "aria-label": ch.name, style: `--cl:${CH_COLOR[ch.id] || c.color}` }, grid);
@@ -1320,16 +1326,16 @@ const neon = (id, i = 0) => { const p = NEON[id]; return p ? `--l1:${readable(sh
 /** Areas for a chapter: the lead-in two rows tall at one side, then each tile at its own size (small 1×1, medium 2×1,
  *  large 2×2, tall 1×2, extra large the full width or beside the lead-in), first fit in four columns; any space left
  *  is taken by a neighbor stretching into it, so nothing's blank. */
-function packChapter(els, { leadRight = false } = {}) {
+function packChapter(els, { leadRight = false, leadMid = false } = {}) {
   const C = 4;
   const dim = (el) => { const z = (el.className.match(/size-(\w+)/) || [])[1];
     return z === "xl" ? [[4, 2], [3, 2]] : z === "l" ? [[2, 2]] : z === "m" ? [[2, 1]] : z === "tall" ? [[1, 2]] : [[1, 1]]; };
-  const attempt = (order, lw = 1) => {
+  const attempt = (order, lw = 1, mid = leadMid) => {
     const cells = [], at = (r, c) => (cells[r] || [])[c];
     const set = (r, c, v) => { while (cells.length <= r) cells.push(Array(C).fill(null)); cells[r][c] = v; };
     const free = (r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) if (x >= C || at(y, x)) return false; return true; };
     const put = (name, r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) set(y, x, name); };
-    put("st", 0, leadRight ? C - lw : 0, lw, 2);
+    put("st", 0, mid ? 1 : leadRight ? C - lw : 0, lw, 2); // middle: from the second column of four
     const kept = [];
     for (const el of order) {
       // the earliest place any of its shapes fits (an extra large one beside the lead-in rather than below it)
@@ -1359,7 +1365,8 @@ function packChapter(els, { leadRight = false } = {}) {
   const orders = [els, [...els].sort((a, b) => area(b) - area(a)), ...els.map((el, i) => [el, ...els.filter((_, k) => k !== i)]), [...els].reverse()];
   // and the lead-in two columns wide, when that saves stretching tiles (a chapter of large tiles)
   let best = null;
-  for (const lw of [1, 2]) for (const o of orders) { const a = attempt(o, lw); if (!best || a.cost < best.cost) best = a; if (!a.cost) break; }
+  // in the middle only when that leaves nothing blank; else at its side
+  for (const m of leadMid ? [true, false] : [false]) { for (const lw of [1, 2]) for (const o of orders) { const a = attempt(o, lw, m); if (!best || a.cost < best.cost) best = a; if (!a.cost) break; } if (best && !best.holes) break; }
   best.kept.forEach((el) => el.style.setProperty("--a", `t${els.indexOf(el)}`));
   return { areas: best.cells.map((row) => `"${row.join(" ")}"`).join(" "), kept: best.kept };
 }
@@ -1545,7 +1552,7 @@ function chapterPage(c) {
         g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
     return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
-      const packed = packChapter(els, { leadRight: turn % 2 === 1 });
+      const packed = packChapter(els, { leadRight: turn % 3 === 1, leadMid: turn % 3 === 2 });
       const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-chapter-grid cl-page-grid" }, lead, packed.kept);
       grid.style.setProperty("--areas", packed.areas); noRepeat(grid, g.ch.id || gi);
       return h("section", { class: `cl cl-glance cl-chapter${hot ? " cl-hot cl-grow" : ""}`, id: `ch-${g.ch.id || gi}`, "aria-label": g.ch.name, style: `--cl:${color}` }, grid);
