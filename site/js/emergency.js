@@ -11,6 +11,7 @@
 import { h } from "./ui.js";
 import { weather, onWeather } from "./weather.js";
 import { openWindow } from "./os.js";
+import { kindClass } from "./sections/missing.js";
 
 const DANGER = [ // a danger now, the order they go in when there's more than one
   "Child Abduction Emergency", "Evacuation Immediate", "Shelter In Place Warning", "Civil Danger Warning", "Civil Emergency Message",
@@ -63,16 +64,36 @@ function banner(list, w) {
       h("span", { class: "em-when" }, `${checked}. Not a replacement for phone alerts or 911.`)));
 }
 
-/** Put the banner above the page (Home or any page), or take it away; again each time the weather is checked. */
+/** A state missing-person alert (Dec. 27, 2026: "All banners should appear on every page"): the N.C. Center for
+ *  Missing Persons' active alerts for our four towns (missing.json, read with the news every 30 minutes), each in its
+ *  kind's color (AMBER amber, Silver silver, the rest purple: missing.js kindClass), under any weather banner. The
+ *  photo, who they are, where they were last seen and who to call; gone when the Center cancels it. */
+let MISSING = null;
+const missingBanner = (a, M) => h("section", { class: `em em-missing ${kindClass(a)}`, role: "alert", "aria-label": `${a.kind}: ${a.name}` },
+  h("div", { class: "em-mrow" },
+    a.photo ? h("img", { class: "em-photo", src: a.photo, alt: `Photo of ${a.name}`, decoding: "async" }) : null,
+    h("div", { class: "em-mtext" },
+      h("div", { class: "em-head" }, h("h2", { class: "em-event" }, `${a.kind}: have you seen them?`)),
+      h("p", { class: "em-do" }, [a.name, a.age && `${a.age}`, a.last_seen && `last seen ${a.last_seen}`].filter(Boolean).join(", ")),
+      a.vehicle ? h("p", { class: "em-more" }, `Vehicle: ${a.vehicle}`) : null)),
+  h("div", { class: "em-foot" },
+    a.phone ? h("a", { class: "em-btn", href: `tel:${a.phone.replace(/[^\d+]/g, "")}` }, `Call ${a.phone}`) : null,
+    h("button", { type: "button", class: "em-btn", onclick: (e) => openWindow("missing", e.currentTarget) }, "Details →"),
+    h("a", { class: "em-src", href: a.url, target: "_blank", rel: "noopener" }, "N.C. Center for Missing Persons"),
+    h("span", { class: "em-when" }, `${/T\d/.test(M.generated || "") ? `Checked ${time(new Date(M.generated))}. ` : "Read every 30 minutes. "}Not a replacement for 911.`)));
+
+/** Put the banners above the page (Home or any page), or take them away; again each time the weather is checked. */
 export function showEmergency() {
-  const w = weather(), list = emergencies(w), old = document.getElementById("emergency");
-  if (!list.length) { old?.remove(); return; }
-  const el = banner(list, w), at = document.getElementById("stories") || document.getElementById("main");
-  old?.remove();
-  if (at?.id === "stories") at.before(el); else at?.prepend(el);
+  const w = weather(), list = emergencies(w);
+  document.querySelectorAll("#emergency, .em-missing").forEach((x) => x.remove());
+  const els = [list.length ? banner(list, w) : null, ...(MISSING?.alerts || []).map((a) => missingBanner(a, MISSING))].filter(Boolean);
+  if (!els.length) return;
+  const at = document.getElementById("stories") || document.getElementById("main");
+  if (at?.id === "stories") at.before(...els); else at?.prepend(...els);
 }
 
-export function startEmergency() {
+export function startEmergency(missing = null) {
+  MISSING = missing;
   showEmergency();
   onWeather(showEmergency);
   setInterval(showEmergency, 60e3); // an alert that ends between checks goes away on time
