@@ -179,8 +179,9 @@ function notesFor(items, sources = {}) {
     "Adopted FY27 budget (July 2026 – June 2027); the totals match the budget ordinance exactly. Hover or tap a row for details.",
   ];
   const vote = sources.ncsbe_2026_parks_bond;
-  if (gone.length) out.push(` Dashed bars are still in the adopted budget but won't be needed: ${gone.map((i) => `${usdCompact(total(i))} for ${i.project.toLowerCase()}`).join("; ")}, because voters rejected the parks bond on Nov 3, 2026 (`,
-    vote ? h("a", { href: vote.url, target: "_blank", rel: "noopener" }, "No 10,134 to Yes 7,534, NC State Board of Elections") : "NC State Board of Elections", ").");
+  if (gone.length) out.push(` Dashed bars are still in the adopted budget but won't be needed, because voters rejected the parks bond on Nov 3, 2026 (`,
+    vote ? h("a", { href: vote.url, target: "_blank", rel: "noopener" }, "No 10,134 to Yes 7,534, NC State Board of Elections") : "NC State Board of Elections",
+    `). ${gone.length > 1 ? "Those are" : "That's"} ${gone.map((i) => `${usdCompact(total(i))} for ${i.project.toLowerCase()}`).join("; ")}.`);
   if (zero.length) out.push(` Not shown because nothing is due in FY27: ${zero.map((i) => `${i.name} (${(i.note || "no payment").replace(/^./, (c) => c.toLowerCase())})`).join("; ")}.`);
   return out;
 }

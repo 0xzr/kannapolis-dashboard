@@ -106,9 +106,9 @@ export function renderMissing(M) {
     h("h3", { class: "mp-sub" }, "If you know something"),
     lines(),
     h("p", { class: "note" },
-      "Alerts: the N.C. Center for Missing Persons' active Silver, AMBER, Missing Endangered, Ashanti and Missing Weather Alerts (", ext("https://nccmp.ncshp.gov", "nccmp.ncshp.gov"), "), shown when the last-seen place is in one of these towns or their ZIP codes, or one of their police departments reported it; gone when the Center cancels the alert. ",
-      "Children: NCMEC's North Carolina feed (", ext("https://www.missingkids.org/gethelpnow/search/rss", "missingkids.org"), "), read every 30 minutes; ",
-      `a case is shown when NCMEC lists the child as missing from ${towns}, with the agency NCMEC names to call. `,
+      "Alerts: the N.C. Center for Missing Persons' active Silver, AMBER, Missing Endangered, Ashanti and Missing Weather Alerts (", ext("https://nccmp.ncshp.gov", "nccmp.ncshp.gov"), "). An alert is shown when the last-seen place is in one of these towns or their ZIP codes, or one of their police departments reported it. It's gone when the Center cancels the alert. ",
+      "Children: NCMEC's North Carolina feed (", ext("https://www.missingkids.org/gethelpnow/search/rss", "missingkids.org"), "), read every 30 minutes. ",
+      `A case is shown when NCMEC lists the child as missing from ${towns}, with the agency NCMEC names to call. `,
       "A case leaves this list when NCMEC takes its poster down. Photos are NCMEC's. ",
       "News: Local Headlines' stories from the last 30 days whose headline says a person is missing or names a Silver, Amber, Endangered or Ashanti Alert. ",
       "Adults appear only when the news covers them. Flyers shared on social media aren't used."));

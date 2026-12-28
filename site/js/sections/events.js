@@ -90,9 +90,9 @@ export function renderEvents(data) {
       "From the City's official ",
       h("a", { href: data.calendar, target: "_blank", rel: "noopener" }, "events calendar"),
       ` (${data.feed_items} listings, with repeats merged)`,
-      data.programs_count ? [", the dated programs and day trips on Parks & Recreation's ", h("a", { href: data.programs, target: "_blank", rel: "noopener" }, "Programs & Events"), " page"] : null,
-      data.explore_count ? [", plus ", String(data.explore_count), " Kannapolis events from ", h("a", { href: data.explore, target: "_blank", rel: "noopener" }, "Explore Cabarrus"),
-        ", the county's visitors bureau (one the City also lists is shown once)"] : null,
+      data.programs_count ? [" and the dated programs and day trips on Parks & Recreation's ", h("a", { href: data.programs, target: "_blank", rel: "noopener" }, "Programs & Events"), " page"] : null,
+      data.explore_count ? [". ", h("a", { href: data.explore, target: "_blank", rel: "noopener" }, "Explore Cabarrus"),
+        `, the county's visitors bureau, adds ${data.explore_count} Kannapolis events (one the City also lists is shown once)`] : null,
       `. For agendas, open the `,
       h("a", { href: "#meetings" }, "Public meetings"), ` widget. Updated ${data.generated}.`));
 }

@@ -107,6 +107,6 @@ export function renderRoads(r, dev) {
       links ? h("p", { class: "tile-meta" }, `Plus ${links.toFixed(1)} miles of ramps and turn lanes.`) : null,
       h("p", { class: "tile-meta" }, "Divided roads are mapped one way per direction in OpenStreetMap, so their miles count each side.")),
     h("p", { class: "note" }, "An approximation, like Brad Spry's ", ext(r.repo, "kannapolis-city-roads"),
-      ": OpenStreetMap's road types stand in for who maintains a road (interstate, trunk, primary and secondary roads count as NCDOT's; everything else as the City's), so some state secondary roads mapped as local streets show as City streets. City limits from ",
+      ": OpenStreetMap's road types stand in for who maintains a road (interstate, trunk, primary and secondary roads count as NCDOT's; everything else as the City's). So some state secondary roads mapped as local streets show as City streets. City limits from ",
       ext(r.links.boundary, "NCDOT's Powell Bill boundary layer"), ". Road data © ", ext(r.links.osm, "OpenStreetMap contributors"), " (ODbL). Read weekly."));
 }

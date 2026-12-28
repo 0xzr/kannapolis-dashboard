@@ -114,7 +114,7 @@ function evCard(E, reg) {
     gasMile ? h("p", {}, h("b", {}, `Going ${E.mpg} miles`), `, as far as a gallon takes a ${E.mpg}-mpg car: about ${usd(eg.gallon)} in electricity, against ${usd(cheapest.price)} for the gallon.`) : null,
     h("p", { class: "tile-meta" }, E.cars.every((c) => c.basis === "wall")
       ? "A full charge is each car's EPA range at its EPA kWh per 100 miles, measured at the wall, so charging losses count. "
-      : "A full charge is the battery's capacity, with the EPA-estimated range, from the carmaker's page or, where the carmaker's site turns away readers like ours, Wikipedia; charging from the wall takes a little more, since some energy is lost as heat. ",
+      : "A full charge is the battery's capacity, with the EPA-estimated range. Both come from the carmaker's page or, where the carmaker's site turns away readers like ours, Wikipedia. Charging from the wall takes a little more, since some energy is lost as heat. ",
       "Your own rate depends on your plan; the state average includes every rider and fee. Charging at public fast chargers costs more and varies by network. Sources: ",
       ext(p.url, `U.S. Energy Information Administration, Electric Power Monthly, Table 5.6.A${p.released ? ` (released ${p.released})` : ""}`), "; ",
       E.cars.every((c) => c.basis === "wall") ? ext("https://www.fueleconomy.gov/", "EPA, fueleconomy.gov") : "the carmakers' pages and Wikipedia, linked on each car's name", "."));

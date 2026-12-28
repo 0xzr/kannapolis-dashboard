@@ -104,7 +104,7 @@ function historyCard(gem) {
       h("span", {}, e.text, " ", h("span", { class: "gem-hist-src" }, (e.src || []).map((k) => ext(hi.sources[k].url, hi.sources[k].label))))))),
     h("p", { class: "tile-meta" }, "Each entry names its source: the Gem's ", ext(hi.sources.gem.url, "History page ↗"),
       " and the theatre's ", ext(hi.sources.nrhp.url, "National Register nomination (PDF) ↗"),
-      " by Mary Ruffin Hanbury (2019), which cites newspaper reports of the time, the architects' drawings and the county deed book."));
+      " by Mary Ruffin Hanbury (2019). The nomination cites newspaper reports of the time, the architects' drawings and the county deed book."));
 }
 
 export function renderGem(gem) {

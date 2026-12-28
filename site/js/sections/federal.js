@@ -54,7 +54,7 @@ export function renderFederal(id, F, S) {
     ...list.map(card),
     S && id === "us-house" ? houseBills(S) : null,
     h("p", { class: "note" }, id === "us-house"
-      ? ["Districts from the Census Bureau's congressional district file for the ", `${F.district_congress}th Congress`, " (each district's share of Kannapolis' land area); members, offices, phones and committees from the House Clerk's member data; websites from house.gov's directory; official photos from the House Clerk. Read daily (updated ", F.generated, ")."]
+      ? ["Districts from the Census Bureau's congressional district file for the ", `${F.district_congress}th Congress`, " (each district's share of Kannapolis' land area). Members, offices, phones and committees come from the House Clerk's member data, websites from house.gov's directory, and official photos from the House Clerk. Read daily (updated ", F.generated, ")."]
       : ["Names, offices, phones, contact forms and websites from the Senate's contact list on senate.gov; portraits from each senator's own website. Read daily (updated ", F.generated, "). A new senator appears once senate.gov lists them."]));
 }
 

@@ -108,7 +108,7 @@ export function renderHomeless(hm) {
           h("div", { class: "tile-meta" }, `${y.per_1000_enrolled} per 1,000 enrolled · ${syShort(y.year)}`),
           h("div", { class: "tile-meta" }, changeLine(d)));
       })),
-      h("p", { class: "gem-p" }, "Under the federal McKinney-Vento Act, a student is homeless if they lack a fixed, regular and adequate place to sleep at night: sharing someone else's home because they lost theirs (“doubled-up”), living in a motel, a shelter, a car or outdoors. Every district has a McKinney-Vento liaison who can help with enrollment, transportation to their school and meals.")),
+      h("p", { class: "gem-p" }, "Under the federal McKinney-Vento Act, a student is homeless if they lack a fixed, regular and adequate place to sleep at night. That includes sharing someone else's home because they lost theirs (“doubled-up”), or living in a motel, a shelter, a car or outdoors. Every district has a McKinney-Vento liaison who can help with enrollment, transportation to their school and meals.")),
     contacts(hm),
     h("figure", { class: "card" }, h("figcaption", {}, h("h3", {}, "Homeless students by school year"), h("p", { class: "sub" }, "Counted if homeless and enrolled at any point in the year. Shaded: 2019–21, when remote school made students harder to identify.")),
       counts, legend(hm.districts.map((d, i) => ({ label: d.name, color: c[i], line: true })))),

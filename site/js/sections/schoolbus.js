@@ -50,5 +50,5 @@ export function renderSchoolBus(jobs) {
       d.jobs.length ? jobList(d.jobs, d.jobs.length, { compact: true }) : h("p", { class: "tile-meta" }, "No driving openings posted right now."),
       d.careers ? h("div", { class: "sb-apply" }, careersButton(d, { compact: true, label: `Apply at ${d.name.replace(/ Schools$/, "")} ↗` }), h("small", { class: "tile-meta" }, hostOf(d.careers))) : null))),
     h("p", { class: "note" }, "From each district's job board, read weekly with the ", ext(jobs.repo, "kannapolis-jobs"),
-      " scrapers and filtered with its --school-bus rules: titles mentioning a bus, van driver, transportation or CDL, leaving out bus monitors, mechanics and transportation assistants (they ride along or work in the garage). Kannapolis is listed first. Postings change daily: check the district's site before you apply."));
+      " scrapers. Its --school-bus rules keep titles mentioning a bus, van driver, transportation or CDL. They leave out bus monitors, mechanics and transportation assistants, who ride along or work in the garage. Kannapolis is listed first. Postings change daily: check the district's site before you apply."));
 }

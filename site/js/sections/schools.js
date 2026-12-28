@@ -204,5 +204,5 @@ export function renderSchool(K, sup) {
         h("ul", { role: "list" }, evs.map((e) => h("li", { class: `k-${e.kind}${endOf(e) < d ? " past" : ""}` }, h("b", {}, span(e).replace(/^[A-Z][a-z]{2} /, "")), " ", plain(e), e.makeup ? h("small", {}, " · possible make-up day") : null))))))),
     giveCard(K),
     h("p", { class: "note" }, `From ${K.name}' `, ext(K.calendar_pdf, `${K.year} ${K.calendar_title}`), K.approved ? `, approved by ${K.approved_by} on ${md(K.approved, { month: "long", day: "numeric", year: "numeric" })}` : "", ". ",
-      "Whether there's school today is worked out from that calendar (weekdays from the first day to the last, less holidays, workdays and breaks); weather closings aren't included, so check the district's announcements on stormy days."));
+      "Whether there's school today is worked out from that calendar: weekdays from the first day to the last, less holidays, workdays and breaks. Weather closings aren't included, so check the district's announcements on stormy days."));
 }
