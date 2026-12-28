@@ -32,6 +32,7 @@ import { renderPutthaus } from "./sections/putthaus.js";
 import { renderPickleball } from "./sections/pickleball.js";
 import { renderRoadready } from "./sections/roadready.js";
 import { renderDmv } from "./sections/dmv.js";
+import { renderAlive } from "./sections/alive.js";
 import { renderDixie } from "./sections/dixie.js";
 import { renderIndex } from "./sections/siteindex.js";
 import { renderSundial } from "./sections/sundial.js";
@@ -253,6 +254,7 @@ function main() {
   if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
   win("index", { title: "Index", icon: "book", color: "#8a6d3b", render: renderIndex });
   if (D.dixie) win("dixie", { title: D.dixie.name, icon: "hanger", color: D.dixie.color, render: () => renderDixie(D.dixie) });
+  win("alive", { title: "The Site Is Alive", icon: "heart", color: "#d64b3a", render: () => renderAlive() }); // the Heartbeat tile opens it
   if (D.dmv) win("dmv", { title: "NCDMV Near Kannapolis", icon: "idcard", color: "#1f4e8c", render: () => renderDmv(D.dmv, { boundaries: D.boundaries, roads: D.roads }) });
   if (D.roadready) win("roadready", { title: D.roadready.name, icon: "steering", color: D.roadready.color, render: () => renderRoadready(D.roadready) });
   if (D.pickleball) win("pickleball", { title: D.pickleball.name, icon: "paddle", color: D.pickleball.color, render: () => renderPickleball(D.pickleball) });
@@ -324,7 +326,7 @@ function main() {
   if (cardMode()) { boot?.remove(); return; } // a share-card picture for the build (os.js cardMode), not the dashboard
   startA11y(); // site-wide accessibility fixes, as things appear (a11y.js)
   renderHome();
-  startEmergency(); // a warning or emergency message above everything, on every page (emergency.js)
+  startEmergency(D.missing); // a warning, an emergency message or a missing-person alert above everything, on every page (emergency.js)
   if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 400); }
   openFromHash();
   startReloadCheck(); // a tab left open picks up a newer build when you come back to it

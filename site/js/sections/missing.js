@@ -27,11 +27,14 @@ export const LINES = [
 ];
 
 // a state alert (Silver, AMBER, Missing Endangered, Ashanti, Missing Weather) from the N.C. Center for Missing Persons:
-// red, at the top, with what to look for. Gone when the Center cancels it.
+// at the top, with what to look for. Gone when the Center cancels it. Each in its own kind's color (Dec. 27, 2026:
+// "amber alerts should be amber color, silver silver color; missing persons should be distinct colors from other
+// alerts"): AMBER amber, Silver silver, the rest purple, none of them the weather's red or a watch's yellow.
+export const kindClass = (a) => (/amber/i.test(a?.kind || "") ? "mp-k-amber" : /silver/i.test(a?.kind || "") ? "mp-k-silver" : "mp-k-other");
 const alertPhoto = (a, cls) => a.photo ? h("img", { class: cls, src: a.photo, alt: `Photo of ${a.name}`, loading: "lazy", decoding: "async" }) : h("div", { class: `${cls} mp-nophoto`, "aria-hidden": "true" });
 const issuedLine = (a) => a.issued ? `Issued ${longDay(a.issued)}${a.issued_time ? `, ${a.issued_time}` : ""}` : "";
 function alertCard(a) {
-  return h("article", { class: "mp-card mp-alert" },
+  return h("article", { class: `mp-card mp-alert ${kindClass(a)}` },
     alertPhoto(a, "mp-photo"),
     h("div", { class: "mp-info" },
       h("p", { class: "mp-kind" }, a.kind.toUpperCase()),
@@ -94,7 +97,7 @@ export function renderMissing(M) {
     : h("p", { class: "mp-none" }, `No children from ${towns} are on NCMEC's list right now.`);
   const al = M.alerts || [];
   fill(document.getElementById("missing-body"),
-    al.length ? h("div", { class: "mp-alerts" }, h("h3", { class: "mp-sub mp-sub-red" }, al.length > 1 ? "Active alerts" : "Active alert"), h("div", { class: "mp-grid" }, al.map(alertCard))) : null,
+    al.length ? h("div", { class: `mp-alerts ${kindClass(al[0])}` }, h("h3", { class: "mp-sub mp-sub-red" }, al.length > 1 ? "Active alerts" : "Active alert"), h("div", { class: "mp-grid" }, al.map(alertCard))) : null,
     h("p", { class: "mp-lede" }, `Have you seen them? Children the National Center for Missing & Exploited Children lists as missing from ${towns}, newest first.`),
     kids,
     h("h3", { class: "mp-sub" }, "In the news"),
@@ -121,7 +124,7 @@ export function missingTile(M, size, head) {
         size === "s" || !p.phone ? null : call(p.phone, `📞 ${p.phone}`, "mp-call mp-call-s")))
     : h("div", { class: "mp-mini" }, newsPic(s, "mp-mphoto"),
       h("div", {}, h("b", { class: "mp-clamp" }, s.title), h("span", { class: "tile-meta" }, `${s.links.map((l) => l.outlet).join(" · ")}, ${shortDay(s.date)}`))); };
-  const alertMini = (a) => h("div", { class: "mp-mini mp-mini-alert" }, alertPhoto(a, "mp-mphoto"),
+  const alertMini = (a) => h("div", { class: `mp-mini mp-mini-alert ${kindClass(a)}` }, alertPhoto(a, "mp-mphoto"),
     h("div", {}, h("span", { class: "mp-kind" }, a.kind), h("b", {}, a.name), h("span", { class: "tile-meta mp-clamp2" }, a.last_seen ? `Last seen: ${a.last_seen.replace(/^LAST SEEN (?:IN|AT|ON|NEAR) (?:THE )?/i, "")}` : `Age ${a.age}`),
       size === "s" || !a.phone ? null : call(a.phone, `📞 ${a.phone}`, "mp-call mp-call-s mp-call-red")));
   const al = M.alerts || [];
@@ -137,7 +140,7 @@ export function missingTile(M, size, head) {
   const minis = [...al.map(alertMini), ...kids.map(mini), ...M.news.map(newsMini)], shown = minis.slice(0, n);
   const more = minis.length > n ? h("p", { class: "tile-meta" }, `+ ${minis.length - n} more`) : null;
   return h("div", { class: "tile-body" }, hd,
-    size === "s" ? null : h("p", { class: `mp-tlede${al.length ? " mp-red" : ""}` }, al.length ? `${al[0].kind} · have you seen them?` : "Have you seen them?"),
+    size === "s" ? null : h("p", { class: `mp-tlede${al.length ? ` mp-red ${kindClass(al[0])}` : ""}` }, al.length ? `${al[0].kind} · have you seen them?` : "Have you seen them?"),
     h("div", { class: `mp-minis mp-minis-${size}`, style: `--n:${shown.length}` }, shown), more);
 }
 
@@ -149,7 +152,7 @@ export function missingBox(M, open) {
     h("button", { type: "button", class: "fp-puzzle-btn", onclick: open, "aria-label": "Kannapolis Missing: who to call" },
       h("div", { class: "fp-kicker" }, "Kannapolis Missing"),
       h("div", { class: "mp-fp-row" }, [
-        ...(M.alerts || []).map((a) => h("div", { class: "mp-fp-kid mp-fp-alert" }, alertPhoto(a, "mp-fp-photo"),
+        ...(M.alerts || []).map((a) => h("div", { class: `mp-fp-kid mp-fp-alert ${kindClass(a)}` }, alertPhoto(a, "mp-fp-photo"),
           h("span", { class: "mp-kind" }, a.kind), h("b", {}, a.name), h("span", {}, a.age ? `Age ${a.age}` : ""))),
         ...M.children.map((c) => h("div", { class: "mp-fp-kid" }, photo(c, "mp-fp-photo"),
           h("b", {}, c.name), h("span", {}, `${c.age}, from ${c.town}`), h("span", {}, `Missing since ${shortDay(c.missing)}`))),

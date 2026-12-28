@@ -353,6 +353,14 @@ const RULES = {
     const fresh = (D.alerts?.stories || []).filter((x) => daysAgo(x.date, now) < 1.5);
     if (!fresh.length) return null;
     const s = [...fresh].sort((a, b) => b.links.length - a.links.length || b.date.localeCompare(a.date))[0], n = s.links.length;
+    // breaking (Dec. 27, 2026: "if a news story is breaking and severe enough, News should be able to rise as much as it
+    // wants"): a danger still going on, reported today by three or more newsrooms, takes Home's focus above Today; a
+    // deadly or violent story, or any story four newsrooms carry, moves News up under Today
+    const ongoing = /\b(search(es|ing)? for|suspect|at large|manhunt|lockdown|locked down|shelter in place|evacuat\w*|boil[- ]water|gas leak|hazmat|hazardous|active shooter|barricaded|standoff)\b/i;
+    const severe = /\b(killed|kills?|dead|deadly|death|fatal\w*|murder\w*|homicide|shooting|shot|stabb\w*|explosion|fire)\b/i;
+    if (n >= 3 && daysAgo(s.date, now) < 0.75 && ongoing.test(s.title)) return { score: 92, urgent: true, reason: `Breaking, ${n} newsrooms: ${clip(s.title, 40)}` };
+    if (n >= 3 && severe.test(s.title)) return { score: 85, reason: `${n} newsrooms: ${clip(s.title, 44)}` };
+    if (n >= 4) return { score: 80, reason: `${n} newsrooms: ${clip(s.title, 44)}` };
     if (n >= 3) return { score: 56, reason: `${n} newsrooms: ${clip(s.title, 44)}` };
     if (n === 2) return { score: 42, reason: `In the news: ${clip(s.title, 46)}` };
     return daysAgo(s.date, now) < 0.5 ? { score: 32, reason: `${s.links[0].outlet}: ${clip(s.title, 44)}` } : null;
@@ -440,7 +448,7 @@ const RULES = {
     const M = D.missing; if (!M) return null;
     // an active state alert for our towns leads everything (Dec. 21, 2026)
     const a = (M.alerts || [])[0];
-    if (a) return { score: 95, reason: `${a.kind}: ${a.name}${a.age ? `, ${a.age}` : ""}. Have you seen them?` };
+    if (a) return { score: 95, urgent: true, reason: `${a.kind}: ${a.name}${a.age ? `, ${a.age}` : ""}. Have you seen them?` };
     const c = M.children.find((x) => (x.posted && daysAgo(x.posted, now) <= 7) || daysAgo(x.missing, now) <= 7);
     if (c) return { score: 46, reason: `Have you seen ${c.name}? ${c.age}, missing from ${c.town}` };
     const s = M.news.find((x) => daysAgo(x.date, now) <= 3);

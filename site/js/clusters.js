@@ -5,10 +5,10 @@
 // page. ?at=2026-12-26T12:00 previews another time.
 //
 //   - The site cluster first: the name, the Facebook Group, Feedback, the A–Z letters (the top bar's things).
-//   - Full clusters: Today and News always, plus the three that matter most right now: the lead-in and its tiles in
+//   - Full clusters: Today and News always (News third unless a story moves it), plus the three that matter most right now: the lead-in and its tiles in
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
-import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows, defineRelated } from "./os.js";
+import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows, defineRelated, LOCAL } from "./os.js";
 import { h } from "./ui.js";
 import { icon } from "./icons.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
@@ -141,7 +141,7 @@ const ABOUT = { id: "about", name: "About This Site", color: "#ef8a62", page: ["
         label: "a few of our sources; tap one to read it", viz: VIZ.biblio(citations(s.pubs)) }, "tall"),
       watched.length && tile("gl-about-harvest", { opens: "freshness", color: "#2e9e5b", icon: "leaf", title: "Today's harvest", big: `${today} read today`,
         viz: VIZ.harvest(watched.map((f) => ({ status: f.age <= 0 ? "today" : f.status }))), label: stale ? `${stale} overdue, in red` : `all ${watched.length} on schedule`, tone: stale ? null : "ok" }),
-      tile("gl-about-pulse", { opens: "freshness", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: "It's Alive!", viz: VIZ.heartbeat(),
+      tile("gl-about-pulse", { opens: "alive", color: "#d64b3a", icon: "heart", title: "Heartbeat", big: "It's Alive!", viz: VIZ.heartbeat(),
         label: "The site rearranges itself every 10 minutes, so what's timely comes first" }),
       // the Works Cited page's seven kinds, all of them in turn (Dec. 26, 2026: "I would like it to cycle through more
       // source types"), folded from the formats as etl/build_workscited.py kind_of does; tapping opens Works Cited showing
@@ -214,7 +214,11 @@ const CLUSTERS = [
     big: () => {
       const e = roadAlert();
       if (e) return { n: roadLabel(e), label: [e.full_closure ? "all lanes closed" : subtypeLabel(e).toLowerCase(), place(e) ? `near ${place(e)}` : ""].filter(Boolean).join(", ") };
-      const g = D("gas")?.grades.regular.stations[0]; return g ? { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}` } : null;
+      const G = D("gas"), g = G?.grades.regular.stations[0]; if (!g) return null;
+      // backups, for when a tile beside it already shows the cheapest price (noRepeat): the area's price over the month
+      const hi = G.history?.length ? G.history.reduce((a, x) => (x.regular > a.regular ? x : a)) : null, now0 = G.history?.at(-1);
+      const fromHigh = hi && now0 && hi.regular - now0.regular >= 0.05 ? { n: `${Math.round((hi.regular - now0.regular) * 100)}¢`, label: `less a gallon than on ${new Date(`${hi.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}, the month's high` } : null;
+      return { n: `$${g.price.toFixed(2)}`, label: `cheapest regular, ${g.name}`, alts: [fromHigh].filter(Boolean) };
     },
     home: [["trainTall", "tall", SHAPED.trainTall, "train"], ["gas", "m"], ["incidents", "m"]], page: "transportation",
     // a crash or closure happening now puts Transit right under Today, its Roads tile the sign (Dec. 23, 2026: "I
@@ -245,12 +249,22 @@ const CLUSTERS = [
           let b = t0; while (off(K, b)) b = add(b, 1);
           const left = Math.round((b - t0) / 864e5), all = Math.round((b - a) / 864e5);
           // all three districts alike (Dec. 23, 2026: "KCS looks slightly different than other two. Fix.")
-          return tile(`gl-${k}`, k, { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`,
-            viz: VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` });
+          return { k, name, back: true, o: { icon, color, title: `${name} back in class`, big: `${left} sleep${left === 1 ? "" : "s"}`,
+            viz: () => VIZ.ring(1 - left / all), label: `till ${wd(b)}, ${md(b)}` } };
         }
         let b = t0; while (!off(K, b) || [0, 6].includes(b.getDay())) b = add(b, 1); // the next weekday off
         const ev = K.events.find((e) => key(b) >= e.date && key(b) <= (e.end || e.date)), left = Math.round((b - t0) / 864e5);
-        return tile(`gl-${k}`, k, { icon, color, title: `${name}: next day off`, big: md(b), viz: VIZ.ring(1 - Math.min(left, 30) / 30), label: `${wd(b)}: ${ev?.title || "no school"}` });
+        return { k, name, o: { icon, color, title: `${name}: next day off`, big: md(b), viz: () => VIZ.ring(1 - Math.min(left, 30) / 30), label: `${wd(b)}: ${ev?.title || "no school"}` } };
+      };
+      // districts with the same news share one tile (Dec. 27, 2026: "obvious duplication"): "KCS & CCS back in class"
+      const districts = () => {
+        const groups = [];
+        for (const d of [district("kcs", "school"), district("ccs", "school"), district("rss", "school")].filter(Boolean)) {
+          const g = groups.find((x) => x[0].o.big === d.o.big && x[0].o.label === d.o.label && x[0].o.title.endsWith(d.o.title.slice(d.name.length)));
+          if (g) g.push(d); else groups.push([d]);
+        }
+        return groups.map((g) => { const names = g.map((d) => d.name), joined = names.length > 2 ? `${names.slice(0, -1).join(", ")} & ${names.at(-1)}` : names.join(" & ");
+          const t = tile(`gl-${g[0].k}`, g[0].k, { ...g[0].o, viz: g[0].o.viz(), title: g[0].o.title.replace(g[0].name, joined) }); t.back = g[0].back; return t; });
       };
       const kcs = D("kcs"), board = D("kcsboard");
       const nextIn = (K) => { let b = add(t0, 1); while (off(K, b)) b = add(b, 1); return b; }; // the next day with students
@@ -259,7 +273,7 @@ const CLUSTERS = [
       const hm = (x) => { const [a, b] = x.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")}`; }, mins = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
       const meet = board?.meetings?.find((m) => m.date >= key(t0));
       return [
-        district("kcs", "school"), district("ccs", "school"), district("rss", "school"),
+        ...districts(),
         total && done <= total && tile("gl-schoolyear", "kcs", { icon: "events", color: "#13914a", title: "School year", big: Math.abs(done / total - 0.5) < 0.03 ? "Halfway there!" : `${Math.round((done / total) * 100)}% done`,
           viz: VIZ.ticks(done, total), label: `KCS: ${done} of ${total} days, a mark each` }),
         elem && tile("gl-bell", "kcs", { icon: "school", color: "#13914a", title: "School bells", big: off(kcs, t0) ? "Silent" : `${hm(elem.start)}–${hm(elem.end)}`,
@@ -304,7 +318,11 @@ const CLUSTERS = [
       const next = [...(w.delay_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: pickups run a day late`]),
         ...(w.yard_holidays || []).filter((x) => soon(x.date)).map((x) => [x.date, `${x.name}: no yard-waste pickup`])].sort()[0];
       if (next) return { n: day(next[0]).toLocaleDateString("en-US", { month: "short", day: "numeric" }), label: next[1] };
-      return { n: w.phone, label: "to report a missed pickup" };
+      // not the missed-pickup phone: the Trash Left Behind? tile beside it shows that number (Dec. 27, 2026: "4444 number
+      // appears twice prominently"). After Christmas, the trees (the City's own words); otherwise how much the curb takes
+      const m = t.getMonth(), trees = w.christmas_trees && ((m === 11 && t.getDate() >= 26) || m === 0);
+      if (trees) return { n: "Curbside", label: "Christmas trees, decorations off, on your yard-waste day" };
+      return w.services?.length ? { n: w.services.length, label: "kinds of pickup at the curb: garbage, recycling, yard waste and more" } : null;
     },
     duo: [["pickupsTall", "tall", SHAPED.pickupsTall, "waste"], ["utility", "s"]], row: [["waste", "m"], ["utility", "s"]], name: "City", slug: "city", color: "#5c6bc0", // indigo (Dec. 24, 2026: every cluster its own color, set B)
     home: [["waste", "l"], ["utility", "s"], ["water", "s"]], page: "city", chapters: "city", // the City tab, whole (Dec. 23, 2026: Utilities renamed City, then the two City clusters merged)
@@ -512,16 +530,51 @@ function newsSections() {
   return newsSecs;
 }
 
+/** Each day's theme (Dec. 7, 2026, in the tabs' Home; brought to the clusters Dec. 27, 2026: "speak to the Marketing
+ *  Monday, Work Wednesday; the each day features. show in the animation"): the day's clusters go right under Today, in
+ *  this order, above the clock's picks; anything timely still outranks them. Friday: Friday Fill-Up in the morning,
+ *  Friday Night Out from noon. The weekend: Sights & Sounds, Eat & Drink, then Shop Local, as the tabs' Home has it. */
+export function dayTheme(dow, hour) {
+  const WEEKEND = { name: "the weekend", say: "Sights & Sounds, Eat & Drink, Shop Local", ids: ["fun", "food", "shopping"] };
+  return [WEEKEND, { name: "Marketing Monday", say: "local shops and places to eat", ids: ["shopping", "food"] },
+    { name: "Town Hall Tuesday", say: "your City government", ids: ["city"] }, { name: "Work Wednesday", say: "who's hiring", ids: ["jobs"] },
+    { name: "Getting Around Thursday", say: "commutes, trains, buses, gas and roads", ids: ["transportation"] },
+    hour < 12 ? { name: "Friday Fill-Up", say: "the cheapest gas for the weekend", ids: ["transportation"] } : { name: "Friday Night Out", say: "movies, shows, games and dinner Downtown", ids: ["fun", "food"] },
+    WEEKEND][dow];
+}
+const clockRank = (c, ctx) => { const t = dayTheme(ctx.dow, ctx.hour), k = t?.ids.indexOf(c.id) ?? -1; return k >= 0 ? 20 - k : c.when?.(ctx) ?? 0; };
+
 function ordered() {
   const n = NOW(), ctx = { hour: n.getHours(), dow: n.getDay(), weekend: n.getDay() === 0 || n.getDay() === 6 };
-  const rank = (c) => { const ht = heat(c); return ht ? 100 + ht.score : c.when?.(ctx) ?? 0; }; // something timely outranks the hour
-  const ranked = CLUSTERS.filter((c) => !c.always).map((c) => [c, rank(c)]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const rank = (c) => { const ht = heat(c); return ht ? 100 + ht.score : clockRank(c, ctx); }; // something timely outranks the day and the hour
+  const news = byId.get("news"), newsHot = !!heat(news); // News in its third place, unless a story moves it (heat)
+  const ranked = CLUSTERS.filter((c) => !c.always || (c === news && newsHot)).map((c) => [c, rank(c)]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
   // something urgent (a crash or closure: when 11) goes first, above Today (Dec. 23, 2026: "I expected to see a
   // crash at the top of the page")
   // what takes focus goes above Today, what's growing right under it, then News and the rest by the hour
   const focus = ranked.filter((c) => heat(c)?.level === "focus"), grow = ranked.filter((c) => heat(c)?.level === "grow"), calm = ranked.filter((c) => !heat(c));
-  if (focus.length || grow.length) return { full: [...focus, byId.get("today"), ...grow, byId.get("news"), ...calm.slice(0, Math.max(0, 2 - grow.length))].filter(Boolean), rest: calm.slice(Math.max(0, 2 - grow.length)) };
+  if (focus.length || grow.length) { const k = Math.max(0, 2 - grow.length + (newsHot ? 1 : 0));
+    return { full: [...focus, byId.get("today"), ...grow, newsHot ? null : news, ...calm.slice(0, k)].filter(Boolean), rest: calm.slice(k) }; }
   return { full: [byId.get("today"), ranked[0], byId.get("news"), ranked[1], ranked[2]].filter(Boolean), rest: ranked.slice(3) };
+}
+
+/** For the The Site Is Alive window (sections/alive.js; Dec. 27, 2026: "a citizen friendly explanation of
+ *  how, when, and why the site can rearrange itself"): the real rules, not a picture of them. orderAt: every Home
+ *  cluster on a quiet day at a given hour (Today, the top one, News, then the rest), by each cluster's own clock;
+ *  now: Home's order this minute; rising: the most timely widgets right now and their reasons. */
+export function explainHome() {
+  const pick = (c) => c && { id: c.id, name: c.name, color: c.color };
+  const orderAt = (dow, hour, clockOnly = false) => { // clockOnly: the hours alone, without the day's theme (the window's hour strips)
+    const ctx = { hour, dow, weekend: dow === 0 || dow === 6 };
+    const plain = { ...ctx, dow: ctx.weekend ? dow : 2 }; // clockOnly: a plain weekday, so Jobs' own Work Wednesday doesn't count either
+    const ranked = CLUSTERS.filter((c) => !c.always && c.when).map((c) => [c, clockOnly ? c.when(plain) : clockRank(c, ctx)]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+    return [byId.get("today"), ranked[0], byId.get("news"), ...ranked.slice(1)].filter(Boolean).map(pick); // every Home cluster, in order
+  };
+  const now = () => { try { return ordered().full.map(pick); } catch { return []; } };
+  const rising = (n = 6) => { const T = timelyNow(); let have = new Map(); try { have = new Map(windowList().map((w) => [w.id, w.title])); } catch { /* none */ }
+    return Object.entries(T).filter(([id, r]) => r?.score > 0 && have.has(id)).sort((a, b) => b[1].score - a[1].score).slice(0, n)
+      .map(([id, r]) => ({ id, title: have.get(id), score: r.score, reason: r.reason })); };
+  return { orderAt, now, rising, FOCUS, GROW, dayTheme };
 }
 
 /** Rising, growing, taking focus (Dec. 23, 2026: "I want other tiles and clusters to work the same way. Rising,
@@ -539,8 +592,10 @@ function heat(c) {
     let have = new Set(); try { have = new Set(windowList().map((w) => w.id)); } catch { /* none */ }
     const hot = Object.entries(T).filter(([id, r]) => r?.score >= GROW && have.has(id) && !claimed.has(id)).sort((a, b) => b[1].score - a[1].score);
     for (const cl of CLUSTERS) {
-      if (!cl.page || cl.always) continue;
-      let ids; try { ids = new Set(storyToday(cl.page, NOW()).flatMap((ch) => ch.ids || [])); } catch { continue; }
+      // News too (Dec. 27, 2026: "News should be able to rise as much as it wants"): third only on a quiet day
+      const pg = cl.page || (cl.id === "news" ? "news" : null);
+      if (!pg || cl.always === 1) continue;
+      let ids; try { ids = new Set(storyToday(pg, NOW()).flatMap((ch) => ch.ids || [])); } catch { continue; }
       const pick = hot.find(([id]) => ids.has(id) && !claimed.has(id));
       if (!pick) continue;
       const best = { id: pick[0], score: pick[1].score, reason: pick[1].reason };
@@ -563,6 +618,42 @@ function roadAlert(now = NOW()) {
   return e && (e.kind === "incident" || (e.full_closure && e.kind !== "roadwork")) ? e : null;
 }
 
+// ---- no obvious repeats (Dec. 27, 2026: "be cognizant of obvious duplication in clusters and defend against it") ----
+// A lead-in's big fact never shows what a tile beside it already shows (the City lead-in's 704-920-4444 beside Trash
+// Left Behind?). A distinctive number (a phone, a price, a percent, a time, a number in the thousands) repeats if it's
+// anywhere in a neighbor's text; a small count only if a neighbor says it with the same word ("over 200 vendors"
+// beside "200+ vendors"), so "10 parks" isn't caught by "5–10 PM"; words, if they're a neighbor's own big line. Then the
+// fact's backups (its alts, from the same data) are tried in turn, and with none left the big fact comes off: the
+// lead-in keeps its name, its sentence and its way in. Two tiles with the same big line are flagged in the local
+// preview's console, to be fixed at the source.
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const bigLine = (el) => (el?.querySelector(".gl-big, .cl-big b")?.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+const withAlts = (el, big) => { if (el && big?.alts?.length) el._alts = big.alts; return el; };
+function repeatsIn(n, label, text, bigs) {
+  const nums = (String(n).match(/[$]?\d[\d,.:\-–]*\d[%¢]?|\d[%¢]?/g) || []);
+  if (!nums.length) return bigs.includes(String(n).replace(/\s+/g, " ").trim().toLowerCase());
+  const word = (String(label).match(/[A-Za-z]{3,}/) || [""])[0].slice(0, 4);
+  return nums.some((x) => {
+    const distinctive = /[$%:,¢\-–.]/.test(x) || x.replace(/\D/g, "").length >= 4;
+    if (distinctive) return new RegExp(`(^|[^\\d])${esc(x)}(?![\\d])`).test(text);
+    return word && new RegExp(`(^|[^\\d])${esc(x)}\\+?\\s+${esc(word)}`, "i").test(text);
+  });
+}
+function noRepeat(grid, where = "") {
+  const lead = grid.querySelector(":scope > .cl-story-tile, :scope > .cl-chapter-lead");
+  const others = [...grid.children].filter((el) => el !== lead);
+  const text = others.map((el) => el.textContent).join(" ").replace(/\s+/g, " "), bigs = others.map(bigLine).filter(Boolean);
+  const big = lead?.querySelector(".cl-big"), b = big?.querySelector("b"), lab = big?.querySelector(".cl-big-label");
+  if (big && b && repeatsIn(b.textContent, lab?.textContent || "", text, bigs)) {
+    const was = b.textContent, alt = (big._alts || []).find((a) => !repeatsIn(a.n, a.label, text, bigs));
+    if (alt) { b.textContent = titleCase(String(alt.n)); if (lab) lab.textContent = capFirst(alt.label); big.querySelector(".cl-big-unit")?.remove(); }
+    else { big.remove(); lead.classList.add("cl-big-dropped"); }
+    if (LOCAL) console.warn(`[clusters] ${where}: the lead-in's "${was}" repeats a tile beside it: ${alt ? `"${alt.n}" instead` : "dropped"}`);
+  }
+  if (LOCAL) { const seen = new Set(); others.forEach((el) => { const k = bigLine(el); if (k.length > 2 && seen.has(k)) console.warn(`[clusters] ${where}: two tiles both say "${k}"`); seen.add(k); }); }
+  return grid;
+}
+
 // ---- tiles ----
 // A lead-in carries the cluster's one big fact (a number from the data) or a picture already on the site (Dec. 23,
 // 2026: lead-ins that earn their space), then a sentence, then the way into its page.
@@ -572,12 +663,14 @@ function roadAlert(now = NOW()) {
 function leadIn(c, size) {
   const list = c.list ? c.list() : c.page ? inside(c) : [];
   const lines = list.length ? [] : c.lede().filter(Boolean), big = c.big?.(), pics = c.pic?.();
-  const bigEl = big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(big.n))), big.unit ? h("span", { class: "cl-big-unit" }, titleCase(big.unit)) : null, h("span", { class: "cl-big-label" }, capFirst(big.label))) : null;
+  // the story that moved News up, said in its lead-in (its tiles are the front page, which keeps its own order)
+  const why = c.id === "news" ? heat(c) : null, whyEl = why ? h("p", { class: "cl-lede cl-lede-hot" }, why.reason) : null;
+  const bigEl = big ? withAlts(h("div", { class: "cl-big" }, h("b", {}, titleCase(String(big.n))), big.unit ? h("span", { class: "cl-big-unit" }, titleCase(big.unit)) : null, h("span", { class: "cl-big-label" }, capFirst(big.label))), big) : null;
   const picEl = pics?.length ? h("div", { class: `cl-pics n${Math.min(pics.length, 4)}` }, pics.slice(0, 4).map((p) => h("img", { src: /^(https?:|\/)/.test(p.src) ? p.src : `/${p.src}`, alt: p.alt || "", loading: "lazy" }))) : null;
   const kicker = h("h2", { class: "cl-kicker" }, c.name), more = h("p", { class: "cl-more" }, "See all →"); // every lead-in the same way into its page (Dec. 23, 2026)
   const body = size === "s"
-      ? h("div", { class: "tile-body cl-story" }, kicker, picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
-      : h("div", { class: "tile-body cl-story" }, kicker, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
+      ? h("div", { class: "tile-body cl-story" }, kicker, whyEl || picEl || bigEl || (lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null), more)
+      : h("div", { class: "tile-body cl-story" }, kicker, whyEl, picEl, bigEl, lines[0] ? h("p", { class: "cl-lede" }, lines[0]) : null,
         list.length ? [h("div", { class: "mini-head cl-list-head" }, "Inside"), h("ul", { class: "cl-list" }, list.map((t) => h("li", {}, t)))] : null, picEl || bigEl ? null : lines.slice(1).map((l) => h("p", { class: "cl-sub" }, l)), more);
   // opens "cluster-<id>": no window by that name (the tap goes to the page), but its showings count as the lead-in's
   const el = buildTile({ id: `story-${c.id}`, opens: `cluster-${c.id}`, label: c.name, build: () => body }, size);
@@ -797,6 +890,9 @@ function draw() {
       const i = list.map((t, k) => k).reverse().find((k) => !LIVE_TILES.includes(list[k][0]) && list[k][3] !== ht?.id);
       if (list.length < 6) list.push(real(id)); else if (i != null) list[i] = real(id);
     }
+    // the Winter Break tile already says when each district is back (Dec. 27, 2026: "back in 9 days" beside "9 sleeps"),
+    // so with it in the cluster the Back in Class tiles step aside
+    if (ht?.id === "winterbreak" || list.some((t) => t[0] === "winterbreak")) list = list.filter((t) => !t.back);
     if (ht && !(ht.level === "focus" && list.length === 1)) { // (a crash: Transit's glance() already gave its one big tile)
       const own = defs.get(ht.id), big = own ? buildTile(own, "l") : null;
       if (big) {
@@ -809,7 +905,7 @@ function draw() {
     const st = leadIn(c, "tall"); if (st) st.style.setProperty("--a", "st");
     const turn = fullTurn++ % 2, packed = pack(built, { leadRight: !!turn }), els = packed.kept;
     const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-glance-grid${els.length === 1 ? " cl-glance-alert" : ""}${built.some((el) => el.classList.contains("cl-hot-tile")) && els.length > 1 ? " cl-glance-grow" : ""}` }, st, els);
-    grid.style.setProperty("--areas", packed.areas);
+    grid.style.setProperty("--areas", packed.areas); noRepeat(grid, c.id);
     return h("section", { class: `cl cl-glance${ht ? ` cl-hot cl-${ht.level}` : ""}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
   const section = (c, compact) => {
@@ -821,7 +917,7 @@ function draw() {
     const st = leadIn(c, lay.lead);
     if (st) st.style.setProperty("--a", "st");
     const grid = h("div", { class: `home-grid cl-grid${lay.areas ? " cl-fixed" : ""}` }, st, els);
-    if (lay.areas) grid.style.setProperty("--areas", lay.areas.map((r) => `"${r}"`).join(" "));
+    if (lay.areas) grid.style.setProperty("--areas", lay.areas.map((r) => `"${r}"`).join(" ")); noRepeat(grid, c.id);
     return h("section", { class: `cl${compact ? " cl-compact" : ""}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
   // The compact clusters (Dec. 23, 2026: the side-by-side clusters were "like mirror images. and these sections follow
@@ -834,7 +930,7 @@ function draw() {
     const st = leadIn(c, "s");
     if (st) st.style.setProperty("--a", "st");
     const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-${kind}-grid` }, st, els);
-    grid.style.setProperty("--areas", areas);
+    grid.style.setProperty("--areas", areas); noRepeat(grid, c.id);
     return h("section", { class: `cl cl-compact cl-duo cl-${kind}`, id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
   const place = (list) => list.map(([t, n]) => { if (!t) return null; const el = tileFor(t, defs); if (el) el.style.setProperty("--a", n); return el; }).filter(Boolean);
@@ -858,7 +954,7 @@ function draw() {
     const els = place(c.band.tiles.map((t, i) => [t, ["b", "a", "c", "d"][i]]));
     els.forEach((el) => el.classList.toggle("cl-wide-phone", el.classList.contains("size-m") || el.classList.contains("size-l")));
     const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-band-grid" }, st, els);
-    grid.style.setProperty("--areas", c.band.areas);
+    grid.style.setProperty("--areas", c.band.areas); noRepeat(grid, c.id);
     return h("section", { class: "cl cl-compact cl-band", id: `cl-${c.id}`, "aria-label": c.name, style: `--cl:${c.color}` }, grid);
   };
   const canSolo = (c) => c.duo && !c.band && !c.glance && c.home.some(([id, , b]) => id !== c.duo[0][3] && !b);
@@ -1112,8 +1208,12 @@ function transitChapters() {
     // each: a tall tile first, then four small; the tall one's place varies chapter to chapter (areas, in pilotPage)
     driving: { big: byId.get("transportation").big?.() || null, tiles: [gasTall, six.get("gl-gas"), six.get("gl-gasvs"), six.get("gl-roads"), streets] },
     bus: { big: t?.rider ? { n: t.rider.fare, label: "a Rider bus ride, one free transfer" } : null, tiles: [routesTall, six.get("gl-bus"), para, shuttle, dayOff] },
-    far: { big: next ? { n: next.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), label: `next train, ${next.service} to ${next.to}` } : null, tiles: [trainTall, six.get("gl-train"), nonstop, farthest, parking] },
-    commuting: { big: tot ? { n: tot.residents_working.toLocaleString(), label: `of us have jobs (Census, ${cm.year})` } : null, tiles: [workTall, six.get("gl-commute"), comeIn, stay, jobsHere] },
+    far: { big: next ? { n: next.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), label: `next train, ${next.service} to ${next.to}`,
+      alts: D("train")?.trains?.length ? [{ n: D("train").trains.length, label: "trains stop in Kannapolis every day, to Charlotte, Raleigh and New York" }] : [] } : null, tiles: [trainTall, six.get("gl-train"), nonstop, farthest, parking] },
+    commuting: { big: tot ? { n: tot.residents_working.toLocaleString(), label: `of us have jobs (Census, ${cm.year})`,
+      alts: [cm.out?.[0] && { n: cm.out[0].workers.toLocaleString(), label: `of us work in ${cm.out[0].name}, the most anywhere (Census, ${cm.year})` },
+        { n: tot.commute_out.toLocaleString(), label: `of us leave town for work (Census, ${cm.year})` },
+        cm.out_to_sc && { n: cm.out_to_sc.toLocaleString(), label: `of us cross into South Carolina for work (Census, ${cm.year})` }].filter(Boolean) } : null, tiles: [workTall, six.get("gl-commute"), comeIn, stay, jobsHere] },
   };
 }
 
@@ -1140,7 +1240,7 @@ function pilotPage(c) {
 
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: `--a:st; ${neon("transportation", ci)}` },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, ch.name),
-        part.big ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(part.big.n))), h("span", { class: "cl-big-label" }, capFirst(part.big.label))) : null,
+        part.big ? withAlts(h("div", { class: "cl-big" }, h("b", {}, titleCase(String(part.big.n))), h("span", { class: "cl-big-label" }, capFirst(part.big.label))), part.big) : null,
         h("p", { class: "cl-lede" }, ch.blurb)));
     // no "Inside" list on a page's chapters: its tiles sit right beside it (Dec. 24, 2026: "on subpages, the
     // "inside" portion of lead-ins is redundant"); Home's lead-ins keep theirs, the page's chapters
@@ -1151,7 +1251,7 @@ function pilotPage(c) {
       const leadRight = turn % 2 === 1, at = [0, 2, 1, 1][turn % 4];
       const packed = pack(tiles, { leadRight, at });
       const grid = h("div", { class: `home-grid cl-grid cl-fixed cl-chapter-grid cl-ch-${mode}` }, lead, packed.kept);
-      grid.style.setProperty("--areas", packed.areas);
+      grid.style.setProperty("--areas", packed.areas); noRepeat(grid, ch.id);
       return h("section", { class: `cl cl-glance cl-chapter${mode !== "calm" ? ` cl-hot cl-${mode}` : ""}`, id: `ch-${ch.id}`, "aria-label": ch.name, style: `--cl:${CH_COLOR[ch.id] || c.color}` }, grid);
     } };
   });
@@ -1303,7 +1403,8 @@ function chapterFacts() {
   add("ch:schools:Which District?", () => { const d = D("school_districts")?.districts, top = d && [...d].sort((a, b) => b.city_pct - a.city_pct)[0], kcs = d?.find((x) => /Kannapolis/.test(x.name));
     if (!top || !kcs) return null;
     return top === kcs ? { n: `${kcs.city_pct}%`, label: `of Kannapolis is in Kannapolis City Schools' district` }
-      : { n: `${top.city_pct}%`, label: `of Kannapolis is in ${top.name}' district, more than Kannapolis City Schools' ${kcs.city_pct}%`.replace("Schools'", "Schools'") }; });
+      : { n: `${top.city_pct}%`, label: `of Kannapolis is in ${top.name}' district, more than Kannapolis City Schools' ${kcs.city_pct}%`.replace("Schools'", "Schools'"),
+          alts: [{ n: d.length, label: "school districts share Kannapolis, which sits in two counties" }] }; });
   // the three districts together, so the lead-in isn't the widget's own 105 beside it (Dec. 24, 2026: "put total number
   // of area homeless students on lead-in fact instead"); only when all three report the same school year
   add("ch:schools:Students", () => {
@@ -1369,7 +1470,9 @@ function chapterFacts() {
   add("ch:fun:Listen", () => { const e = D("ktown")?.episodes?.[0]?.ep; return e ? { n: e, label: "episodes of K-Town Connection and counting, all things Kannapolis" } : null; });
   add("ch:fun:Literary Pursuits", () => { const m = D("editions")?.story?.match(/built in the (early )?(\d{4})s/); return m ? { n: `${m[2]}s`, label: `the mill house Editions fills with books, coffee and yarn: textiles back in the home of Cannon Mills` } : null; });
   // Food (how many of each kind the chapter holds) and Shop
-  add("ch:shopping:Kannapolis Antiquing", () => { const m = D("marketplace")?.tagline?.match(/Over (\d+) vendors/); return m ? { n: `${m[1]}+`, label: "vendors under one roof at Marketplace on Main" } : null; });
+  add("ch:shopping:Kannapolis Antiquing", () => { const mk = D("marketplace"), m = mk?.tagline?.match(/Over (\d+) vendors/), hr = mk?.hours?.[0];
+    const daily = hr?.days?.length === 7 ? { n: "Every day", label: `Marketplace on Main's posted hours: ${clock(hr.open)} to ${clock(hr.close)}` } : null; // a backup (noRepeat)
+    return m ? { n: `${m[1]}+`, label: "vendors under one roof at Marketplace on Main", alts: [daily].filter(Boolean) } : daily; });
   add("ch:shopping:Fashion", () => { const a = D("jems")?.about, m = a?.match(/three sisters, ([^,]+), ([^ ]+) and ([^,]+), who opened their dream boutique in (\w+ \d{4})/);
     return m ? { n: "3 sisters", label: `${m[1]}, ${m[2]} and ${m[3]} opened 3 Jems on West Avenue in ${m[4]}` } : null; });
   add("ch:shopping:Local Merch", () => D("oldarmormerch")?.about?.includes("repping some awesome swag") ? { n: "Swag", label: "\u201crepping some awesome swag\u201d: Old Armor's brewery shirts and hats, K-Town Connection's hoodies and mugs" } : null);
@@ -1428,14 +1531,14 @@ function chapterPage(c) {
       || g.rows.map((r) => FACTS[r.t.opens] || FACTS[r.t.id]).find((f) => f && !repeats(f));
     const lead = h("article", { class: "tile-w size-tall cl-story-tile cl-chapter-lead", style: neon(c.id, gi) },
       h("div", { class: "tile-body cl-story" }, h("h2", { class: "cl-kicker" }, g.ch.name),
-        fact ? h("div", { class: "cl-big" }, h("b", {}, titleCase(String(fact.n))), h("span", { class: "cl-big-label" }, capFirst(fact.label))) : null,
+        fact ? withAlts(h("div", { class: "cl-big" }, h("b", {}, titleCase(String(fact.n))), h("span", { class: "cl-big-label" }, capFirst(fact.label))), fact) : null,
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
         g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
     return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
       const packed = packChapter(els, { leadRight: turn % 2 === 1 });
       const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-chapter-grid cl-page-grid" }, lead, packed.kept);
-      grid.style.setProperty("--areas", packed.areas);
+      grid.style.setProperty("--areas", packed.areas); noRepeat(grid, g.ch.id || gi);
       return h("section", { class: `cl cl-glance cl-chapter${hot ? " cl-hot cl-grow" : ""}`, id: `ch-${g.ch.id || gi}`, "aria-label": g.ch.name, style: `--cl:${color}` }, grid);
     } };
   });
