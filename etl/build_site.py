@@ -209,6 +209,11 @@ WIDGET_PAGES = {
              "description": "Kannapolis, NC zoning: acres by land use and zoning district, with an interactive zoning map, from Cabarrus County GIS."},
     "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
               "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
+    # The Site Is Alive (Dec. 27, 2026: "share page no exist https://kannapolistalk.com/alive/"): it opens from the
+    # About cluster's Heartbeat tile, not a tile of its own, so the widget pictures skip it; its page is the site's picture
+    "alive": {"title": "The Site Is Alive: How Kannapolis Talk Arranges Itself",
+              "description": "How Kannapolis Talk's Home puts first what matters now: each day's theme, the clock, every widget's timely "
+                             "score, and emergency banners for warnings and missing persons. The site's rulebook, in plain words."},
 }
 RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "audio", "fonts", "favicon.ico", "manifest.webmanifest", "404.html", "kannapolis-dashboard", "privacy", "accessibility", "index.html", "jobs.rss", "works-cited", "works-cited.json", "works-cited.csv", "llms.txt", *TAB_PAGES}  # addresses the site already uses
 
