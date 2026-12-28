@@ -1485,7 +1485,7 @@ body.editing .tile-w:first-child .tile-top { opacity: .4; }
 .gem-poster.none { display: grid; place-items: center; font-size: 26px; }
 .gem-hero { display: flex; gap: 20px; align-items: flex-start; }
 .gem-hero h3 { margin: 2px 0 4px; font-size: 22px; }
-.gem-hero p { margin: 8px 0 0; font-size: 14.5px; color: var(--text-secondary); max-width: 720px; }
+.gem-hero p { margin: 8px 0 0; font-size: 14.5px; color: var(--text-secondary); max-width: 56ch; } /* was 720px, about 92 characters (Dec. 28, 2026: lines at most ~77) */
 .gem-hero-text { min-width: 0; }
 .gem-rating { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 5px; border: 1.5px solid currentColor; vertical-align: 2px; color: var(--text-secondary); }
 .gem-when { font-size: 13.5px; color: var(--accent-ink); font-weight: 600; margin-top: 2px; }
@@ -8000,7 +8000,7 @@ html[data-theme="light"] .al-now { background: #111; box-shadow: 0 0 0 1px rgba(
    fewer). Zero specificity (:where), so any width a widget already sets wins. The window's one-line subtitle, which
    ends in "…" when it runs out of room, is left alone so the cap never cuts it shorter; a scan of all 140 windows
    found it the only one-line paragraph wider than the cap, and two centered ones, kept centered. */
-:where(#window) :where(p, li, dd):where(:not(.win-sub)) { max-width: 60ch; } /* a "ch" is a zero's width; ordinary letters are narrower, so 60ch holds about 75 real characters */
+:where(#window) :where(p, li, dd):where(:not(.win-sub)) { max-width: 56ch; } /* a "ch" is a zero's width; ordinary letters are narrower, so 56ch holds at most about 77 real characters (60ch let a few reach 82, Dec. 28, 2026) */
 :where(#window) :where(.sc-hint, .wc-count) { margin-inline: auto; }
 /* Song preview buttons at least 24px (Dec. 27, 2026, WCAG 2.5.8 target size; they were 18 and 22) */
 .nh-pl .km-play, .nh-pop .nh-song .km-play { width: 24px; height: 24px; }
