@@ -20,16 +20,105 @@
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #141414; color: #eee;
          font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  h1 { font-size: 1.4rem; margin: 0 0 20px; }
   p { margin: 0 0 20px; color: #bbb; }
+  /* The dial logo dialing 411, information (Dec. 28, 2026): the logo (icons/icon.svg) in three layers, so the finger
+     wheel turns as an element of its own (a compositor-only transform): the number plate under it, the wheel with its
+     ten holes, and the finger stop on top. A finger goes in a hole, the wheel turns clockwise to the stop and springs
+     back, and the digit shows below as it returns, the way a rotary dial sends it. Still, all three digits shown, for
+     visitors who ask for less motion. Tap the dial to dial again. */
+  .dial { position: relative; width: min(64vw, 300px); aspect-ratio: 1; margin: 0 auto 14px; padding: 0; border: 0;
+          background: none; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
+  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dial .wheel { transform-origin: 50% 50%; will-change: transform; }
+  .dial .plate text { fill: #fff; font: 700 34px/1 system-ui, -apple-system, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  /* the speaker in the middle of the dial, still (it isn't on the turning wheel): muted until a tap turns the sound on */
+  .dial .speaker .sound, .dial.on .speaker .muted { display: none; }
+  .dial.on .speaker .sound { display: inline; }
+  .dial:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 6px; border-radius: 28%; }
+  .readout { display: flex; justify-content: center; gap: 10px; margin: 0 0 18px; font: 700 2.4rem/1 ui-monospace, "SF Mono", Menlo, monospace; }
+  .readout span { width: 1.1em; padding: 8px 0; border-radius: 10px; background: #222; color: #fff; opacity: .18; transition: opacity .25s; }
+  .readout span.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .readout span { opacity: 1; transition: none; } }
   a { display: inline-block; background: #2f6fde; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 12px; font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
-  <h1>That page isn't here</h1>
-  <p>The address may have changed. Everything is on Kannapolis Talk's home page.</p>
+  <button class="dial" type="button" aria-label="The Kannapolis Talk dial dialing 411, information. Tap to hear it, with the tones.">
+    <svg class="plate" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#2a78d6"/><circle cx="256" cy="256" r="204" fill="#1f63b8"/><text x="377.2" y="186.0">1</text><text x="326.0" y="134.8">2</text><text x="256.0" y="116.0">3</text><text x="186.0" y="134.8">4</text><text x="134.8" y="186.0">5</text><text x="116.0" y="256.0">6</text><text x="134.8" y="326.0">7</text><text x="186.0" y="377.2">8</text><text x="256.0" y="396.0">9</text><text x="326.0" y="377.2">0</text></svg>
+    <svg class="wheel" viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="holes"><rect width="512" height="512" fill="#fff"/><g fill="#000"><circle cx="377.2" cy="186.0" r="29"/><circle cx="326.0" cy="134.8" r="29"/><circle cx="256.0" cy="116.0" r="29"/><circle cx="186.0" cy="134.8" r="29"/><circle cx="134.8" cy="186.0" r="29"/><circle cx="116.0" cy="256.0" r="29"/><circle cx="134.8" cy="326.0" r="29"/><circle cx="186.0" cy="377.2" r="29"/><circle cx="256.0" cy="396.0" r="29"/><circle cx="326.0" cy="377.2" r="29"/></g></mask></defs>
+      <circle cx="256" cy="256" r="204" fill="#fff" mask="url(#holes)"/><circle cx="256" cy="256" r="58" fill="#2a78d6"/><circle cx="256" cy="256" r="38" fill="#fff"/>
+      <circle class="finger" cx="256" cy="116" r="21" fill="#0e3d78" opacity="0"/></svg>
+    <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M408.6 296.9L474.3 314.5" stroke="#0e3d78" stroke-width="22" stroke-linecap="round"/>
+      <g class="speaker" transform="translate(228.4 229.6) scale(2.2)" fill="none" stroke="#1f63b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#1f63b8"/>
+        <g class="muted"><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></g>
+        <g class="sound"><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></g>
+      </g></svg>
+  </button>
+  <div class="readout" aria-hidden="true"><span>4</span><span>1</span><span>1</span></div>
+  <h1>We're Sorry.&nbsp; That page has been disconnected.</h1>
   <a href="/">Go to Kannapolis Talk</a>
 </main>
+<script>
+// Dial 411: each digit's hole (its center, and its angle from 3 o'clock), as in the logo; the wheel turns clockwise until
+// the hole reaches 3 o'clock, against the finger stop, and springs back at a steady speed, the digit "sent" as it returns.
+(function () {
+  var HOLES = { "1": [377.2, 186.0, -30], "2": [326.0, 134.8, -60], "3": [256.0, 116.0, -90], "4": [186.0, 134.8, -120], "5": [134.8, 186.0, -150], "6": [116.0, 256.0, -180], "7": [134.8, 326.0, -210], "8": [186.0, 377.2, -240], "9": [256.0, 396.0, -270], "0": [326.0, 377.2, -300] };
+  var dial = document.querySelector(".dial"), wheel = dial.querySelector(".wheel"), finger = dial.querySelector(".finger");
+  var slots = document.querySelectorAll(".readout span"), busy = false;
+  // The three rising tones a phone played before "We're sorry…": the Special Information Tone for Intercept ("number
+  // changed or disconnected"), low 913.8 Hz short, low 1370.6 Hz short, 1776.7 Hz long; short 276 ms, long 380 ms,
+  // no gap (Wikipedia, "Special information tone", read Dec. 28, 2026). Only on a tap: browsers allow sound only then,
+  // so the page never makes a sound on its own.
+  var ctx = null;
+  function wake() {
+    dial.classList.add("on"); // the speaker shows its sound waves
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch (e) { ctx = null; }
+  }
+  function tones() {
+    if (!ctx) return;
+    var t = ctx.currentTime + 0.01, gain = ctx.createGain();
+    gain.gain.value = 0.12; gain.connect(ctx.destination);
+    [[913.8, 0.276], [1370.6, 0.276], [1776.7, 0.38]].forEach(function (x) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = x[0]; o.connect(g); g.connect(gain);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005);
+      g.gain.setValueAtTime(1, t + x[1] - 0.005); g.gain.linearRampToValueAtTime(0, t + x[1]);
+      o.start(t); o.stop(t + x[1]); t += x[1];
+    });
+  }
+  if (!wheel.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { // still: the digits all shown; a tap still plays the tones
+    dial.addEventListener("click", function () { wake(); tones(); });
+    return;
+  }
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function turn(from, to, ms, easing) {
+    return wheel.animate([{ transform: "rotate(" + from + "deg)" }, { transform: "rotate(" + to + "deg)" }], { duration: ms, easing: easing, fill: "forwards" }).finished;
+  }
+  async function dialDigit(d, i) {
+    var h = HOLES[d], amt = -h[2];
+    finger.setAttribute("cx", h[0]); finger.setAttribute("cy", h[1]); finger.setAttribute("opacity", ".55");
+    await wait(220);
+    await turn(0, amt, 260 + amt * 4, "cubic-bezier(.45,0,.35,1)");
+    await wait(140);
+    finger.setAttribute("opacity", "0");
+    await turn(amt, 0, amt * 5.5, "linear");
+    slots[i].classList.add("on");
+    await wait(380);
+  }
+  async function run() {
+    if (busy) return; busy = true;
+    slots.forEach(function (s) { s.classList.remove("on"); });
+    await wait(500);
+    var n = "411";
+    for (var i = 0; i < n.length; i++) await dialDigit(n[i], i);
+    busy = false;
+  }
+  dial.addEventListener("click", function () { wake(); tones(); run(); }); // the tones at once; the dial turns again too
+  run();
+})();
+</script>
 </body>
 </html>
