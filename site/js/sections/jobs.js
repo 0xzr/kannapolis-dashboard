@@ -14,7 +14,8 @@ export function brandVars(emp) {
   if (!emp.color) return {};
   const c = emp.color.replace("#", ""), [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return { "--brand": emp.color, "--brand-ink": lum > 0.55 ? "#0b0b0b" : "#ffffff", "--brand-ring": lum < 0.15 ? "rgb(255 255 255 / .45)" : "transparent" };
+  // the text on it: black or white by the WCAG formula (inkOn), not a guess from brightness (Dec. 28, 2026)
+  return { "--brand": emp.color, "--brand-ink": inkOn(emp.color), "--brand-ring": lum < 0.15 ? "rgb(255 255 255 / .45)" : "transparent" };
 }
 
 /** The employer's logo on its own panel (white, or the employer's color for a light logo). */

@@ -167,6 +167,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
         super().do_GET()
 
+    def send_error(self, code, message=None, explain=None):
+        """A missing page gets the site's own 404.html, as GitHub Pages serves it live (Dec. 28, 2026)."""
+        page = DIST / "404.html"
+        if code == 404 and self.command in ("GET", "HEAD") and not self.path.startswith("/api/") and page.exists():
+            body = page.read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command == "GET":
+                self.wfile.write(body)
+            return
+        super().send_error(code, message, explain)
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")  # phones shouldn't show a stale copy
         super().end_headers()

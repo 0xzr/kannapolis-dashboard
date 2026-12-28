@@ -2324,7 +2324,7 @@ body::before {
 /* ---------- Jobs: employer brand colors and logos ---------- */
 .tile-w[data-tile^="job-"] { background: linear-gradient(160deg, color-mix(in oklab, var(--brand, var(--surface-1)) 16%, var(--surface-1)), var(--surface-1) 62%); }
 .tile-w[data-tile^="job-"] .chip-icon { box-shadow: 0 0 0 1.5px var(--brand-ring, transparent), 0 4px 12px -4px var(--chip); }
-.tile-w[data-tile^="job-"] .job-btn, .job-hero .job-btn { background: var(--brand, var(--accent)); color: var(--brand-ink, #fff); box-shadow: 0 0 0 1px var(--brand-ring, transparent); }
+.tile-w[data-tile^="job-"] .job-btn, .job-hero .job-btn { background: var(--brand, var(--accent-fill)); color: var(--brand-ink, #fff); box-shadow: 0 0 0 1px var(--brand-ring, transparent); }
 .job-head { position: relative; flex-shrink: 0; }
 .job-head .tile-head { padding-right: 122px; } /* the logo badge (96px) and its 18px inset, plus a gap: long names ("Cabarrus County Schools") wrap instead of running under it */
 .job-head-s .tile-head { padding-right: 0; }
@@ -8013,3 +8013,8 @@ html[data-theme="light"] .al-now { background: #111; box-shadow: 0 0 0 1px rgba(
 /* The green "New" tags on job openings and the green "Now" on events: a brighter green in the dark theme, where
    the usual one sits on its own green tint at 4.0 to 1 (Dec. 27, 2026, WCAG contrast; now 5.5 to 6) */
 html:not([data-theme="light"]) :is(.job-tag.new, .ev-date .ev-now) { color: #2fbf3a; }
+/* Light theme, from its own axe audit (Dec. 28, 2026): text in the accent blue, a shop's pink note and Winter Break's blue
+   status sat at 4.2 to 4.4 on the light cards; one shade deeper each, 5.4 to 6.5 (WCAG 4.5). Dark is unchanged. */
+:root[data-theme="light"] :is(.cm-link, .pr-lu-link) { color: var(--accent-ink); }
+:root[data-theme="light"] .el-item-note { color: #c02a6b; }
+:root[data-theme="light"] .wb-status.off { color: #24699a; }

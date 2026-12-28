@@ -136,7 +136,10 @@ const later = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRem
 function run(deadline) {
   for (const r of roots) { if (r.isConnected) { if (r.matches?.(TEXT)) work.push(r); if (r.querySelectorAll) work.push(...r.querySelectorAll(TEXT)); } }
   roots = new Set();
-  while (work.length && deadline.timeRemaining() > 2) fixContrast(work.pop());
+  // a busy page may never be idle: past the deadline, do a small batch anyway (a light-theme audit found Sweetest's
+  // photo grid still waiting at 7 seconds), so the work always moves forward
+  let n = 0;
+  while (work.length && (deadline.timeRemaining() > 2 || (deadline.didTimeout && n++ < 60))) fixContrast(work.pop());
   if (work.length || roots.size) later(run, { timeout: 800 }); else queued = false;
 }
 function checkSoon(root) {
