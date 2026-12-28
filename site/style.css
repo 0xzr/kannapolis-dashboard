@@ -8018,3 +8018,12 @@ html:not([data-theme="light"]) :is(.job-tag.new, .ev-date .ev-now) { color: #2fb
 :root[data-theme="light"] :is(.cm-link, .pr-lu-link) { color: var(--accent-ink); }
 :root[data-theme="light"] .el-item-note { color: #c02a6b; }
 :root[data-theme="light"] .wb-status.off { color: #24699a; }
+/* Water & Sewer: the billing vendor's cyberattack card (Dec. 28, 2026) */
+.wsw-billing h4 { margin: 12px 0 4px; font-size: 14px; }
+.wsw-bi-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.wsw-billing .wsw-top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+.wsw-bi-official { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.wsw-bi-official .btn-primary, .wsw-bi-official .pill-btn { padding: 8px 14px; font-size: 14px; text-decoration: none; }
+/* Restaurant Grades, large on a phone (Dec. 28, 2026): too narrow for the list beside the 270px inset, which covered it;
+   stacked instead, the inset on top and as many whole rows of A's under it as fit */
+@media (max-width: 600px) { .ig-main.l, .ig-main.xl { flex-direction: column-reverse; align-items: stretch; } .ig-main.l .ig-inset, .ig-main.xl .ig-inset { width: auto; } }

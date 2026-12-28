@@ -364,7 +364,7 @@ const CLUSTERS = [
         food?.kannapolis?.length && tile("gl-pantries", "food", { icon: "basket", color: "#b5651d", title: "Food help", viz: VIZ.dots(food.kannapolis.length), big: `${food.kannapolis.length} places`, label: "in Kannapolis: pantries, meals, WIC, SNAP" }),
         fed && tile("gl-ccmfed", "ccm", { icon: "heart", color: "#b5651d", title: "Fed by CCM", big: fed.value,
           viz: pop ? VIZ.bars([{ label: "Fed", value: Number(fed.value.replace(/[^0-9]/g, "")), text: fed.value, mine: true }, { label: "Town", value: pop, text: pop.toLocaleString() }]) : null, label: pop && Number(fed.value.replace(/[^0-9]/g, "")) > pop ? `people CCM fed in a year: more than live in Kannapolis (${pop.toLocaleString()})` : `people fed in ${ccm.impact?.year || "a year"}` }),
-      ].filter(Boolean);
+      ].filter(Boolean).sort((x, y) => (x[0] === "gl-pantry" && !!ps?.closing) - (y[0] === "gl-pantry" && !!ps?.closing)); // a closed pantry (an empty day bar) goes last (Dec. 28, 2026: "oddly not right for this cluster")
     },
     // Help folded in (Dec. 23, 2026: "Fold Help cluster tiles into Food cluster"): where to eat and where to get
     // food help, side by side; Homeless Students went to Schools' page, Paratransit to Transit's (their tabs')
@@ -884,6 +884,9 @@ function draw() {
     // a glance tile in its place; up to three a cluster, taking turns day by day when there are more
     const mine = new Set(pageTiles(c, defs)), day = Math.floor(NOW().getTime() / 864e5);
     let live = LIVE_TILES.filter((id) => defs.has(id) && !liveShown.has(id) && (mine.has(id) || list.some((t) => t[3] === id)) && id !== ht?.id);
+    // beside a grown tile there's room for two small ones: they go to the cluster's own tiles, not an extra animated one
+    // squeezed in (Dec. 28, 2026: Southern Tea cut off beside Restaurant Grades); it takes its turn on calmer days
+    if (ht) live = live.filter((id) => list.some((t) => t[3] === id));
     if (live.length > 3) live = Array.from({ length: 3 }, (_, i) => live[(day + i) % live.length]);
     // at most two of the wide ones (one a row), the others wait their turn
     let wides = 0; live = live.filter((id) => !(LIVE_SIZE[id] === "m") || ++wides <= 2);
@@ -904,7 +907,7 @@ function draw() {
       if (big) {
         big.classList.add("cl-hot-tile");
         big.prepend(h("span", { class: "cl-hot-tag" }, "Right now"));
-        list = ht.level === "focus" ? [[ht.id, "l", null, ht.id, big]] : [[ht.id, "l", null, ht.id, big], ...list.filter((t) => t[3] !== ht.id && t[0] !== `gl-${ht.id}`).slice(0, 2)];
+        list = ht.level === "focus" ? [[ht.id, "l", null, ht.id, big]] : [[ht.id, "l", null, ht.id, big], ...list.filter((t) => t[3] !== ht.id && t[0] !== `gl-${ht.id}`).slice(0, 3)]; // a spare, for one the no-repeat guard drops
       }
     }
     const built = list.slice(0, 6).map((t) => { const el = t[4] || tileFor(t, defs); if (el && LIVE_TILES.includes(t[0]) && !t[2]) el.dataset.live = "1"; return el; }).filter(Boolean);
