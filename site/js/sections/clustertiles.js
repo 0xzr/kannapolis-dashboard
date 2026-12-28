@@ -5,7 +5,7 @@ import { h } from "../ui.js";
 import { items, shopStatus, shopButton, where, shopLogo, shopOpen } from "./shop.js";
 import { nearby, birthdays } from "./ncmhof.js";
 import { rankStories, facePic } from "./frontpage.js";
-import { qualityBadges } from "./watersewer.js";
+import { qualityBadges, BILLING_INCIDENT } from "./watersewer.js";
 import { upcomingEvents, whenLabel, evTitle, fmtTime } from "./events.js";
 import { nextTrains, trainRow } from "./train.js";
 import { trackGlance } from "../analytics.js";
@@ -563,6 +563,9 @@ export const SHAPED = {
     const ws = D("watersewer"); if (!ws) return null;
     let big = null, label = null;
     try { const b = qualityBadges(ws, { compact: true, one: true }), first = b.querySelector(".wsw-badge"); big = first?.querySelector("b")?.textContent; label = first?.querySelector("small")?.textContent; } catch { /* the window has it */ }
+    // the billing vendor's cyberattack, while it lasts (Dec. 28, 2026: "maybe the tile should reflect the new issue")
+    if (BILLING_INCIDENT.active) return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big: "Billing cyberattack",
+      label: "At CSG, the City's billing vendor", action: { href: "https://billpay.kannapolisnc.gov/app/login.jsp", label: "Pay online" } });
     return SHAPED.glance({ opens: "water", icon: "waves", color: "#2a78d6", title: "Water & sewer", big, label, action: { href: `tel:${ws.phone.replace(/\D/g, "")}`, label: "Report 24/7" } }); // short enough for a phone's half-width tile
   },
   // A tall list (Dec. 23, 2026: "mix in some new tall tiles to bring the design home"): a title, rows (a colored

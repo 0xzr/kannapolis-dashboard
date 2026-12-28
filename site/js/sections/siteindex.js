@@ -45,7 +45,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
-  "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"],
+  "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"], "Cyberattack": [["water"], "drop", "#2c7fa8"], "Data breach": [["water"], "drop", "#2c7fa8"], "CSG": [["water"], "drop", "#2c7fa8"],
   "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
   // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
   "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],

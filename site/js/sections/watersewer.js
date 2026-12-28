@@ -93,6 +93,55 @@ function newerNotice(ws) {
   return ws.newer?.length ? h("p", { class: "wsw-newer" }, "📄 Newer from the City: ", ws.newer.flatMap((n, i) => [i ? " · " : null, ext(n.url, `${n.what} ↗`)])) : null;
 }
 
+/** The billing vendor's cyberattack (Dec. 28, 2026: "Add a sourced update to the site's water and sewer coverage: what's
+ *  known, what to do (pay online, call 704-920-4444), and what's still unanswered"). Every line from the sources linked
+ *  under it, read Dec. 28, 2026; nothing beyond them. Take it down when the City says billing is back to normal. */
+export const BILLING_INCIDENT = {
+  active: true, // false (or delete the card) when the City says billing is back to normal: the tile goes back to the water quality fact
+  title: "Billing vendor cyberattack",
+  known: [
+    "CSG, the company that handles billing services for the City and other cities around the country, had a cybersecurity incident. The City says its own computer systems were not affected (notice of Dec. 22).",
+    "Banking information, card numbers and passwords are not involved. The City doesn't share them with CSG.",
+    "CSG is still checking whether the names, addresses and water account numbers used to print bills were exposed.",
+    "Paying online still works, and paperless bills keep coming as usual.",
+    "CSG's latest update (Dec. 27) says its recovery is moving forward, with no date for full service.",
+  ],
+  todo: [
+    "Pay online at billpay.kannapolisnc.gov, or by phone (704-920-4444, option 1), at the drive-up kiosk or in person at City Hall, or by mail.",
+    "Questions? Call Customer Service at 704-920-4444.",
+    "The City's rules: a bill is past due 25 days after the bill date, and a late penalty (10% of current charges, up to $10) is added on day 26. Not getting a bill doesn't excuse a late payment, so if you usually get a paper bill, check your balance online or call.",
+  ],
+  open: [
+    "Whether paper bills are going out on time.",
+    "Whether late fees or disconnections will be paused. Greensboro, which uses the same company, paused late fees for bills due Jan. 8 or later; DC Water paused late fees and disconnections.",
+    "Whether any customer information was taken.",
+  ],
+  sources: [
+    ["https://www.kannapolisnc.gov/news/ID/479/Kannapolis-Provides-Notice-of-Third-Party-Vendor-Cybersecurity-Incident", "City notice, Dec. 22"],
+    ["https://www.kannapolisnc.gov/UtilityBilling", "City Utility Billing page"],
+    ["https://www.csgi.com/csg-service-update", "CSG service update"],
+    ["https://www.govtech.com/security/cyber-attack-disrupts-water-bills-in-greensboro-n-c", "Greensboro (GovTech)"],
+    ["https://wjla.com/news/local/dc-water-says-customer-data-not-compromised-in-csg-cybersecurity-billing-incident", "DC Water (WJLA)"],
+  ],
+};
+function billingIncident(ws) {
+  const B = BILLING_INCIDENT, list = (items) => h("ul", { class: "wsw-bi-list" }, items.map((t) => h("li", {}, t)));
+  return h("section", { class: "card gs-notice-card wsw-notice wsw-billing", id: "wsw-billing" },
+    h("h3", {}, `✉️ ${B.title}`),
+    // the official notices first, where they're seen (Dec. 28, 2026: "you need to link official notices higher and better")
+    h("div", { class: "wsw-bi-official" },
+      ext(B.sources[0][0], "📄 City notice, Dec. 22 ↗", "btn-primary"),
+      ext(B.sources[2][0], "CSG's update ↗", "pill-btn"),
+      ext(B.sources[1][0], "Late-fee rules ↗", "pill-btn")),
+    h("h4", {}, "What's known"), list(B.known),
+    h("h4", {}, "What to do"), list(B.todo),
+    h("div", { class: "wsw-top-actions" }, ext("https://billpay.kannapolisnc.gov/app/login.jsp", "Pay online ↗", "btn-primary"),
+      h("a", { class: "pill-btn", href: `tel:${ws.phone.replace(/\D/g, "")}` }, `Call ${ws.phone}`)),
+    h("h4", {}, "Still unanswered"), list(B.open),
+    h("p", { class: "tile-meta" }, "Other cities, in the news: ", B.sources.slice(3).flatMap(([u, l], i) => [i ? " · " : null, ext(u, `${l} ↗`)]),
+      ". All read Dec. 28, 2026."));
+}
+
 /** "Your water": the quality report in plain words. */
 function waterPane(ws) {
   const q = ws.quality, s = ws.supply;
@@ -246,7 +295,7 @@ export function renderWaterSewer(ws, water, boundaries, director) {
   fill(root,
     h("section", { class: "card wsw-top" }, qualityBadges(ws, { notice: true }),
       h("div", { class: "wsw-top-actions" }, callButton(ws), h("span", { class: "tile-meta" }, "Leaks, sewer back-ups, pollution: answered 24/7"))),
-    jump, ...secs,
+    billingIncident(ws), jump, ...secs,
     h("p", { class: "note" }, "From the City of Kannapolis ", ext(ws.page, "Water & Sewer page"), ", its ", ext(ws.quality.url, `${ws.quality.year} Water Quality Report`), ", ",
       ext(ws.sewer.url, `FY ${ws.sewer.fy} Wastewater Collections Report`), " and ", ext(ws.rates.source, "fee schedule"),
       ", machine-parsed and checked by hand; the City's page is checked weekly for newer reports. Lake levels and stream flow are read daily (Lakes & supply)."));

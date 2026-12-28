@@ -177,10 +177,11 @@ export function renderAbout(D) {
 
   // the site itself, in the Goldilocks style (Dec. 26, 2026: "this probably needs to be put in a modern cluster"):
   // a lead-in and six glance tiles, two full rows, in place of the old row of numbers and the cards at the bottom
+  // (first above the list, since Dec. 28 after it)
   const watched = fresh.filter((f) => f.status !== "manual"), readToday = watched.filter((f) => f.age <= 0).length;
   const toFresh = () => { location.hash = "freshness"; };
   const site = part({ id: "wc-site", name: "About this site", color: "#5c6bc0", big: nSources.toLocaleString(), label: "official sources behind every number here",
-    lede: "Free, citizen-run and open source. Every number links to where it came from, and the whole list is below.",
+    lede: "Free, citizen-run and open source. Every number links to where it came from, and the whole list is above.",
     tiles: [
       { el: gTile({ opens: "about", icon: "news", color: "#b0304f", title: "In the news", big: "Salisbury Post", viz: VIZ.page(new Date("2026-12-03T12:00")),
         label: "“Citizen-run Kannapolis site makes city data accessible,” Dec. 3, 2026" },
@@ -198,11 +199,12 @@ export function renderAbout(D) {
         REPO, "The site's code on GitHub") },
     ] });
 
-  body.replaceChildren(site,
+  // the site cluster at the bottom, after the list (Dec. 28, 2026: "I need this cluster moved to bottom of Works Cited page")
+  body.replaceChildren(
     h("h3", { class: "about-h", id: "works-cited" }, "Works Cited"),
     h("p", { class: "about-sub" }, "Every source behind the numbers, names and pictures on this site. Pick a style, find one, copy it or download them all. ",
       h("a", { href: "/works-cited/", target: "_blank", rel: "noopener" }, "Open as its own page ↗")),
-    sheetWrap);
+    sheetWrap, site);
 }
 
 /** How Fresh Is the Data (Dec. 26, 2026: "How fresh is the data needs to break out of the works cited page as it's

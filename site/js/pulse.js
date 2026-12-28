@@ -991,6 +991,14 @@ export function countdowns(D, now = new Date()) {
 
 /** { tileId: { score, reason } } for every widget with something timely. */
 let DATA = null; // the day's data, for chapters that depend on it (`dated`, below); pulses() runs before Home is laid out
+/** Spotlight (Dec. 28, 2026: "make sure health scores appear high on home today, because we just promoted it on
+ *  facebook"): a widget shared somewhere on a given day scores 75 that day, so the site's own rule lifts it (70 and up:
+ *  its cluster right under Today, its tile doubled). One line per day; past dates do nothing. */
+const SPOTLIGHT = [
+  { id: "inspections", date: "2026-12-28", reason: "Restaurant Grades, shared in the Kannapolis Talk Facebook group today" },
+];
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export function pulses(D, now = new Date()) {
   DATA = D;
   const out = {};
@@ -1007,5 +1015,6 @@ export function pulses(D, now = new Date()) {
       ? { score: 30 + 25 * Math.tanh((10 * Math.log10(1 + n) + 14 * Math.log2(1 + fresh)) / 50), reason: `${fresh} new opening${fresh > 1 ? "s" : ""} at ${e.name} this week` }
       : { score: 10 + 12 * Math.log10(1 + n), reason: `${n} openings at ${e.name}` };
   }
+  for (const sp of SPOTLIGHT) if (sp.date === dayKey(now) && !(out[sp.id]?.score >= 75)) out[sp.id] = { score: 75, reason: sp.reason };
   return out;
 }
