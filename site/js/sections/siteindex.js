@@ -64,7 +64,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Rearranging": [["alive"], "heart", "#d64b3a"], "Site Is Alive": [["alive"], "heart", "#d64b3a"], "Day themes": [["alive"], "heart", "#d64b3a"], "Marketing Monday": [["alive"], "heart", "#d64b3a"], "Town Hall Tuesday": [["alive"], "heart", "#d64b3a"], "Work Wednesday": [["alive"], "heart", "#d64b3a"], "Getting Around Thursday": [["alive"], "heart", "#d64b3a"], "Friday Night Out": [["alive"], "heart", "#d64b3a"], "Why Home changes": [["alive"], "heart", "#d64b3a"], "Right Now": [["alive"], "heart", "#d64b3a"],
   "Heartbeat": [["alive"], "heart", "#d64b3a"], "Emergency banner": [["alive", "weather"], "heart", "#c8102e"], "How often data updates": [["freshness"], "heart", "#d64b3a"],
   // the Accessibility page (Dec. 27, 2026) and Privacy, plain pages of their own
-  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
+  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Readability": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Plain language": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
   "ADA (website)": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Privacy": [["url:/privacy/"], "about", "#52514e"], "Cookies": [["url:/privacy/"], "about", "#52514e"],
   // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
   "Works Cited": [["about"], "book", "#5c6bc0"], "Bibliography": [["about"], "book", "#5c6bc0"], "Citations": [["about"], "book", "#5c6bc0"],

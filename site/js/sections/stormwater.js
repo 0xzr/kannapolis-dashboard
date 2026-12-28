@@ -121,6 +121,6 @@ export function renderStormwater(sw, water, boundaries, director) {
       h("div", {}, h("b", {}, director.name), h("span", {}, `Director of ${sw.department}`),
         h("div", { class: "pk-links" }, ext(sw.page, "City Stormwater page ↗"), ext(sw.directory, "Staff directory ↗"))),
       contactButtons({ name: director.name, phone: director.phone, email: director.email }, director.name)) : null,
-    h("p", { class: "note" }, "From the City of Kannapolis ", ext(sw.page, "Stormwater page"), " and fee schedule; flood zones from FEMA's National Flood Hazard Layer (read weekly); flood alerts and rain chances from the National Weather Service, live; stream flow from USGS gauges, read daily."));
+    h("p", { class: "note" }, "From the City of Kannapolis ", ext(sw.page, "Stormwater page"), " and fee schedule. Flood zones come from FEMA's National Flood Hazard Layer, read weekly. Flood alerts and rain chances come live from the National Weather Service, and stream flow from USGS gauges, read daily."));
   floodMap(mapBox, sw, boundaries);
 }

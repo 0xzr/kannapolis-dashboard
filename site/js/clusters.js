@@ -269,15 +269,21 @@ const CLUSTERS = [
       const kcs = D("kcs"), board = D("kcsboard");
       const nextIn = (K) => { let b = add(t0, 1); while (off(K, b)) b = add(b, 1); return b; }; // the next day with students
       let done = 0; if (kcs?.first_day) for (let d = new Date(`${kcs.first_day}T12:00`); d < t0; d = add(d, 1)) if (!off(kcs, d)) done++;
-      const total = kcs?.student_days, elem = kcs?.times?.find((x) => /elementary/i.test(x.school)), high = kcs?.times?.find((x) => /high/i.test(x.school));
+      const total = kcs?.student_days;
+      // the day's first bell to its last, across every KCS school (Dec. 27, 2026: it showed only the elementary schools'
+      // 8:35, and the middle school rings first, at 7:15); McKnight / Head Start is pre-K, left out
+      const bells = (kcs?.times || []).filter((x) => /elementary|middle|high/i.test(x.school)).sort((a, b) => a.start.localeCompare(b.start));
+      const first = bells[0], last = bells.reduce((m, x) => (!m || x.end > m.end ? x : m), null);
+      const grade = (x) => x.school.replace(/ schools?$/i, "").toLowerCase();
       const hm = (x) => { const [a, b] = x.split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")}`; }, mins = (x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; };
       const meet = board?.meetings?.find((m) => m.date >= key(t0));
       return [
         ...districts(),
         total && done <= total && tile("gl-schoolyear", "kcs", { icon: "events", color: "#13914a", title: "School year", big: Math.abs(done / total - 0.5) < 0.03 ? "Halfway there!" : `${Math.round((done / total) * 100)}% done`,
           viz: VIZ.ticks(done, total), label: `KCS: ${done} of ${total} days, a mark each` }),
-        elem && tile("gl-bell", "kcs", { icon: "school", color: "#13914a", title: "School bells", big: off(kcs, t0) ? "Silent" : `${hm(elem.start)}–${hm(elem.end)}`,
-          viz: VIZ.day([mins(elem.start), mins(elem.end)], now.getHours() * 60 + now.getMinutes()), label: off(kcs, t0) ? `ring again ${md(nextIn(kcs))} at ${hm(elem.start)} (KCS elementary)` : `KCS elementary${high ? `; high ${hm(high.start)}–${hm(high.end)}` : ""}` }),
+        first && tile("gl-bell", "kcs", { icon: "school", color: "#13914a", title: "School bells", big: off(kcs, t0) ? "Silent" : `${hm(first.start)}–${hm(last.end)}`,
+          viz: VIZ.day([mins(first.start), mins(last.end)], now.getHours() * 60 + now.getMinutes()),
+          label: off(kcs, t0) ? `ring again ${md(nextIn(kcs))} at ${hm(first.start)} (KCS ${grade(first)})` : `KCS: ${bells.map((x) => `${grade(x)} ${hm(x.start)}`).join(", ")}` }),
         meet && tile("gl-kcsboard", "kcsboard", { icon: "gavel", color: "#5c6bc0", title: "KCS Board", viz: VIZ.month(new Date(`${meet.date}T12:00`), now), big: short(new Date(`${meet.date}T12:00`)), label: `${meet.kind}, ${hm(meet.time)} PM` }),
       ].filter(Boolean);
     },

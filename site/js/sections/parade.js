@@ -270,7 +270,7 @@ export function renderParadeRoads(p) {
       h("p", {}, `For the Christmas Parade on ${fmtDate(p.date)} at ${fmtTime(p.time)}, three Downtown streets close in turn. ${p.reopen}`),
       h("button", { type: "button", class: "btn-primary prr-all", onclick: () => openWindow("parade") }, "🎄 All Parade Info ›"),
       mapBox, roadsLegend(),
-      h("p", { class: "tile-meta" }, "The City names whole streets, without end points: the map draws each along the parade, Laureate Way and West Avenue on the route and Main Street where the bands and floats line up.")),
+      h("p", { class: "tile-meta" }, "The City names whole streets, without end points. The map draws each along the parade: Laureate Way and West Avenue on the route, and Main Street where the bands and floats line up.")),
     h("div", { class: "pr-two" },
       h("section", { class: "card" }, h("h3", {}, `Closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), roadsList(p), h("p", { class: "tile-meta" }, p.reopen)),
       h("section", { class: "card" }, h("h3", {}, "Parking"), parkingList(p), h("p", {}, ext(p.links.map, "The City's parking map ↗")))),

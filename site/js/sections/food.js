@@ -170,7 +170,7 @@ export function renderFood(F, boundaries) {
     h("ul", { class: "fd-list", role: "list" }, rs.map((r) => resource(r, now, here)))) : null;
   fill(document.getElementById("food-body"),
     h("section", { class: "card fd-intro" }, countyLogo(F, "lg"), h("div", {},
-      h("p", { class: "gem-p" }, "Food pantries, free meals and food programs for anyone who needs them, from Cabarrus County's Resource Hub: programs and phone lines, the places in Kannapolis, and the few nearby whose listings say they serve Kannapolis. Many ask you to call first or bring an ID: read each one's notes."),
+      h("p", { class: "gem-p" }, "Food pantries, free meals and food programs for anyone who needs them, from Cabarrus County's Resource Hub. It lists programs and phone lines, the places in Kannapolis, and the few nearby whose listings say they serve Kannapolis. Many ask you to call first or bring an ID: read each one's notes."),
       h("div", { class: "fd-actions" }, ext(F.apply, "Apply for food stamps (ePASS) ↗", "btn-primary"), ext(F.source, "Cabarrus County Resource Hub ↗", "pill-btn")))),
     h("section", { class: "card" }, h("h3", {}, `Open today in Kannapolis (${dayName})`),
       today.length ? h("ul", { class: "fd-today big", role: "list" }, today.map(todayRow))

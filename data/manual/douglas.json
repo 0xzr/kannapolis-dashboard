@@ -499,5 +499,5 @@
     "discount": "10% off 6 or more bottles",
     "shipping": true
   },
-  "glasses_note": "Each wine in the glass it's traditionally served in (a Bordeaux glass for full, dry reds; a rounder Burgundy bowl for fruit-forward reds; a smaller white-wine bowl; a rosé tulip; a small port glass for dessert wines), filled with its color: from the store's description where it names one, otherwise from its type or grape, or as seen through the clear bottle in the winery's photo."
+  "glasses_note": "Each wine is shown in the glass it's traditionally served in. Full, dry reds get a Bordeaux glass, and fruit-forward reds a rounder Burgundy bowl. Whites get a smaller bowl, rosés a tulip, and dessert wines a small port glass. Each glass is filled with the wine's color. It comes from the store's description where it names one, otherwise from the wine's type or grape, or from the clear bottle in the winery's photo."
 }

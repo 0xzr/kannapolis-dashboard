@@ -137,7 +137,7 @@ export function renderDevelopment(d, roads, boundaries, meetings) {
       return list.length ? h("section", { class: "card" }, h("h3", {}, `${s.label} (${list.length})`), h("ul", { class: "dv-items", role: "list" }, list.map((p) => projectItem(p, select)))) : null;
     }),
     h("p", { class: "note" }, "From the City of Kannapolis Planning Department's development map, the data behind its ", ext(d.story, "2026 Development in Kannapolis story map"),
-      ", read weekly. New homes count the houses, townhomes and apartments the City lists for residential and mixed-use projects: under construction or approved, and separately those only proposed or in review, which may not be approved. Labels are the City's, put in one style. ",
+      ", read weekly. New homes count the houses, townhomes and apartments the City lists for residential and mixed-use projects. Those under construction or approved are counted apart from those only proposed or in review, which may not be approved. Labels are the City's, put in one style. ",
       "Planning cases go to the Planning & Zoning Commission and City Council; their meetings are in Public Meetings."));
 
   const pts = d.projects.filter((p) => p.at);

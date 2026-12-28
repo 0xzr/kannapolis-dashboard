@@ -366,7 +366,7 @@ export function renderParatransit(t) {
     h("section", { class: "card" }, h("h3", {}, "How it works"), h("ol", { class: "tr-steps" }, p.how.map((x) => h("li", {}, x))),
       h("div", { class: "tr-actions" }, ext(p.links.application_en, "Application (English, Word) ↗", "pill-btn tr-btn"), ext(p.links.application_es, "Solicitud (español, Word) ↗", "pill-btn tr-btn"))),
     h("div", { class: "pk-links" }, ext(p.links.page, "Rider accessibility & paratransit page ↗"), ext(t.rider.links.home, "ckrider.com ↗")),
-    h("p", { class: "note" }, "Rules, phones and fares from Rider Transit's accessibility page; the service area is drawn from the bus routes in Rider's GTFS feed (¾ mile either side of each local route; the CCX Express isn't included)."));
+    h("p", { class: "note" }, "Rules, phones and fares from Rider Transit's accessibility page. The service area is drawn from the bus routes in Rider's GTFS feed: ¾ mile either side of each local route, not including the CCX Express."));
 
   const lines = localRoutes(t).flatMap((r) => r.shapes);
   const fc = { type: "FeatureCollection", features: lines.map((s) => ({ type: "Feature", geometry: { type: "LineString", coordinates: s }, properties: {} })) };

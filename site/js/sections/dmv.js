@@ -333,5 +333,5 @@ export function renderDmv(D, geo) {
     tag, lic, near, online,
     holidayRow(upcoming),
     errandGroups(E),
-    h("p", { class: "note" }, "From ", ext(D.finder, "NCDMV's office finder"), " and its ", ext(D.links.online, "Online Services"), " page, read once a day: offices, posted hours, phones and services, the State Holidays, and each license office's average wait by hour for that day. Posted hours only: call before you go."));
+    h("p", { class: "note" }, "From ", ext(D.finder, "NCDMV's office finder"), " and its ", ext(D.links.online, "Online Services"), " page, read once a day. They give offices, posted hours, phones and services, the State Holidays, and each license office's average wait by hour for that day. Posted hours only: call before you go."));
 }

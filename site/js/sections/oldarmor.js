@@ -73,6 +73,6 @@ export function renderOldArmor(m) {
       h("p", { class: "el-links" }, ext(m.links.instagram, "Instagram ↗"), " · ", ext(m.links.facebook, "Facebook ↗"), " · ", ext(m.links.beers, "Beers ↗"), " · ", ext(m.site, "oldarmorbeer.net ↗"))),
 
     h("p", { class: "note" }, "From the calendar on Old Armor's own ", ext(m.links.events, "Weekly Schedule page"),
-      " (booked through BeatGig/Dusk), read once a day; the brewery's hours and details are from its website, as in ", h("a", { href: "#made" }, "Made in Kannapolis"),
+      " (booked through BeatGig/Dusk), read once a day. The brewery's hours and details are from its website, as in ", h("a", { href: "#made" }, "Made in Kannapolis"),
       ". Events can change: check the brewery's page before you go. 21+ to drink; please enjoy responsibly."));
 }

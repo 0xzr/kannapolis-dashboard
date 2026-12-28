@@ -4,7 +4,8 @@
 // it changes when they do. It's the site's public rulebook (Dec. 27, 2026: "this page itself, is effectively the
 // public facing rulebook (and for me too, I am learning from it, informing improvements)"): a change to how Home moves
 // (clusters.js, pulse.js, emergency.js) changes this page in the same change.
-import { h, fill } from "../ui.js";
+import { h, fill, inkOn } from "../ui.js";
+import { inkFor } from "../a11y.js";
 import { part } from "../goldilocks.js";
 import { explainHome } from "../clusters.js";
 
@@ -21,6 +22,9 @@ const head = (title, sub) => [h("h3", { class: "al-h" }, title), sub ? h("p", { 
  *  follow the data); holds still on Monday for reduced motion. */
 const WEEK = [[1, 10, "Monday"], [2, 10, "Tuesday"], [3, 10, "Wednesday"], [4, 10, "Thursday"], [5, 8, "Friday morning"], [5, 18, "Friday evening"], [6, 11, "Saturday"]];
 const STEP = 3200, EASE = "cubic-bezier(.6,0,.3,1)"; // each moment, ms; each move's curve
+// Black or white text on each bar, whichever reads better on its color by the WCAG formula (Dec. 27, 2026: News's
+// crimson and Transit's green need white). It's read from the bar as drawn, since some colors are CSS variables. The bars
+// fade in and out, so the page's own contrast check leaves them be (data-a11y-own).
 function miniHome(X) {
   const days = WEEK.map(([d, hr]) => X.orderAt(d, hr)), last = days[days.length - 2]; // the emergencies on a Friday evening
   const transit = days.flat().find((c) => c.id === "transportation") || { id: "transportation", name: "Transit", color: "#1f9e74" };
@@ -34,7 +38,8 @@ function miniHome(X) {
   const bars = [...all.values()].map((c) => {
     const at = phases.map((o) => o.findIndex((x) => x?.id === c.id)), pos = (i) => (at[i] < 0 ? rows : at[i]), op = (i) => (at[i] < 0 ? 0 : 1);
     const ring = c.id === transit.id ? h("i", { class: "al-ring" }) : null;
-    const el = h("div", { class: "al-bar", style: `--c:${c.color}; transform:${y(pos(0))}; opacity:${op(0)}` }, h("span", {}, c.name), ring);
+    const el = h("div", { class: "al-bar", "data-a11y-own": "", style: `--c:${c.color}; color:${inkOn(c.color)}; transform:${y(pos(0))}; opacity:${op(0)}` }, h("span", {}, c.name), ring);
+    requestAnimationFrame(() => { const k = el.isConnected && inkFor(getComputedStyle(el).backgroundColor); if (k) el.style.color = k; });
     if (!still) {
       const kf = []; phases.forEach((_, i) => { const a = i / N, hold = i === N - 1 ? a + 0.03 / N : a; // in the warning, they step down as it rises
         kf.push({ offset: a + (i === N - 1 ? 0.6 / N : i ? 0.18 / N : 0), transform: y(pos(i)), opacity: op(i) }, { offset: (i + 0.92) / N, transform: y(pos(i)), opacity: op(i), easing: EASE }); void hold; });
