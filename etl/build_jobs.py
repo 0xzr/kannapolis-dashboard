@@ -199,10 +199,15 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             fresh = age is not None and age <= STALE_DAYS
             keep = old.get("jobs", []) if fresh else []
             row = {**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]}
-            note = site_notice(emp)
-            if note:  # the employer says its job board is down: say so, in its words, with its own way in; no old openings
+            # the employer says its job board is down: say so, in its words, with its own way in; no old openings. If its page
+            # can't be read this time (lowesfoods.com often times out), the notice from the last read stands.
+            note = site_notice(emp) or old.get("notice")
+            if note:
                 row.update(jobs=[], notice=note)
-                log(f"jobs: {emp['name']}: its careers page says \"{note['text']}\"")
+                failed.pop()  # a known outage, by the employer's own word: not a harvester problem (Dec. 28, 2026: "quiet that daily alert")
+                out.append(row)
+                log(f"jobs: {emp['name']}: board down by its own notice (\"{note['text'][:120]}\"); last good read {old.get('fetched') or 'never'}")
+                continue
             out.append(row)
             log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); "
                 + (f"keeping results from {old['fetched']} ({len(keep)} openings)" if fresh else f"last good read {old.get('fetched') or 'never'}, over {STALE_DAYS} days ago: its openings are dropped, the careers site is linked"))

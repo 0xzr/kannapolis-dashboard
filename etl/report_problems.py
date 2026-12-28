@@ -6,6 +6,10 @@ saying a source couldn't be read or a step failed, into the file KDASH_PROBLEMS 
   - on a failure, adds a dated comment listing what failed and why (GitHub emails it). A workflow that fails again the
     same day edits its comment rather than adding another, so a busy workflow doesn't flood the inbox;
   - when every workflow's latest run is clean, says so and closes the issue; the next failure reopens it.
+A source that couldn't be read keeps its last good copy, and most such failures heal by the next run (a feed's 503, a slow
+county site), so one is reported only once it has failed for about a day (Dec. 28, 2026: "do what you have to do to finally
+close out that long lived github issue"; it had stayed open 20 days on hiccups). A run that crashed, and a note that
+hand-kept data needs updating, are reported at once. The first-failure times are kept in the issue's body.
 
 The repository is public, so the values of the site's secrets are blanked out of every message before it's posted.
 Needs GH_TOKEN (the workflow's own token, with `issues: write`) and the gh command, both on GitHub's runners.
@@ -24,6 +28,14 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "bradspry/kannapolis-dashboard")
 SECRETS = ("GOOGLE_ALERTS_FEED", "DRIVENC_API_KEY", "EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "FB_APP_TOKEN", "KDASH_CONTACT",
            "CENSUS_API_KEY", "GH_TOKEN", "GITHUB_TOKEN")
 STATE_RE = re.compile(r"<!-- kdash-state (\{.*?\}) -->", re.S)
+PEND_RE = re.compile(r"<!-- kdash-pending (\{.*?\}) -->", re.S)
+WAIT_HOURS = 20  # "about a day": a once-a-day workflow's next run, give or take its start time
+AT_ONCE = re.compile(r"needs updating|needs a look|failed before its scrapers|didn't name one|isn't usable here", re.I)
+
+
+def key(problem: str) -> str:
+    """The same failure on another run: its wording without the error details, counts and dates that change."""
+    return re.sub(r"\s+", " ", re.sub(r"\d+", "#", re.sub(r"\([^)]*\)", "", problem)))[:100].strip()
 
 
 def gh(*args: str, data: str | None = None) -> str:
@@ -52,6 +64,15 @@ def main() -> None:
     found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}"', "--json", "number,title,state,body", "--limit", "5"))
     issue = next((i for i in found if i["title"] == TITLE), None)
     state = json.loads(STATE_RE.search(issue["body"]).group(1)) if issue and STATE_RE.search(issue["body"]) else {}
+    pending = json.loads(PEND_RE.search(issue["body"]).group(1)) if issue and PEND_RE.search(issue["body"]) else {}
+    now = dt.datetime.now(dt.timezone.utc)
+    seen = pending.get(wf, {})
+    seen = {key(p): seen.get(key(p), now.isoformat(timespec="minutes")) for p in problems}  # healed ones drop out
+    pending[wf] = seen
+    waiting = [p for p in problems if not AT_ONCE.search(p) and now - dt.datetime.fromisoformat(seen[key(p)]) < dt.timedelta(hours=WAIT_HOURS)]
+    if waiting:
+        print(f"report: {wf}: {len(waiting)} new failure(s), reported if still failing in about a day: " + "; ".join(w[:80] for w in waiting))
+    problems = [p for p in problems if p not in waiting]
     state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
     def status(v: dict) -> str:
         return "✅ clean" if v["ok"] else f"❌ {v['count']} problem{'s' if v['count'] != 1 else ''}"
@@ -59,12 +80,16 @@ def main() -> None:
     body = ("The dashboard's harvesters report here (etl/report_problems.py). Each workflow's latest run:\n\n"
             "| Workflow | Latest | Date | |\n|---|---|---|---|\n" + rows +
             "\n\nA failure adds a comment (one per workflow per day). When every workflow is clean, this closes itself."
-            f"\n\n<!-- kdash-state {json.dumps(state)} -->")
+            f"\n\nA source that couldn't be read is reported once it has failed for about a day; most heal by the next run."
+            f"\n\n<!-- kdash-state {json.dumps(state)} -->\n<!-- kdash-pending {json.dumps(pending)} -->")
     all_ok = all(v["ok"] for v in state.values())
 
     if not issue:
-        if not problems:
+        if not problems and not any(pending.values()):
             print(f"report: {wf} clean; no issue open"); return
+        if not problems:  # nothing to report yet, but first-failure times to keep: a closed issue holds them
+            num = int(gh("issue", "create", "-R", REPO, "--title", TITLE, "--body-file", "-", data=body).rstrip().rsplit("/", 1)[-1])
+            gh("issue", "close", str(num), "-R", REPO); print(f"report: {wf}: waiting on new failures (issue #{num}, closed)"); return
         num = int(gh("issue", "create", "-R", REPO, "--title", TITLE, "--body-file", "-", data=body).rstrip().rsplit("/", 1)[-1])
     else:
         num = issue["number"]

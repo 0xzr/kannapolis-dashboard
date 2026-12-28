@@ -355,7 +355,7 @@ Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under 
 Every scheduled workflow (data, news, jobs, gas and the deploy) ends by running `etl/report_problems.py`. Any source that
 couldn't be read, or step that failed, goes to one GitHub issue, **Harvester problems**: a comment per workflow per day
 listing what failed and why (GitHub emails it), and a table of each workflow's latest run. When every workflow runs
-clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
+clean, the issue closes itself; the next failure reopens it. A source that couldn't be read keeps its last good copy and usually heals by the next run (a feed's 503, a slow county site), so it's reported only once it has failed for about a day (20 hours; first-failure times kept in the issue's body); a crashed run and the hand-kept notices below are reported at once. An employer whose own careers page says its job board is down (Lowes Foods since Dec. 2026) is a known outage, not a failure: its notice is kept and shown. Notices that a hand-kept snapshot changed (posted hours and
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 
 Shop products are read every day; a shop whose site can't be read keeps its last products, and once that runs past a week it's reported here too (`products_read` in each shop's data: the last day its products came from its own site).
