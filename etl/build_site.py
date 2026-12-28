@@ -210,8 +210,10 @@ WIDGET_PAGES = {
     "roads": {"title": "Kannapolis Streets: City or NCDOT, and Resurfacing",
               "description": "Which Kannapolis streets the City maintains and which NCDOT does, and the City's 2027 resurfacing list, on one map."},
     # The Site Is Alive (Dec. 27, 2026: "share page no exist https://kannapolistalk.com/alive/"): it opens from the
-    # About cluster's Heartbeat tile, not a tile of its own, so the widget pictures skip it; its page is the site's picture
-    "alive": {"title": "The Site Is Alive: How Kannapolis Talk Arranges Itself",
+    # About cluster's Heartbeat tile, not a tile of its own, so the widget pictures skip it: its own card instead
+    # (site/share/alive.jpg, the window's week animation and an example banner; redraw it when the window changes a lot)
+    "alive": {"image": "share/alive.jpg", "alt": "The Site Is Alive on Kannapolis Talk: how Home puts first what matters now, with an example Tornado Warning banner",
+              "title": "The Site Is Alive: How Kannapolis Talk Arranges Itself",
               "description": "How Kannapolis Talk's Home puts first what matters now: each day's theme, the clock, every widget's timely "
                              "score, and emergency banners for warnings and missing persons. The site's rulebook, in plain words."},
 }
@@ -272,7 +274,7 @@ def share_pages(html: str) -> None:
     for slug in WIDGET_PAGES:
         if slug not in pages:
             pages[slug] = {"title": WIDGET_PAGES[slug]["title"], "window": slug, "description": WIDGET_PAGES[slug]["description"],
-                           "image": "share/home.jpg"}
+                           "image": WIDGET_PAGES[slug].get("image", "share/home.jpg"), **({"alt": WIDGET_PAGES[slug]["alt"]} if "alt" in WIDGET_PAGES[slug] else {})}
     from share_cards import keep_published, tab_shares
     keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
     # The front page's and each tab page's picture, redrawn daily (share_cards.tab_shares; Dec. 13, 2026)
